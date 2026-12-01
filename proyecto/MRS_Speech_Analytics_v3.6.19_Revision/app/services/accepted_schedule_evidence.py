@@ -189,92 +189,111 @@ def _recapped_schedules(text, segments, call_date):
 
 
 def _distributed_equal_schedule(text, segments, call_date):
-    """Explicit equal installments, ordered dates, later affirmative recap.
+    """Bind an explicit calendar to its later accepted unit-price recap.
 
-    Only bind terms within one uninterrupted negotiation. A hypothetical
-    alternative is not a replacement; a later genuine refusal is not ignored.
-    This is transcript evidence, not human or acoustic speaker verification.
+    Each part retains its source span. Relative days must agree with spoken
+    weekdays; later terms never come from Excel or from a different area.
     """
     from decimal import Decimal
-    from app.services.negotiation_chronology import HANDOFF, route_uncertainty
-    from app.services.payment_lifecycle import frames, NEGATIVE_DECISION, CONDITION
+    from app.services.negotiation_chronology import HANDOFF
+    from app.services.payment_lifecycle import (frames, FIRM, CONDITION, QUOTE,
+        NEGATIVE_DECISION, payment_decision_events, resolve_payment_events)
     source = normalize(text)
     weekdays = 'lunes martes miercoles jueves viernes sabado domingo'.split()
     weekday = '(?:' + '|'.join(weekdays) + ')'
+    months = 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split()
+    month = '(?:' + '|'.join(months) + ')'
     count_pattern = r'(?P<count>dos|tres|2|3)'
     offer = re.compile(r'\bdividir en ' + count_pattern + r' pagos(?: semanales)?'
-        r'[^?!]{0,180}?\bquedaria por (?P<amount>\d+(?:[.,]\d{1,2})?)\s*(?:pesos\s*)?por semana\b')
-    calendar = re.compile(r'\b(?:el )?primer pago[^.!?]{0,65}?\bmanana(?: ' + weekday + r')?'
+        r'[^?!]{0,180}?\bquedaria por (?P<amount>' + NUMBER + r')\s*(?:pesos\s*)?por semana\b')
+    calendar = re.compile(r'\b(?:el )?primer pago[^.!?]{0,65}?\bmanana(?: (?P<w1>' + weekday + r'))?'
         r'[, ]+el (?:siguiente|segundo(?: pago)?)[^.!?]{0,65}?\b(?P<w2>' + weekday + r') (?P<d2>\d{1,2})'
-        r'(?: y (?:el )?tercer(?:o| pago)?[^.!?]{0,35}?\b(?P<w3>' + weekday + r') (?P<d3>primero|\d{1,2}))?[.]')
-    recap = re.compile(r'\b(?:acordamos|quedamos)(?: con| en)? (?:los )?(?P<count>dos|tres|2|3) pagos'
-        r'[^?!]{0,110}?\b(?P<amount>\d+(?:[.,]\d{1,2})?)\s*(?:pesos|centavos)?[.]'
-        r'\s*(?P<yes>si[, ]+esta bien|si[, ]+de acuerdo|de acuerdo|correcto|esta bien)[.!]')
+        r'(?: de (?P<m2>' + month + r'))?'
+        r'(?: y (?:el )?tercer(?:o| pago)?[^.!?]{0,35}?\b(?P<w3>' + weekday + r') (?P<d3>primero|\d{1,2})'
+        r'(?: de (?P<m3>' + month + r'))?)?[.]')
+    recap = re.compile(r'\b(?:acordamos|quedamos)(?: con| en| por)? (?:los )?(?P<count>dos|tres|2|3) pagos'
+        r'[^?!]{0,110}?\b(?P<amount>' + NUMBER + r')\s*(?:pesos|centavos)?[.]')
     counts = {'dos':2, 'tres':3, '2':2, '3':3}
+    offers = list(offer.finditer(source))
+    if not offers:
+        return []
+    rows = frames(text, segments)
+    decisions = payment_decision_events(text, segments)
     result = []
-    for match in offer.finditer(source):
+    for match in offers:
         if _role_at(text, segments, match.start()) in {'TITULAR','TERCERO','INTERLOCUTOR'}:
             continue
         before = source[max(0,match.start()-100):match.start()]
-        if re.search(r'\b(?:por ejemplo|supongamos|si pudiera|si tuviera|dijo que)\b[^.!?]{0,80}$',before):
+        if re.search(r'\b(?:por ejemplo|supongamos|si pudiera|si tuviera|dijo que|ayer|el mes pasado)\b[^.!?]{0,80}$',before):
             continue
-        amount = money_value(match['amount'])
-        count = counts[match['count']]
+        amount, count = money_value(match['amount']), counts[match['count']]
         if amount is None or amount < 10:
             continue
-        cal = calendar.search(source,match.end(),min(len(source),match.end()+750))
-        if not cal or bool(cal['d3']) != (count==3):
-            continue
-        if HANDOFF.search(source[match.start():cal.end()]):
-            continue
-        dates = [call_date + timedelta(days=1)]
-        # Resolve only spoken day + weekday, allowing a real month rollover.
-        for w,d in [(cal['w2'],cal['d2']), (cal['w3'],cal['d3'])][:count-1]:
-            day = 1 if d=='primero' else int(d)
-            candidates = [dates[-1]+timedelta(days=i) for i in range(1,32)]
-            found = next((v for v in candidates if v.day==day and v.weekday()==weekdays.index(w)),None)
-            if found is None:
-                break
-            dates.append(found)
-        if len(dates)!=count:
-            continue
-        for final in recap.finditer(source,cal.end(),min(len(source),cal.end()+3000)):
-            if counts[final['count']]!=count or money_value(final['amount'])!=amount:
-                continue
-            if _role_at(text,segments,final.start('yes')) in {'GESTOR','TERCERO'}:
+        for final in recap.finditer(source, match.end(), min(len(source),match.end()+3750)):
+            if counts[final['count']] != count or money_value(final['amount']) != amount:
                 continue
             if _role_at(text,segments,final.start()) in {'TITULAR','TERCERO','INTERLOCUTOR'}:
                 continue
-            if HANDOFF.search(source[match.start():final.end()]):
+            # A hypothetical replacement is not an accepted recap. A real
+            # proposal phrased as «si acordamos ...» still needs the reply.
+            prefix = source[max(match.end(),final.start()-80):final.start()]
+            if re.search(r'\b(?:por ejemplo|supongamos|diga que|dijo que|repita que)\b[^.!?]{0,70}$',prefix):
                 continue
-            if any(other.start()<final.start() for other in offer.finditer(source,match.end(),final.start())):
+            replies = [r for r in rows if r['start'] >= final.end()]
+            if not replies:
                 continue
-            tail=source[final.end():]
-            if HANDOFF.search(tail):
+            reply = replies[0]
+            if source[final.end():reply['start']].strip():
                 continue
-            revoked=False
-            for row in frames(text,segments):
-                if row['end']<=final.end() or row['role']=='GESTOR':
-                    continue
-                value=row['text']
-                if route_uncertainty(value) and not NEGATIVE_DECISION.search(value):
-                    continue
-                if NEGATIVE_DECISION.search(value) or CONDITION.search(value) or re.search(
-                    r'\b(?:mejor no|no acepto|no voy a pagar|cancel[oa] (?:el |ese )?convenio|no lo voy a hacer)\b',value):
-                    revoked=True
+            if (reply['role'] in {'GESTOR','TERCERO'} or not FIRM.match(reply['text'])
+                    or '?' in reply['text'] or '¿' in reply['text']
+                    or CONDITION.search(reply['text']) or QUOTE.search(reply['text'])
+                    or NEGATIVE_DECISION.search(reply['text'])):
+                continue
+            if HANDOFF.search(source[match.start():reply['end']]):
+                continue
+            if any(offer.finditer(source,match.end(),final.start())):
+                continue
+            calendars = list(calendar.finditer(source,match.end(),final.start()))
+            if not calendars:
+                continue
+            cal = calendars[-1]
+            if bool(cal['d3']) != (count == 3):
+                continue
+            if _role_at(text,segments,cal.start()) in {'TITULAR','TERCERO','INTERLOCUTOR'}:
+                continue
+            dates = [call_date + timedelta(days=1)]
+            if cal['w1'] and dates[0].weekday() != weekdays.index(cal['w1']):
+                continue
+            for w,d,m in [(cal['w2'],cal['d2'],cal['m2']), (cal['w3'],cal['d3'],cal['m3'])][:count-1]:
+                day = 1 if d == 'primero' else int(d)
+                # The next matching spoken day/weekday is unique within one
+                # month. An explicitly spoken month must also agree.
+                found = next((dates[-1]+timedelta(days=i) for i in range(1,32)
+                    if (dates[-1]+timedelta(days=i)).day == day
+                    and (dates[-1]+timedelta(days=i)).weekday() == weekdays.index(w)
+                    and (not m or (dates[-1]+timedelta(days=i)).month == months.index(m)+1)),None)
+                if found is None:
                     break
-            if revoked:
+                dates.append(found)
+            if len(dates) != count:
                 continue
-            # Refuse ambiguous later proposed amounts or calendars; retain the
-            # evidence for manual review rather than certify an obsolete plan.
-            if re.search(r'\b(?:otro|nuevo) convenio\b|\b(?:mejor|en lugar de) (?:pago|pagare|deposito)\b',tail):
+            evidence = ' '.join((match.group(),cal.group(),final.group(),reply['text']))
+            accepted = (reply['start'], True, evidence)
+            later = [(e['position'], True if e.get('accepted') else False if e.get('declined') else None, e['evidence'])
+                     for e in decisions if e['position'] >= reply['end']]
+            terminal = resolve_payment_events([accepted] + later, [], text)
+            if terminal.get('declined') or terminal.get('conditional'):
                 continue
-            evidence=' '.join((match.group(),cal.group(),final.group()))
+            # Provenance is retained even though the evidence is noncontiguous.
+            parts = [{'kind':kind,'start':lo,'end':hi,'text':source[lo:hi]}
+                for kind,lo,hi in [('offer',match.start(),match.end()),('calendar',cal.start(),cal.end()),
+                                  ('recap',final.start(),final.end()),('acceptance',reply['start'],reply['end'])]]
             result.append({'confirmed':True,'amounts':[float(amount)]*count,
                 'total':float(Decimal(str(amount))*count),
                 'dates':[{'installment':i+1,'date':d.isoformat(),'text':str(d.day),
                     'evidence':cal.group()} for i,d in enumerate(dates)],
-                'evidence':evidence,'position':final.start('yes'),'end':final.end(),
-                'source_start':match.start(),'method':'PARCIALIDADES_CON_CALENDARIO_Y_RECAPITULACION',
-                'human_verified':False})
+                'evidence':evidence,'position':reply['start'],'end':reply['end'],
+                'source_start':match.start(),'evidence_parts':parts,
+                'method':'PARCIALIDADES_CON_CALENDARIO_Y_RECAPITULACION','human_verified':False})
     return result

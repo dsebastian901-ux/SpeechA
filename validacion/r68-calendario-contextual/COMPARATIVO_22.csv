@@ -1,0 +1,23 @@
+﻿caso,original,antes_adddae86,despues,estatus_antes,estatus_despues,puntos,justificacion
+C01,REVISAR,REVISAR,FALLA_GRAVE,NO DEFINE FECHA DE PAGO,CONVENIO,100.0,Convenio y calendario recuperados; última parcialidad fuera del plazo autorizado. Se conserva CONVENIO y se rechaza por calidad en NEGOCIACION_INVALIDA.
+C02,REVISAR,REVISAR,REVISAR,NO DEFINE FECHA DE PAGO,NO DEFINE FECHA DE PAGO,100.0,Advertencia de domicilio sin emisor confirmado.
+C03,REVISAR,REVISAR,REVISAR,CONVENIO,CONVENIO,100.0,Segunda parcialidad sin aceptación inequívoca; referencia de tarjeta pendiente.
+C04,REVISAR,REVISAR,REVISAR,,,80.0,Posible divulgación a tercero; recepción y contenido del recado sin confirmar.
+C05,REVISAR,REVISAR,REVISAR,NO DEFINE FECHA DE PAGO,NO DEFINE FECHA DE PAGO,100.0,Expresión ofensiva pendiente de atribución.
+C06,REVISAR,REVISAR,REVISAR,,,100.0,"Solicitud de comprobante, gestión y expresión ofensiva sin evidencia suficiente."
+C07,REVISAR,REVISAR,REVISAR,,,80.0,Gestión y posible confrontación sin atribución suficiente.
+C08,REVISAR,REVISAR,REVISAR,NO DEFINE FECHA DE PAGO,NO DEFINE FECHA DE PAGO,100.0,Queja de atención previa; conserva bloqueo independiente.
+C09,REVISAR,REVISAR,REVISAR,NO DEFINE FECHA DE PAGO,NO DEFINE FECHA DE PAGO,100.0,Convenio sin cierre firme y posible confrontación.
+C10,REVISAR,REVISAR,REVISAR,,,80.0,"Contacto no identificado, posible divulgación y espera sin retomar."
+C11,REVISAR,REVISAR,REVISAR,NO DEFINE FECHA DE PAGO,NO DEFINE FECHA DE PAGO,80.0,Referencia de tarjeta y cierre de parcialidades pendientes de confirmar.
+C12,REVISAR,REVISAR,REVISAR,NO DEFINE FECHA DE PAGO,NO DEFINE FECHA DE PAGO,100.0,Queja de atención previa; conserva bloqueo independiente.
+C13,REVISAR,REVISAR,REVISAR,,,100.0,Pago reportado sin importe/cobertura acreditados y comprobante pendiente.
+C14,REVISAR,REVISAR,REVISAR,MENSAJE CON FAMILIAR,MENSAJE CON FAMILIAR,85.0,Posible divulgación a tercero y estatus por confirmar.
+C15,REVISAR,REVISAR,REVISAR,,,100.0,Estatus de gestión sin evidencia concluyente.
+C16,REVISAR,REVISAR,REVISAR,NO DEFINE FECHA DE PAGO,NO DEFINE FECHA DE PAGO,100.0,Compromiso de pago y espera sin retomar pendientes.
+C17,REVISAR,REVISAR,REVISAR,,,100.0,"Gestión de pago sin importe, fecha y aceptación suficientemente confirmados."
+C18,REVISAR,REVISAR,REVISAR,,,100.0,"Saldo informado discordante, destino de pago y contacto pendientes."
+C19,REVISAR,REVISAR,REVISAR,NO DEFINE FECHA DE PAGO,NO DEFINE FECHA DE PAGO,100.0,Importe inferior al mínimo sin compromiso firme; espera pendiente de confirmar.
+C20,REVISAR,REVISAR,REVISAR,,,100.0,Estatus y recepción del recado sin confirmar.
+C21,REVISAR,REVISAR,REVISAR,CONVENIO,CONVENIO,80.0,Referencia de tarjeta y destino de transferencia pendientes.
+C22,REVISAR,REVISAR,REVISAR,NO DEFINE FECHA DE PAGO,NO DEFINE FECHA DE PAGO,100.0,Alcance y emisor de la posible oferta de liquidación sin confirmar.

@@ -9,7 +9,7 @@ from app.services.conversation_evidence import normalize
 HANDOFF = re.compile(r'\b(?:le voy a pasar|lo voy a pasar|la voy a pasar|lo paso|la paso|'
                      r'le transfiero|voy a transferir|enviarla directamente|enviarlo directamente)\b'
                      r'[^.!?]{0,110}\b(?:departamento|area|convenios|supervisor|validacion)\b')
-METHOD = re.compile(r'\b(?:transferencia|banca movil|aplicacion|en tienda|en sucursal)\b')
+METHOD = re.compile(r'\b(?:transferencia|banca movil|aplicacion|en (?:la )?(?:tienda|tierna|sucursal))\b')
 
 
 def handoffs(text):
@@ -25,6 +25,26 @@ def route_uncertainty(value):
     return bool(METHOD.search(value) and re.search(
         r'\b(?:creo que|no se si|tal vez|a lo mejor)\b',value)
         and not re.search(r'\b(?:si consigo|si puedo|si tengo|no puedo pagar|no voy a pagar)\b',value))
+
+
+def payment_method_only(value):
+    """A choice or difficulty of transport, without new financial terms.
+
+    An inability to fund the payment or an explicit refusal of the agreement
+    is never reduced to uncertainty about the channel.
+    """
+    from app.services.payment_lifecycle import DATE, AMOUNT
+    value = normalize(value)
+    if not METHOD.search(value) or DATE.search(value) or AMOUNT.search(value):
+        return False
+    if re.search(r'\b(?:si consigo|si puedo juntar|si tengo dinero|no tengo dinero|'
+                 r'no me comprometo|no acepto|no voy a pagar|no quiero pagar)\b', value):
+        return False
+    return bool(route_uncertainty(value) or re.search(
+        r'\b(?:lo voy a realizar|voy a (?:hacer|realizar) (?:el )?pago|'
+        r'no puedo (?:pagar|hacerlo|realizarlo))\b[^.!?]{0,65}'
+        r'\b(?:por (?:medio de )?transferencia|por (?:la )?aplicacion|'
+        r'con (?:mi |la )?banca|en (?:la )?(?:tienda|tierna|sucursal))\b', value))
 
 
 def payment_purpose(value):

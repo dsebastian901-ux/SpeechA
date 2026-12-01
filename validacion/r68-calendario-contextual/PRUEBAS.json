@@ -1,0 +1,47 @@
+{
+  "base_commit": "adddae86",
+  "branch": "fix/r68-calendario-contextual",
+  "full_regression": {
+    "tests": 3669,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 22,
+    "passed": 3647,
+    "seconds": 578.233,
+    "junit_sha256": "831fd29ef831194d23d96af889b4e3e9c6284ffee2ef27ac7693437dcf47ef85"
+  },
+  "focused_regression": {
+    "tests": 227,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 227,
+    "seconds": 17.039,
+    "junit_sha256": "0e180e884486715af4cb8c5accce1d6bf781fac1e8a34128a9f7808cc138f39c"
+  },
+  "customer_calls_reanalyzed": 22,
+  "whisper_calls_for_reanalysis": 0,
+  "saved_readings_preserved": 281,
+  "raw_transcripts_and_readings_unchanged": true,
+  "output_checkpoint_and_quality_excel_consistent": true,
+  "penalty_weights_and_minimum_score_unchanged": true,
+  "existing_test_expectations_modified": false,
+  "ui_access_whisper_and_quality_policy_sources_unchanged": true,
+  "code_freeze_verified": true,
+  "source_sha256": {
+    "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/accepted_schedule_evidence.py": "d310c00ef88cdefea26ddd84878fb983a287453b6127d42654d77414ef6c95e7",
+    "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/negotiation_chronology.py": "9215994fdad9036501815268d436ee7bb1ff88c8e47c255d98e4ca84b52c1525",
+    "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/negotiation_resolution.py": "ffae4770f60f3320b5b5ce29995af19a6ab5c97ec2035e869c1252bc4cf373ef",
+    "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/payment_lifecycle.py": "07daa8e3655b7abe83d0861337280cc9075a063c851c776316e95ad4ab351da8",
+    "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_distributed_schedule_r68.py": "3bebe1604d5e42fc8f25f21a0aa71eec7986f60e19a86a78a257f88a017530ac"
+  },
+  "audio_original_search": {
+    "direct_filename_and_known_output_alias_matches": 0,
+    "zip_directories_checked": 522,
+    "unreadable_zip_directories": 2
+  },
+  "windows_physical_tested": false,
+  "human_listening": false,
+  "full_suite_command": "PYTHONPATH=. python -m pytest -q --tb=short",
+  "focused_command": "PYTHONPATH=. python -m pytest -q tests/test_distributed_schedule_r68.py tests/test_checkpoint39_common_causes.py tests/test_payment_lifecycle.py tests/test_product_pipeline_negotiation.py tests/test_r67_chronology_and_listening.py tests/test_context_fact_consensus_20261124.py"
+}

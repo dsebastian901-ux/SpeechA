@@ -22,9 +22,15 @@ def resolve_negotiation(text, segments=(), call_date=None):
     schedule = accepted_two_part_schedule(text, segments, call_date)
     superseded = False
     if schedule['confirmed']:
-        evidence = normalize(commitment.get('evidence') or '')
-        superseded = bool(commitment.get('accepted') and evidence
-                          and normalize(text).rfind(evidence) > schedule['end'])
+        from app.services.payment_lifecycle import resolve_payment_events
+        # Distributed recap acceptances are financial events too, even when
+        # their offer/calendar cannot be extracted by the adjacent-reply path.
+        events = [(schedule['position'], True, schedule['evidence'])]
+        if commitment.get('evidence') and commitment.get('position') is not None:
+            state = True if commitment.get('accepted') else False if commitment.get('declined') else None
+            events.append((commitment['position'], state, commitment['evidence']))
+        commitment = resolve_payment_events(events, commitment.get('contextual_confirmation_events', []), text)
+        superseded = bool(commitment.get('position', 0) > schedule['end'])
         if superseded:
             schedule = dict(schedule, confirmed=False)
         else:
@@ -64,7 +70,7 @@ def resolve_negotiation(text, segments=(), call_date=None):
             if parsed.get('date')is not None:
                 previous=deepcopy(schedule)
                 schedule=deepcopy(schedule)
-                schedule['source_start']=max(0,normalize(text).rfind(normalize(schedule['evidence']),0,schedule['end']))
+                schedule['source_start']=schedule.get('source_start',max(0,normalize(text).rfind(normalize(schedule['evidence']),0,schedule['end'])))
                 schedule['amounts'][index]=terms['amount']
                 schedule['dates'][index]=dict(schedule['dates'][index],date=parsed['date'].isoformat(),text=parsed['text'],evidence=terms['evidence'])
                 schedule.update(confirmed=True,total=float(sum(Decimal(str(v))for v in schedule['amounts'])),
@@ -97,8 +103,8 @@ def resolve_negotiation(text, segments=(), call_date=None):
         prior = normalize(text)[:commitment.get('position') or 0]
         if installment_plan(prior, []).get('amounts'):
             standalone = False
-    from app.services.negotiation_chronology import route_uncertainty
-    channel_only=route_uncertainty(commitment.get('evidence')or'')
+    from app.services.negotiation_chronology import payment_method_only
+    channel_only=payment_method_only(commitment.get('evidence')or'')
     scoped=(kind in {'SINGLE','SCHEDULE','DECLINED','CONDITIONAL'} or standalone) and not channel_only
     plan_text=commitment['evidence'] if scoped else text
     evidence_at=normalize(text).rfind(normalize(commitment.get('evidence')or''))

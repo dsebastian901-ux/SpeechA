@@ -199,6 +199,18 @@ def payment_decision_events(text, segments=()):
         positives+=list(re.finditer(r'\b(?:yo )?voy a hacer (?:el |mi |un )?pago\b',value))
         negatives+=list(re.finditer(r'\b(?:no me voy a comprometer|no (?:quisiera|quiero) comprometerme|'
             r'no (?:se lo |te lo |lo )?(?:prometo|aseguro))\b',value))
+        # A later cancellation of this agreement is a financial decision,
+        # not merely a transport choice. Keep generic pronouns local to a
+        # payment object so declining a phone/document is not revocation.
+        revocations = list(re.finditer(r'\b(?:no acepto(?: (?:el|ese) (?:convenio|acuerdo))?|'
+            r'cancel[oa](?:r)? (?:el|ese|este|mi) convenio|mejor no|no lo voy a hacer)\b',value))
+        for revocation in revocations:
+            explicit = bool(re.search(r'\b(?:convenio|acuerdo)\b', revocation.group()))
+            nearby = source[max(0,at+revocation.start()-220):at+revocation.start()]
+            objects = list(re.finditer(r'\b(?:pagos?|pagar|depositar|abonar|convenio|pesos|'
+                r'comprobante|ticket|whatsapp|telefono|numero|folio|documento)\b',nearby))
+            if explicit or (objects and (PAYMENT.fullmatch(objects[-1].group()) or objects[-1].group() == 'pagos')):
+                negatives.append(revocation)
         conditions=list(CONDITIONAL_DECISION.finditer(value))
         conditions+=list(re.finditer(r'\b(?:voy a (?:tratar|intentar|pensar) (?:de |como )?(?:realizar|hacer|pagar|depositar|abonar|conseguir)|'
             r'no estoy segur[oa] (?:de )?que (?:lo )?vaya a (?:hacer|pagar)|'
@@ -296,12 +308,12 @@ def resolve_payment_events(events, confirmations, text=""):
         # reportado incierto sigue sujeto a comprobación del mínimo.
         if accepted is None and re.search(r'\bcreo que (?:quedo|eran|fueron|me cobraron)\b',value):
             if not re.search(r'\b(?:voy a pagar|voy a depositar|pagaria|pagare|si consigo|si puedo)\b',value):continue
-        route_only=bool(re.search(r'\b(?:lo voy a realizar|voy a (?:hacer|realizar) (?:el )?pago)\b'
-            r'[^.!?]{0,40}\b(?:por (?:medio de )?transferencia|por (?:la )?aplicacion|con (?:mi |la )?banca|en (?:la )?(?:tienda|tierna|sucursal))\b',value)
-            and not DATE.search(value)and not AMOUNT.search(value))
-        if route_only and any(e[1]is True for e in choices):continue
-        from app.services.negotiation_chronology import route_uncertainty
-        if route_uncertainty(value) and any(e[1]is True for e in choices):continue
+        from app.services.negotiation_chronology import payment_method_only, scope_start
+        # Route discussions cannot revoke a payment accepted in this area.
+        # A former agent's acceptance does not certify the new area's offer.
+        floor = scope_start(text, position) if text else 0
+        if payment_method_only(value) and any(p >= floor and a is True for p,a,_ in choices):
+            continue
         if accepted is True and re.search(r'\bcreo que (?:lo voy|voy|podre|puedo|hago)\b',value):accepted=None
         choices.append((position,accepted,evidence))
     if not choices:return {'accepted':False,'declined':False,'evidence':''}

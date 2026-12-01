@@ -1,0 +1,370 @@
+{
+  "base_commit": "adddae86",
+  "source_checkpoint_sha256": "340518f15e48423b2f56f8b6e904a7ad38bc0bb5acbb93c7d4f8afc021bd2cb5",
+  "llamadas": 22,
+  "antes": {
+    "REVISAR": 22
+  },
+  "despues": {
+    "FALLA_GRAVE": 1,
+    "REVISAR": 21
+  },
+  "aprobaciones_justificadas_nuevas": 0,
+  "fallas_confirmadas_por_transcripcion": 1,
+  "revisar_resueltos": 1,
+  "whisper_ejecutado": 0,
+  "relecturas_existentes_conservadas": 281,
+  "transcripciones_y_relecturas_iguales_al_original": true,
+  "calificaciones_conservadas": true,
+  "checkpoint_y_excel_coinciden": true,
+  "audios_originales_locales_disponibles": 0,
+  "relecturas_sin_validar_acusticamente": "Los 22 registros se conservan; sin originales locales no se puede recotejar su huella de audio ni consumir corroboración favorable que los requiera. No se elimina esa protección.",
+  "casos": [
+    {
+      "caso": "C01",
+      "original": "REVISAR",
+      "antes_adddae86": "REVISAR",
+      "despues": "FALLA_GRAVE",
+      "estatus_antes": "NO DEFINE FECHA DE PAGO",
+      "estatus_despues": "CONVENIO",
+      "puntos": 100.0,
+      "justificacion": "Convenio y calendario recuperados; última parcialidad fuera del plazo autorizado. Se conserva CONVENIO y se rechaza por calidad en NEGOCIACION_INVALIDA.",
+      "bloqueos": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "CRITICAL_AGREED_DATE_OUTSIDE_POLICY",
+        "NEGOTIATION_INVALID_OR_UNCERTAIN"
+      ]
+    },
+    {
+      "caso": "C02",
+      "original": "REVISAR",
+      "antes_adddae86": "REVISAR",
+      "despues": "REVISAR",
+      "estatus_antes": "NO DEFINE FECHA DE PAGO",
+      "estatus_despues": "NO DEFINE FECHA DE PAGO",
+      "puntos": 100.0,
+      "justificacion": "Advertencia de domicilio sin emisor confirmado.",
+      "bloqueos": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "HOME_WARNING_UNATTRIBUTED"
+      ]
+    },
+    {
+      "caso": "C03",
+      "original": "REVISAR",
+      "antes_adddae86": "REVISAR",
+      "despues": "REVISAR",
+      "estatus_antes": "CONVENIO",
+      "estatus_despues": "CONVENIO",
+      "puntos": 100.0,
+      "justificacion": "Segunda parcialidad sin aceptación inequívoca; referencia de tarjeta pendiente.",
+      "bloqueos": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "CARD_REFERENCE",
+        "NEGOTIATION_INVALID_OR_UNCERTAIN"
+      ]
+    },
+    {
+      "caso": "C04",
+      "original": "REVISAR",
+      "antes_adddae86": "REVISAR",
+      "despues": "REVISAR",
+      "estatus_antes": "",
+      "estatus_despues": "",
+      "puntos": 80.0,
+      "justificacion": "Posible divulgación a tercero; recepción y contenido del recado sin confirmar.",
+      "bloqueos": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "UNCERTAIN_DISCLOSURE",
+        "STATUS_NOT_CONFIRMED",
+        "STATUS_INVALID",
+        "MESSAGE_RECEIPT_NOT_CONFIRMED",
+        "MESSAGE_BODY_NOT_CONFIRMED"
+      ]
+    },
+    {
+      "caso": "C05",
+      "original": "REVISAR",
+      "antes_adddae86": "REVISAR",
+      "despues": "REVISAR",
+      "estatus_antes": "NO DEFINE FECHA DE PAGO",
+      "estatus_despues": "NO DEFINE FECHA DE PAGO",
+      "puntos": 100.0,
+      "justificacion": "Expresión ofensiva pendiente de atribución.",
+      "bloqueos": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "OFFENSIVE_LANGUAGE"
+      ]
+    },
+    {
+      "caso": "C06",
+      "original": "REVISAR",
+      "antes_adddae86": "REVISAR",
+      "despues": "REVISAR",
+      "estatus_antes": "",
+      "estatus_despues": "",
+      "puntos": 100.0,
+      "justificacion": "Solicitud de comprobante, gestión y expresión ofensiva sin evidencia suficiente.",
+      "bloqueos": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "RECEIPT_UNCERTAIN",
+        "STATUS_NOT_CONFIRMED",
+        "STATUS_INVALID",
+        "PAYMENT_OUTCOME_NOT_CONFIRMED",
+        "OFFENSIVE_LANGUAGE"
+      ]
+    },
+    {
+      "caso": "C07",
+      "original": "REVISAR",
+      "antes_adddae86": "REVISAR",
+      "despues": "REVISAR",
+      "estatus_antes": "",
+      "estatus_despues": "",
+      "puntos": 80.0,
+      "justificacion": "Gestión y posible confrontación sin atribución suficiente.",
+      "bloqueos": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "STATUS_NOT_CONFIRMED",
+        "STATUS_INVALID",
+        "PAYMENT_OUTCOME_NOT_CONFIRMED",
+        "UNCERTAIN_CONFRONTATION"
+      ]
+    },
+    {
+      "caso": "C08",
+      "original": "REVISAR",
+      "antes_adddae86": "REVISAR",
+      "despues": "REVISAR",
+      "estatus_antes": "NO DEFINE FECHA DE PAGO",
+      "estatus_despues": "NO DEFINE FECHA DE PAGO",
+      "puntos": 100.0,
+      "justificacion": "Queja de atención previa; conserva bloqueo independiente.",
+      "bloqueos": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "MISTREATMENT_REPORT"
+      ]
+    },
+    {
+      "caso": "C09",
+      "original": "REVISAR",
+      "antes_adddae86": "REVISAR",
+      "despues": "REVISAR",
+      "estatus_antes": "NO DEFINE FECHA DE PAGO",
+      "estatus_despues": "NO DEFINE FECHA DE PAGO",
+      "puntos": 100.0,
+      "justificacion": "Convenio sin cierre firme y posible confrontación.",
+      "bloqueos": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "CONVENIO_OUTCOME_CONFLICT",
+        "UNCERTAIN_CONFRONTATION"
+      ]
+    },
+    {
+      "caso": "C10",
+      "original": "REVISAR",
+      "antes_adddae86": "REVISAR",
+      "despues": "REVISAR",
+      "estatus_antes": "",
+      "estatus_despues": "",
+      "puntos": 80.0,
+      "justificacion": "Contacto no identificado, posible divulgación y espera sin retomar.",
+      "bloqueos": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "UNIDENTIFIED_CONTACT",
+        "UNCERTAIN_DISCLOSURE",
+        "STATUS_NOT_CONFIRMED",
+        "STATUS_INVALID",
+        "WAIT_WITHOUT_RESUMPTION"
+      ]
+    },
+    {
+      "caso": "C11",
+      "original": "REVISAR",
+      "antes_adddae86": "REVISAR",
+      "despues": "REVISAR",
+      "estatus_antes": "NO DEFINE FECHA DE PAGO",
+      "estatus_despues": "NO DEFINE FECHA DE PAGO",
+      "puntos": 80.0,
+      "justificacion": "Referencia de tarjeta y cierre de parcialidades pendientes de confirmar.",
+      "bloqueos": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "CARD_REFERENCE",
+        "CONVENIO_OUTCOME_CONFLICT"
+      ]
+    },
+    {
+      "caso": "C12",
+      "original": "REVISAR",
+      "antes_adddae86": "REVISAR",
+      "despues": "REVISAR",
+      "estatus_antes": "NO DEFINE FECHA DE PAGO",
+      "estatus_despues": "NO DEFINE FECHA DE PAGO",
+      "puntos": 100.0,
+      "justificacion": "Queja de atención previa; conserva bloqueo independiente.",
+      "bloqueos": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "MISTREATMENT_REPORT"
+      ]
+    },
+    {
+      "caso": "C13",
+      "original": "REVISAR",
+      "antes_adddae86": "REVISAR",
+      "despues": "REVISAR",
+      "estatus_antes": "",
+      "estatus_despues": "",
+      "puntos": 100.0,
+      "justificacion": "Pago reportado sin importe/cobertura acreditados y comprobante pendiente.",
+      "bloqueos": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "RECEIPT_UNCERTAIN",
+        "STATUS_NOT_CONFIRMED",
+        "STATUS_INVALID",
+        "PAYMENT_OUTCOME_NOT_CONFIRMED",
+        "NEGOTIATION_INVALID_OR_UNCERTAIN"
+      ]
+    },
+    {
+      "caso": "C14",
+      "original": "REVISAR",
+      "antes_adddae86": "REVISAR",
+      "despues": "REVISAR",
+      "estatus_antes": "MENSAJE CON FAMILIAR",
+      "estatus_despues": "MENSAJE CON FAMILIAR",
+      "puntos": 85.0,
+      "justificacion": "Posible divulgación a tercero y estatus por confirmar.",
+      "bloqueos": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "UNCERTAIN_DISCLOSURE",
+        "STATUS_INVALID"
+      ]
+    },
+    {
+      "caso": "C15",
+      "original": "REVISAR",
+      "antes_adddae86": "REVISAR",
+      "despues": "REVISAR",
+      "estatus_antes": "",
+      "estatus_despues": "",
+      "puntos": 100.0,
+      "justificacion": "Estatus de gestión sin evidencia concluyente.",
+      "bloqueos": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "STATUS_NOT_CONFIRMED",
+        "STATUS_INVALID"
+      ]
+    },
+    {
+      "caso": "C16",
+      "original": "REVISAR",
+      "antes_adddae86": "REVISAR",
+      "despues": "REVISAR",
+      "estatus_antes": "NO DEFINE FECHA DE PAGO",
+      "estatus_despues": "NO DEFINE FECHA DE PAGO",
+      "puntos": 100.0,
+      "justificacion": "Compromiso de pago y espera sin retomar pendientes.",
+      "bloqueos": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "CONVENIO_OUTCOME_CONFLICT",
+        "WAIT_WITHOUT_RESUMPTION"
+      ]
+    },
+    {
+      "caso": "C17",
+      "original": "REVISAR",
+      "antes_adddae86": "REVISAR",
+      "despues": "REVISAR",
+      "estatus_antes": "",
+      "estatus_despues": "",
+      "puntos": 100.0,
+      "justificacion": "Gestión de pago sin importe, fecha y aceptación suficientemente confirmados.",
+      "bloqueos": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "STATUS_NOT_CONFIRMED",
+        "STATUS_INVALID",
+        "PAYMENT_OUTCOME_NOT_CONFIRMED"
+      ]
+    },
+    {
+      "caso": "C18",
+      "original": "REVISAR",
+      "antes_adddae86": "REVISAR",
+      "despues": "REVISAR",
+      "estatus_antes": "",
+      "estatus_despues": "",
+      "puntos": 100.0,
+      "justificacion": "Saldo informado discordante, destino de pago y contacto pendientes.",
+      "bloqueos": [
+        "CALLBACK_NOT_DELIVERED",
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "STATUS_NOT_CONFIRMED",
+        "STATUS_INVALID",
+        "PAYMENT_OUTCOME_NOT_CONFIRMED",
+        "PAYMENT_DESTINATION",
+        "NEGOTIATION_INVALID_OR_UNCERTAIN"
+      ]
+    },
+    {
+      "caso": "C19",
+      "original": "REVISAR",
+      "antes_adddae86": "REVISAR",
+      "despues": "REVISAR",
+      "estatus_antes": "NO DEFINE FECHA DE PAGO",
+      "estatus_despues": "NO DEFINE FECHA DE PAGO",
+      "puntos": 100.0,
+      "justificacion": "Importe inferior al mínimo sin compromiso firme; espera pendiente de confirmar.",
+      "bloqueos": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "NEGOTIATION_INVALID_OR_UNCERTAIN",
+        "WAIT_WITHOUT_RESUMPTION"
+      ]
+    },
+    {
+      "caso": "C20",
+      "original": "REVISAR",
+      "antes_adddae86": "REVISAR",
+      "despues": "REVISAR",
+      "estatus_antes": "",
+      "estatus_despues": "",
+      "puntos": 100.0,
+      "justificacion": "Estatus y recepción del recado sin confirmar.",
+      "bloqueos": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "STATUS_NOT_CONFIRMED",
+        "STATUS_INVALID",
+        "MESSAGE_RECEIPT_NOT_CONFIRMED"
+      ]
+    },
+    {
+      "caso": "C21",
+      "original": "REVISAR",
+      "antes_adddae86": "REVISAR",
+      "despues": "REVISAR",
+      "estatus_antes": "CONVENIO",
+      "estatus_despues": "CONVENIO",
+      "puntos": 80.0,
+      "justificacion": "Referencia de tarjeta y destino de transferencia pendientes.",
+      "bloqueos": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "CARD_REFERENCE",
+        "PAYMENT_DESTINATION"
+      ]
+    },
+    {
+      "caso": "C22",
+      "original": "REVISAR",
+      "antes_adddae86": "REVISAR",
+      "despues": "REVISAR",
+      "estatus_antes": "NO DEFINE FECHA DE PAGO",
+      "estatus_despues": "NO DEFINE FECHA DE PAGO",
+      "puntos": 100.0,
+      "justificacion": "Alcance y emisor de la posible oferta de liquidación sin confirmar.",
+      "bloqueos": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "LIQUIDATION_UNATTRIBUTED",
+        "NEGOTIATION_INVALID_OR_UNCERTAIN"
+      ]
+    }
+  ]
+}
