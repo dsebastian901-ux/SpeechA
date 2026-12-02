@@ -43,8 +43,7 @@ def confirmed_payment_plan(context,*,contact_type,commitment,completed_payment=F
     from app.services.context_evidence_policy import confirmed_fact
     if (contact_type!='TITULAR' or context.get('model')!='Faster-Whisper:medium'
             or completed_payment or context.get('risks')
-            or any(context.get(k)for k in ('third_listening_pending','third_listening_failed','third_listening_insufficient')) or context.get('contradictory_fact_rules')
-            or context.get('primary_conflicting_fact_rules')):
+            or context.get('contradictory_fact_rules')):
         return None
     if any(g.get('purpose')=='financial' and g.get('usable_readings',0)<2
            for g in context.get('fact_validations')or[]):
