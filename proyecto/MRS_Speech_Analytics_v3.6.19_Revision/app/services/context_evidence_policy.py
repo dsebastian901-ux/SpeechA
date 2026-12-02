@@ -60,9 +60,19 @@ def confirmed_fact(context, rule):
     from app.services.context_fact_consensus import VALIDATOR_REVISION
     if not context.get('valid') or context.get('validator_revision') != VALIDATOR_REVISION:
         return None
-    if any(context.get(k)for k in ('third_listening_pending','third_listening_failed','third_listening_insufficient')):
-        return None
-    if context.get('primary_conflicting_fact_rules'):
+    # Only unrelated unresolved listening groups may be excluded from
+    # financial fact consumption. Global safety findings remain untouched.
+    pending_keys = ('third_listening_pending', 'third_listening_failed',
+                    'third_listening_insufficient', 'primary_conflicting_fact_rules')
+    if rule == 'PAYMENT_PLAN':
+        for key in pending_keys:
+            pending = context.get(key)
+            if pending and (not isinstance(pending, list) or
+                            any(p not in {'callback'} for p in pending)):
+                return None
+        if context.get('contradictory_fact_rules'):
+            return None
+    elif any(context.get(key) for key in pending_keys):
         return None
     if context.get('recovery_location_confirmed')is False:
         return None
