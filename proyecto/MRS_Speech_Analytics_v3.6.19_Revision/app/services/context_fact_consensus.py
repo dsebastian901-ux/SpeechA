@@ -226,7 +226,14 @@ def consensus(purpose, attempts, relation=None):
                     if digest((f['value'], f['polarity'])) in common]
         roles={('INTERLOCUTOR'if f['speaker_role']in{'TITULAR','INTERLOCUTOR','TERCERO'}else
                 f['speaker_role'])for f in matching if f['attributed']}
-        contradiction = bool((positive and negative) or len(positive) > 1 or len(negative) > 1)
+        # Los hechos acumulables no son alternativas mutuamente excluyentes.
+        # Comparar conjuntos por lectura, conservando discrepancias reales.
+        cumulative = rule in {'OFFENSE', 'HOME_WARNING', 'CONFRONTATION',
+                              'INTERLOCUTOR_HOSTILITY', 'DISCLOSURE'}
+        if cumulative:
+            contradiction = bool(positive & negative)
+        else:
+            contradiction = bool((positive and negative) or len(positive) > 1 or len(negative) > 1)
         if contradiction:
             state, reason = 'CONTRADICTORIO', 'VALORES_O_POLARIDAD_INCOMPATIBLES'
         elif len(roles)>1:
