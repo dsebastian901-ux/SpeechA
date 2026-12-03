@@ -541,6 +541,14 @@ class AnalyticsService:
         analysis.metadata["final_result"] = decision["clasificacion"]
         from app.services.context_evidence_policy import annotate_decision
         annotate_decision(analysis.metadata,decision)
+        # El puntaje de rúbrica no sustituye el dictamen de cumplimiento.
+        # Mantenerlo como dato diagnóstico sin declarar cumplida una falla grave.
+        analysis.metadata["rubric_score_before_blocking_rules"] = analysis.compliance_score
+        if decision["clasificacion"] in {"FALLA_GRAVE", "NO_APROBADO"}:
+            analysis.compliance_status = "no_cumple"
+        elif decision["clasificacion"] == "REVISAR":
+            analysis.compliance_status = "pendiente"
+        analysis.metadata["compliance_status_after_decision"] = analysis.compliance_status
 
         return analysis
 
