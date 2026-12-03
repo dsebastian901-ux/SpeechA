@@ -196,6 +196,8 @@ def test_read_failure_retains_original_review_and_records_error(tmp_path):
 
 
 def test_normal_new_audio_batch_executes_recovery_before_closing_review(tmp_path,monkeypatch):
+    # Aislar el catálogo local: esta prueba comprueba la ruta primaria, no Medium.
+    monkeypatch.setattr(type(whisper_service), 'has_local_medium_review', property(lambda self: False))
     path,data,relation=fixture(tmp_path);output=tmp_path/'project/01_Audios/transcripciones'
     def primary_asr(audio_path,output_directory):
         target=Path(output_directory)/(Path(audio_path).stem+'.json')
@@ -238,6 +240,8 @@ def test_normal_new_audio_batch_executes_recovery_before_closing_review(tmp_path
 
 
 def test_saved_asr_also_recovers_context_without_retranscribing_full_call(tmp_path,monkeypatch):
+    # Aislar el catálogo local: esta prueba comprueba la ruta primaria, no Medium.
+    monkeypatch.setattr(type(whisper_service), 'has_local_medium_review', property(lambda self: False))
     path,data,relation=fixture(tmp_path);output=tmp_path/'project/01_Audios/transcripciones'
     output.mkdir(parents=True);(output/(path.stem+'.json')).write_text(json.dumps(data))
     monkeypatch.setattr(whisper_service,'get_runtime_configuration',lambda:{'model':'small'})
@@ -261,6 +265,8 @@ def test_saved_asr_also_recovers_context_without_retranscribing_full_call(tmp_pa
 
 
 def test_missing_local_model_is_attempted_once_per_batch_and_keeps_saved_asr(tmp_path,monkeypatch):
+    # Aislar el catálogo local: esta prueba comprueba la ruta primaria, no Medium.
+    monkeypatch.setattr(type(whisper_service), 'has_local_medium_review', property(lambda self: False))
     path,data,relation=fixture(tmp_path);output=tmp_path/'project/01_Audios/transcripciones'
     output.mkdir(parents=True)
     other=tmp_path/'other.wav';other.write_bytes(path.read_bytes())
@@ -279,3 +285,14 @@ def test_missing_local_model_is_attempted_once_per_batch_and_keeps_saved_asr(tmp
     assert len(attempts)==1
     assert all(i['transcription_recovered']for i in service.items)
     assert all(i['classification']['clasificacion']=='REVISAR'for i in service.items)
+
+
+def test_review_dispatch_prefers_local_medium(monkeypatch):
+    calls=[]
+    monkeypatch.setattr(type(whisper_service), 'has_local_medium_review', property(lambda self: True))
+    monkeypatch.setattr(whisper_service, 'recover_medium_context', lambda *args: calls.append('medium') or {'model':'Faster-Whisper:medium'})
+    def forbidden(*args):
+        raise AssertionError('No usar el modelo primario cuando Medium está disponible')
+    monkeypatch.setattr(whisper_service, 'recover_context', forbidden)
+    assert whisper_service.recover_review_context('synthetic.wav',{}, {}, {})['model']=='Faster-Whisper:medium'
+    assert calls==['medium']
