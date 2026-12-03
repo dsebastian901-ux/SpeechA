@@ -29,7 +29,17 @@ def extract_payment_plans(text,segments=(),relation=None):
     if call is None:return []
     plans=[]
     for event in ([active['single_terms']] if active['single_terms'] else []):
-        if event.get('method')!='RESPUESTA_ACTUAL_DE_IMPORTE_Y_FECHA':continue
+        method=event.get('method')
+        if method not in {'RESPUESTA_ACTUAL_DE_IMPORTE_Y_FECHA',
+                          'ACEPTACION_DE_RECAPITULACION_FINANCIERA_INMEDIATA'}:continue
+        if method=='ACEPTACION_DE_RECAPITULACION_FINANCIERA_INMEDIATA':
+            # Importe inequívoco ligado por resolve_negotiation a la respuesta.
+            # No convertir una parcialidad en el acuerdo completo.
+            from app.services.payment_intent_frames import DATE
+            offer=normalize(event.get('offer',''))
+            if not DATE.search(offer) or re.search(
+                r'\b(?:primer[oa]?|segund[oa]|tercer[oa]?|ultimo) (?:pago|abono|parcialidad)\b|\b(?:parcialidades|exhibiciones|varios pagos|dos pagos|tres pagos)\b',offer):
+                continue
         if event.get('position')!=commitment.get('position'):continue
         detail=A._extract_payment_promise_date_details(event['date_evidence'],call.isoformat())
         day=detail.get('date')
