@@ -1,6 +1,8 @@
 # Validación operativa r71
 
-Estado: pruebas finales en curso. Aceptación integral pendiente; no se declara producción ni se compila EXE.
+Estado: regresión final terminada, **3712 pruebas aprobadas, 8 pruebas exclusivas de Windows omitidas en Linux**, cero fallos. Windows CI de arranque aprobado por separado. Aceptación integral pendiente; no se declara producción ni se compila EXE.
+
+Resultado real del lote: **20→11 REVISAR, 0→4 aprobaciones justificadas, 2→7 fallas graves**. Coinciden 20/22 calidades y 14/22 estatus con la revisión independiente; las discrepancias no se ocultan. Consultar [comparativo individual](COMPARATIVO_22.csv), [pruebas y alcance](PRUEBAS.json) y [pendientes exactos](RESULTADO_Y_LIMITES.md). Código probado: `2d3f5c9`; la consolidación posterior agrega únicamente evidencias y documentación.
 
 ## Método independiente
 

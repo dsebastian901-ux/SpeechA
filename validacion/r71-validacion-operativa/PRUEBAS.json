@@ -1,0 +1,133 @@
+{
+  "revision": "r71-validacion-operativa",
+  "checked_at": "2026-12-08T16:00:00.505992-06:00",
+  "source_code_commit": "2d3f5c9660e13e0ea5c0cf23f8144cf6eb015b84",
+  "source_hashes_file": "CODIGO_PROBADO_SHA256.json",
+  "full_regression": {
+    "tests": 3720,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 8,
+    "passed": 3712,
+    "seconds": 673.483
+  },
+  "command": "DISPLAY=:120 PYTHONPATH=. python -m pytest -q --tb=short --junitxml=suite-verified.xml",
+  "environment": {
+    "python": "3.10.22",
+    "os": "Linux",
+    "tk": "9",
+    "display": "Xorg dummy; no physical Windows GUI"
+  },
+  "focused_privacy": {
+    "passed": 124,
+    "seconds": 23.97,
+    "purpose": "Speaker attribution across sentence boundaries; previous suite failure corrected without changing existing expectation"
+  },
+  "new_operational_tests": {
+    "collected": 26,
+    "scope": "Chronology, primary-source boundaries, Medium consumption under validated binding, original refusal/amount conflicts, ARCO, venue/payment route, threat/disclosure and private Excel chronology"
+  },
+  "intermediate_full_run": {
+    "failures": 1,
+    "passed": 3711,
+    "skipped": 8,
+    "failure_corrected": "tests/test_generic_pending_balance_policy.py::test_amount_after_sentence_break_keeps_its_actual_speaker[NO DETERMINADO-False-True]",
+    "existing_expectation_changed": false
+  },
+  "windows_ci": {
+    "run_id": 48168518253,
+    "url": "https://github.com/dsebastian901-ux/SpeechA/actions/runs/48168518253",
+    "conclusion": "success",
+    "source_code_commit": "2d3f5c9660e13e0ea5c0cf23f8144cf6eb015b84",
+    "cmd_startup_test_definitions": 8,
+    "scope": "Interpreter selection and exit propagation with isolated import fixtures, not real package installation or physical GUI. Status verified through GitHub API; log download unavailable with HTTP403."
+  },
+  "real22_acceptance": {
+    "original_input_sha256_unchanged": true,
+    "original_transcriptions_preserved": 22,
+    "saved_medium_attempts_preserved": 281,
+    "saved_recovery_records_preserved": 22,
+    "new_whisper_inference": false,
+    "classification_checkpoint_matches_canonical": true,
+    "excel_result_classification_matches_checkpoint": true,
+    "chronology_sheet_generated": true,
+    "excel_score_status_and_folder_match_checkpoint": true,
+    "approvals_below80": 0,
+    "initial_expectations_unchanged": true,
+    "elapsed_seconds": 145.52485935400182,
+    "counts": {
+      "FALLA_GRAVE": 7,
+      "APROBADO": 3,
+      "REVISAR": 11,
+      "APROBADO_ETIQUETA_CORREGIDA": 1
+    }
+  },
+  "supplementary_real_batch": {
+    "scope": "FROZEN_FINAL_CODE_REPLAY_OF_GENUINE_FULL_CALL_ASR_WITH_ORIGINAL_AUDIO_PRESENT",
+    "asr_output_doubles": false,
+    "new_inference_on_replay": false,
+    "rows": [
+      {
+        "case": "REAL_1",
+        "classification": "REVISAR",
+        "score": 100.0,
+        "asr_text_sha256": "55a74b7ac63a94d354eb5c6e4c91e4f48856b9c704b230fdcae683cb7dc5efe5",
+        "preserved_genuine_transcript_and_medium_records": true,
+        "fresh_asr_on_final_replay": false,
+        "new_medium_attempts": 0,
+        "reason_matches_canonical": true,
+        "classifications_match_all_outputs": true,
+        "copied_audio_sha256_equal": true,
+        "engine_fingerprint": "eb1440c5c15bc1c7da2abb32ba1c8313c0922c0ce3daa74e92e535c632c6c462",
+        "confirmed_context_facts": [],
+        "plan_consumed": false
+      },
+      {
+        "case": "REAL_2",
+        "classification": "APROBADO",
+        "score": 100.0,
+        "asr_text_sha256": "31856d6d3c176f1d8fd09495415938eb1fa5e6d50a63cf074f165dbe57bbf34b",
+        "preserved_genuine_transcript_and_medium_records": true,
+        "fresh_asr_on_final_replay": false,
+        "new_medium_attempts": 0,
+        "reason_matches_canonical": true,
+        "classifications_match_all_outputs": true,
+        "copied_audio_sha256_equal": true,
+        "engine_fingerprint": "eb1440c5c15bc1c7da2abb32ba1c8313c0922c0ce3daa74e92e535c632c6c462",
+        "confirmed_context_facts": [],
+        "plan_consumed": false
+      }
+    ],
+    "quality_excel_generated": true,
+    "nonpayment_excel_generated": true,
+    "checkpoint_generated": true,
+    "human_verified": false
+  },
+  "preservation": {
+    "protected_source_files_unchanged": 45,
+    "unchanged_penalty_calls": 33,
+    "base_r70_unchanged": true,
+    "existing_score_or_quality_test_expectations_changed": false,
+    "existing_release_version_assertion_updated": true,
+    "new_audio_inference": false,
+    "acoustic_identity_claimed": false,
+    "mrs_academy_changes": false,
+    "exe_generated": false
+  },
+  "acceptance_complete": false,
+  "production_ready": false,
+  "quality_disagreements": [
+    "C07",
+    "C16"
+  ],
+  "management_disagreements": [
+    "C04",
+    "C06",
+    "C07",
+    "C08",
+    "C11",
+    "C13",
+    "C17",
+    "C18"
+  ]
+}

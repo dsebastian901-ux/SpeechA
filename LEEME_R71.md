@@ -2,7 +2,7 @@
 
 Rama independiente `codex/r71-validacion-operativa`, desde r70 `8ed7504`.
 
-Se están cerrando las pruebas completas y la comparación contra las expectativas independientes de las 22 conversaciones. **No se declara reparación integral completada ni disponibilidad para producción.** No se compiló EXE.
+Validación completada sobre las transcripciones disponibles: 20→11 REVISAR, cuatro aprobaciones justificadas y siete fallas graves. Regresión: 3712 pruebas aprobadas, cero fallos; ocho pruebas CMD ejercidas por CI Windows aparte de Linux. Persisten discrepancias de calidad y estatus contra las expectativas independientes. **No se declara reparación integral completada ni disponibilidad para producción.** No se compiló EXE.
 
 La explicación, resultados finales y limitaciones se registran en [validacion/r71-validacion-operativa](validacion/r71-validacion-operativa/README.md). No se publican transcripciones, audios, checkpoints ni Excel de clientes. La matriz anónima conserva el resultado inicialmente esperado aunque no coincida con el motor.
 

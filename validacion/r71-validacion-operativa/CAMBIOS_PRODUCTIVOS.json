@@ -1,0 +1,269 @@
+{
+  "scope": "Functional code changes; full source diff is relative to r70 8ed7504",
+  "entries": [
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/conversation_timeline.py",
+      "function": "turns",
+      "line": 29,
+      "production_change": "Intervenciones y ámbitos cronológicos; rol explícito separado de inferencia contextual.",
+      "regression": "test_dialogue_role_remains_distinct_from_acoustic_identification",
+      "target22_cases": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22"
+      ],
+      "actual_medium_consumption_on_target22_claimed": false
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/chronological_payment_plans.py",
+      "function": "recapped_calendars",
+      "line": 23,
+      "production_change": "Recapitulaciones de parcialidades recuperadas con fechas, importes y aceptación ligados a la fuente.",
+      "regression": "test_accepted_calendar_replaces_earlier_proposal_and_keeps_date_policy",
+      "target22_cases": [
+        "C01",
+        "C03",
+        "C10",
+        "C11"
+      ],
+      "actual_medium_consumption_on_target22_claimed": false
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/validation_exchange.py",
+      "function": "financial_validation_events",
+      "line": 9,
+      "production_change": "Monto y fecha propios en validación, sin tomar respuesta de gestor/tercero o citas.",
+      "regression": "test_validation_does_not_take_a_collector_third_or_reported_reply",
+      "target22_cases": [
+        "C15",
+        "C16",
+        "C17"
+      ],
+      "actual_medium_consumption_on_target22_claimed": false
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/context_financial_fields.py",
+      "function": "joint_fields_from_reading",
+      "line": 89,
+      "production_change": "Campos corroborados en una misma pregunta/respuesta; negativa e importe explícito de origen conservan veto.",
+      "regression": "test_medium_fields_preserve_conflict_with_an_explicit_amount_even_when_followed_by_date",
+      "target22_cases": [],
+      "actual_medium_consumption_on_target22_claimed": false
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/context_evidence_policy.py",
+      "function": "unresolved_dependencies",
+      "line": 4,
+      "production_change": "Cerrar dependencias históricas solo después de acreditar cada regla concreta; conservar incertidumbres independientes.",
+      "regression": "test_generic_lifecycle_closes_only_when_all_concrete_facts_are_independently_resolved",
+      "target22_cases": [
+        "C03",
+        "C09",
+        "C15",
+        "C20"
+      ],
+      "actual_medium_consumption_on_target22_claimed": false
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/payment_reference_validation.py",
+      "function": "find_reference",
+      "line": 86,
+      "production_change": "Lectura completa final separada de eco incompleto; referencia completa incorrecta no se borra.",
+      "regression": "test_a_wrong_complete_card_is_not_erased_by_later_correct_recap",
+      "target22_cases": [
+        "C03"
+      ],
+      "actual_medium_consumption_on_target22_claimed": false
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/conversation_evidence.py",
+      "function": "assess_privacy",
+      "line": 1337,
+      "production_change": "Importe y mora divulgados por gestor; no heredar hablante entre cláusulas ni confundir reporte de tercero.",
+      "regression": "test_remaining_amount_disclosed_by_collector_to_spouse_is_not_a_payment_report",
+      "target22_cases": [
+        "C04",
+        "C14"
+      ],
+      "actual_medium_consumption_on_target22_claimed": false
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/conversation_evidence.py",
+      "function": "assess_home_recovery_warning",
+      "line": 1191,
+      "production_change": "Amenaza sobre recuperación de bienes con atribución contextual; no simular confirmación de voz.",
+      "regression": "test_current_asset_seizure_threat_is_detected_without_claiming_acoustic_voice",
+      "target22_cases": [
+        "C02"
+      ],
+      "actual_medium_consumption_on_target22_claimed": false
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/message_workflow.py",
+      "function": "workflow_validation",
+      "line": 62,
+      "production_change": "Recado recibido cuando el tercero solicita el contacto para transmitirlo, aunque el contacto futuro sea condicionado.",
+      "regression": "test_own_request_for_contact_to_relay_is_reception_not_promise_of_payment",
+      "target22_cases": [
+        "C20"
+      ],
+      "actual_medium_consumption_on_target22_claimed": false
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/payment_instruction_validation.py",
+      "function": "transfer_is_option_listing",
+      "line": 94,
+      "production_change": "Canal físico seleccionado distinto de transferencia opcional no elegida; instrucciones concretas siguen sujetas a validación.",
+      "regression": "test_physical_choice_does_not_require_details_of_an_unselected_transfer",
+      "target22_cases": [
+        "C18"
+      ],
+      "actual_medium_consumption_on_target22_claimed": false
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/bank_service_evidence.py",
+      "function": "bank_service_payment",
+      "line": 9,
+      "production_change": "Código bancario completo leído de vuelta después de elegir banco; no colapsar ecos ni perdonar código completo erróneo.",
+      "regression": "test_wrong_complete_bank_code_is_not_forgiven_by_a_correct_readback",
+      "target22_cases": [
+        "C15"
+      ],
+      "actual_medium_consumption_on_target22_claimed": false
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/treatment_evidence.py",
+      "function": "mistreatment_reports",
+      "line": 40,
+      "production_change": "Denuncia de atención despectiva previa identificada y conservada como revisión.",
+      "regression": "Existing full regression and independent real-call comparison",
+      "target22_cases": [
+        "C08",
+        "C12",
+        "C21"
+      ],
+      "actual_medium_consumption_on_target22_claimed": false
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/treatment_evidence.py",
+      "function": "asset_pressure_evidence",
+      "line": 7,
+      "production_change": "Presión sobre pertenencias sujeta a revisión, sin inferir embargo confirmado por sugerencia aislada.",
+      "regression": "Existing full regression and independent real-call comparison",
+      "target22_cases": [
+        "C19"
+      ],
+      "actual_medium_consumption_on_target22_claimed": false
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/analytics_service.py",
+      "function": "analyze_transcription",
+      "line": 219,
+      "production_change": "Aplicabilidad de ARCO de desconocimiento separada de contacto titular y solicitud de sus propios datos.",
+      "regression": "test_stale_arco_unknown_debtor_requirement_does_not_apply_to_identified_holder",
+      "target22_cases": [
+        "C06",
+        "C09"
+      ],
+      "actual_medium_consumption_on_target22_claimed": false
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/analytics_service.py",
+      "function": "analyze_transcription",
+      "line": 219,
+      "production_change": "Terminación explícita atribuida a tarea actual de gestor; preferencia del titular sobre su tarjeta no equivale a confrontación.",
+      "regression": "test_announced_termination_needs_current_collector_task_context",
+      "target22_cases": [
+        "C05",
+        "C09"
+      ],
+      "actual_medium_consumption_on_target22_claimed": false
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/analytics_service.py",
+      "function": "analyze_transcription",
+      "line": 219,
+      "production_change": "Explicación de parcial que no libera cobranza reconocida sin reducir ponderación del incumplimiento.",
+      "regression": "test_explained_partial_does_not_receive_penalty_for_omitted_explanation",
+      "target22_cases": [
+        "C15",
+        "C16"
+      ],
+      "actual_medium_consumption_on_target22_claimed": false
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/conversation_evidence.py",
+      "function": "payment_places",
+      "line": 1025,
+      "production_change": "Enumeración autorizada después de es en reconocida sin inventar establecimientos.",
+      "regression": "test_payment_enumeration_after_es_en_is_not_lost",
+      "target22_cases": [
+        "C03",
+        "C15"
+      ],
+      "actual_medium_consumption_on_target22_claimed": false
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/conversation_timeline.py",
+      "function": "add_timeline_sheet",
+      "line": 69,
+      "production_change": "Cronología contextual en Excel con texto literal no ejecutable como fórmula.",
+      "regression": "test_timeline_excel_keeps_attribution_and_literal_text_without_formula_execution",
+      "target22_cases": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22"
+      ],
+      "actual_medium_consumption_on_target22_claimed": false
+    }
+  ],
+  "existing_rule_preservation": "All33 add_penalty calls retain their exact existing AST. No existing score/quality test expectation changed. Release-version assertions updated only.",
+  "remaining_disagreements_are_not_fixed_by_this_table": [
+    "C04",
+    "C06",
+    "C07",
+    "C08",
+    "C11",
+    "C13",
+    "C17",
+    "C18"
+  ]
+}
