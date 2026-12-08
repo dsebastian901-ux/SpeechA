@@ -1,0 +1,51 @@
+{
+  "scope": "Dos audios históricos distintos del lote de aceptación de 22; ASR genuino guardado y originales disponibles. Sin nueva inferencia ni escucha humana.",
+  "before": [
+    {
+      "case": "REAL_1",
+      "classification": "REVISAR",
+      "score": 100.0
+    },
+    {
+      "case": "REAL_2",
+      "classification": "APROBADO",
+      "score": 100.0
+    }
+  ],
+  "after": [
+    {
+      "case": "REAL_1",
+      "classification": "REVISAR",
+      "score": 100.0,
+      "asr_text_sha256": "55a74b7ac63a94d354eb5c6e4c91e4f48856b9c704b230fdcae683cb7dc5efe5",
+      "preserved_genuine_transcript_and_medium_records": true,
+      "fresh_asr_on_final_replay": false,
+      "new_medium_attempts": 0,
+      "reason_matches_canonical": true,
+      "classifications_match_all_outputs": true,
+      "copied_audio_sha256_equal": true,
+      "engine_fingerprint": "50b8ac12025816fa4aae0fa3498af31445f5f6ddc64e121d2813649785c49c34",
+      "confirmed_context_facts": [],
+      "plan_consumed": false
+    },
+    {
+      "case": "REAL_2",
+      "classification": "APROBADO",
+      "score": 100.0,
+      "asr_text_sha256": "31856d6d3c176f1d8fd09495415938eb1fa5e6d50a63cf074f165dbe57bbf34b",
+      "preserved_genuine_transcript_and_medium_records": true,
+      "fresh_asr_on_final_replay": false,
+      "new_medium_attempts": 0,
+      "reason_matches_canonical": true,
+      "classifications_match_all_outputs": true,
+      "copied_audio_sha256_equal": true,
+      "engine_fingerprint": "50b8ac12025816fa4aae0fa3498af31445f5f6ddc64e121d2813649785c49c34",
+      "confirmed_context_facts": [],
+      "plan_consumed": false
+    }
+  ],
+  "quality_excel_generated": true,
+  "nonpayment_excel_generated": true,
+  "checkpoint_generated": true,
+  "claims_target22_acoustic_acceptance": false
+}

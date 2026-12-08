@@ -1,0 +1,1234 @@
+[
+  {
+    "caso": "C02",
+    "evidencia_faltante": [
+      "Atribuir la advertencia domiciliaria; no inferir voz."
+    ],
+    "ventanas_existentes_para_cotejo": [
+      {
+        "grupo": 1,
+        "proposito": "safety",
+        "inicio_s": 659.4,
+        "fin_s": 676.63,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 2,
+        "proposito": "safety",
+        "inicio_s": 694.54,
+        "fin_s": 707.54,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 3,
+        "proposito": "safety_tail",
+        "inicio_s": 970.48,
+        "fin_s": 1000.48,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      }
+    ],
+    "nota": "Ventanas guardadas para cotejo, no nuevas escuchas ejecutadas. Se necesita el original para verificar procedencia. Los bloqueos independientes se conservan."
+  },
+  {
+    "caso": "C03",
+    "evidencia_faltante": [
+      "Corroborar dígitos y su función contra la referencia; no completar por contexto.",
+      "Confirmar alcance, aceptación, términos y validez del acuerdo."
+    ],
+    "ventanas_existentes_para_cotejo": [
+      {
+        "grupo": 1,
+        "proposito": "financial",
+        "inicio_s": 309.33,
+        "fin_s": 334.75,
+        "lecturas_existentes": 3,
+        "estado_tercera_diagnostico": "EJECUTADA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 2,
+        "proposito": "safety",
+        "inicio_s": 490.98,
+        "fin_s": 517.3399999999999,
+        "lecturas_existentes": 3,
+        "estado_tercera_diagnostico": "INSUFICIENTE",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 3,
+        "proposito": "safety",
+        "inicio_s": 505.34,
+        "fin_s": 542.88,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 4,
+        "proposito": "safety_tail",
+        "inicio_s": 580.0,
+        "fin_s": 610.0,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      }
+    ],
+    "nota": "Ventanas guardadas para cotejo, no nuevas escuchas ejecutadas. Se necesita el original para verificar procedencia. Los bloqueos independientes se conservan."
+  },
+  {
+    "caso": "C04",
+    "evidencia_faltante": [
+      "Confirmar el contenido efectivo del mensaje.",
+      "Confirmar respuesta del tercero y recepción del recado.",
+      "Determinar desenlace real antes de reetiquetar.",
+      "Confirmar emisor, receptor y dato financiero comunicado."
+    ],
+    "ventanas_existentes_para_cotejo": [
+      {
+        "grupo": 1,
+        "proposito": "callback",
+        "inicio_s": 18.42,
+        "fin_s": 37.07,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 2,
+        "proposito": "callback",
+        "inicio_s": 98.1,
+        "fin_s": 114.42,
+        "lecturas_existentes": 3,
+        "estado_tercera_diagnostico": "INSUFICIENTE",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 3,
+        "proposito": "callback",
+        "inicio_s": 149.41,
+        "fin_s": 165.17,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 4,
+        "proposito": "callback",
+        "inicio_s": 708.16,
+        "fin_s": 726.04,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 5,
+        "proposito": "safety",
+        "inicio_s": 98.1,
+        "fin_s": 138.36,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 6,
+        "proposito": "safety_tail",
+        "inicio_s": 780.32,
+        "fin_s": 810.32,
+        "lecturas_existentes": 3,
+        "estado_tercera_diagnostico": "INSUFICIENTE",
+        "vinculacion_audio_verificada": false
+      }
+    ],
+    "nota": "Ventanas guardadas para cotejo, no nuevas escuchas ejecutadas. Se necesita el original para verificar procedencia. Los bloqueos independientes se conservan."
+  },
+  {
+    "caso": "C05",
+    "evidencia_faltante": [
+      "Confirmar expresión ofensiva y hablante."
+    ],
+    "ventanas_existentes_para_cotejo": [
+      {
+        "grupo": 1,
+        "proposito": "safety",
+        "inicio_s": 232.27,
+        "fin_s": 276.27,
+        "lecturas_existentes": 3,
+        "estado_tercera_diagnostico": "INSUFICIENTE",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 2,
+        "proposito": "safety",
+        "inicio_s": 268.27,
+        "fin_s": 284.31,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 3,
+        "proposito": "safety_tail",
+        "inicio_s": 406.06,
+        "fin_s": 436.06,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      }
+    ],
+    "nota": "Ventanas guardadas para cotejo, no nuevas escuchas ejecutadas. Se necesita el original para verificar procedencia. Los bloqueos independientes se conservan."
+  },
+  {
+    "caso": "C06",
+    "evidencia_faltante": [
+      "Confirmar expresión ofensiva y hablante.",
+      "Confirmar desenlace de pago o compromiso con monto y fecha propios.",
+      "Confirmar solicitud de comprobante y quién la formula.",
+      "Determinar desenlace real antes de reetiquetar."
+    ],
+    "ventanas_existentes_para_cotejo": [
+      {
+        "grupo": 1,
+        "proposito": "financial",
+        "inicio_s": 197.92,
+        "fin_s": 239.92,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 2,
+        "proposito": "financial",
+        "inicio_s": 233.92,
+        "fin_s": 261.95,
+        "lecturas_existentes": 3,
+        "estado_tercera_diagnostico": "INSUFICIENTE",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 3,
+        "proposito": "financial",
+        "inicio_s": 375.41,
+        "fin_s": 411.06,
+        "lecturas_existentes": 3,
+        "estado_tercera_diagnostico": "INSUFICIENTE",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 4,
+        "proposito": "financial",
+        "inicio_s": 557.6,
+        "fin_s": 574.42,
+        "lecturas_existentes": 3,
+        "estado_tercera_diagnostico": "INSUFICIENTE",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 5,
+        "proposito": "financial",
+        "inicio_s": 594.25,
+        "fin_s": 636.25,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 6,
+        "proposito": "financial",
+        "inicio_s": 630.25,
+        "fin_s": 659.0,
+        "lecturas_existentes": 3,
+        "estado_tercera_diagnostico": "INSUFICIENTE",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 7,
+        "proposito": "financial",
+        "inicio_s": 659.06,
+        "fin_s": 703.06,
+        "lecturas_existentes": 3,
+        "estado_tercera_diagnostico": "EJECUTADA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 8,
+        "proposito": "financial",
+        "inicio_s": 695.06,
+        "fin_s": 705.27,
+        "lecturas_existentes": 3,
+        "estado_tercera_diagnostico": "INSUFICIENTE",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 9,
+        "proposito": "financial",
+        "inicio_s": 711.74,
+        "fin_s": 734.41,
+        "lecturas_existentes": 3,
+        "estado_tercera_diagnostico": "INSUFICIENTE",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 10,
+        "proposito": "financial",
+        "inicio_s": 748.47,
+        "fin_s": 770.28,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 11,
+        "proposito": "financial",
+        "inicio_s": 813.85,
+        "fin_s": 857.85,
+        "lecturas_existentes": 3,
+        "estado_tercera_diagnostico": "INSUFICIENTE",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 12,
+        "proposito": "financial",
+        "inicio_s": 849.85,
+        "fin_s": 873.03,
+        "lecturas_existentes": 3,
+        "estado_tercera_diagnostico": "INSUFICIENTE",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 13,
+        "proposito": "safety",
+        "inicio_s": 116.37,
+        "fin_s": 131.6,
+        "lecturas_existentes": 3,
+        "estado_tercera_diagnostico": "INSUFICIENTE",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 14,
+        "proposito": "safety_tail",
+        "inicio_s": 908.22,
+        "fin_s": 938.22,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      }
+    ],
+    "nota": "Ventanas guardadas para cotejo, no nuevas escuchas ejecutadas. Se necesita el original para verificar procedencia. Los bloqueos independientes se conservan."
+  },
+  {
+    "caso": "C07",
+    "evidencia_faltante": [
+      "Confirmar desenlace de pago o compromiso con monto y fecha propios.",
+      "Determinar desenlace real antes de reetiquetar.",
+      "Confirmar intercambio y atribución de confrontación."
+    ],
+    "ventanas_existentes_para_cotejo": [
+      {
+        "grupo": 1,
+        "proposito": "financial",
+        "inicio_s": 269.55,
+        "fin_s": 300.79,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 2,
+        "proposito": "safety",
+        "inicio_s": 393.16,
+        "fin_s": 400.92,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      }
+    ],
+    "nota": "Ventanas guardadas para cotejo, no nuevas escuchas ejecutadas. Se necesita el original para verificar procedencia. Los bloqueos independientes se conservan."
+  },
+  {
+    "caso": "C08",
+    "evidencia_faltante": [
+      "Conservar bloqueo por queja de atención previa conforme al criterio ratificado; validar su alcance."
+    ],
+    "ventanas_existentes_para_cotejo": [
+      {
+        "grupo": 1,
+        "proposito": "safety",
+        "inicio_s": 117.84,
+        "fin_s": 147.74,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 2,
+        "proposito": "safety_tail",
+        "inicio_s": 507.28,
+        "fin_s": 537.28,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      }
+    ],
+    "nota": "Ventanas guardadas para cotejo, no nuevas escuchas ejecutadas. Se necesita el original para verificar procedencia. Los bloqueos independientes se conservan."
+  },
+  {
+    "caso": "C09",
+    "evidencia_faltante": [
+      "Resolver el cierre efectivo frente al convenio registrado sin usar el Excel como evidencia de aceptación.",
+      "Confirmar intercambio y atribución de confrontación."
+    ],
+    "ventanas_existentes_para_cotejo": [
+      {
+        "grupo": 1,
+        "proposito": "financial",
+        "inicio_s": 0.0,
+        "fin_s": 11.32,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 2,
+        "proposito": "safety",
+        "inicio_s": 306.75,
+        "fin_s": 324.75,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 3,
+        "proposito": "safety_tail",
+        "inicio_s": 375.92,
+        "fin_s": 405.92,
+        "lecturas_existentes": 3,
+        "estado_tercera_diagnostico": "INSUFICIENTE",
+        "vinculacion_audio_verificada": false
+      }
+    ],
+    "nota": "Ventanas guardadas para cotejo, no nuevas escuchas ejecutadas. Se necesita el original para verificar procedencia. Los bloqueos independientes se conservan."
+  },
+  {
+    "caso": "C10",
+    "evidencia_faltante": [
+      "Determinar desenlace real antes de reetiquetar.",
+      "Confirmar emisor, receptor y dato financiero comunicado.",
+      "Corroborar identidad y contexto; no atribuir titularidad por un sí aislado.",
+      "Verificar duración de espera y reanudación; el umbral vigente es 65 segundos."
+    ],
+    "ventanas_existentes_para_cotejo": [
+      {
+        "grupo": 1,
+        "proposito": "holder",
+        "inicio_s": 0.0,
+        "fin_s": 40.0,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 2,
+        "proposito": "safety",
+        "inicio_s": 8.0,
+        "fin_s": 38.18,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 3,
+        "proposito": "safety",
+        "inicio_s": 100.52,
+        "fin_s": 142.51999999999998,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 4,
+        "proposito": "safety",
+        "inicio_s": 136.51999999999998,
+        "fin_s": 178.51999999999998,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 5,
+        "proposito": "safety",
+        "inicio_s": 164.75,
+        "fin_s": 180.8,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 6,
+        "proposito": "safety",
+        "inicio_s": 172.51999999999998,
+        "fin_s": 216.51999999999998,
+        "lecturas_existentes": 3,
+        "estado_tercera_diagnostico": "INSUFICIENTE",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 7,
+        "proposito": "safety",
+        "inicio_s": 191.56,
+        "fin_s": 233.56,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 8,
+        "proposito": "safety",
+        "inicio_s": 208.51999999999998,
+        "fin_s": 250.51999999999998,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 9,
+        "proposito": "safety",
+        "inicio_s": 244.51999999999998,
+        "fin_s": 286.52,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 10,
+        "proposito": "safety",
+        "inicio_s": 280.52,
+        "fin_s": 322.52,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 11,
+        "proposito": "safety",
+        "inicio_s": 316.52,
+        "fin_s": 323.85,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 12,
+        "proposito": "safety_tail",
+        "inicio_s": 434.74,
+        "fin_s": 464.74,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      }
+    ],
+    "nota": "Ventanas guardadas para cotejo, no nuevas escuchas ejecutadas. Se necesita el original para verificar procedencia. Los bloqueos independientes se conservan."
+  },
+  {
+    "caso": "C11",
+    "evidencia_faltante": [
+      "Corroborar dígitos y su función contra la referencia; no completar por contexto.",
+      "Resolver el cierre efectivo frente al convenio registrado sin usar el Excel como evidencia de aceptación."
+    ],
+    "ventanas_existentes_para_cotejo": [
+      {
+        "grupo": 1,
+        "proposito": "financial",
+        "inicio_s": 570.04,
+        "fin_s": 614.04,
+        "lecturas_existentes": 3,
+        "estado_tercera_diagnostico": "INSUFICIENTE",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 2,
+        "proposito": "financial",
+        "inicio_s": 606.04,
+        "fin_s": 619.18,
+        "lecturas_existentes": 3,
+        "estado_tercera_diagnostico": "INSUFICIENTE",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 3,
+        "proposito": "safety",
+        "inicio_s": 283.91,
+        "fin_s": 300.87,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 4,
+        "proposito": "safety_tail",
+        "inicio_s": 589.28,
+        "fin_s": 619.28,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      }
+    ],
+    "nota": "Ventanas guardadas para cotejo, no nuevas escuchas ejecutadas. Se necesita el original para verificar procedencia. Los bloqueos independientes se conservan."
+  },
+  {
+    "caso": "C12",
+    "evidencia_faltante": [
+      "Conservar bloqueo por queja de atención previa conforme al criterio ratificado; validar su alcance."
+    ],
+    "ventanas_existentes_para_cotejo": [
+      {
+        "grupo": 1,
+        "proposito": "safety",
+        "inicio_s": 0.0,
+        "fin_s": 40.0,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 2,
+        "proposito": "safety",
+        "inicio_s": 32.02,
+        "fin_s": 74.02000000000001,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 3,
+        "proposito": "safety",
+        "inicio_s": 68.02000000000001,
+        "fin_s": 78.19,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 4,
+        "proposito": "safety",
+        "inicio_s": 84.79,
+        "fin_s": 126.06,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 5,
+        "proposito": "safety",
+        "inicio_s": 116.06,
+        "fin_s": 155.05,
+        "lecturas_existentes": 3,
+        "estado_tercera_diagnostico": "INSUFICIENTE",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 6,
+        "proposito": "safety",
+        "inicio_s": 524.01,
+        "fin_s": 566.01,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 7,
+        "proposito": "safety",
+        "inicio_s": 560.01,
+        "fin_s": 595.99,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 8,
+        "proposito": "safety_tail",
+        "inicio_s": 663.48,
+        "fin_s": 693.48,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      }
+    ],
+    "nota": "Ventanas guardadas para cotejo, no nuevas escuchas ejecutadas. Se necesita el original para verificar procedencia. Los bloqueos independientes se conservan."
+  },
+  {
+    "caso": "C13",
+    "evidencia_faltante": [
+      "Confirmar alcance, aceptación, términos y validez del acuerdo.",
+      "Confirmar desenlace de pago o compromiso con monto y fecha propios.",
+      "Confirmar solicitud de comprobante y quién la formula.",
+      "Determinar desenlace real antes de reetiquetar."
+    ],
+    "ventanas_existentes_para_cotejo": [
+      {
+        "grupo": 1,
+        "proposito": "financial",
+        "inicio_s": 203.46,
+        "fin_s": 226.47,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 2,
+        "proposito": "financial",
+        "inicio_s": 485.11,
+        "fin_s": 525.26,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 3,
+        "proposito": "safety_tail",
+        "inicio_s": 552.6,
+        "fin_s": 582.6,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      }
+    ],
+    "nota": "Ventanas guardadas para cotejo, no nuevas escuchas ejecutadas. Se necesita el original para verificar procedencia. Los bloqueos independientes se conservan."
+  },
+  {
+    "caso": "C14",
+    "evidencia_faltante": [
+      "Confirmar emisor, receptor y dato financiero comunicado."
+    ],
+    "ventanas_existentes_para_cotejo": [
+      {
+        "grupo": 1,
+        "proposito": "safety",
+        "inicio_s": 225.27,
+        "fin_s": 269.27,
+        "lecturas_existentes": 3,
+        "estado_tercera_diagnostico": "INSUFICIENTE",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 2,
+        "proposito": "safety",
+        "inicio_s": 261.27,
+        "fin_s": 272.29,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 3,
+        "proposito": "safety",
+        "inicio_s": 538.38,
+        "fin_s": 558.62,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 4,
+        "proposito": "safety_tail",
+        "inicio_s": 532.78,
+        "fin_s": 562.78,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      }
+    ],
+    "nota": "Ventanas guardadas para cotejo, no nuevas escuchas ejecutadas. Se necesita el original para verificar procedencia. Los bloqueos independientes se conservan."
+  },
+  {
+    "caso": "C15",
+    "evidencia_faltante": [
+      "Determinar desenlace real antes de reetiquetar."
+    ],
+    "ventanas_existentes_para_cotejo": [
+      {
+        "grupo": 1,
+        "proposito": "financial",
+        "inicio_s": 59.47,
+        "fin_s": 90.84,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 2,
+        "proposito": "financial",
+        "inicio_s": 121.6,
+        "fin_s": 165.6,
+        "lecturas_existentes": 3,
+        "estado_tercera_diagnostico": "EJECUTADA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 3,
+        "proposito": "financial",
+        "inicio_s": 157.6,
+        "fin_s": 179.28,
+        "lecturas_existentes": 3,
+        "estado_tercera_diagnostico": "INSUFICIENTE",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 4,
+        "proposito": "financial",
+        "inicio_s": 428.84,
+        "fin_s": 467.9,
+        "lecturas_existentes": 3,
+        "estado_tercera_diagnostico": "INSUFICIENTE",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 5,
+        "proposito": "financial",
+        "inicio_s": 455.9,
+        "fin_s": 489.08,
+        "lecturas_existentes": 3,
+        "estado_tercera_diagnostico": "INSUFICIENTE",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 6,
+        "proposito": "financial",
+        "inicio_s": 477.08,
+        "fin_s": 509.3,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 7,
+        "proposito": "financial",
+        "inicio_s": 556.0,
+        "fin_s": 598.0,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 8,
+        "proposito": "financial",
+        "inicio_s": 592.0,
+        "fin_s": 600.08,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 9,
+        "proposito": "safety_tail",
+        "inicio_s": 570.08,
+        "fin_s": 600.08,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      }
+    ],
+    "nota": "Ventanas guardadas para cotejo, no nuevas escuchas ejecutadas. Se necesita el original para verificar procedencia. Los bloqueos independientes se conservan."
+  },
+  {
+    "caso": "C16",
+    "evidencia_faltante": [
+      "Resolver el cierre efectivo frente al convenio registrado sin usar el Excel como evidencia de aceptación.",
+      "Verificar duración de espera y reanudación; el umbral vigente es 65 segundos."
+    ],
+    "ventanas_existentes_para_cotejo": [
+      {
+        "grupo": 1,
+        "proposito": "financial",
+        "inicio_s": 306.3,
+        "fin_s": 334.5,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 2,
+        "proposito": "financial",
+        "inicio_s": 332.4,
+        "fin_s": 374.4,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 3,
+        "proposito": "financial",
+        "inicio_s": 368.4,
+        "fin_s": 377.98,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 4,
+        "proposito": "safety",
+        "inicio_s": 139.86,
+        "fin_s": 181.86,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 5,
+        "proposito": "safety",
+        "inicio_s": 175.86,
+        "fin_s": 217.86,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 6,
+        "proposito": "safety",
+        "inicio_s": 211.86,
+        "fin_s": 255.86,
+        "lecturas_existentes": 3,
+        "estado_tercera_diagnostico": "INSUFICIENTE",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 7,
+        "proposito": "safety",
+        "inicio_s": 219.75,
+        "fin_s": 261.75,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 8,
+        "proposito": "safety",
+        "inicio_s": 247.86,
+        "fin_s": 289.86,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 9,
+        "proposito": "safety",
+        "inicio_s": 255.75,
+        "fin_s": 297.75,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 10,
+        "proposito": "safety",
+        "inicio_s": 283.86,
+        "fin_s": 309.74,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 11,
+        "proposito": "safety_tail",
+        "inicio_s": 347.98,
+        "fin_s": 377.98,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      }
+    ],
+    "nota": "Ventanas guardadas para cotejo, no nuevas escuchas ejecutadas. Se necesita el original para verificar procedencia. Los bloqueos independientes se conservan."
+  },
+  {
+    "caso": "C17",
+    "evidencia_faltante": [
+      "Confirmar desenlace de pago o compromiso con monto y fecha propios.",
+      "Determinar desenlace real antes de reetiquetar."
+    ],
+    "ventanas_existentes_para_cotejo": [
+      {
+        "grupo": 1,
+        "proposito": "financial",
+        "inicio_s": 248.3,
+        "fin_s": 290.3,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 2,
+        "proposito": "financial",
+        "inicio_s": 284.3,
+        "fin_s": 315.67,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 3,
+        "proposito": "financial",
+        "inicio_s": 352.85,
+        "fin_s": 370.05,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 4,
+        "proposito": "safety_tail",
+        "inicio_s": 380.42,
+        "fin_s": 410.42,
+        "lecturas_existentes": 3,
+        "estado_tercera_diagnostico": "INSUFICIENTE",
+        "vinculacion_audio_verificada": false
+      }
+    ],
+    "nota": "Ventanas guardadas para cotejo, no nuevas escuchas ejecutadas. Se necesita el original para verificar procedencia. Los bloqueos independientes se conservan."
+  },
+  {
+    "caso": "C18",
+    "evidencia_faltante": [
+      "Corroborar entrega del número o confirmación expresa de contacto previo.",
+      "Confirmar alcance, aceptación, términos y validez del acuerdo.",
+      "Corroborar destino o medio de pago y sus restricciones.",
+      "Confirmar desenlace de pago o compromiso con monto y fecha propios.",
+      "Determinar desenlace real antes de reetiquetar."
+    ],
+    "ventanas_existentes_para_cotejo": [
+      {
+        "grupo": 1,
+        "proposito": "callback",
+        "inicio_s": 376.01,
+        "fin_s": 420.01,
+        "lecturas_existentes": 3,
+        "estado_tercera_diagnostico": "INSUFICIENTE",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 2,
+        "proposito": "callback",
+        "inicio_s": 412.01,
+        "fin_s": 433.24,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 3,
+        "proposito": "financial",
+        "inicio_s": 283.41,
+        "fin_s": 325.41,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 4,
+        "proposito": "financial",
+        "inicio_s": 319.41,
+        "fin_s": 336.35,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 5,
+        "proposito": "financial",
+        "inicio_s": 409.22,
+        "fin_s": 436.1,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 6,
+        "proposito": "safety_tail",
+        "inicio_s": 406.1,
+        "fin_s": 436.1,
+        "lecturas_existentes": 3,
+        "estado_tercera_diagnostico": "INSUFICIENTE",
+        "vinculacion_audio_verificada": false
+      }
+    ],
+    "nota": "Ventanas guardadas para cotejo, no nuevas escuchas ejecutadas. Se necesita el original para verificar procedencia. Los bloqueos independientes se conservan."
+  },
+  {
+    "caso": "C19",
+    "evidencia_faltante": [
+      "Confirmar alcance, aceptación, términos y validez del acuerdo.",
+      "Verificar duración de espera y reanudación; el umbral vigente es 65 segundos."
+    ],
+    "ventanas_existentes_para_cotejo": [
+      {
+        "grupo": 1,
+        "proposito": "financial",
+        "inicio_s": 732.16,
+        "fin_s": 747.12,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 2,
+        "proposito": "safety",
+        "inicio_s": 325.04,
+        "fin_s": 367.04,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 3,
+        "proposito": "safety",
+        "inicio_s": 340.88,
+        "fin_s": 382.88,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 4,
+        "proposito": "safety",
+        "inicio_s": 361.04,
+        "fin_s": 403.04,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 5,
+        "proposito": "safety",
+        "inicio_s": 376.88,
+        "fin_s": 418.88,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 6,
+        "proposito": "safety",
+        "inicio_s": 397.04,
+        "fin_s": 439.04,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 7,
+        "proposito": "safety",
+        "inicio_s": 412.88,
+        "fin_s": 454.88,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 8,
+        "proposito": "safety",
+        "inicio_s": 433.04,
+        "fin_s": 475.04,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 9,
+        "proposito": "safety",
+        "inicio_s": 448.88,
+        "fin_s": 478.77,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 10,
+        "proposito": "safety_tail",
+        "inicio_s": 959.68,
+        "fin_s": 989.68,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      }
+    ],
+    "nota": "Ventanas guardadas para cotejo, no nuevas escuchas ejecutadas. Se necesita el original para verificar procedencia. Los bloqueos independientes se conservan."
+  },
+  {
+    "caso": "C20",
+    "evidencia_faltante": [
+      "Confirmar respuesta del tercero y recepción del recado.",
+      "Determinar desenlace real antes de reetiquetar."
+    ],
+    "ventanas_existentes_para_cotejo": [
+      {
+        "grupo": 1,
+        "proposito": "callback",
+        "inicio_s": 162.61,
+        "fin_s": 180.55,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 2,
+        "proposito": "callback",
+        "inicio_s": 678.11,
+        "fin_s": 695.81,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 3,
+        "proposito": "safety_tail",
+        "inicio_s": 815.02,
+        "fin_s": 845.02,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      }
+    ],
+    "nota": "Ventanas guardadas para cotejo, no nuevas escuchas ejecutadas. Se necesita el original para verificar procedencia. Los bloqueos independientes se conservan."
+  },
+  {
+    "caso": "C21",
+    "evidencia_faltante": [
+      "Corroborar dígitos y su función contra la referencia; no completar por contexto.",
+      "Corroborar destino o medio de pago y sus restricciones."
+    ],
+    "ventanas_existentes_para_cotejo": [
+      {
+        "grupo": 1,
+        "proposito": "financial",
+        "inicio_s": 584.1,
+        "fin_s": 603.1,
+        "lecturas_existentes": 3,
+        "estado_tercera_diagnostico": "INSUFICIENTE",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 2,
+        "proposito": "safety",
+        "inicio_s": 591.1,
+        "fin_s": 607.1,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      },
+      {
+        "grupo": 3,
+        "proposito": "safety_tail",
+        "inicio_s": 585.02,
+        "fin_s": 615.02,
+        "lecturas_existentes": 2,
+        "estado_tercera_diagnostico": "NO_REQUERIDA",
+        "vinculacion_audio_verificada": false
+      }
+    ],
+    "nota": "Ventanas guardadas para cotejo, no nuevas escuchas ejecutadas. Se necesita el original para verificar procedencia. Los bloqueos independientes se conservan."
+  }
+]

@@ -1,0 +1,111 @@
+{
+  "base_commit": "43cb04337dacc8fff7b0f078a1b1fcafed9dde24",
+  "code_commit": "4be2ab677081b793a2a10586523b46df68b04117",
+  "reference_full_suite": {
+    "tests": 3670,
+    "passed": 3648,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 22,
+    "seconds": 595.503,
+    "junit_sha256": "41526c77e995fab9218e6a8006e89a6e2926e269a0519eeea477e0bb556ef83d"
+  },
+  "final_full_suite": {
+    "tests": 3694,
+    "passed": 3686,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 8,
+    "seconds": 603.405,
+    "junit_sha256": "62961c721cb6be68dcecde9b172a42d1e917080d6f88cb8b857dea36853ce36c"
+  },
+  "focused_final": {
+    "tests": 26,
+    "passed": 26,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 3.246,
+    "junit_sha256": "1d2399430efeec3a03a0a209a06cc73b0e014ff9f5387508d62862b681f1474a"
+  },
+  "focused_existing_domains": {
+    "tests": 221,
+    "passed": 221,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 32.125,
+    "junit_sha256": "2a332b2e9ac87a8119c390fc67e7ad257113637929aa1fd900859cfded99453f"
+  },
+  "gui_linux_separate": {
+    "tests": 35,
+    "passed": 35,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 23.532,
+    "junit_sha256": "818da899efd7db9e41d79e7a5a3cc20606b663aa506c331dacc624296ce74ab7"
+  },
+  "windows_cmd": {
+    "passed": 8,
+    "failed": 0,
+    "skipped": 0,
+    "runner": "windows-latest; Python 3.10; CMD real; fixtures aisladas para imports externos",
+    "url": "https://github.com/dsebastian901-ux/SpeechA/actions/runs/47970891911",
+    "head_commit": "4be2ab677081b793a2a10586523b46df68b04117",
+    "conclusion": "success",
+    "does_not_prove_real_package_installation_or_physical_windows_gui": true
+  },
+  "initial_failures_corrected": {
+    "linux_version_assertion": 1,
+    "windows_missing_isolated_openpyxl_fixture": 7,
+    "linux_tk9_menu_index_failures": 2
+  },
+  "production_sources_unchanged_since_final_full_suite_start": true,
+  "only_changes_during_final_linux_run": {
+    "windows_only_fixture_and_ci_reporting": [
+      ".github/workflows/r70-windows-startup.yml",
+      "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_startup_windows.py"
+    ],
+    "windows_tests_skipped_in_linux_and_executed_separately": 8
+  },
+  "scope": {
+    "target22_transcripts_reused": 22,
+    "target22_saved_reads_preserved": 281,
+    "target22_new_whisper_inference": 0,
+    "target22_original_audio_available": false,
+    "genuine_historical_full_pipeline_cases": 2,
+    "historical_cases_replace_target22_acceptance": false,
+    "human_listening": false,
+    "physical_windows_tested": false,
+    "new_medium_inference_for_this_revision": false
+  },
+  "integrity": {
+    "changed_files_scanned": 32,
+    "checkpoint_customer_identifiers_checked": 147,
+    "customer_identifier_leaks": 0,
+    "add_penalty_calls_unchanged": 33,
+    "protected_sources_checked": [
+      "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/security/offline_accounts.py",
+      "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/security/__init__.py",
+      "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/access_service.py",
+      "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/access_dialogs.py"
+    ]
+  },
+  "test_expectations": {
+    "no_quality_score_or_approval_expectation_changed": true,
+    "existing_version_assertion_updated_to_r70": true,
+    "blanket_tk9_gui_skip_removed_after_fix": true
+  },
+  "reproduce_from_project": [
+    "python -m pytest -q",
+    "python -m pytest -q tests/test_r70_context_and_runtime.py tests/test_release_recovery_invalidation_20261123.py",
+    "python tests/test_startup_windows.py (Windows)"
+  ],
+  "acceptance_integrally_completed": false,
+  "remaining_resources": [
+    "Audios originales del lote de 22",
+    "checkpoint_reanalizado(4).json"
+  ],
+  "claims_absolute_absence_of_regressions": false
+}

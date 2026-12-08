@@ -65,7 +65,9 @@
         "NEGOTIATION_INVALID_OR_UNCERTAIN"
       ],
       "bloqueos_nuevos": [],
-      "fundamento": "Se conserva el convenio con parcialidades fuera del plazo autorizado."
+      "fundamento": "Se conserva el convenio con parcialidades fuera del plazo autorizado.",
+      "carpeta_antes": "NEGOCIACION_INVALIDA",
+      "carpeta_despues": "NEGOCIACION_INVALIDA"
     },
     {
       "caso": "C02",
@@ -88,7 +90,9 @@
         "HOME_WARNING_UNATTRIBUTED"
       ],
       "bloqueos_nuevos": [],
-      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original.",
+      "carpeta_antes": "REVISAR",
+      "carpeta_despues": "REVISAR"
     },
     {
       "caso": "C03",
@@ -113,7 +117,9 @@
         "NEGOTIATION_INVALID_OR_UNCERTAIN"
       ],
       "bloqueos_nuevos": [],
-      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original.",
+      "carpeta_antes": "REVISAR",
+      "carpeta_despues": "REVISAR"
     },
     {
       "caso": "C04",
@@ -144,7 +150,9 @@
         "UNCERTAIN_DISCLOSURE"
       ],
       "bloqueos_nuevos": [],
-      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original.",
+      "carpeta_antes": "REVISAR",
+      "carpeta_despues": "REVISAR"
     },
     {
       "caso": "C05",
@@ -167,7 +175,9 @@
         "OFFENSIVE_LANGUAGE"
       ],
       "bloqueos_nuevos": [],
-      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original.",
+      "carpeta_antes": "REVISAR",
+      "carpeta_despues": "REVISAR"
     },
     {
       "caso": "C06",
@@ -198,7 +208,9 @@
         "STATUS_NOT_CONFIRMED"
       ],
       "bloqueos_nuevos": [],
-      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original.",
+      "carpeta_antes": "REVISAR",
+      "carpeta_despues": "REVISAR"
     },
     {
       "caso": "C07",
@@ -227,7 +239,9 @@
         "UNCERTAIN_CONFRONTATION"
       ],
       "bloqueos_nuevos": [],
-      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original.",
+      "carpeta_antes": "REVISAR",
+      "carpeta_despues": "REVISAR"
     },
     {
       "caso": "C08",
@@ -250,7 +264,9 @@
         "MISTREATMENT_REPORT"
       ],
       "bloqueos_nuevos": [],
-      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original.",
+      "carpeta_antes": "REVISAR",
+      "carpeta_despues": "REVISAR"
     },
     {
       "caso": "C09",
@@ -275,7 +291,9 @@
         "UNCERTAIN_CONFRONTATION"
       ],
       "bloqueos_nuevos": [],
-      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original.",
+      "carpeta_antes": "REVISAR",
+      "carpeta_despues": "REVISAR"
     },
     {
       "caso": "C10",
@@ -306,7 +324,9 @@
         "WAIT_WITHOUT_RESUMPTION"
       ],
       "bloqueos_nuevos": [],
-      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original.",
+      "carpeta_antes": "REVISAR",
+      "carpeta_despues": "REVISAR"
     },
     {
       "caso": "C11",
@@ -331,7 +351,9 @@
         "CONVENIO_OUTCOME_CONFLICT"
       ],
       "bloqueos_nuevos": [],
-      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original.",
+      "carpeta_antes": "REVISAR",
+      "carpeta_despues": "REVISAR"
     },
     {
       "caso": "C12",
@@ -354,7 +376,9 @@
         "MISTREATMENT_REPORT"
       ],
       "bloqueos_nuevos": [],
-      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original.",
+      "carpeta_antes": "REVISAR",
+      "carpeta_despues": "REVISAR"
     },
     {
       "caso": "C13",
@@ -385,7 +409,9 @@
         "STATUS_NOT_CONFIRMED"
       ],
       "bloqueos_nuevos": [],
-      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original.",
+      "carpeta_antes": "REVISAR",
+      "carpeta_despues": "REVISAR"
     },
     {
       "caso": "C14",
@@ -410,7 +436,9 @@
         "UNCERTAIN_DISCLOSURE"
       ],
       "bloqueos_nuevos": [],
-      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original.",
+      "carpeta_antes": "REVISAR",
+      "carpeta_despues": "REVISAR"
     },
     {
       "caso": "C15",
@@ -435,7 +463,9 @@
         "STATUS_NOT_CONFIRMED"
       ],
       "bloqueos_nuevos": [],
-      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original.",
+      "carpeta_antes": "REVISAR",
+      "carpeta_despues": "REVISAR"
     },
     {
       "caso": "C16",
@@ -460,7 +490,9 @@
         "WAIT_WITHOUT_RESUMPTION"
       ],
       "bloqueos_nuevos": [],
-      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original.",
+      "carpeta_antes": "REVISAR",
+      "carpeta_despues": "REVISAR"
     },
     {
       "caso": "C17",
@@ -487,7 +519,9 @@
         "STATUS_NOT_CONFIRMED"
       ],
       "bloqueos_nuevos": [],
-      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original.",
+      "carpeta_antes": "REVISAR",
+      "carpeta_despues": "REVISAR"
     },
     {
       "caso": "C18",
@@ -520,7 +554,9 @@
         "STATUS_NOT_CONFIRMED"
       ],
       "bloqueos_nuevos": [],
-      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original.",
+      "carpeta_antes": "REVISAR",
+      "carpeta_despues": "REVISAR"
     },
     {
       "caso": "C19",
@@ -545,7 +581,9 @@
         "WAIT_WITHOUT_RESUMPTION"
       ],
       "bloqueos_nuevos": [],
-      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original.",
+      "carpeta_antes": "REVISAR",
+      "carpeta_despues": "REVISAR"
     },
     {
       "caso": "C20",
@@ -572,7 +610,9 @@
         "STATUS_NOT_CONFIRMED"
       ],
       "bloqueos_nuevos": [],
-      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original.",
+      "carpeta_antes": "REVISAR",
+      "carpeta_despues": "REVISAR"
     },
     {
       "caso": "C21",
@@ -597,7 +637,9 @@
         "PAYMENT_DESTINATION"
       ],
       "bloqueos_nuevos": [],
-      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original.",
+      "carpeta_antes": "REVISAR",
+      "carpeta_despues": "REVISAR"
     },
     {
       "caso": "C22",
@@ -627,7 +669,9 @@
         "CONFIRMED_INVALIDATING_PENALTY",
         "CRITICAL_PEN004"
       ],
-      "fundamento": "La misma fecha repetida no revoca la promesa aceptada; la confirmación de liquidación total para cancelar activa PEN004 ya existente en mora restringida."
+      "fundamento": "La misma fecha repetida no revoca la promesa aceptada; la confirmación de liquidación total para cancelar activa PEN004 ya existente en mora restringida.",
+      "carpeta_antes": "REVISAR",
+      "carpeta_despues": "FALLA_GRAVE"
     }
   ]
 }

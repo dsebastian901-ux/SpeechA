@@ -1,0 +1,53 @@
+{
+  "integral_acceptance": false,
+  "criteria": [
+    {
+      "id": 1,
+      "criterion": "Reducción real y justificada de REVISAR",
+      "status": "PARCIAL",
+      "evidence": "21 a 20; un rechazo crítico textual adicional, cero aprobaciones recuperadas."
+    },
+    {
+      "id": 2,
+      "criterion": "Conservación de fallas graves legítimas",
+      "status": "VERIFICADO_EN_TRANSCRIPCIONES",
+      "evidence": "C01 conserva convenio fuera de plazo y NEGOCIACION_INVALIDA; C22 aplica PEN004 existente. Sin escucha humana."
+    },
+    {
+      "id": 3,
+      "criterion": "Ausencia de aprobaciones indebidas",
+      "status": "VERIFICADO_EN_COMPROBACIONES_EJECUTADAS",
+      "evidence": "Cero nuevas aprobaciones en 22 y barrera de 80 preservada; no certifica todos los audios futuros."
+    },
+    {
+      "id": 4,
+      "criterion": "Dictaminación coherente con conversación",
+      "status": "PARCIAL",
+      "evidence": "C22 recupera fecha/CONVENIO; 20 pendientes con detalle por caso."
+    },
+    {
+      "id": 5,
+      "criterion": "Coherencia calidad, puntaje y cumplimiento",
+      "status": "VERIFICADO_EN_22_Y_FLUJO_ADICIONAL",
+      "evidence": "Checkpoint/Excel/clasificación final coinciden; falla grave no se publica como cumple."
+    },
+    {
+      "id": 6,
+      "criterion": "Aprovechamiento efectivo de relecturas en lote de aceptación",
+      "status": "NO_VERIFICABLE_SIN_ORIGINALES",
+      "evidence": "281 lecturas preservadas; seis positivos textuales ya presentes en r69 recalculada. Cero hechos favorables vinculados al audio en los 22. La integración se verifica en escenarios controlados, sin sustituir aceptación real."
+    },
+    {
+      "id": 7,
+      "criterion": "Pruebas completas sin nuevas regresiones",
+      "status": "VERIFICADO_EN_ALCANCE_EJECUTADO",
+      "evidence": "Suite completa Linux y ocho pruebas CMD Windows; pendientes Windows físico y escucha humana."
+    },
+    {
+      "id": 8,
+      "criterion": "Trazabilidad r70",
+      "status": "VERIFICADO",
+      "evidence": "Versión, huellas de código, checkpoint, Excel y rama independiente."
+    }
+  ]
+}

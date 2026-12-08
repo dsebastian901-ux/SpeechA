@@ -1,6 +1,6 @@
 # Validación r70
 
-Estado: cambios funcionales implementados; **aceptación integral no completada**. Pruebas finales en curso; el resultado consolidado se registrará en `PRUEBAS.json`.
+Estado: cambios funcionales implementados; **aceptación integral no completada**. El resultado consolidado está en `PRUEBAS.json`: 3686 pruebas aprobadas y ocho omitidas en Linux; ocho pruebas CMD aprobadas en Windows virtual. Sin fallos en esas ejecuciones.
 
 ## Cambios productivos
 
@@ -34,3 +34,7 @@ Las 22 llamadas requieren cotejo del audio original para revalidar la procedenci
 Dos grabaciones históricas distintas sí permiten recorrer BatchService con originales y ASR genuino guardado: una conserva REVISAR/100 y otra APROBADO/100, sin nueva inferencia. Se verifican copias por hash y coincidencia de checkpoint, Excel y clasificación. Son pruebas adicionales, no sustituyen el lote de 22 ni demuestran aprovechamiento favorable de Medium en ese lote.
 
 No se realizó escucha humana ni se probó una instalación en Windows físico. Las pruebas de GUI en Linux y de CMD en una máquina virtual Windows tienen alcance separado. No se afirma ausencia absoluta de regresiones; se publican los resultados de las comprobaciones realizadas.
+
+`PENDIENTES_20.json` detalla evidencia faltante y ventanas guardadas por llamada. `SHA256_CODIGO.json` identifica el código comprobado; `ACEPTACION.json` distingue los criterios completados de los pendientes. Las sumas de las pruebas focalizadas y GUI no se añaden al total de la suite completa.
+
+La única expectativa existente actualizada fue la versión r67 → r70. No se cambiaron expectativas de calidad o puntuación. La omisión global de pruebas GUI para Tk9 se retiró después de corregir el fallo reproducido.
