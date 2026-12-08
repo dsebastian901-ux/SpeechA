@@ -1,8 +1,9 @@
-"""Pruebas reales de CMD; requieren Windows y un Python con requirements.
+"""Pruebas reales de CMD; requieren Windows y Python estándar con Tcl/Tk.
 
 Ejecutar: python tests/test_startup_windows.py
 Los entornos temporales usan el Python ya instalado; no descargan paquetes.
-El main de prueba importa CustomTkinter y registra el intérprete realmente usado.
+Las dependencias externas se aíslan como fixtures de importación; no prueban
+la instalación real de paquetes. El main registra el intérprete utilizado.
 """
 import json
 import os
@@ -29,7 +30,7 @@ class WindowsStartupTests(unittest.TestCase):
         # or GUI rendering. Controlled import fixtures require no downloads
         # and do not inherit a developer's global site-packages.
         site=cls.good/'Lib/site-packages';site.mkdir(parents=True,exist_ok=True)
-        for module in ['customtkinter','PIL.Image','faster_whisper','av','imageio_ffmpeg','docx',
+        for module in ['customtkinter','PIL.Image','openpyxl','faster_whisper','av','imageio_ffmpeg','docx',
                        'cryptography.hazmat.primitives.asymmetric.ed25519']:
             parts=module.split('.');parent=site
             for part in parts[:-1]:
