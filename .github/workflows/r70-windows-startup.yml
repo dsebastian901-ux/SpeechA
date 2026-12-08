@@ -19,4 +19,18 @@ jobs:
           python-version: '3.10'
       - name: Test CMD environment selection without model or package downloads
         working-directory: proyecto/MRS_Speech_Analytics_v3.6.19_Revision
-        run: python tests/test_startup_windows.py
+        shell: python
+        env:
+          PYTHONUTF8: '1'
+        run: |
+          import subprocess, sys
+          result = subprocess.run([sys.executable, 'tests/test_startup_windows.py'],
+                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                  encoding='utf-8', errors='backslashreplace')
+          print(result.stdout)
+          # Synthetic startup fixtures only: expose failures in the Checks API
+          # when the execution environment cannot retrieve Actions log storage.
+          if result.returncode:
+              message = result.stdout.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+              print('::error title=Windows startup regression::' + message)
+          sys.exit(result.returncode)
