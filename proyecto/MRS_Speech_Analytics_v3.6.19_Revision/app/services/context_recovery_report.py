@@ -9,7 +9,7 @@ HEADERS = ['Archivo', 'Huella audio SHA256', 'Motor de lectura', 'Validador', 'M
            'Bloqueos conservados', 'Clasificación anterior', 'Clasificación nueva',
            'Justificación', 'Fuentes independientes', 'Grupo de fragmento',
            'ASR original del fragmento', 'Tercera requerida', 'Motivo tercera escucha',
-           'Consenso primeras dos', 'Huella texto SHA256', 'Tiempo intento total (s)', 'Estado tercera escucha', 'Espera de bloqueo (s)', 'Inferencia medida (s)', 'Reutilizado', 'Tiempos de etapa', 'CPU proceso durante intento (s)', 'Tiempo anómalo', 'Vinculación acústica verificada']
+           'Consenso primeras dos', 'Huella texto SHA256', 'Tiempo intento total (s)', 'Estado tercera escucha', 'Espera de bloqueo (s)', 'Inferencia medida (s)', 'Reutilizado', 'Tiempos de etapa', 'CPU proceso durante intento (s)', 'Tiempo anómalo', 'Vinculación acústica verificada', 'Dependencias resueltas en evaluación actual', 'Dependencias pendientes en evaluación actual']
 
 
 def trace_rows(item):
@@ -53,6 +53,8 @@ def trace_rows(item):
                     attempt.get('stage_seconds',{}).get('lock_wait'),attempt.get('stage_seconds',{}).get('inference'),
                     attempt.get('cache_hit',False),json.dumps(record.get('stage_seconds',{})),
                     attempt.get('process_cpu_seconds'),attempt.get('elapsed_anomaly',False), bool(context.get('valid')),
+                    ', '.join((metadata.get('context_dependency_resolution')or{}).get('resolved_by_current_evaluation',[])),
+                    ', '.join((metadata.get('context_dependency_resolution')or{}).get('remaining',[])),
                 ])))
     return rows
 

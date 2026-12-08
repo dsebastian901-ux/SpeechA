@@ -1,47 +1,16 @@
 {
-  "revision": "3.6.19-r70-correccion-integral-20261207-validacion",
-  "branch": "codex/r70-correccion-integral",
-  "base_branch": "fix/r69-consenso-contextual",
-  "base_commit": "43cb043",
+  "revision": "3.6.19-r71-validacion-operativa-20261208-validacion",
+  "branch": "codex/r71-validacion-operativa",
+  "base_branch": "codex/r70-correccion-integral",
+  "base_commit": "8ed75043835d7a485057cf71956b4ec4a9b6b273",
   "production_ready": false,
   "acceptance_complete": false,
   "exe_compiled": false,
-  "validation_status": "AUTOMATED_CHECKS_PASSED_OPERATIONAL_ACCEPTANCE_INCOMPLETE",
+  "validation_status": "IN_PROGRESS",
   "offline_processing_preserved": true,
   "medium_primary_model_activated": false,
   "mrs_academy_added": false,
   "private_inputs_published": false,
-  "details": "validacion/r70-correccion-integral/README.md",
-  "validation": {
-    "full_suite": {
-      "tests": 3694,
-      "passed": 3686,
-      "failed": 0,
-      "errors": 0,
-      "skipped": 8,
-      "seconds": 603.405,
-      "junit_sha256": "62961c721cb6be68dcecde9b172a42d1e917080d6f88cb8b857dea36853ce36c"
-    },
-    "windows_cmd": {
-      "passed": 8,
-      "failed": 0,
-      "skipped": 0,
-      "runner": "windows-latest; Python 3.10; CMD real; fixtures aisladas para imports externos",
-      "url": "https://github.com/dsebastian901-ux/SpeechA/actions/runs/47970891911",
-      "head_commit": "4be2ab677081b793a2a10586523b46df68b04117",
-      "conclusion": "success",
-      "does_not_prove_real_package_installation_or_physical_windows_gui": true
-    },
-    "physical_windows_tested": false,
-    "human_listening": false,
-    "target22_before": {
-      "REVISAR": 21,
-      "FALLA_GRAVE": 1
-    },
-    "target22_after": {
-      "REVISAR": 20,
-      "FALLA_GRAVE": 2
-    },
-    "target22_new_approvals": 0
-  }
+  "details": "validacion/r71-validacion-operativa/README.md",
+  "validation": {}
 }

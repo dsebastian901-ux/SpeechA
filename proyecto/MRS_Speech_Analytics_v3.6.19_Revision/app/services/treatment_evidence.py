@@ -9,7 +9,8 @@ def asset_pressure_evidence(text, segments=()):
     from app.services.speech_scope import nonassertive_prefix
     from app.services.reported_payment_amounts import NUMBER
     from app.services.conversation_evidence import _role_at
-    patterns=(r'\b(?:venderlas|empenarlas|venda sus|empene sus|vendalas|empenelas)\b',
+    patterns=(r'\b(?:deshacerse|deshagase|venda|empene)\b[^.!?]{0,70}\b(?:pertenencias|bienes|muebles|television|refrigerador|cosas)\b',
+        r'\b(?:venderlas|empenarlas|venda sus|empene sus|vendalas|empenelas)\b',
         r'\blos bienes son para remediar los males\b',
         r'\b(?:penalizacion|penalidad)\b[^.!?]{0,55}\b(?:otros|mas)\s+(?:'+NUMBER+r')\b')
     source=normalize(text);cursor=0;details=[];seen=set()
@@ -79,6 +80,9 @@ def mistreatment_reports(text, segments, phrases):
         value = normalize(unit['text'])
         matches = [m for phrase in phrases for m in re.finditer(re.escape(normalize(phrase)), value)]
         matches.extend(variants.finditer(value))
+        # A reported dismissive collector is different from disagreement
+        # solely about interest/fees. Keep the attribution to the prior call.
+        matches.extend(re.finditer(r'\b(?:ella|el|la asesora|el asesor) no le importaba[^.!?]{0,55}\bqueria el pago\b',value))
         matches.extend(re.finditer(r'\bme tuvieron (?:dos|tres|cuatro|\d+) personas[^.!?]{0,90}\bmismas preguntas\b',value))
         if prior_contact:
             matches.extend(re.finditer(r'\buna persona me dice una cosa y (?:otra persona|otra|otro) (?:me dice )?otra cosa\b',value))

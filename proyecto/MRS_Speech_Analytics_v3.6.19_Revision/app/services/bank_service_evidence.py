@@ -35,10 +35,33 @@ def bank_service_payment(text,segments=()):
         if any(p is None for p in parts):continue
         digits=''.join(parts);expected=CODES[bank]
         valid=digits==expected or digits==expected*2
-        codes.append({'bank':bank,'digits':digits,'expected':expected,'valid':valid,
+        codes.append({'bank':bank,'digits':digits,'expected':expected,'valid':valid,'position':anchor.start(),
                       'text':source[anchor.start():anchor.end()+group[-1].end()],
                       'method':'CONVENIO_LITERAL_O_DICTADO_POR_GRUPOS'})
-    invalid=any(not record['valid'] for record in codes)
+    # A complete read-back confirmed immediately after a selected bank's
+    # service instruction is independent of an earlier echoed/incomplete run.
+    # Never erase a wrong complete code of the official length.
+    from app.services.speech_scope import nonassertive_prefix
+    selected=[]
+    for bank,pattern in BANKS.items():
+        for m in re.finditer(r'\b(?:vamos a hacer|vamos a realizar) con (?:la de )?(?:'+pattern+r')\b',source):
+            if not nonassertive_prefix(source,m.start()):selected.append((m.start(),m.end(),bank))
+    for reply in re.finditer(r'\bme lo confirma por favor (?P<n>\d{1,4}(?: +\d{1,4}){1,7}) correcto\b',source):
+        prior=[p for p in selected if 0<=reply.start()-p[1]<=850]
+        if not prior:continue
+        start,end,bank=max(prior)
+        exchange=source[end:reply.start()]
+        if not re.search(r'\bpago de (?:un )?servicio\b',exchange)or not re.search(r'\bconvenio\b',exchange):continue
+        from app.services.negotiation_chronology import HANDOFF
+        if HANDOFF.search(exchange):continue
+        value=re.sub(r'\D','',reply['n'])
+        if value!=CODES[bank]:continue
+        for record in codes:
+            if record['bank']==bank and start<=record.get('position',-1)<reply.start() and not record['valid'] and len(record['digits'])!=len(CODES[bank]):
+                record['superseded_incomplete_dictation']=True
+        codes.append({'bank':bank,'digits':value,'expected':CODES[bank],'valid':True,'position':reply.start(),
+            'text':reply.group(),'method':'LECTURA_DEVUELTA_COMPLETA_CONFIRMADA_DEL_CONVENIO'})
+    invalid=any(not record['valid'] and not record.get('superseded_incomplete_dictation') for record in codes)
     # No certificar una CLABE ni agregar bancos por mencionar su nombre.
     # Si no se dicta convenio, la omisión de opciones conserva su puntuación.
     return {'present':bool(routes or codes),'service_only':bool(routes or codes) and not destination,

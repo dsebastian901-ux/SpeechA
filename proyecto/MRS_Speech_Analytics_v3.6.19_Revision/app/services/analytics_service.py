@@ -435,6 +435,8 @@ class AnalyticsService:
         }
 
         analysis.metadata["output_name_normalization"] = naming_copy.get("output_name_normalization")
+        from app.services.conversation_timeline import turns
+        analysis.metadata["conversation_timeline"] = turns(text, getattr(transcription, "segments", None) or [])
         analysis.metadata["dialogue_evaluation"] = compliance.get("dialogue_evaluation", {})
         analysis.metadata["quality_contact_type"] = compliance.get(
             "contact_type", "CONTACTO NO DETERMINADO"
@@ -535,6 +537,12 @@ class AnalyticsService:
                 'detected_status':'SIN VOZ','detection_confidence':'MEDIA',
                 'valid':True,'evidence_method':'ASR_SIN_VOZ_REQUIERE_AUDIO',
                 'evidence':'Transcripción sin texto ni segmentos hablados; audio no corroborado'}
+        from app.services.context_evidence_policy import unresolved_dependencies
+        original_dependencies=set((analysis.metadata.get('context_audio_validation')or{}).get('required_findings')or[])
+        current_dependencies=unresolved_dependencies(analysis.metadata)
+        analysis.metadata['context_dependency_resolution']={'original':sorted(original_dependencies),'remaining':current_dependencies,
+            'resolved_by_current_evaluation':sorted(original_dependencies-set(current_dependencies)),
+            'source':'CURRENT_PRODUCTION_RULES_NOT_SAVED_VERDICT','saved_audio_validation_unchanged':True}
         decision = cls.shared_quality_decision(analysis.metadata, analysis.compliance_score,
                                                duration_seconds=enriched_context["_duration_seconds"])
         analysis.metadata["shared_classification"] = decision
@@ -1832,7 +1840,11 @@ class AnalyticsService:
             and asks_ine_or_line_proof
             and gives_privacy_email
         )
-        arco_validation.update(applies=bool(unknown_debtor or (canonical_excel_status=='NO CONOCEN A DEUDOR' and contact_type=='CONTACTO NO DETERMINADO')),
+        holder_rights_request=bool(contact_type=='TITULAR'and recipient_statement(text,segments,
+            r'\b(?:quiero|deseo|solicito) (?:ejercer |mis |los )*(?:derechos? arco|(?:acceso|rectificacion|oposicion|cancelacion) de mis datos)\b'))
+        arco_validation.update(applies=bool(unknown_debtor),holder_rights_request=holder_rights_request,
+                               workflow='DESCONOCIMIENTO_DEL_DEUDOR'if unknown_debtor else 'DERECHOS_DEL_TITULAR'if holder_rights_request else 'NO_APLICA',
+                               holder_rights_valid=bool(holder_rights_request and arco_validation.get('process_explained')and gives_privacy_email),
                                valid=bool(no_conocen_valid),line_tenure_confirmed=line_tenure_confirmed,
                                line_tenure_reply=tenure_reply,unknown_recipient_confirmed=bool(unknown_debtor))
         if not unknown_debtor:arco_validation['reasons'].append('No se confirmó desconocimiento del titular.')
@@ -2219,6 +2231,8 @@ class AnalyticsService:
                 for m in re.finditer(r"\b(?:pago parcial|abono parcial|solo una parte|pago incompleto)\b", norm(u['text'])))
         partial_explanation = any_of([
             "no regulariza la cuenta",
+            "no libera la cuenta de cobranza",
+            "no sale de cobranza",
             "no queda al corriente",
             "solo disminuye el saldo",
             "sera solo un abono",
@@ -2420,7 +2434,15 @@ class AnalyticsService:
                 for match in re.finditer(r"(?<!\w)"+re.escape(norm(phrase))+r"(?!\w)",value):
                     if phrase=='pues pague' and re.search(r'\bpara que\s*$',value[:match.start()]):
                         continue  # Finalidad en subjuntivo, no imperativo hostil.
-                    confrontation_details.append(dict(unit,phrase=phrase))
+                    # A preference about one's own product is not abuse of
+                    # the other participant ('no me interesa tener tarjeta').
+                    if phrase in {'a mi no me interesa','no me importa'}and re.match(r'\s+(?:tener|usar|conservar|la tarjeta|el producto)\b',value[match.end():]):continue
+                    from app.services.conversation_timeline import role_evidence
+                    at=norm(text).find(value)
+                    actor=role_evidence(text,segments,at+match.start())if at>=0 else{}
+                    effective=dict(unit,phrase=phrase,role_evidence=actor)
+                    if unit['speaker_role']=='NO DETERMINADO'and actor.get('speaker_role')=='GESTOR':effective['speaker_role']='GESTOR'
+                    confrontation_details.append(effective)
         confrontation_evidence = list(dict.fromkeys(e["phrase"] for e in confrontation_details))
         confrontation_review = any(e["speaker_role"] == "NO DETERMINADO" for e in confrontation_details)
         hostile_interlocutor_review = any(e["speaker_role"] in {"TITULAR", "TERCERO", "INTERLOCUTOR"} for e in confrontation_details)

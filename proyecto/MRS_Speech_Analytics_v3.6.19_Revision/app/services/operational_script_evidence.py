@@ -10,7 +10,7 @@ def company_alias_evidence(text, segments=()):
     sep = r'[.\s_-]*'
     aliases = re.compile(
         rf'\b(?:d{sep}m{sep}r{sep}s|m{sep}i{sep}r{sep}s|'
-        rf'm{sep}a{sep}r{sep}s|m{sep}r{sep}c|m{sep}r)\b')
+        rf'm{sep}a{sep}r{sep}s|m{sep}r{sep}c|m{sep}r|me rees)\b')
     found = []
     for match in aliases.finditer(source):
         if _role_at(text, segments, match.start()) in {'TITULAR', 'TERCERO', 'INTERLOCUTOR'}:

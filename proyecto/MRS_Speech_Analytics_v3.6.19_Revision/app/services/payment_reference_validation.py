@@ -113,7 +113,7 @@ def find_reference(text, expected=''):
             continue
         digits="".join(parts)
         evidence=sub[group[0].start():group[-1].end()]
-        record={"digits":digits, "evidence":evidence, "context":ctx.group()}
+        record={"digits":digits, "evidence":evidence, "context":ctx.group(),"text_start":ctx.end()+group[0].start(),"text_end":ctx.end()+group[-1].end()}
         # «16 dígitos ... no, le doy únicamente la terminación 44-55.
         # 44-55» expresa dos veces cuatro dígitos, no una referencia truncada.
         lead=sub[:group[0].start()]
@@ -138,10 +138,35 @@ def find_reference(text, expected=''):
         elif len(digits)>=8:
             record["reason"]="Dictación incompleta, repetida o de longitud distinta de 16; revisar audio."
             ambiguous.append(record)
+    # Repetitions in the first dictation cannot manufacture digits. A later
+    # explicit, complete recap is separate evidence and may supersede only
+    # the immediately preceding incomplete/echoed run, never a wrong full card.
+    recaps=[];superseded=[]
+    for recap in re.finditer(r'\b(?:le corroboro|le confirmo|se la repito|si[, ]+es)\s*',s):
+        lead=s[max(0,recap.start()-700):recap.start()]
+        refs=list(EXPLICIT_REFERENCE.finditer(lead))
+        phones=list(CALLBACK_INTENT.finditer(lead))
+        if not refs or (phones and phones[-1].start()>refs[-1].start()):continue
+        tail=s[recap.end():recap.end()+140];tokens=list(TOKEN.finditer(tail))
+        if not tokens or tokens[0].start()>4:continue
+        run=[tokens[0]]
+        for token in tokens[1:]:
+            if not SEPARATOR.fullmatch(tail[run[-1].end():token.start()]):break
+            run.append(token)
+        parts=[_digits(t.group())for t in run]
+        if len(parts)!=8 or any(x is None or len(x)!=2 for x in parts):continue
+        digits=''.join(parts);start=recap.end()+run[0].start();end=recap.end()+run[-1].end()
+        recaps.append({'digits':digits,'evidence':tail[run[0].start():run[-1].end()],
+            'context':'RECAPITULACION_COMPLETA_DE_REFERENCIA','text_start':start,'text_end':end})
+        for item in ambiguous:
+            if 0<=recap.start()-item.get('text_end',-9999)<=30:superseded.append(item)
+    found.extend(recaps)
+    ambiguous=[a for a in ambiguous if a not in superseded]
     unique={v["digits"]:v for v in found}
     wrong=[v for v in unique.values() if len(expected)==16 and v["digits"]!=expected]
     return {"detected":list(unique.values()), "incorrect":wrong,
             "ambiguous":ambiguous, "expected":expected,
             "excluded_callback_numbers":list({v['digits']:v for v in callbacks}.values()),
             "excluded_explicit_terminations":terminations,
+            "superseded_ambiguous_dictations":superseded,
             "requires_review":bool(wrong or ambiguous or (found and len(expected)!=16))}

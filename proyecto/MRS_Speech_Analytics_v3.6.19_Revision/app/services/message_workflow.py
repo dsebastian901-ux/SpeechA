@@ -29,6 +29,16 @@ def receipt_events(text, segments=()):
             events.append({'text':match.group(),'position':pos,'normalized_end':end,
                 'method':'RECEPCION_LOCAL_DEL_MENSAJE','speaker_role':_role_at(text,segments,pos),
                 'start':None,'end':None,'human_verified':False,'contact_digits_verified':False})
+    # The recipient can initiate reception by asking for the contact to tell
+    # the absent cardholder. Conditional future relay does not revoke receipt.
+    from app.services.message_dialogue_evidence import callback_available
+    pattern=re.compile(r'\b(?P<answer>(?:si quiere )?den?me (?:el |su )?numero\b[^.!?]{0,170}\b(?:yo tengo que comunicar|decirle este problema|para (?:avisarle|pasarselo|decirselo)))')
+    if callback_available(text,segments):
+        for match in pattern.finditer(source):
+            if _role_at(text,segments,match.start())in{'GESTOR','TITULAR'}or BAD_PREFIX.search(source[max(0,match.start()-70):match.start()]):continue
+            events.append({'text':match.group(),'position':match.start(),'normalized_end':match.end(),
+                'method':'RECEPCION_INICIADA_POR_TERCERO_CON_RETORNO_DISPONIBLE','speaker_role':'CONTEXTO_TERCERO',
+                'human_verified':False,'acoustic_voice_identified':False,'contact_digits_verified':False})
     return events
 
 

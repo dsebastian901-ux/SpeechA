@@ -82,7 +82,7 @@ def prohibited_threat(text, segments=(), mora=''):
 def announced_hangup(text, segments=()):
     unilateral, callback = [], []
     pattern = re.compile(r'\b(?:le voy a colgar|voy a colgar la llamada|le cuelgo|procedo a colgar|terminare la llamada|'
-                         r'voy a finalizar con la llamada|voy a dar por terminada la llamada)\b')
+                         r'voy a finalizar con la llamada|voy a dar por terminada la llamada|voy a terminar la llamada)\b')
     for unit in sentence_evidence(text, segments):
         if unit['speaker_role'] in {'TITULAR', 'TERCERO', 'INTERLOCUTOR'}:
             continue
@@ -90,8 +90,13 @@ def announced_hangup(text, segments=()):
         match = pattern.search(value)
         if not match:
             continue
-        if re.search(r'\b(?:no|nunca|dice que|dijo que)\s*$', value[:match.start()]):
+        from app.services.speech_scope import nonassertive_prefix
+        if nonassertive_prefix(value,match.start())or re.search(r'\b(?:no|nunca|dice que|dijo que)\s*$', value[:match.start()]):
             continue
+        if match.group()=='voy a terminar la llamada'and unit['speaker_role']!='GESTOR':
+            at=normalize(text).find(value)
+            tail=normalize(text)[at+len(value):at+len(value)+220]if at>=0 else''
+            if not re.search(r'\bmi finalidad de la llamada es solicitar(?:le)?(?: el)? pago\b',value[match.end():]+' '+tail):continue
         if (re.search(r'\b(?:si gusta|si quiere|si le parece)\b[^.!?]{0,85}$', value[:match.start()])
                 and re.search(r'\b(?:(?:se la|la|le) (?:regreso|devuelvo)|le vuelvo a llamar)\b', value[match.end():])):
             callback.append(unit)

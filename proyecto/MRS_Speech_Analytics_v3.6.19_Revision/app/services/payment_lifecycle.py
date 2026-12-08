@@ -82,6 +82,8 @@ def financial_response_events(text, segments=()):
             'reply':answer,'offer':offer,'offer_position':previous['start'],
             'method':'ACEPTACION_DE_RECAPITULACION_FINANCIERA_INMEDIATA',
             'speaker_role':reply['role'],'human_verified':False,'acoustic_voice_identified':False})
+    from app.services.validation_exchange import financial_validation_events
+    events.extend(financial_validation_events(text,segments))
     events.extend(_payment_terms_responses(text,segments,rows))
     from app.services.negotiation_chronology import validation_terms
     events.extend(validation_terms(text,segments))

@@ -100,8 +100,18 @@ def transfer_is_option_listing(text, segments, authorized_places):
     sobre cuenta, CLABE o transferencia elegida.
     """
     source=normalize(text)
-    if future_transfer_discussion(text,segments) or transfer_instructions(text,segments):
-        return False
+    # An expressly selected physical venue supersedes a menu of channels,
+    # never an explicit bank-account instruction or a later transfer choice.
+    from app.services.conversation_evidence import _role_at
+    choices=[]
+    for match in re.finditer(r'\b(?:voy a ir|voy a acudir|pasaria) (?:directamente |directo )?(?:a |en )(?:la |una )?(?:tienda|bodega)\b[^.!?]{0,35}',source):
+        if _role_at(text,segments,match.start())=='GESTOR':continue
+        if '?'in match.group()and not re.match(r'\s*si\b',source[match.end():]):continue
+        choices.append(match)
+    if choices and not re.search(r"\b(?:clabe|cuenta bancaria|numero de cuenta|cuenta de destino|cuenta personal)\b|\bcuenta\b[^.!?]{0,25}\d",source):
+        latest=choices[-1]
+        if not future_transfer_discussion(source[latest.end():],[]):return True
+    if transfer_instructions(text,segments)or future_transfer_discussion(text,segments):return False
     if re.search(r"\b(?:clabe|cuenta bancaria|numero de cuenta|cuenta de destino|"
                  r"cuenta personal|banca movil|pago de tarjetas|practicaja|convenio (?:es|numero|\d))\b",source):
         return False

@@ -63,6 +63,8 @@ def evaluate_quality(metadata, score, minimum_score=80, duration_seconds=None, b
     arco = m.get('arco_validation') or {}
     if arco.get('applies') and not arco.get('valid'):
         add(6, 'ARCO_INCOMPLETE', arco.get('reasons') or ['Procedimiento ARCO incompleto; requiere revisión.'], 'arco_validation')
+    if arco.get('holder_rights_request')and not arco.get('holder_rights_valid'):
+        add(6,'ARCO_HOLDER_REQUEST_PENDING','Solicitud ARCO del titular pendiente de canalización; no es el guion de desconocimiento del deudor.','arco_validation')
     for domain, field, code, message in [
         (2,'family_contact_validation','FAMILY_CONFIRMATION','Confirmación de parentesco pendiente de revisión.'),
         (4,'recado_acceptance_validation','RECADO_CONFIRMATION','Confirmación de aceptación del recado pendiente.'),
@@ -176,7 +178,9 @@ def evaluate_quality(metadata, score, minimum_score=80, duration_seconds=None, b
     # No confirmar una reetiqueta NO DEFINE con fecha e importe presentes
     # si el Excel registra CONVENIO. La evidencia requiere reconciliación,
     # no aprobación automática con etiqueta corregida.
-    if (status.get('excel_status') == 'CONVENIO'
+    active=negotiation.get('active_negotiation')
+    accepted_internal=(active.get('kind')in{'SINGLE','SCHEDULE','ACCEPTED'})if isinstance(active,dict)else status.get('excel_status')=='CONVENIO'
+    if (accepted_internal
             and status.get('detected_status') == 'NO DEFINE FECHA DE PAGO'
             and not ((negotiation.get('commitment_evidence')or{}).get('declined')
                      and not (negotiation.get('commitment_evidence')or{}).get('accepted'))

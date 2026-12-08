@@ -291,6 +291,16 @@ def holder_confirmation(text, segments=()):
     from app.services.contact_evidence_graph import contextual_contact
     contact=contextual_contact(text,segments)
     if contact['confirmed']:return contact
+    # Some introductions omit "con" but still ask a nominal identity. The
+    # complete own-account response, not an isolated yes, is required.
+    from app.services.contextual_identity_evidence import OWN_ACCOUNT, valid_nominal_request
+    for prompt in re.finditer(r"\btengo el gusto[, ]+(?P<name>[a-z]+(?: [a-z]+){1,5})[,?]",s):
+        if not valid_nominal_request(s,prompt.start(),prompt['name']):continue
+        own=re.search(OWN_ACCOUNT.pattern+r'|\bmi linea de credito\b',s[prompt.end():])
+        if own and _role_at(text,segments,prompt.end()+own.start()) not in {'GESTOR','TERCERO'}:
+            return {'confirmed':True,'method':'NOMBRE_Y_DECLARACION_DE_CUENTA_PROPIA',
+                'evidence':prompt.group()+' / '+own.group(),'speaker_role':'CONTEXTO_TITULAR',
+                'human_verified':False,'acoustic_voice_identified':False}
     return {"confirmed": False, "method": "SIN_CONFIRMACION", "evidence": ""}
 
 
@@ -1083,7 +1093,7 @@ def payment_places(text, segments, catalog):
             r"(?:tiendas? de conveniencia|establecimientos autorizados|sitios de conveniencia)\b", s)
         numeric_list = bool(re.match(r"^\d", s) and len({m[2] for m in matches}) >= 2)
         continuation=bool(payment_context and (enumeration or numeric_list or re.match(
-            r"^[¿?]?(?:en |a la |a |o |tambien |farmacias |tiendas |kiosco\b|7[- ])",s) or catalog_start.match(s))
+            r"^[¿?]?(?:(?:es|son|seria) )?(?:en |a la |a |o |tambien |farmacias |tiendas |kiosco\b|7[- ])",s) or catalog_start.match(s))
             and not re.search(r"\b(?:tarjeta|producto|origen|compre|comprobante|telefono|numero)\b",s)
             and not other_action)
         negated_instruction = bool(instruction and re.search(
@@ -1206,8 +1216,11 @@ def assess_home_recovery_warning(text,segments=(),mora=''):
             before=s[max(0,match.start()-100):match.start()]
             if re.search(r'\b(?:no|nunca|jamas) (?:van a |va a |vamos a |pueden |podran )?(?:recuperar|cobrar)\b',match.group()):continue
             if re.search(r'\b(?:no|nunca|jamas|sin|me dijeron que|me dijo que|dijo que|dice que|supongamos que)\b[^.!?]{0,70}$',before):continue
-            evidence.append(dict(unit,phrase=match.group(),confirmed=unit['speaker_role']=='GESTOR',
-                method='COBRO_EN_BIENES_REQUIERE_ATRIBUCION'))
+            from app.services.conversation_timeline import role_evidence
+            at=normalize(text).find(s)
+            actor=role_evidence(text,segments,at+match.start())if at>=0 else{}
+            evidence.append(dict(unit,phrase=match.group(),confirmed=unit['speaker_role']=='GESTOR'or actor.get('speaker_role')=='GESTOR',
+                role_evidence=actor,method='COBRO_EN_BIENES_CON_ATRIBUCION_DEL_DIALOGO'))
     confirmed=any(e['confirmed'] for e in evidence)
     return {'applies':bool(applies or evidence),'confirmed':confirmed,'review_required':bool(evidence) and not confirmed,'evidence':evidence}
 
@@ -1304,6 +1317,10 @@ def sensitive_financial_matches(text):
         rf'\bpago que se (?:esta )?requiriendo\b[^.!?]{{0,70}}?\b(?:cantidad|monto) (?:de |por )?\$?\s*{NUMBER}\b',
         rf'\bno (?:se )?(?:ha |han )?(?:realizado|efectuado|registrado|hecho|generado) (?:ningun |un |el |su )?pago (?:en|desde hace) (?:{NUMBER}) (?:meses?|anos?)\b',
     ]
+    amount_phrases.extend([
+        rf'\b(?:queda|resta)(?: un| el)? (?:restante|saldo|diferencia)(?: a cubrir)? (?:por )?(?:la )?(?:cantidad de )?\$?\s*{NUMBER}\b',
+        rf'\b{NUMBER} mensualidades? en atraso\b',
+    ])
     for pattern in amount_phrases:matches.extend(re.finditer(pattern,source))
     # «Se le está dictaminando su negativa» declara un estado financiero
     # aun cuando ASR omite «de pago». Exigir el contexto de cobro y excluir
@@ -1365,6 +1382,14 @@ def assess_privacy(text, segments=(), *, third_party_confirmed=False,
             if role=="NO DETERMINADO" and protected and not hypothetical and not asr_uncertainty:
                 from app.services.scoped_institutional_speech import institutional_clause_evidence
                 scoped_role=institutional_clause_evidence(unit['text'],match.group())
+            if scoped_role is None and role=='NO DETERMINADO'and protected and not hypothetical and not asr_uncertainty:
+                from app.services.conversation_timeline import role_evidence
+                at=normalize(text).find(s)
+                candidate=role_evidence(text,segments,at+match.start())if at>=0 else{}
+                # A joined 'balance. amount' unit must not inherit the
+                # first statement's actor for an unknown second speaker.
+                if (candidate.get('speaker_role')=='GESTOR'and candidate.get('source_start',-1)<=at
+                        and candidate.get('source_end',-1)>=at+len(s)):scoped_role=candidate
             effective_role="GESTOR" if scoped_role else role
             confirmed = effective_role == "GESTOR" and protected and not hypothetical and not asr_uncertainty
             uncertain = (effective_role == "NO DETERMINADO" or hypothetical or asr_uncertainty

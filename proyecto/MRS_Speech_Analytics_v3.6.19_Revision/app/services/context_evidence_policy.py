@@ -14,6 +14,9 @@ def unresolved_dependencies(metadata):
         required.add('UNIDENTIFIED_CONTACT')
     if (negotiation.get('source') or '') == 'LOCAL_AUDIO_CONTEXT':
         required.add('NEGOTIATION_INVALID_OR_UNCERTAIN')
+    lifecycle_codes={'CONTEXT_AUDIO_THIRD_REQUIRED','CONTEXT_AUDIO_THIRD_FAILED','CONTEXT_AUDIO_THIRD_INSUFFICIENT','CONTEXT_AUDIO_UNVERIFIED'}
+    lifecycle=required.intersection(lifecycle_codes)
+    required=required-lifecycle_codes
     unresolved = []
     for code in sorted(required):
         independent = False
@@ -42,17 +45,50 @@ def unresolved_dependencies(metadata):
             status = metadata.get('status_validation') or {}
             independent = bool(status.get('detection_confidence') == 'ALTA' and
                                status.get('evidence') and not status.get('review_required'))
+        elif code in {'CONVENIO_OUTCOME_CONFLICT','MESSAGE_RECEIPT_NOT_CONFIRMED','MESSAGE_BODY_NOT_CONFIRMED'}:
+            status=metadata.get('status_validation')or{}
+            workflow=metadata.get('message_workflow_validation')or{}
+            if code=='CONVENIO_OUTCOME_CONFLICT':
+                independent=bool(status.get('detection_confidence')=='ALTA'and status.get('evidence')and not status.get('review_required'))
+            else:independent=bool(workflow.get('complete'))
+        elif code=='CARD_REFERENCE':
+            card=metadata.get('card_validation')or{}
+            independent=bool(card.get('result')=='TARJETA CORRECTA'and card.get('evidence'))
+        elif code=='UNCERTAIN_CONFRONTATION':
+            treatment=metadata.get('treatment_validation')or{}
+            independent=bool(treatment and not treatment.get('confrontation_review_required'))
+        elif code=='WAIT_WITHOUT_RESUMPTION':
+            wait=metadata.get('wait_validation')or{}
+            independent=bool(wait and not wait.get('review_required'))
+        elif code=='MISTREATMENT_REPORT':
+            treatment=metadata.get('treatment_validation')or{}
+            independent=bool(treatment and not treatment.get('mistreatment_report_evidence'))
+        elif code in {'CALLBACK_NOT_DELIVERED','LIQUIDATION_UNATTRIBUTED','HOME_WARNING_UNATTRIBUTED','PAYMENT_DESTINATION'}:
+            if code=='CALLBACK_NOT_DELIVERED':
+                delivery=metadata.get('message_delivery_validation')or{}
+                independent=bool(delivery and not delivery.get('review_required'))
+            elif code=='LIQUIDATION_UNATTRIBUTED':independent=bool(not negotiation.get('liquidation_offer_review_required'))
+            elif code=='HOME_WARNING_UNATTRIBUTED':
+                warning=metadata.get('home_recovery_warning')or{}
+                independent=bool(warning and not warning.get('review_required'))
+            else:
+                ids={p.get('id')for p in metadata.get('penalties',[])if isinstance(p,dict)}
+                independent=bool(metadata.get('convenio_payment_validation')and not ids.intersection({'PEN_CONV_FRAUDE','PEN_CONV_TRANSFER_REV'}))
         elif code=='ARCO_INCOMPLETE':
             arco=metadata.get('arco_validation')or{}
-            independent=bool(arco.get('valid')and arco.get('complete_procedure')and
-                             arco.get('source')!='LOCAL_AUDIO_CONTEXT')
+            independent=bool((arco.get('valid')and arco.get('complete_procedure')and arco.get('source')!='LOCAL_AUDIO_CONTEXT')or
+                             (arco.get('applies')is False and not arco.get('holder_rights_request')))
         elif code=='RECOVERED_AMOUNT_UNVERIFIED':
             review=metadata.get('amount_recovery_validation')or{}
             independent=bool(review.get('human_review_record')and review.get('valid')and
                              not review.get('review_required'))
         if not independent:
             unresolved.append(code)
-    return unresolved
+    # Lifecycle is historical bookkeeping, not another independent fact.
+    # Only resolved specific source dependencies can close its invalid record.
+    if lifecycle and (unresolved or not(context.get('required_findings')and required)):
+        unresolved.extend(sorted(lifecycle))
+    return sorted(set(unresolved))
 
 
 def confirmed_fact(context, rule):

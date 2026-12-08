@@ -1,7 +1,7 @@
-name: r70 Windows startup
+name: MRS Windows startup
 on:
   push:
-    branches: [codex/r70-correccion-integral]
+    branches: [codex/r70-correccion-integral, codex/r71-validacion-operativa]
     paths:
       - '.github/workflows/r70-windows-startup.yml'
       - 'proyecto/MRS_Speech_Analytics_v3.6.19_Revision/**'

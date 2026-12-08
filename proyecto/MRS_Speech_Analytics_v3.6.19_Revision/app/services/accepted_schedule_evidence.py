@@ -35,7 +35,8 @@ def accepted_two_part_schedule(text,segments,call_date):
         r'(?P<day>hoy|manana)\?\s*(?P<yes>si)\b'
         r'(?P<reply>[^?]{0,200}?)\b(?:y )?seria (?:un|uno) mas (?:por|de) '
         r'(?P<second>'+NUMBER+r')(?: pesos)?[.]\s*(?P<yes2>si|correcto|de acuerdo)\b')
-    candidates=(_recapped_schedules(text,segments,call_date)+_own_dated_schedule(text,segments,call_date)
+    from app.services.chronological_payment_plans import recapped_calendars
+    candidates=(recapped_calendars(text,segments,call_date)+_recapped_schedules(text,segments,call_date)+_own_dated_schedule(text,segments,call_date)
                 +_equal_recapped_schedule(text,segments,call_date)
                 +_distributed_equal_schedule(text,segments,call_date))
     for match in pattern.finditer(source):

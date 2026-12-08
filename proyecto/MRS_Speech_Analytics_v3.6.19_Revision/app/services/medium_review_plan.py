@@ -105,6 +105,11 @@ def _closing_exchange(data,timeline,active=None):
             if row['start']<=final<=row['end']:
                 anchors.append((max(floor,rows[max(0,index-1)]['start']),rows[min(index+1,len(rows)-1)]['end']))
                 break
+    from app.services.validation_exchange import validation_question_spans
+    joint_queries=[q for q in validation_question_spans(data)if q['source_start']>=floor]
+    if joint_queries:
+        latest=max(joint_queries,key=lambda q:q['source_end'])
+        anchors.append((latest['source_start'],latest['source_end']))
     spans=[]
     selected=anchors[-3:]
     if floor:

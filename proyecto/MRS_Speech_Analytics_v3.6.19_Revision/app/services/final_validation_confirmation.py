@@ -26,7 +26,7 @@ def confirmed_validation_plan(text,segments=(),*,commitment=None):
     commitment=payment_commitment(text,segments)if commitment is None else commitment
     if not commitment.get('accepted'):return none
     for event in reversed(financial_response_events(text,segments)):
-        if event['offer_position']<markers[-1].start()or event['speaker_role']!='TITULAR':continue
+        if event['offer_position']<markers[-1].start()or (event['speaker_role']!='TITULAR' and event.get('attribution_source')!='CONTEXTUAL_FIELD_RESPONSE'):continue
         # Si otra decisión sustituyó el acuerdo, no reciclar una confirmación vieja.
         if normalize(commitment.get('evidence'))!=normalize(event['evidence']):continue
         offer=event['offer'];amount=_AMOUNT.search(offer)
