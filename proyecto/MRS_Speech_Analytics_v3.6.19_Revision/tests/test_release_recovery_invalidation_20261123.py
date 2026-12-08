@@ -1,11 +1,11 @@
-"""La versión correctiva no debe reutilizar relecturas de la r58 como si fueran r59."""
+"""La revisión r70 debe invalidar resultados anteriores y conservar su versión."""
 from app.config.release import ENGINE_REVISION
 from app.services.context_audio_recovery import SCHEMA
 from app.services import batch_runtime_state
 
 
 def test_new_release_and_recovery_schema_invalidate_old_results():
-    assert ENGINE_REVISION == "3.6.19-r67-cronologia-escuchas-20261127-validacion"
+    assert ENGINE_REVISION == "3.6.19-r70-correccion-integral-20261207-validacion"
     assert SCHEMA == 2
 
 

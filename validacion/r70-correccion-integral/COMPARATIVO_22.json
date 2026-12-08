@@ -1,0 +1,633 @@
+{
+  "base_commit": "43cb043",
+  "source_checkpoint_sha256": "340518f15e48423b2f56f8b6e904a7ad38bc0bb5acbb93c7d4f8afc021bd2cb5",
+  "source_contains_R67_CORREGIDA_MEDIUM": true,
+  "checkpoint_reanalizado_4_available": false,
+  "calls": 22,
+  "before": {
+    "FALLA_GRAVE": 1,
+    "REVISAR": 21
+  },
+  "after": {
+    "FALLA_GRAVE": 2,
+    "REVISAR": 20
+  },
+  "new_approvals": 0,
+  "revisar_resolved": 1,
+  "whisper_executed": 0,
+  "saved_reads_preserved": 281,
+  "transcripts_and_reads_unchanged": true,
+  "stored_original_fact_states": {
+    "EVIDENCIA_INSUFICIENTE": 803,
+    "SIN_ATRIBUCION": 22,
+    "DESCARTADO_CON_EVIDENCIA": 3,
+    "CONTRADICTORIO": 1
+  },
+  "r69_current_code_raw_text_only_states": {
+    "EVIDENCIA_INSUFICIENTE": 801,
+    "CONFIRMADO": 6,
+    "SIN_ATRIBUCION": 19,
+    "DESCARTADO_CON_EVIDENCIA": 3
+  },
+  "r70_text_only_diagnostic_states": {
+    "EVIDENCIA_INSUFICIENTE": 491,
+    "NO_APLICA": 276,
+    "CONFIRMADO": 6,
+    "PENDIENTE_COMPROBACION": 34,
+    "SIN_ATRIBUCION": 19,
+    "DESCARTADO_CON_EVIDENCIA": 3
+  },
+  "r70_audio_validated_states": {},
+  "audio_bound_calls": 0,
+  "claims_all_acceptance_criteria_completed": false,
+  "real_audio_acceptance_pending": "Originales del lote de 22 no disponibles; no se suprime su huella. Falta también checkpoint_reanalizado(4).json.",
+  "rows": [
+    {
+      "caso": "C01",
+      "excel": "CONVENIO",
+      "dictamen_antes": "CONVENIO",
+      "dictamen_despues": "CONVENIO",
+      "clasificacion_antes": "FALLA_GRAVE",
+      "clasificacion_despues": "FALLA_GRAVE",
+      "puntaje_antes": 100.0,
+      "puntaje_despues": 100.0,
+      "cumplimiento_antes": "no_cumple",
+      "cumplimiento_despues": "no_cumple",
+      "bloqueos_anteriores": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "CRITICAL_AGREED_DATE_OUTSIDE_POLICY",
+        "NEGOTIATION_INVALID_OR_UNCERTAIN"
+      ],
+      "bloqueos_resueltos": [],
+      "bloqueos_conservados": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "CRITICAL_AGREED_DATE_OUTSIDE_POLICY",
+        "NEGOTIATION_INVALID_OR_UNCERTAIN"
+      ],
+      "bloqueos_nuevos": [],
+      "fundamento": "Se conserva el convenio con parcialidades fuera del plazo autorizado."
+    },
+    {
+      "caso": "C02",
+      "excel": "NO DEFINE FECHA DE PAGO",
+      "dictamen_antes": "NO DEFINE FECHA DE PAGO",
+      "dictamen_despues": "NO DEFINE FECHA DE PAGO",
+      "clasificacion_antes": "REVISAR",
+      "clasificacion_despues": "REVISAR",
+      "puntaje_antes": 100.0,
+      "puntaje_despues": 100.0,
+      "cumplimiento_antes": "pendiente",
+      "cumplimiento_despues": "pendiente",
+      "bloqueos_anteriores": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "HOME_WARNING_UNATTRIBUTED"
+      ],
+      "bloqueos_resueltos": [],
+      "bloqueos_conservados": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "HOME_WARNING_UNATTRIBUTED"
+      ],
+      "bloqueos_nuevos": [],
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+    },
+    {
+      "caso": "C03",
+      "excel": "CONVENIO",
+      "dictamen_antes": "CONVENIO",
+      "dictamen_despues": "CONVENIO",
+      "clasificacion_antes": "REVISAR",
+      "clasificacion_despues": "REVISAR",
+      "puntaje_antes": 100.0,
+      "puntaje_despues": 100.0,
+      "cumplimiento_antes": "pendiente",
+      "cumplimiento_despues": "pendiente",
+      "bloqueos_anteriores": [
+        "CARD_REFERENCE",
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "NEGOTIATION_INVALID_OR_UNCERTAIN"
+      ],
+      "bloqueos_resueltos": [],
+      "bloqueos_conservados": [
+        "CARD_REFERENCE",
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "NEGOTIATION_INVALID_OR_UNCERTAIN"
+      ],
+      "bloqueos_nuevos": [],
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+    },
+    {
+      "caso": "C04",
+      "excel": "CONVENIO",
+      "dictamen_antes": "",
+      "dictamen_despues": "",
+      "clasificacion_antes": "REVISAR",
+      "clasificacion_despues": "REVISAR",
+      "puntaje_antes": 80.0,
+      "puntaje_despues": 80.0,
+      "cumplimiento_antes": "pendiente",
+      "cumplimiento_despues": "pendiente",
+      "bloqueos_anteriores": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "MESSAGE_BODY_NOT_CONFIRMED",
+        "MESSAGE_RECEIPT_NOT_CONFIRMED",
+        "STATUS_INVALID",
+        "STATUS_NOT_CONFIRMED",
+        "UNCERTAIN_DISCLOSURE"
+      ],
+      "bloqueos_resueltos": [],
+      "bloqueos_conservados": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "MESSAGE_BODY_NOT_CONFIRMED",
+        "MESSAGE_RECEIPT_NOT_CONFIRMED",
+        "STATUS_INVALID",
+        "STATUS_NOT_CONFIRMED",
+        "UNCERTAIN_DISCLOSURE"
+      ],
+      "bloqueos_nuevos": [],
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+    },
+    {
+      "caso": "C05",
+      "excel": "NO DEFINE FECHA DE PAGO",
+      "dictamen_antes": "NO DEFINE FECHA DE PAGO",
+      "dictamen_despues": "NO DEFINE FECHA DE PAGO",
+      "clasificacion_antes": "REVISAR",
+      "clasificacion_despues": "REVISAR",
+      "puntaje_antes": 100.0,
+      "puntaje_despues": 100.0,
+      "cumplimiento_antes": "pendiente",
+      "cumplimiento_despues": "pendiente",
+      "bloqueos_anteriores": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "OFFENSIVE_LANGUAGE"
+      ],
+      "bloqueos_resueltos": [],
+      "bloqueos_conservados": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "OFFENSIVE_LANGUAGE"
+      ],
+      "bloqueos_nuevos": [],
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+    },
+    {
+      "caso": "C06",
+      "excel": "NO DEFINE FECHA DE PAGO",
+      "dictamen_antes": "",
+      "dictamen_despues": "",
+      "clasificacion_antes": "REVISAR",
+      "clasificacion_despues": "REVISAR",
+      "puntaje_antes": 100.0,
+      "puntaje_despues": 100.0,
+      "cumplimiento_antes": "pendiente",
+      "cumplimiento_despues": "pendiente",
+      "bloqueos_anteriores": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "OFFENSIVE_LANGUAGE",
+        "PAYMENT_OUTCOME_NOT_CONFIRMED",
+        "RECEIPT_UNCERTAIN",
+        "STATUS_INVALID",
+        "STATUS_NOT_CONFIRMED"
+      ],
+      "bloqueos_resueltos": [],
+      "bloqueos_conservados": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "OFFENSIVE_LANGUAGE",
+        "PAYMENT_OUTCOME_NOT_CONFIRMED",
+        "RECEIPT_UNCERTAIN",
+        "STATUS_INVALID",
+        "STATUS_NOT_CONFIRMED"
+      ],
+      "bloqueos_nuevos": [],
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+    },
+    {
+      "caso": "C07",
+      "excel": "NO DEFINE FECHA DE PAGO",
+      "dictamen_antes": "",
+      "dictamen_despues": "",
+      "clasificacion_antes": "REVISAR",
+      "clasificacion_despues": "REVISAR",
+      "puntaje_antes": 80.0,
+      "puntaje_despues": 80.0,
+      "cumplimiento_antes": "pendiente",
+      "cumplimiento_despues": "pendiente",
+      "bloqueos_anteriores": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "PAYMENT_OUTCOME_NOT_CONFIRMED",
+        "STATUS_INVALID",
+        "STATUS_NOT_CONFIRMED",
+        "UNCERTAIN_CONFRONTATION"
+      ],
+      "bloqueos_resueltos": [],
+      "bloqueos_conservados": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "PAYMENT_OUTCOME_NOT_CONFIRMED",
+        "STATUS_INVALID",
+        "STATUS_NOT_CONFIRMED",
+        "UNCERTAIN_CONFRONTATION"
+      ],
+      "bloqueos_nuevos": [],
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+    },
+    {
+      "caso": "C08",
+      "excel": "NEGATIVA DE PAGO",
+      "dictamen_antes": "NO DEFINE FECHA DE PAGO",
+      "dictamen_despues": "NO DEFINE FECHA DE PAGO",
+      "clasificacion_antes": "REVISAR",
+      "clasificacion_despues": "REVISAR",
+      "puntaje_antes": 100.0,
+      "puntaje_despues": 100.0,
+      "cumplimiento_antes": "pendiente",
+      "cumplimiento_despues": "pendiente",
+      "bloqueos_anteriores": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "MISTREATMENT_REPORT"
+      ],
+      "bloqueos_resueltos": [],
+      "bloqueos_conservados": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "MISTREATMENT_REPORT"
+      ],
+      "bloqueos_nuevos": [],
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+    },
+    {
+      "caso": "C09",
+      "excel": "CONVENIO",
+      "dictamen_antes": "NO DEFINE FECHA DE PAGO",
+      "dictamen_despues": "NO DEFINE FECHA DE PAGO",
+      "clasificacion_antes": "REVISAR",
+      "clasificacion_despues": "REVISAR",
+      "puntaje_antes": 100.0,
+      "puntaje_despues": 100.0,
+      "cumplimiento_antes": "pendiente",
+      "cumplimiento_despues": "pendiente",
+      "bloqueos_anteriores": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "CONVENIO_OUTCOME_CONFLICT",
+        "UNCERTAIN_CONFRONTATION"
+      ],
+      "bloqueos_resueltos": [],
+      "bloqueos_conservados": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "CONVENIO_OUTCOME_CONFLICT",
+        "UNCERTAIN_CONFRONTATION"
+      ],
+      "bloqueos_nuevos": [],
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+    },
+    {
+      "caso": "C10",
+      "excel": "CONVENIO",
+      "dictamen_antes": "",
+      "dictamen_despues": "",
+      "clasificacion_antes": "REVISAR",
+      "clasificacion_despues": "REVISAR",
+      "puntaje_antes": 80.0,
+      "puntaje_despues": 80.0,
+      "cumplimiento_antes": "pendiente",
+      "cumplimiento_despues": "pendiente",
+      "bloqueos_anteriores": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "STATUS_INVALID",
+        "STATUS_NOT_CONFIRMED",
+        "UNCERTAIN_DISCLOSURE",
+        "UNIDENTIFIED_CONTACT",
+        "WAIT_WITHOUT_RESUMPTION"
+      ],
+      "bloqueos_resueltos": [],
+      "bloqueos_conservados": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "STATUS_INVALID",
+        "STATUS_NOT_CONFIRMED",
+        "UNCERTAIN_DISCLOSURE",
+        "UNIDENTIFIED_CONTACT",
+        "WAIT_WITHOUT_RESUMPTION"
+      ],
+      "bloqueos_nuevos": [],
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+    },
+    {
+      "caso": "C11",
+      "excel": "CONVENIO",
+      "dictamen_antes": "NO DEFINE FECHA DE PAGO",
+      "dictamen_despues": "NO DEFINE FECHA DE PAGO",
+      "clasificacion_antes": "REVISAR",
+      "clasificacion_despues": "REVISAR",
+      "puntaje_antes": 80.0,
+      "puntaje_despues": 80.0,
+      "cumplimiento_antes": "pendiente",
+      "cumplimiento_despues": "pendiente",
+      "bloqueos_anteriores": [
+        "CARD_REFERENCE",
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "CONVENIO_OUTCOME_CONFLICT"
+      ],
+      "bloqueos_resueltos": [],
+      "bloqueos_conservados": [
+        "CARD_REFERENCE",
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "CONVENIO_OUTCOME_CONFLICT"
+      ],
+      "bloqueos_nuevos": [],
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+    },
+    {
+      "caso": "C12",
+      "excel": "NO DEFINE FECHA DE PAGO",
+      "dictamen_antes": "NO DEFINE FECHA DE PAGO",
+      "dictamen_despues": "NO DEFINE FECHA DE PAGO",
+      "clasificacion_antes": "REVISAR",
+      "clasificacion_despues": "REVISAR",
+      "puntaje_antes": 100.0,
+      "puntaje_despues": 100.0,
+      "cumplimiento_antes": "pendiente",
+      "cumplimiento_despues": "pendiente",
+      "bloqueos_anteriores": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "MISTREATMENT_REPORT"
+      ],
+      "bloqueos_resueltos": [],
+      "bloqueos_conservados": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "MISTREATMENT_REPORT"
+      ],
+      "bloqueos_nuevos": [],
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+    },
+    {
+      "caso": "C13",
+      "excel": "NO DEFINE FECHA DE PAGO",
+      "dictamen_antes": "",
+      "dictamen_despues": "",
+      "clasificacion_antes": "REVISAR",
+      "clasificacion_despues": "REVISAR",
+      "puntaje_antes": 100.0,
+      "puntaje_despues": 100.0,
+      "cumplimiento_antes": "pendiente",
+      "cumplimiento_despues": "pendiente",
+      "bloqueos_anteriores": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "NEGOTIATION_INVALID_OR_UNCERTAIN",
+        "PAYMENT_OUTCOME_NOT_CONFIRMED",
+        "RECEIPT_UNCERTAIN",
+        "STATUS_INVALID",
+        "STATUS_NOT_CONFIRMED"
+      ],
+      "bloqueos_resueltos": [],
+      "bloqueos_conservados": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "NEGOTIATION_INVALID_OR_UNCERTAIN",
+        "PAYMENT_OUTCOME_NOT_CONFIRMED",
+        "RECEIPT_UNCERTAIN",
+        "STATUS_INVALID",
+        "STATUS_NOT_CONFIRMED"
+      ],
+      "bloqueos_nuevos": [],
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+    },
+    {
+      "caso": "C14",
+      "excel": "NO DEFINE FECHA DE PAGO",
+      "dictamen_antes": "MENSAJE CON FAMILIAR",
+      "dictamen_despues": "MENSAJE CON FAMILIAR",
+      "clasificacion_antes": "REVISAR",
+      "clasificacion_despues": "REVISAR",
+      "puntaje_antes": 85.0,
+      "puntaje_despues": 85.0,
+      "cumplimiento_antes": "pendiente",
+      "cumplimiento_despues": "pendiente",
+      "bloqueos_anteriores": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "STATUS_INVALID",
+        "UNCERTAIN_DISCLOSURE"
+      ],
+      "bloqueos_resueltos": [],
+      "bloqueos_conservados": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "STATUS_INVALID",
+        "UNCERTAIN_DISCLOSURE"
+      ],
+      "bloqueos_nuevos": [],
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+    },
+    {
+      "caso": "C15",
+      "excel": "CONVENIO",
+      "dictamen_antes": "",
+      "dictamen_despues": "",
+      "clasificacion_antes": "REVISAR",
+      "clasificacion_despues": "REVISAR",
+      "puntaje_antes": 100.0,
+      "puntaje_despues": 100.0,
+      "cumplimiento_antes": "pendiente",
+      "cumplimiento_despues": "pendiente",
+      "bloqueos_anteriores": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "STATUS_INVALID",
+        "STATUS_NOT_CONFIRMED"
+      ],
+      "bloqueos_resueltos": [],
+      "bloqueos_conservados": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "STATUS_INVALID",
+        "STATUS_NOT_CONFIRMED"
+      ],
+      "bloqueos_nuevos": [],
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+    },
+    {
+      "caso": "C16",
+      "excel": "CONVENIO",
+      "dictamen_antes": "NO DEFINE FECHA DE PAGO",
+      "dictamen_despues": "NO DEFINE FECHA DE PAGO",
+      "clasificacion_antes": "REVISAR",
+      "clasificacion_despues": "REVISAR",
+      "puntaje_antes": 100.0,
+      "puntaje_despues": 100.0,
+      "cumplimiento_antes": "pendiente",
+      "cumplimiento_despues": "pendiente",
+      "bloqueos_anteriores": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "CONVENIO_OUTCOME_CONFLICT",
+        "WAIT_WITHOUT_RESUMPTION"
+      ],
+      "bloqueos_resueltos": [],
+      "bloqueos_conservados": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "CONVENIO_OUTCOME_CONFLICT",
+        "WAIT_WITHOUT_RESUMPTION"
+      ],
+      "bloqueos_nuevos": [],
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+    },
+    {
+      "caso": "C17",
+      "excel": "CONVENIO",
+      "dictamen_antes": "",
+      "dictamen_despues": "",
+      "clasificacion_antes": "REVISAR",
+      "clasificacion_despues": "REVISAR",
+      "puntaje_antes": 100.0,
+      "puntaje_despues": 100.0,
+      "cumplimiento_antes": "pendiente",
+      "cumplimiento_despues": "pendiente",
+      "bloqueos_anteriores": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "PAYMENT_OUTCOME_NOT_CONFIRMED",
+        "STATUS_INVALID",
+        "STATUS_NOT_CONFIRMED"
+      ],
+      "bloqueos_resueltos": [],
+      "bloqueos_conservados": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "PAYMENT_OUTCOME_NOT_CONFIRMED",
+        "STATUS_INVALID",
+        "STATUS_NOT_CONFIRMED"
+      ],
+      "bloqueos_nuevos": [],
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+    },
+    {
+      "caso": "C18",
+      "excel": "CONVENIO",
+      "dictamen_antes": "",
+      "dictamen_despues": "",
+      "clasificacion_antes": "REVISAR",
+      "clasificacion_despues": "REVISAR",
+      "puntaje_antes": 100.0,
+      "puntaje_despues": 100.0,
+      "cumplimiento_antes": "pendiente",
+      "cumplimiento_despues": "pendiente",
+      "bloqueos_anteriores": [
+        "CALLBACK_NOT_DELIVERED",
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "NEGOTIATION_INVALID_OR_UNCERTAIN",
+        "PAYMENT_DESTINATION",
+        "PAYMENT_OUTCOME_NOT_CONFIRMED",
+        "STATUS_INVALID",
+        "STATUS_NOT_CONFIRMED"
+      ],
+      "bloqueos_resueltos": [],
+      "bloqueos_conservados": [
+        "CALLBACK_NOT_DELIVERED",
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "NEGOTIATION_INVALID_OR_UNCERTAIN",
+        "PAYMENT_DESTINATION",
+        "PAYMENT_OUTCOME_NOT_CONFIRMED",
+        "STATUS_INVALID",
+        "STATUS_NOT_CONFIRMED"
+      ],
+      "bloqueos_nuevos": [],
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+    },
+    {
+      "caso": "C19",
+      "excel": "NO DEFINE FECHA DE PAGO",
+      "dictamen_antes": "NO DEFINE FECHA DE PAGO",
+      "dictamen_despues": "NO DEFINE FECHA DE PAGO",
+      "clasificacion_antes": "REVISAR",
+      "clasificacion_despues": "REVISAR",
+      "puntaje_antes": 100.0,
+      "puntaje_despues": 100.0,
+      "cumplimiento_antes": "pendiente",
+      "cumplimiento_despues": "pendiente",
+      "bloqueos_anteriores": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "NEGOTIATION_INVALID_OR_UNCERTAIN",
+        "WAIT_WITHOUT_RESUMPTION"
+      ],
+      "bloqueos_resueltos": [],
+      "bloqueos_conservados": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "NEGOTIATION_INVALID_OR_UNCERTAIN",
+        "WAIT_WITHOUT_RESUMPTION"
+      ],
+      "bloqueos_nuevos": [],
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+    },
+    {
+      "caso": "C20",
+      "excel": "MENSAJE CON FAMILIAR",
+      "dictamen_antes": "",
+      "dictamen_despues": "",
+      "clasificacion_antes": "REVISAR",
+      "clasificacion_despues": "REVISAR",
+      "puntaje_antes": 100.0,
+      "puntaje_despues": 100.0,
+      "cumplimiento_antes": "pendiente",
+      "cumplimiento_despues": "pendiente",
+      "bloqueos_anteriores": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "MESSAGE_RECEIPT_NOT_CONFIRMED",
+        "STATUS_INVALID",
+        "STATUS_NOT_CONFIRMED"
+      ],
+      "bloqueos_resueltos": [],
+      "bloqueos_conservados": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "MESSAGE_RECEIPT_NOT_CONFIRMED",
+        "STATUS_INVALID",
+        "STATUS_NOT_CONFIRMED"
+      ],
+      "bloqueos_nuevos": [],
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+    },
+    {
+      "caso": "C21",
+      "excel": "CONVENIO",
+      "dictamen_antes": "CONVENIO",
+      "dictamen_despues": "CONVENIO",
+      "clasificacion_antes": "REVISAR",
+      "clasificacion_despues": "REVISAR",
+      "puntaje_antes": 80.0,
+      "puntaje_despues": 80.0,
+      "cumplimiento_antes": "pendiente",
+      "cumplimiento_despues": "pendiente",
+      "bloqueos_anteriores": [
+        "CARD_REFERENCE",
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "PAYMENT_DESTINATION"
+      ],
+      "bloqueos_resueltos": [],
+      "bloqueos_conservados": [
+        "CARD_REFERENCE",
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "PAYMENT_DESTINATION"
+      ],
+      "bloqueos_nuevos": [],
+      "fundamento": "Se conservan las dudas y controles independientes; las relecturas no se habilitan como evidencia favorable sin recotejar el audio original."
+    },
+    {
+      "caso": "C22",
+      "excel": "CONVENIO",
+      "dictamen_antes": "NO DEFINE FECHA DE PAGO",
+      "dictamen_despues": "CONVENIO",
+      "clasificacion_antes": "REVISAR",
+      "clasificacion_despues": "FALLA_GRAVE",
+      "puntaje_antes": 100.0,
+      "puntaje_despues": 0.0,
+      "cumplimiento_antes": "pendiente",
+      "cumplimiento_despues": "no_cumple",
+      "bloqueos_anteriores": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "LIQUIDATION_UNATTRIBUTED",
+        "NEGOTIATION_INVALID_OR_UNCERTAIN"
+      ],
+      "bloqueos_resueltos": [
+        "LIQUIDATION_UNATTRIBUTED"
+      ],
+      "bloqueos_conservados": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "NEGOTIATION_INVALID_OR_UNCERTAIN"
+      ],
+      "bloqueos_nuevos": [
+        "CONFIRMED_CRITICAL_FAILURE",
+        "CONFIRMED_INVALIDATING_PENALTY",
+        "CRITICAL_PEN004"
+      ],
+      "fundamento": "La misma fecha repetida no revoca la promesa aceptada; la confirmación de liquidación total para cancelar activa PEN004 ya existente en mora restringida."
+    }
+  ]
+}

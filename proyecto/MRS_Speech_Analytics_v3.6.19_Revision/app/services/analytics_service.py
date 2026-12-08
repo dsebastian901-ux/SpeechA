@@ -544,10 +544,8 @@ class AnalyticsService:
         # El puntaje de rúbrica no sustituye el dictamen de cumplimiento.
         # Mantenerlo como dato diagnóstico sin declarar cumplida una falla grave.
         analysis.metadata["rubric_score_before_blocking_rules"] = analysis.compliance_score
-        if decision["clasificacion"] in {"FALLA_GRAVE", "NO_APROBADO"}:
-            analysis.compliance_status = "no_cumple"
-        elif decision["clasificacion"] == "REVISAR":
-            analysis.compliance_status = "pendiente"
+        from app.services.quality_decision import compliance_status_for
+        analysis.compliance_status = compliance_status_for(decision)
         analysis.metadata["compliance_status_after_decision"] = analysis.compliance_status
 
         return analysis
@@ -1914,6 +1912,11 @@ class AnalyticsService:
                         "start": unit.get("start"), "end": unit.get("end"), "confirmed": confirmed,
                         "reason": "OFERTA_DIRECTA" if confirmed else "SALDO_E_INTENCION_PERSONAL" if owed_amount or personal_intent else "PREGUNTA_O_ENUNCIADO_SIN_ATRIBUCION"})
                     agent_liquidation_offer = agent_liquidation_offer or confirmed
+        from app.services.payment_lifecycle import accepted_total_settlement
+        accepted_total = accepted_total_settlement(text, segments)
+        if accepted_total:
+            agent_liquidation_offer = True
+            liquidation_offer_evidence.extend(accepted_total)
         liquidation_offer_review_required = bool(liquidation_offer_evidence and not agent_liquidation_offer)
         holder_liquidation_report = holder_liquidation_report or bool(re.search(
             r"\b(?:voy (?:a|al) liquidar|yo liquido|liquidare)\b"
@@ -2676,9 +2679,11 @@ class AnalyticsService:
         place_evidence = payment_places(text, context.get("_segments") or [], authorized_payment_places)
         recovered_places=confirmed_fact(context.get('_context_audio_validation')or{},'PAYMENT_PLACES')
         if recovered_places:
+            corroborated_places = {p for e in recovered_places['matching_evidence']
+                for p in (e['value'] if isinstance(e['value'], list) else [e['value']])}
             for recovered in recovered_places['matching_evidence']:
                 for place in payment_places(recovered['text'],[],authorized_payment_places):
-                    if place['place']not in {e['place']for e in place_evidence}:
+                    if place['place'] in corroborated_places and place['place']not in {e['place']for e in place_evidence}:
                         place_evidence.append(dict(place,source='LOCAL_AUDIO_CONTEXT'))
         for bank in service_payment['authorized_banks']:
             if bank not in {e['place'] for e in place_evidence}:

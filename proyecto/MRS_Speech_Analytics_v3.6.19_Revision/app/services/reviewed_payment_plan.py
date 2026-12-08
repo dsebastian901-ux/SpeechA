@@ -52,15 +52,14 @@ def extract_payment_plans(text,segments=(),relation=None):
 def confirmed_payment_plan(context,*,contact_type,commitment,completed_payment=False):
     from app.services.context_evidence_policy import confirmed_fact
     if (contact_type!='TITULAR' or context.get('model')!='Faster-Whisper:medium'
-            or completed_payment or context.get('risks')
-            or context.get('contradictory_fact_rules')):
-        return None
-    if any(g.get('purpose')=='financial' and g.get('usable_readings',0)<2
-           for g in context.get('fact_validations')or[]):
+            or completed_payment):
         return None
     fact=confirmed_fact(context,'PAYMENT_PLAN')
+    if not fact:
+        fact = composed_payment_plan(context, commitment)
     if not fact:return None
-    if commitment.get('declined')or commitment.get('conditional'):
+    from app.services.negotiation_chronology import payment_method_only
+    if (commitment.get('declined')or commitment.get('conditional')) and not payment_method_only(commitment.get('evidence','')):
         # A positive decode of the same refused exchange is a contradiction.
         # Only a located later exchange may supersede that source decision.
         declined_end=context.get('source_decision_end')
@@ -76,4 +75,49 @@ def confirmed_payment_plan(context,*,contact_type,commitment,completed_payment=F
     return {'amount':value['amount'],'date':date.fromisoformat(value['date']),
             'amounts':value.get('amounts',[]),'dates':value.get('dates',[]),
             'evidence':evidence[0]['text'],'readings':evidence,'source':'LOCAL_AUDIO_CONTEXT',
-            'human_verified':False,'speaker_assignment':'CONTEXTUAL_NO_ACOUSTIC_DIARIZATION'}
+            'human_verified':False,'speaker_assignment':'CONTEXTUAL_NO_ACOUSTIC_DIARIZATION',
+            'method':fact.get('method','PLAN_CORROBORADO_EN_VENTANA')}
+
+
+def composed_payment_plan(context, commitment=None):
+    """Join independently corroborated answers from one bounded validation.
+
+    No amount, date or acceptance is filled from the account spreadsheet.
+    Ordinary policy/identity/security evaluation still runs afterwards.
+    """
+    from app.services.context_evidence_policy import confirmed_fact
+    groups=context.get('fact_validations') or []
+    fields=[e for g in groups for r in g.get('rules',[]) for e in r.get('matching_evidence',[])
+            if e.get('source_object') and r['state']=='CONFIRMADO']
+    if not fields:
+        return None
+    latest=max(fields,key=lambda e:e.get('source_object_end',-1))
+    from app.services.payment_lifecycle import AMOUNT, DATE
+    decision = commitment or {}
+    if decision.get('position', -1) > latest.get('source_object_end', -1) and (AMOUNT.search(decision.get('evidence','')) or DATE.search(decision.get('evidence',''))):
+        return None
+    identifier=latest['source_object'];scoped=[]
+    start=min(e.get('reading_start',0)for e in fields if e['source_object']==identifier)
+    for group in groups:
+        if group.get('window_end',float('inf'))<start:
+            continue
+        rules=[]
+        for rule in group.get('rules',[]):
+            matches=[e for e in rule.get('matching_evidence',[])if e.get('source_object')==identifier]
+            contradictions=[e for e in rule.get('contradictory_evidence',[])if e.get('source_object')==identifier]
+            if matches or contradictions:
+                rules.append(dict(rule,matching_evidence=matches,contradictory_evidence=contradictions))
+        scoped.append(dict(group,rules=rules))
+    candidate=dict(context,fact_validations=scoped)
+    amount=confirmed_fact(candidate,'AMOUNT');day=confirmed_fact(candidate,'PAYMENT_DATE')
+    if not amount or not day:
+        return None
+    values=[amount['matching_evidence'][0]['value'],day['matching_evidence'][0]['value']]
+    if not isinstance(values[0],(float,int)) or not isinstance(values[1],str):
+        return None
+    evidence=amount['matching_evidence']+day['matching_evidence']
+    value={'amount':values[0],'date':values[1]}
+    return {'rule':'PAYMENT_PLAN','state':'CONFIRMADO','matching_evidence':[
+        dict(e,value=value,source_field_value=e['value'],source_field_rule=e['rule'],
+             text=' | '.join(x['text']for x in evidence)) for e in evidence],
+        'method':'CAMPOS_CORROBORADOS_DEL_MISMO_INTERCAMBIO'}

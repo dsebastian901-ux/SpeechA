@@ -15,6 +15,16 @@ RULES = (
 )
 
 
+def compliance_status_for(decision):
+    """The rubric score never substitutes the final operational verdict."""
+    if decision.get('aprobado'):
+        return 'cumple'
+    classification = str(decision.get('clasificacion') or '')
+    if classification in {'FALLA_GRAVE','FALLA_MINIMA'} or classification.startswith('NO_APROBADO'):
+        return 'no_cumple'
+    return 'pendiente'
+
+
 def evaluate_quality(metadata, score, minimum_score=80, duration_seconds=None, base_classification=None):
     m = metadata if isinstance(metadata, dict) else {}
     # Redondear 79.999 a 80 antes de decidir permitiría una aprobación

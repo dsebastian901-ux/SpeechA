@@ -1056,6 +1056,9 @@ class BatchService:
                 # Un mismo dictamen en checkpoint, reporte y metadatos.
                 analytics_metadata["final_result"] = operational_class
                 analytics_metadata["shared_classification"] = decision
+                from app.services.quality_decision import compliance_status_for
+                analytics_data['compliance_status'] = compliance_status_for(decision)
+                analytics_metadata['compliance_status_after_decision'] = analytics_data['compliance_status']
                 if isinstance(analytics_data, dict):
                     analytics_data["metadata"] = analytics_metadata
 

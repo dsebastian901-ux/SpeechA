@@ -27,9 +27,9 @@ def record_digest(record):
     return digest({k:v for k,v in record.items()if k not in{'record_sha256','seconds'}})
 
 
-def reading_quality(reading):
+def reading_quality(reading, *, allow_short=False):
     text=str(reading.get('text')or'');words=re.findall(r'\w+',normalize(text))
-    if len(words)<4:return False
+    if not words or (len(words)<4 and not allow_short):return False
     if len(words)>=15:
         if max(Counter(words).values())/len(words)>.45:return False
         grams=[tuple(words[n:n+4])for n in range(len(words)-3)]
@@ -306,7 +306,7 @@ def collect(audio_path,data,relation,metadata,read_window,model,*,include_tail=F
             attempts.append(execute(start,end,beam,index,'CONTRASTE_FOCAL_INICIAL'))
         from app.services.listening_lifecycle import primary_fact_conflict, third_state
         primary_disagrees=bool(focused and primary_fact_conflict(purpose,primary_text,attempts,relation))
-        first_two=consensus(purpose,attempts,relation)
+        first_two=consensus(purpose,attempts,relation,context=data)
         third_required=first_two['third_recommended']or primary_disagrees
         third_reason=('DISCREPANCIA_CON_ASR_ORIGINAL' if primary_disagrees else first_two['reason_code'])
         if third_required:
@@ -318,7 +318,7 @@ def collect(audio_path,data,relation,metadata,read_window,model,*,include_tail=F
             if end>start and end-start<=45.:
                 attempts.append(execute(start,end,8,3,third_reason))
         # Comparar con el ASR original sin reemplazarlo ni atribuir una voz.
-        final_semantic=consensus(purpose,attempts,relation)
+        final_semantic=consensus(purpose,attempts,relation,context=data)
         record['groups'].append({'purpose':purpose,'attempts':attempts,
             'third_listening_state':third_state(third_required,attempts,final_semantic),
             'first_two_consensus':first_two,'third_read_required':bool(third_required),
@@ -354,6 +354,10 @@ def validate(record,data,relation,audio_path):
                 or record.get('source_binding')!=binding(data,relation)
                 or path.name!=record.get('audio_file')or not path.is_file()
                 or hashlib.sha256(path.read_bytes()).hexdigest()!=record.get('audio_sha256')):
+            # Recompute saved textual facts for diagnosis without upgrading
+            # their authority when the original audio cannot be rebound.
+            if result['invalid_reason_codes'] == ['AUDIO_LOCAL_NO_DISPONIBLE']:
+                result['diagnostic_fact_validations'] = diagnostic_consensus(record, data, relation)
             result['reason']='La relectura no corresponde al audio, texto y cuenta actuales.'
             if not result['invalid_reason_codes']:result['invalid_reason_codes']=['AUDIO_O_DECLARACION_DE_ATRIBUCION_INCOMPATIBLES']
             return result
@@ -385,23 +389,29 @@ def validate(record,data,relation,audio_path):
                    or float(a['end'])-float(a['start'])>45 for a in all_attempts):raise ValueError('Ventana inválida')
             if (all_attempts[0]['start'],all_attempts[0]['end'])==(all_attempts[1]['start'],all_attempts[1]['end']):raise ValueError('Ventanas idénticas')
             purpose=group.get('purpose','')
-            semantic=consensus(purpose,all_attempts,relation)
+            semantic=consensus(purpose,all_attempts,relation,context=data)
             semantic.update(window_start=min(a['start']for a in all_attempts),window_end=max(a['end']for a in all_attempts))
+            from app.services.context_rule_scope import relevant
+            semantic['source_relevant_rules'] = [r['rule'] for r in semantic['rules']
+                if relevant(r['rule'], [group.get('primary_text', '')])]
             result['fact_validations'].append(semantic)
             required=(semantic['third_recommended']if len(all_attempts)==2 else needs_third_read(purpose,all_attempts[:2],relation)) or bool(
                 group.get('third_read_required_by_primary_disagreement'))
-            from app.services.listening_lifecycle import primary_fact_conflict
-            if primary_fact_conflict(purpose,group.get('primary_text',''),all_attempts,relation):
+            from app.services.listening_lifecycle import primary_conflicting_rules
+            semantic['primary_conflicting_rules'] = primary_conflicting_rules(purpose,group.get('primary_text',''),all_attempts,relation)
+            if semantic['primary_conflicting_rules']:
                 result.setdefault('primary_conflicting_fact_rules',[]).append(purpose)
                 result['review_required']=True
             from app.services.listening_lifecycle import third_state
             state=third_state(required,all_attempts,semantic)
+            semantic['third_listening_state'] = state
+            semantic['group_index'] = group_index+1
             result.setdefault('third_listening_states',[]).append({'group':group_index+1,'purpose':purpose,'state':state})
             if state in {'PENDIENTE','FALLIDA','INSUFICIENTE'}:
                 key={'PENDIENTE':'third_listening_pending','FALLIDA':'third_listening_failed',
                      'INSUFICIENTE':'third_listening_insufficient'}[state]
                 diagnostic_only=(state=='INSUFICIENTE' and reading_quality(all_attempts[2])
-                    and all(r['state']=='EVIDENCIA_INSUFICIENTE'for r in semantic['rules']))
+                    and all(r['state'] in {'EVIDENCIA_INSUFICIENTE','NO_APLICA','PENDIENTE_COMPROBACION'} for r in semantic['rules']))
                 if diagnostic_only:
                     # Executed, usable diagnostic text with no attributable
                     # fact does not invent a new quality violation. Original
@@ -414,7 +424,7 @@ def validate(record,data,relation,audio_path):
             if contradictions:
                 result.setdefault('contradictory_fact_rules',[]).extend(contradictions)
                 result['review_required']=True
-            good=[a for a in all_attempts if not a.get('error')and reading_quality(a)]
+            good=[a for n,a in enumerate(all_attempts) if not a.get('error') and semantic['acoustic_quality'][n]=='UTILIZABLE']
             # Una relectura no puede aportar solamente hechos favorables e
             # ignorar una expresión ofensiva que la primera lectura omitió.
             for attempt in all_attempts:
@@ -591,3 +601,23 @@ def validate(record,data,relation,audio_path):
         result.update(valid=False,holder=False,callback=None,message_receipt=None,evidence=[],
                       fact_validations=[],reason='Registro de relectura incompleto o no verificable.')
     return result
+
+
+def diagnostic_consensus(record, data, relation):
+    """Facts from intact saved text; never an audio-validation substitute."""
+    from app.services.context_fact_consensus import consensus
+    duration = float(data.get('duracion_segundos') or 0)
+    results = []
+    for index, group in enumerate(record.get('groups') or [], 1):
+        attempts = group.get('attempts') or []
+        if len(attempts) not in (2, 3) or any(not (0 <= float(a['start']) < float(a['end']) <= duration + .01)
+                or float(a['end'])-float(a['start']) > 45 for a in attempts):
+            continue
+        semantic = consensus(group.get('purpose'), attempts, relation, context=data)
+        from app.services.listening_lifecycle import third_state
+        required = bool(group.get('third_read_required') or semantic['third_recommended'])
+        semantic['third_listening_state'] = third_state(required, attempts, semantic)
+        semantic.update(group_index=index, window_start=min(a['start'] for a in attempts),
+            window_end=max(a['end'] for a in attempts), authority='DIAGNOSTIC_ONLY_NO_AUDIO_BINDING')
+        results.append(semantic)
+    return results

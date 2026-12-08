@@ -1,49 +1,15 @@
 {
-  "revision": "3.6.19-r67-cronologia-escuchas-20261127-validacion",
-  "branch": "codex/consolidacion-r67-20261127",
-  "base_branch": "codex/consolidacion-r66-20261126",
-  "base_commit": "13684a3406012a0cea9158b6bb6b7ecc7aba35dd",
+  "revision": "3.6.19-r70-correccion-integral-20261207-validacion",
+  "branch": "codex/r70-correccion-integral",
+  "base_branch": "fix/r69-consenso-contextual",
+  "base_commit": "43cb043",
   "production_ready": false,
+  "acceptance_complete": false,
   "exe_compiled": false,
-  "validation": {
-    "full_suite": {
-      "tests": 3647,
-      "passed": 3625,
-      "failed": 0,
-      "errors": 0,
-      "skipped": 22,
-      "seconds": 611.807,
-      "junit_sha256": "c4b549e71fbadd66347ad46b844afff584fb0cb6e0676d8a8f91a149b534ebab"
-    },
-    "focused_suite": {
-      "tests": 225,
-      "passed": 225,
-      "failed": 0,
-      "errors": 0,
-      "skipped": 0,
-      "seconds": 29.782,
-      "junit_sha256": "b514853c8d721514a479ace99e49d388f788def7925953751134198750a6a1fb"
-    },
-    "new_regression_cases": 25,
-    "physical_windows_tested": false,
-    "human_listening": false,
-    "customer23_original_audio_available": false,
-    "customer23_approvals_recovered_and_certified": 0,
-    "new_pipeline_tests": 25,
-    "full_product_pipeline_controlled_scenarios": 14,
-    "genuine_full_call_asr_cases": 2
-  },
-  "previous_r66_preserved": true,
-  "protected_r57_preserved": true,
-  "individual_permission_catalog_format_unchanged": true,
+  "validation_status": "IN_PROGRESS",
   "offline_processing_preserved": true,
   "medium_primary_model_activated": false,
   "mrs_academy_added": false,
   "private_inputs_published": false,
-  "details": "auditoria/r67-flujo-real-20261127/README.md",
-  "previous_validation_reference": {
-    "commit": "1ea369e7ca0edd576ba765cbca3f458c2dfcd421",
-    "details": "auditoria/r67-20261127/README.md"
-  },
-  "no_new_revision_number": true
+  "details": "validacion/r70-correccion-integral/README.md"
 }

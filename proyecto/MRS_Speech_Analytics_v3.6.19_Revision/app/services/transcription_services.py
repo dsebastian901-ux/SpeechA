@@ -473,15 +473,8 @@ class TranscriptionService:
         Lee un archivo TXT en UTF-8.
         """
 
-        try:
-            return path.read_text(
-                encoding="utf-8"
-            )
-
-        except UnicodeDecodeError:
-            return path.read_text(
-                encoding="latin-1"
-            )
+        from app.services.local_io import read_text
+        return read_text(path)
 
     @staticmethod
     def _resolve_audio_file_name(

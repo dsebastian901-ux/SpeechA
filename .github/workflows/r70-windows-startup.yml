@@ -1,0 +1,22 @@
+name: r70 Windows startup
+on:
+  push:
+    branches: [codex/r70-correccion-integral]
+    paths:
+      - '.github/workflows/r70-windows-startup.yml'
+      - 'proyecto/MRS_Speech_Analytics_v3.6.19_Revision/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cmd-startup:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Test CMD environment selection without model or package downloads
+        working-directory: proyecto/MRS_Speech_Analytics_v3.6.19_Revision
+        run: python tests/test_startup_windows.py

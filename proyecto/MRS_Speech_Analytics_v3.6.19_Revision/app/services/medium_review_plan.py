@@ -80,6 +80,12 @@ def _closing_exchange(data,timeline,active=None):
     floor=scope_start(text,len(normalize(text)))
     anchors=([(active['start'],active['end'])] if active.get('plan_scope_proven') and active['start']is not None and active['end']is not None and active['start']>=floor else
              [(e.get('offer_position',e['position']),e['end']) for e in events if e['position']>=floor])
+    from app.services.context_financial_fields import confirmation_clusters
+    clusters = [c for c in confirmation_clusters(data) if c['first']['start'] >= floor]
+    if clusters and not active.get('plan_scope_proven'):
+        cluster = max(clusters,key=lambda c:c['last']['end'])
+        anchors.extend((q['start'],answer['end']) for q,(_,answer) in
+                       zip(cluster['questions'],cluster['answers']))
     if active['kind']=='ACCEPTED' and not active.get('plan_scope_proven'):
         # A generic acceptance refers back to a plan, not just its own words.
         # Include the immediately preceding proposal even if an earlier amount

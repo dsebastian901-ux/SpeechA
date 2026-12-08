@@ -5,6 +5,10 @@ Punto de entrada principal
 ============================================================
 """
 
+from mrs_runtime import prepare_tk_environment, prepare_console
+prepare_tk_environment()
+prepare_console()
+
 import customtkinter as ctk
 
 from app.core.application import SpeechAnalyticsApplication

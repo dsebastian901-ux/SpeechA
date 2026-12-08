@@ -329,8 +329,55 @@ def resolve_payment_events(events, confirmations, text=""):
             # Preserve the last accepted dated recap only within the same
             # uninterrupted payment object, not across another amount/date.
             between=normalize(text)[previous.get('end',previous['position']):position]
-            if not AMOUNT.search(between)and not DATE.search(between):
+            known_dates = {normalize(m.group()) for m in DATE.finditer(previous.get('date_evidence', ''))}
+            intervening_dates = {normalize(m.group()) for m in DATE.finditer(between)}
+            if not AMOUNT.search(between) and intervening_dates.issubset(known_dates):
                 evidence=previous['evidence']+' '+evidence
     return {'accepted':accepted is True,'declined':accepted is False,'conditional':accepted is None,
         'evidence':evidence,'position':position,'contextual_confirmation_events':confirmations,
         'resolution_method':'ULTIMA_DECISION_FINANCIERA_EN_AMBITO'}
+
+
+def accepted_total_settlement(text, segments=()):
+    """Directed total-payment confirmation plus the recipient's own intent.
+
+    A bare question or an isolated yes does not establish who proposed a
+    settlement. The complete exchange is retained as contextual evidence.
+    """
+    rows = frames(text, segments)
+    # The confirmed operational restriction includes a customer asking to
+    # cancel and the collector accepting full settlement. A mere question
+    # about paying the balance is not a new prohibited offer.
+    from app.services.negotiation_chronology import scope_start
+    from app.services.speech_scope import nonassertive_prefix
+    intent = re.compile(r'\b(?:quiero cancelar|voy a cancelar|la doy de baja|voy a dar de baja)\b')
+    result = []
+    for question, reply in zip(rows, rows[1:]):
+        if question['role'] in {'TITULAR','TERCERO','INTERLOCUTOR'} or reply['role'] in {'GESTOR','TERCERO'}:
+            continue
+        if not re.search(r'\b(?:va a|quiere|desea) (?:saldar|liquidar) (?:el|su) total\b', question['text']):
+            continue
+        # An intent belongs to this uninterrupted negotiation and must precede
+        # the confirmation. Its latest explicit revocation supersedes it.
+        candidates = [(r, m) for r in rows
+            if scope_start(text, question['start']) <= r['start'] < question['start']
+            and r['role'] not in {'GESTOR','TERCERO'}
+            for m in intent.finditer(r['text'])]
+        if not candidates:
+            continue
+        cancellation, mention = candidates[-1]
+        if (nonassertive_prefix(cancellation['text'], mention.start())
+                or QUOTE.search(cancellation['text']) or CONDITION.search(cancellation['text'])
+                or PAST.search(cancellation['text'])):
+            continue
+        if QUOTE.search(question['text']) or CONDITION.search(question['text']):
+            continue
+        if (not FIRM.match(reply['text']) or '?' in reply['text'] or CONDITION.search(reply['text'])
+                or NEGATIVE_DECISION.search(reply['text']) or QUOTE.search(reply['text'])):
+            continue
+        if not re.search(r'\b(?:voy a (?:saldar|liquidar)|pago|pagare) (?:el|su) total\b', reply['text']):
+            continue
+        result.append({'text':question['text']+' '+reply['text'], 'position':question['start'],
+            'end':reply['end'], 'confirmed':True, 'speaker_role':'CONTEXTO_DE_CONFIRMACION_FINANCIERA',
+            'reason':'PAGO_TOTAL_CONFIRMADO_POR_RESPUESTA_PROPIA','human_verified':False})
+    return result

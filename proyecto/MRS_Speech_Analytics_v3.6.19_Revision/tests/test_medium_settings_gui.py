@@ -2,12 +2,6 @@
 import os,sys,time
 import pytest
 from test_individual_permissions_gui import gui,descendants
-@pytest.fixture(autouse=True)
-def supported_tk(gui):
-    root=gui[0]
-    if float(root.tk.call('info','tclversion'))>=9:
-        pytest.skip('Python 3.10 Menu es incompatible con Tcl/Tk 9; controles comprobados adicionalmente en runtime Windows Tk 8.6 bajo Wine.')
-
 pytestmark=pytest.mark.skipif(sys.platform!='win32'and not os.environ.get('DISPLAY'),reason='Requiere pantalla Tk.')
 
 

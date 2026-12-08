@@ -60,20 +60,19 @@ def confirmed_fact(context, rule):
     from app.services.context_fact_consensus import VALIDATOR_REVISION
     if not context.get('valid') or context.get('validator_revision') != VALIDATOR_REVISION:
         return None
-    # Only unrelated unresolved listening groups may be excluded from
-    # financial fact consumption. Global safety findings remain untouched.
-    pending_keys = ('third_listening_pending', 'third_listening_failed',
-                    'third_listening_insufficient', 'primary_conflicting_fact_rules')
-    if rule == 'PAYMENT_PLAN':
+    # New validators attach lifecycle to each group. Legacy records without
+    # it retain their existing conservative global guard.
+    scoped = all('third_listening_state' in g for g in context.get('fact_validations') or [])
+    if not scoped:
+        pending_keys = ('third_listening_pending', 'third_listening_failed',
+                        'third_listening_insufficient', 'primary_conflicting_fact_rules')
         for key in pending_keys:
             pending = context.get(key)
-            if pending and (not isinstance(pending, list) or
-                            any(p not in {'callback'} for p in pending)):
+            if pending and not (rule == 'PAYMENT_PLAN' and isinstance(pending, list)
+                                and all(p == 'callback' for p in pending)):
                 return None
-        if context.get('contradictory_fact_rules'):
+        if rule == 'PAYMENT_PLAN' and context.get('contradictory_fact_rules'):
             return None
-    elif any(context.get(key) for key in pending_keys):
-        return None
     if context.get('recovery_location_confirmed')is False:
         return None
     candidates=[]
@@ -87,6 +86,15 @@ def confirmed_fact(context, rule):
         if latest is not None and latest.get('window_start')is not None:
             groups=[g for g in groups if g.get('window_end',float('inf'))>=latest['window_start']]
     for group in groups:
+        if (rule in {'PAYMENT_PLAN','AMOUNT','PAYMENT_DATE'} and group.get('purpose') == 'financial'
+                and group.get('usable_readings', 0) < 2
+                and (not group.get('source_relevant_rules') or rule in group['source_relevant_rules'])):
+            return None
+        from app.services.context_rule_scope import usable_group
+        pertinent = [r for r in group.get('rules', []) if r['rule'] == rule and
+                     (r.get('matching_evidence') or r.get('contradictory_evidence'))]
+        if scoped and pertinent and not usable_group(group, rule):
+            return None
         for result in group.get('rules') or []:
             if result['rule'] != rule:continue
             if result['state']in{'CONTRADICTORIO','DESCARTADO_CON_EVIDENCIA'}:
@@ -95,7 +103,12 @@ def confirmed_fact(context, rule):
     if not candidates:return None
     from app.services.context_audio_recovery import digest
     values={digest(e['value'])for r in candidates for e in r['matching_evidence']}
-    return candidates[0]if len(values)==1 else None
+    cumulative = rule in {'OFFENSE','HOME_WARNING','CONFRONTATION','INTERLOCUTOR_HOSTILITY','DISCLOSURE','PAYMENT_PLACES'}
+    if len(values) != 1 and not cumulative:
+        return None
+    merged = dict(candidates[0])
+    merged['matching_evidence'] = [e for c in candidates for e in c['matching_evidence']]
+    return merged
 
 
 def annotate_decision(metadata, decision):
@@ -120,6 +133,11 @@ def annotate_decision(metadata, decision):
                    for f in (outcome.get('consensus')or{}).get('rules',[])):
                 outcome['result']='PLAN_DE_PAGO_CORROBORADO'
                 outcome['reason']='Importe y fecha propios corroborados; calidad y seguridad se evalúan por separado.'
+    recovered_plan = (metadata.get('negotiation_validation') or {}).get('reviewed_payment_plan') or {}
+    if recovered_plan.get('method') == 'CAMPOS_CORROBORADOS_DEL_MISMO_INTERCAMBIO':
+        for field in ('AMOUNT','PAYMENT_DATE'):
+            consumed.extend((field, code) for code in ['CONVENIO_OUTCOME_CONFLICT',
+                'PAYMENT_OUTCOME_NOT_CONFIRMED','NEGOTIATION_INVALID_OR_UNCERTAIN','STATUS_INVALID'])
     for group in context.get('fact_validations')or[]:
         for fact in group.get('rules')or[]:
             fact['resolves_codes']=[code for rule,code in consumed if rule==fact['rule']and code not in remaining]

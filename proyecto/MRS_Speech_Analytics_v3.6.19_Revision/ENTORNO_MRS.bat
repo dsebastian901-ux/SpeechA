@@ -1,5 +1,7 @@
 @echo off
 setlocal DisableDelayedExpansion
+set "PYTHONUTF8=1"
+set "PYTHONIOENCODING=utf-8"
 cd /d "%~dp0"
 set "MRS_MODE=%~1"
 set "MRS_READY="

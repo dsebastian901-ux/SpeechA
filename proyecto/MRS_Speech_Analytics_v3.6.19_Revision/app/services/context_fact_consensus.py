@@ -8,9 +8,9 @@ import re
 
 from app.services.conversation_evidence import normalize, sentence_evidence
 
-VALIDATOR_REVISION = 'r67-evidencia-20261127-v2'
+VALIDATOR_REVISION = 'r70-evidencia-20261207-v1'
 STATES = {'CONFIRMADO', 'DESCARTADO_CON_EVIDENCIA', 'CONTRADICTORIO',
-          'SIN_ATRIBUCION', 'EVIDENCIA_INSUFICIENTE'}
+          'SIN_ATRIBUCION', 'EVIDENCIA_INSUFICIENTE', 'NO_APLICA', 'PENDIENTE_COMPROBACION'}
 OFFENSE = re.compile(r'\b(?:que poca madre|chingad[ao]s?|chingues|chingue|'
                      r'pendej[oa]s?|cabron(?:a|es)?|mierda|pinche|put[ao]s?)\b')
 THREAT = re.compile(r'\b(?:vamos a|voy a|iremos a|pasaremos a|se realizara|realizaremos)\b'
@@ -59,7 +59,7 @@ def _fact(rule, value, evidence, role='NO DETERMINADO', *, polarity=True, attrib
                                                if attributed is None else attributed)}
 
 
-def extract_facts(reading, purpose, relation=None):
+def extract_facts(reading, purpose, relation=None, *, context=None):
     """Reutilizar extractores operativos; nunca completar hechos desde Excel."""
     from app.services.context_audio_recovery import nominal_words, nominal_self_reply
     from app.services.conversation_evidence import (
@@ -105,13 +105,16 @@ def extract_facts(reading, purpose, relation=None):
             final=plans[-1]
             facts.append(_fact('AMOUNT',final['value']['amount'],final['text'],'CONTEXTO_DE_RESPUESTA_FINANCIERA',attributed=True))
             facts.append(_fact('PAYMENT_DATE',final['value'].get('dates')or final['value']['date'],final['text'],'CONTEXTO_DE_RESPUESTA_FINANCIERA',attributed=True))
-        for amount in ([]if plans else explicit_current_amounts(text, segments)):
+        from app.services.context_financial_fields import fields_from_reading
+        contextual_fields = fields_from_reading(context, reading, relation) if not plans else []
+        facts.extend(contextual_fields)
+        for amount in ([]if plans or contextual_fields else explicit_current_amounts(text, segments)):
             if amount['method'] == 'MONTO_EXPLICITO_DE_OPERACION_DE_PAGO':
                 continue  # una instrucción no prueba aceptación del interlocutor
             role = _role_at(text, segments, amount['position'])
             facts.append(_fact('AMOUNT', amount['amount'], amount['evidence'], role,
                                attributed=role in {'TITULAR', 'INTERLOCUTOR'}))
-        frames = []if plans else payment_frames(text, segments)
+        frames = []if plans or contextual_fields else payment_frames(text, segments)
         for frame in frames:
             if not frame['accepted'] or frame['history']:
                 continue
@@ -130,7 +133,8 @@ def extract_facts(reading, purpose, relation=None):
                 facts.append(_fact('PAYMENT_DATE', date, frame['evidence'], role,
                                    attributed=role in {'TITULAR', 'INTERLOCUTOR'}))
         commitment = payment_commitment(text, segments)
-        if (commitment.get('declined')or commitment.get('conditional'))and commitment.get('evidence'):
+        from app.services.negotiation_chronology import payment_method_only
+        if (commitment.get('declined')or commitment.get('conditional'))and commitment.get('evidence') and not payment_method_only(commitment['evidence']):
             # Una negativa/condición es evidencia contraria, no ausencia de
             # datos que dos lecturas favorables puedan votar fuera.
             facts.append(_fact('PAYMENT_PLAN','ACEPTACION_NO_FIRME',commitment['evidence'],
@@ -146,7 +150,11 @@ def extract_facts(reading, purpose, relation=None):
                 facts.append(_fact('COMMITMENT_WITHOUT_DATE', True, evidence,
                                    role,attributed=role in {'TITULAR','INTERLOCUTOR'}))
         receipt = receipt_request_evidence(text, segments)
+        from app.services.context_rule_scope import receipt_role_from_source
+        directed_source = any(e['speaker_role'] == 'NO DETERMINADO' for e in receipt['request_evidence']) and receipt_role_from_source(context, reading)
         for item in receipt['request_evidence']:
+            if directed_source and item['speaker_role'] == 'NO DETERMINADO':
+                item = dict(item, contextual_request_attribution=True)
             facts.append(_fact('RECEIPT_REQUEST', True, item['text'], item['speaker_role'],
                                attributed=item['speaker_role'] == 'GESTOR' or item.get('contextual_request_attribution',False)))
         for item in receipt['withdrawal_evidence']:
@@ -155,11 +163,8 @@ def extract_facts(reading, purpose, relation=None):
         from app.config.payment_places import AUTHORIZED_PAYMENT_PLACES
         from app.services.conversation_evidence import payment_places
         places = payment_places(text, segments, AUTHORIZED_PAYMENT_PLACES)
-        if places:
-            facts.append(_fact('PAYMENT_PLACES', sorted({p['place'] for p in places}),
-                               ' / '.join(p['text'] for p in places),
-                               'GESTOR' if all(p['speaker_role'] == 'GESTOR' for p in places)
-                               else 'NO DETERMINADO'))
+        for place in places:
+            facts.append(_fact('PAYMENT_PLACES', place['place'], place['text'], place['speaker_role']))
     if purpose in {'financial','safety','general'}:
         reference = find_reference(text)
         for item in reference['detected']:
@@ -203,17 +208,25 @@ def extract_facts(reading, purpose, relation=None):
     return facts
 
 
-def consensus(purpose, attempts, relation=None):
+def consensus(purpose, attempts, relation=None, *, context=None):
     """Dos coincidencias de hecho; una contradicción explícita nunca se vota fuera."""
     from app.services.context_audio_recovery import reading_quality
     from app.services.context_audio_recovery import digest
-    good = [a for a in attempts if not a.get('error') and reading_quality(a)]
+    from app.services.context_financial_fields import fields_from_reading
+    # A complete, correctly bound answer may be one or two words. Word count
+    # alone is not acoustic failure. Unbound short text keeps the old guard.
+    short = {id(a): bool(context and len(re.findall(r'\w+', normalize(a.get('text','')))) < 4
+                        and fields_from_reading(context, a, relation)) for a in attempts}
+    good = [a for a in attempts if not a.get('error') and reading_quality(a, allow_short=short[id(a)])]
     extraction_purpose='safety'if purpose=='safety_tail'else purpose
     observations = [[dict(f,listening_index=index,reading_start=a.get('start'),reading_end=a.get('end'))
-                     for f in extract_facts(a,extraction_purpose,relation)]
+                     for f in extract_facts(a,extraction_purpose,relation,context=context)]
                     for index,a in enumerate(attempts,1)if a in good]
     rules = sorted(set(FACT_RULES.get(extraction_purpose, ())) |
                    {f['rule'] for values in observations for f in values})
+    from app.services.context_rule_scope import relevant
+    texts = [a.get('text', '') for a in attempts]
+    discernible_topic = any(relevant(r, texts) for r in rules)
     outcomes = []
     for rule in rules:
         by_reading = [[f for f in values if f['rule'] == rule] for values in observations]
@@ -229,18 +242,27 @@ def consensus(purpose, attempts, relation=None):
         # Los hechos acumulables no son alternativas mutuamente excluyentes.
         # Comparar conjuntos por lectura, conservando discrepancias reales.
         cumulative = rule in {'OFFENSE', 'HOME_WARNING', 'CONFRONTATION',
-                              'INTERLOCUTOR_HOSTILITY', 'DISCLOSURE'}
+                              'INTERLOCUTOR_HOSTILITY', 'DISCLOSURE', 'PAYMENT_PLACES'}
         if cumulative:
             contradiction = bool(positive & negative)
         else:
             contradiction = bool((positive and negative) or len(positive) > 1 or len(negative) > 1)
-        if contradiction:
+        contradiction = contradiction or any(f.get('source_conflict') for row in by_reading for f in row)
+        from app.services.context_rule_scope import relevant
+        applies = bool(any(by_reading) or relevant(rule, [a.get('text', '') for a in attempts]))
+        if not applies and discernible_topic:
+            state, reason = 'NO_APLICA', 'REGLA_AJENA_AL_FRAGMENTO'
+        elif not applies:
+            state, reason = 'EVIDENCIA_INSUFICIENTE', 'FRAGMENTO_SIN_CONTEXTO_EVALUABLE'
+        elif contradiction:
             state, reason = 'CONTRADICTORIO', 'VALORES_O_POLARIDAD_INCOMPATIBLES'
-        elif len(roles)>1:
+        elif (len(roles)>1 and (not cumulative or any(
+                len({f['speaker_role'] for f in matching if digest(f['value']) == value and f['attributed']}) > 1
+                for value in {digest(f['value']) for f in matching}))):
             state, reason = 'CONTRADICTORIO', 'EMISORES_INCOMPATIBLES'
             contradiction=True
         elif len(good) < 2:
-            state, reason = 'EVIDENCIA_INSUFICIENTE', 'MENOS_DE_DOS_LECTURAS_USABLES'
+            state, reason = 'PENDIENTE_COMPROBACION', 'MENOS_DE_DOS_LECTURAS_USABLES'
         elif not common:
             state, reason = 'EVIDENCIA_INSUFICIENTE', 'HECHO_NO_CORROBORADO'
         elif not all(f['attributed'] for f in matching):

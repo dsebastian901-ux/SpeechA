@@ -9,7 +9,7 @@ HEADERS = ['Archivo', 'Huella audio SHA256', 'Motor de lectura', 'Validador', 'M
            'Bloqueos conservados', 'Clasificación anterior', 'Clasificación nueva',
            'Justificación', 'Fuentes independientes', 'Grupo de fragmento',
            'ASR original del fragmento', 'Tercera requerida', 'Motivo tercera escucha',
-           'Consenso primeras dos', 'Huella texto SHA256', 'Tiempo intento total (s)', 'Estado tercera escucha', 'Espera de bloqueo (s)', 'Inferencia medida (s)', 'Reutilizado', 'Tiempos de etapa', 'CPU proceso durante intento (s)', 'Tiempo anómalo']
+           'Consenso primeras dos', 'Huella texto SHA256', 'Tiempo intento total (s)', 'Estado tercera escucha', 'Espera de bloqueo (s)', 'Inferencia medida (s)', 'Reutilizado', 'Tiempos de etapa', 'CPU proceso durante intento (s)', 'Tiempo anómalo', 'Vinculación acústica verificada']
 
 
 def trace_rows(item):
@@ -22,15 +22,15 @@ def trace_rows(item):
     groups=record.get('groups')or[{}]
     for group_index,group in enumerate(groups):
         purpose=group.get('purpose','')
-        validations=context.get('fact_validations')or[]
-        semantic=validations[group_index]if group_index<len(validations)else{}
+        validations=context.get('fact_validations') or context.get('diagnostic_fact_validations') or []
+        semantic=next((g for n,g in enumerate(validations,1) if g.get('group_index',n)==group_index+1),{})
         rules=semantic.get('rules')or[{}]
         for index,attempt in enumerate(group.get('attempts')or[{}],1):
             for rule in rules:
                 quality=semantic.get('acoustic_quality')or[]
                 rows.append(dict(zip(HEADERS,[
                     record.get('audio_file')or item.get('file_name',''), record.get('audio_sha256',''),
-                    record.get('engine_revision','NO_REGISTRADO'),context.get('validator_revision',''),
+                    record.get('engine_revision','NO_REGISTRADO'),context.get('validator_revision') or semantic.get('validator_revision',''),
                     record.get('model',''), ', '.join(record.get('recovery_reasons')or[]),
                     purpose,index,attempt.get('start'),attempt.get('end'),attempt.get('text',''),
                     attempt.get('error',''),quality[index-1]if len(quality)>=index else 'NO_VERIFICADA',
@@ -49,10 +49,10 @@ def trace_rows(item):
                     group.get('third_read_reason',''),
                     json.dumps(group.get('first_two_consensus')or{},ensure_ascii=False),
                     attempt.get('text_sha256',''),attempt.get('seconds'),
-                    next((v['state']for v in context.get('third_listening_states',[])if v['group']==group_index+1),group.get('third_listening_state','NO_REGISTRADO')),
+                    next((v['state']for v in context.get('third_listening_states',[])if v['group']==group_index+1),semantic.get('third_listening_state') or group.get('third_listening_state','NO_REGISTRADO')),
                     attempt.get('stage_seconds',{}).get('lock_wait'),attempt.get('stage_seconds',{}).get('inference'),
                     attempt.get('cache_hit',False),json.dumps(record.get('stage_seconds',{})),
-                    attempt.get('process_cpu_seconds'),attempt.get('elapsed_anomaly',False),
+                    attempt.get('process_cpu_seconds'),attempt.get('elapsed_anomaly',False), bool(context.get('valid')),
                 ])))
     return rows
 

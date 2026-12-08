@@ -6,6 +6,9 @@ No instala paquetes ni descarga dependencias o pesos de Whisper.
 import importlib
 import struct
 import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from mrs_runtime import prepare_tk_environment, prepare_console
 
 
 COMPONENTS = (
@@ -26,7 +29,9 @@ def missing_components(importer=None):
     missing = []
     for module, package in COMPONENTS:
         try:
-            importer(module)
+            loaded = importer(module)
+            if module == 'tkinter' and loaded is not None and hasattr(loaded, 'Tcl'):
+                loaded.Tcl()
         except Exception as error:
             # Una dependencia presente con DLL incompatible tampoco sirve
             # para arrancar; no ocultar esa diferencia como instalacion lista.
@@ -35,6 +40,8 @@ def missing_components(importer=None):
 
 
 def main():
+    prepare_tk_environment()
+    prepare_console()
     print('Python comprobado: ' + sys.executable, flush=True)
     if sys.version_info < (3, 10) or struct.calcsize('P') != 8:
         print('Se necesita Python 3.10 o posterior de 64 bits.')

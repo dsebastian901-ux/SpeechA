@@ -20,14 +20,21 @@ APP=Path(__file__).resolve().parents[1]
 class WindowsStartupTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        probe=subprocess.run([sys.executable,str(APP/'tools/check_startup_environment.py')],capture_output=True)
-        if probe.returncode:
-            raise unittest.SkipTest('El Python de pruebas necesita los componentes locales de requirements.txt.')
         cls.support=tempfile.TemporaryDirectory(prefix='mrs-startup-environments-')
         cls.good=Path(cls.support.name)/'ready'
         cls.bad=Path(cls.support.name)/'incomplete'
-        for directory,extra in [(cls.good,['--system-site-packages']),(cls.bad,[])]:
-            subprocess.run([sys.executable,'-m','venv','--without-pip',*extra,str(directory)],check=True,capture_output=True)
+        for directory in (cls.good,cls.bad):
+            subprocess.run([sys.executable,'-m','venv','--without-pip',str(directory)],check=True,capture_output=True)
+        # These tests verify CMD selection and exit propagation, not packages
+        # or GUI rendering. Controlled import fixtures require no downloads
+        # and do not inherit a developer's global site-packages.
+        site=cls.good/'Lib/site-packages';site.mkdir(parents=True,exist_ok=True)
+        for module in ['customtkinter','PIL.Image','faster_whisper','av','imageio_ffmpeg','docx',
+                       'cryptography.hazmat.primitives.asymmetric.ed25519']:
+            parts=module.split('.');parent=site
+            for part in parts[:-1]:
+                parent=parent/part;parent.mkdir(exist_ok=True);(parent/'__init__.py').touch()
+            (parent/(parts[-1]+'.py')).write_text('# Controlled startup import fixture\n',encoding='utf-8')
 
     @classmethod
     def tearDownClass(cls):
@@ -39,7 +46,7 @@ class WindowsStartupTests(unittest.TestCase):
         self.app=self.repo/'proyecto/MRS_Speech_Analytics_v3.6.19_Revision'
         self.app.mkdir(parents=True)
         (self.app/'tools').mkdir()
-        for filename in ['ENTORNO_MRS.bat','INSTALAR.bat','INICIAR_MRS.bat']:
+        for filename in ['ENTORNO_MRS.bat','INSTALAR.bat','INICIAR_MRS.bat','mrs_runtime.py']:
             shutil.copyfile(APP/filename,self.app/filename)
         shutil.copyfile(APP/'tools/check_startup_environment.py',self.app/'tools/check_startup_environment.py')
         self.write_main(0)
@@ -119,6 +126,7 @@ class WindowsStartupTests(unittest.TestCase):
         target=self.repo/'runtime/python';target.mkdir(parents=True)
         shutil.copyfile(self.good/'Scripts/python.exe',target/'python.exe')
         shutil.copyfile(self.good/'pyvenv.cfg',target.parent/'pyvenv.cfg')
+        shutil.copytree(self.good/'Lib',target.parent/'Lib')
         result=self.run_bat('INICIAR_MRS.bat')
         self.assertEqual(result.returncode,0,result.stdout+result.stderr)
         self.assertEqual(self.launched().resolve(),(target/'python.exe').resolve())

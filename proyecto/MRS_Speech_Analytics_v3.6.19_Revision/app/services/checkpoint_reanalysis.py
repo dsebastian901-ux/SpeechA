@@ -10,6 +10,7 @@ from app.services.analytics_service import AnalyticsService
 from app.services.batch_report_service import BatchReportService
 from app.services.transcription_services import TranscriptionService
 from app.services.checkpoint_output import create_checkpoint_output
+from app.services.local_io import read_bytes, decode_text
 
 
 
@@ -63,8 +64,8 @@ def reanalyze_checkpoint(checkpoint_path, output_directory=None, *, relation_exc
     if review_model not in {"auto","primary","medium"}:
         raise ValueError("Modelo de segunda escucha inválido.")
     source = Path(checkpoint_path).expanduser().resolve()
-    raw = source.read_bytes()
-    payload = json.loads(raw.decode("utf-8-sig"))
+    raw = read_bytes(source)
+    payload = json.loads(decode_text(raw))
     if not isinstance(payload, dict) or not isinstance(payload.get("items"), list) or not payload["items"]:
         raise ValueError("El checkpoint no contiene llamadas para reanalizar.")
     if (payload.get('schema')==1 and payload.get('source_checkpoint_sha256')
@@ -190,6 +191,9 @@ def reanalyze_checkpoint(checkpoint_path, output_directory=None, *, relation_exc
                 transcription.duration_seconds, base)
             analysis.metadata["final_result"] = decision["clasificacion"]
             analysis.metadata["shared_classification"] = decision
+            from app.services.quality_decision import compliance_status_for
+            analysis.compliance_status = compliance_status_for(decision)
+            analysis.metadata['compliance_status_after_decision'] = analysis.compliance_status
             item["analytics"] = analysis.to_dict()
             item["analytics_metadata"] = analysis.metadata
             item["classification"] = {**old, **decision}
