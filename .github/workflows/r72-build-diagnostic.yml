@@ -32,7 +32,7 @@ jobs:
               print('::notice title=Diagnostic job metadata::'+str({k:meta.get(k)for k in ['id','name','status','conclusion']}))
               assert meta['conclusion']=='failure' and meta['name']=='candidate'
               result=subprocess.run(['gh','api',endpoint+'/logs'],capture_output=True,text=True,encoding='utf-8',errors='replace')
-              if result.returncode:raise RuntimeError('Build log metadata could not be read by repository Actions token.')
+              if result.returncode:raise RuntimeError('Build log metadata read failed: '+result.stderr[-1200:])
               rows=result.stdout.splitlines()
               selected=[]
               for n,line in enumerate(rows):
