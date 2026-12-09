@@ -1,0 +1,43 @@
+name: r72 bounded build diagnostic
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: Failed candidate job in this repository
+        required: true
+        default: '148501299902'
+  push:
+    branches: [codex/r72-cierre-empaquetado]
+    paths: [.github/workflows/r72-build-diagnostic.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnostic:
+    runs-on: windows-2025
+    timeout-minutes: 5
+    steps:
+      - name: Summarize only bounded compiler error metadata
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIAGNOSTIC_JOB: ${{ inputs.job_id || '148501299902' }}
+        run: |
+          import os,subprocess,json,re
+          job=os.environ['DIAGNOSTIC_JOB']
+          assert job.isdigit()
+          endpoint='repos/dsebastian901-ux/SpeechA/actions/jobs/'+job
+          meta=json.loads(subprocess.check_output(['gh','api',endpoint]))
+          assert meta['conclusion']=='failure' and meta['name']=='candidate'
+          result=subprocess.run(['gh','api',endpoint+'/logs'],capture_output=True,text=True)
+          if result.returncode:raise RuntimeError('Build log metadata could not be read by repository Actions token.')
+          rows=result.stdout.splitlines()
+          selected=[]
+          for n,line in enumerate(rows):
+              if re.search(r'Traceback|(?:^|\s)(?:ERROR|Error|Exception|ValueError|FileNotFoundError|AssertionError|RuntimeError|SystemExit)|no completo|no complet|no v.lid|incomplet|invalid|failed',line,re.I):
+                  selected.extend(rows[max(0,n-2):min(len(rows),n+4)])
+          text='\n'.join(dict.fromkeys(selected))[-10000:]
+          text=re.sub(r'https?://[^\s\)]+','[URL]',text)
+          text=re.sub(r'(?:ghp_|github_pat_)[A-Za-z0-9_]+','[TOKEN]',text)
+          text=text.replace('%','%25').replace('\r','%0D').replace('\n','%0A')
+          print('::notice title=Bounded candidate compiler failure::'+text)
