@@ -31,9 +31,11 @@ jobs:
               meta=json.loads(subprocess.check_output(['gh','api',endpoint],stderr=subprocess.PIPE))
               print('::notice title=Diagnostic job metadata::'+str({k:meta.get(k)for k in ['id','name','status','conclusion']}))
               assert meta['conclusion']=='failure' and meta['name']=='candidate'
-              result=subprocess.run(['gh','api',endpoint+'/logs'],capture_output=True,text=True,encoding='utf-8',errors='replace')
+              result=subprocess.run(['gh','api',endpoint+'/logs','--allow-escape-sequences'],capture_output=True,text=True,encoding='utf-8',errors='replace')
               if result.returncode:raise RuntimeError('Build log metadata read failed: '+result.stderr[-1200:])
-              rows=result.stdout.splitlines()
+              clean=re.sub(r'\x1b\[[0-?]*[ -/]*[@-~]', '', result.stdout)
+              clean=re.sub(r'\x1b\][^\x07]*(?:\x07|\x1b\\)', '', clean)
+              rows=clean.splitlines()
               selected=[]
               for n,line in enumerate(rows):
                   if re.search(r'Traceback|(?:^|\s)(?:ERROR|Error|Exception|ValueError|FileNotFoundError|AssertionError|RuntimeError|SystemExit)|no completo|no complet|no v.lid|incomplet|invalid|failed',line,re.I):
