@@ -38,6 +38,8 @@ jobs:
               step=next(s for s in meta['steps'] if s['name'].startswith('Build PyInstaller'))
               begin,end=step['started_at'][:19],step['completed_at'][:19]
               rows=[line for line in clean.splitlines()if begin<=line[:19]<=end]
+              boundaries=[n for n,line in enumerate(rows)if '##[group]'in line]
+              if len(boundaries)>1:rows=rows[:boundaries[1]]
               text='\n'.join(rows)[-3200:]
               text=re.sub(r'https?://[^\s\)]+','[URL]',text)
               text=re.sub(r'(?:ghp_|github_pat_)[A-Za-z0-9_]+','[TOKEN]',text)
