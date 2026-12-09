@@ -343,18 +343,18 @@ def validate(record,data,relation,audio_path):
                 [g.get('purpose')for g in record.get('groups',[])if isinstance(g,dict)])
     try:
         path=Path(audio_path)
+        audio_exists=path.is_file()
         checks=[('VERSION_DE_REGISTRO_NO_COMPATIBLE',record.get('schema')==SCHEMA),
                 ('TIPO_DE_REGISTRO_NO_COMPATIBLE',record.get('kind')=='LOCAL_CONTEXT_ASR_CONSENSUS'),
                 ('REGISTRO_MODIFICADO',record.get('record_sha256')==record_digest(record)),
                 ('TEXTO_O_CUENTA_DISTINTOS',record.get('source_binding')==binding(data,relation)),
-                ('AUDIO_LOCAL_NO_DISPONIBLE',path.is_file())]
+                ('AUDIO_LOCAL_NO_DISPONIBLE',audio_exists),
+                ('NOMBRE_DE_AUDIO_DISTINTO',not audio_exists or path.name.casefold()==str(record.get('audio_file')or'').casefold()),
+                ('DECLARACION_DE_ATRIBUCION_INCOMPATIBLE',record.get('human_verified')is False and record.get('speaker_roles_confirmed')is False)]
         result['invalid_reason_codes']=[code for code,passed in checks if not passed]
-        if (record.get('schema')!=SCHEMA or record.get('kind')!='LOCAL_CONTEXT_ASR_CONSENSUS'
-                or record.get('human_verified')is not False or record.get('speaker_roles_confirmed')is not False
-                or record.get('record_sha256')!=record_digest(record)
-                or record.get('source_binding')!=binding(data,relation)
-                or path.name!=record.get('audio_file')or not path.is_file()
-                or file_sha256(path)!=record.get('audio_sha256')):
+        if not result['invalid_reason_codes'] and file_sha256(path)!=record.get('audio_sha256'):
+            result['invalid_reason_codes'].append('AUDIO_SHA256_DISTINTO')
+        if result['invalid_reason_codes']:
             # Recompute saved textual facts for diagnosis without upgrading
             # their authority when the original audio cannot be rebound.
             if result['invalid_reason_codes'] == ['AUDIO_LOCAL_NO_DISPONIBLE']:

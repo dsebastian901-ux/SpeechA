@@ -108,3 +108,20 @@ def test_later_payment_instruction_cannot_ignore_a_different_own_confirmed_amoun
        'Gestor: En la aplicación del banco, ingrese un monto de 1500 pesos.')
     conflicts=instruction_amount_conflicts(explicit_current_amounts(s))
     assert conflicts and conflicts[0]['accepted_amount']==900 and conflicts[0]['instruction_amount']==1500
+
+
+def test_filename_case_only_keeps_bound_readings_but_account_and_hash_guards_remain(tmp_path):
+    from test_r70_context_and_runtime import collect,PLAN,REL
+    from app.services.context_audio_recovery import validate
+    path,data,record,_=collect(tmp_path,[PLAN]*3)
+    assert validate(record,data,REL,path)['valid']
+    import os
+    alias=path.with_name(path.name.upper())
+    if os.name!='nt':path.rename(alias)  # Windows resolves both spellings to the same existing file.
+    assert validate(record,data,REL,alias)['valid']
+    assert not validate(record,data,dict(REL,pago_minimo=9999),alias)['valid']
+    other=alias.with_name('other-recording.ogg');alias.rename(other)
+    assert not validate(record,data,REL,other)['valid']
+    other.rename(alias);alias.write_bytes(b'changed audio fixture')
+    invalid=validate(record,data,REL,alias)
+    assert not invalid['valid']and 'AUDIO_SHA256_DISTINTO'in invalid['invalid_reason_codes']

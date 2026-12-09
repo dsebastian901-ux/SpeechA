@@ -130,7 +130,7 @@ def reanalyze_checkpoint(checkpoint_path, output_directory=None, *, relation_exc
                          if audio_directory else Path(item.get('path') or ''))
                 if audio_directory and Path(str(item.get('file_name')or'')).name!=str(item.get('file_name')or''):
                     raise ValueError('Nombre de audio inválido; no se permiten rutas dentro del identificador.')
-                if not audio.is_file() or audio.name != str(item.get('file_name') or audio.name):
+                if not audio.is_file() or audio.name.casefold() != str(item.get('file_name') or audio.name).casefold():
                     relecturas['sin_audio'] += 1
                     item['relectura_r59'] = 'AUDIO_LOCAL_NO_DISPONIBLE'
                 else:
