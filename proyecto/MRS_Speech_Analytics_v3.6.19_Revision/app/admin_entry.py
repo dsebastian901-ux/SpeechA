@@ -13,6 +13,27 @@ ADMIN_TOOLS = (
     'recover_checkpoint_amounts', 'review_audio_block', 'review_checkpoint_amounts',
 )
 
+TOOL_LAUNCHERS = {
+    'ACTUALIZAR_MORAS_Y_REANALIZAR': ('reanalyze_checkpoint', '--fill-mora-from-excel'),
+    'CONFIRMAR_ACEPTACION_RECADO': ('confirm_recado_acceptance',),
+    'CONFIRMAR_ADVERTENCIA_DOMICILIO': ('confirm_privacy_disclosure', '--home-warning'),
+    'CONFIRMAR_DIVULGACION_A_TERCERO': ('confirm_privacy_disclosure',),
+    'CONFIRMAR_RECADOS_LOTE': ('confirm_recados_batch',),
+    'CONFIRMAR_RECADO_Y_CONTACTO': ('confirm_recado_acceptance', '--delivered-recado'),
+    'INCORPORAR_LECTURAS_BLOQUE': ('import_audio_block_evidence',),
+    'INCORPORAR_Y_CONFIRMAR_PARENTESCO': ('import_audio_block_evidence', '--confirm-family'),
+    'REANALIZAR_CON_TARJETA_EXCEL': ('reanalyze_checkpoint', '--use-excel-card'),
+    'REVISAR_BLOQUE_AUDIOS': ('review_audio_block',),
+    'REANALIZAR_CHECKPOINT': ('reanalyze_checkpoint',),
+    'RECUPERAR_IMPORTES': ('recover_checkpoint_amounts',),
+    'INCORPORAR_VALIDACIONES': ('import_checkpoint_reviews',),
+    'RECONSTRUIR_BASE_R25': ('rebuild_checkpoint_base', '--use-excel-card', '--expected-calls', '95', '--expected-readings', '10'),
+    'VALIDAR_IMPORTES': ('review_checkpoint_amounts',),
+    'REANALIZAR_Y_CORREGIR_ETIQUETAS': ('reanalyze_checkpoint', '--copy-corrected-labels'),
+    'COMPARAR_CHECKPOINTS': ('compare_recovery_checkpoints',),
+    'ACEPTACION_OPERATIVA': ('operational_acceptance',),
+}
+
 
 def prepare_admin_console():
     if os.name != 'nt' or not getattr(sys, 'frozen', False):
@@ -21,6 +42,8 @@ def prepare_admin_console():
     kernel = ctypes.windll.kernel32
     if not kernel.AttachConsole(-1):
         kernel.AllocConsole()
+    kernel.SetConsoleOutputCP(65001)
+    kernel.SetConsoleCP(65001)
     if sys.stdout is None:
         sys.stdout = open('CONOUT$', 'w', encoding='utf-8', errors='backslashreplace')
     if sys.stderr is None:
@@ -57,9 +80,12 @@ def tool_launchers(destination):
     """Portable/installed shortcuts use the same EXE, never Python from PATH."""
     destination = Path(destination)
     destination.mkdir(parents=True, exist_ok=True)
-    for name in ADMIN_TOOLS:
+    for name, arguments in TOOL_LAUNCHERS.items():
+        if arguments[0] not in ADMIN_TOOLS:
+            raise ValueError('Herramienta no autorizada en el acceso administrativo.')
         content = ('@echo off\r\nsetlocal\r\n'
+            'cd /d "%~dp0.."\r\n'
             'start "" /wait "%~dp0..\\MRS-Speech-Analytics.exe" '
-            '--mrs-admin-tool ' + name + ' %*\r\n'
+            '--mrs-admin-tool ' + ' '.join(arguments) + ' %*\r\n'
             'if errorlevel 1 echo La herramienta no se completo.\r\npause\r\n')
         (destination / (name + '.cmd')).write_bytes(content.encode('utf-8'))

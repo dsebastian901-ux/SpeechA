@@ -41,10 +41,21 @@ def test_every_existing_admin_tool_is_in_the_frozen_registry():
 
 def test_portable_launchers_never_require_external_python(tmp_path):
     E.tool_launchers(tmp_path)
-    assert len(list(tmp_path.glob('*.cmd')))==len(E.ADMIN_TOOLS)
+    assert len(list(tmp_path.glob('*.cmd')))==len(E.TOOL_LAUNCHERS)
     for p in tmp_path.glob('*.cmd'):
         s=p.read_text();assert 'MRS-Speech-Analytics.exe'in s and 'start "" /wait'in s
-        assert '--mrs-admin-tool '+p.stem+' %*'in s and 'python'not in s.lower()
+        assert '--mrs-admin-tool '+' '.join(E.TOOL_LAUNCHERS[p.stem])+' %*'in s and 'python'not in s.lower()
+
+
+def test_legacy_administrative_shortcuts_keep_every_preset_option():
+    import re
+    source=Path(__file__).resolve().parents[1]
+    for path in source.glob('*.bat'):
+        matches=re.findall(r'tools\\(\w+)\.py([^\r\n]*)',path.read_text())
+        for name, arguments in matches:
+            if name in E.ADMIN_TOOLS:
+                assert E.TOOL_LAUNCHERS[path.stem]==(name,*arguments.split())
+    assert {a[0]for a in E.TOOL_LAUNCHERS.values()}==set(E.ADMIN_TOOLS)
 
 
 def test_current_unknown_debtor_email_requires_literal_or_spoken_digit_one():

@@ -23,6 +23,7 @@ DefaultDirName={localappdata}\Programs\MRS Speech Analytics
 OutputBaseFilename=MRS-Speech-Analytics-Setup-{#ReleaseVersion}
 #endif
 AppVersion={#ReleaseVersion}
+VersionInfoVersion=3.6.19.72
 DefaultGroupName={#ShortcutName}
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
