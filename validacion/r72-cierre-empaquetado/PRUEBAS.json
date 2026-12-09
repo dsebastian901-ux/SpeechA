@@ -1,0 +1,46 @@
+{
+  "source_commit": "88babd23a14ba70ba46d6fb56e88d855a6e516cc",
+  "frozen_source_files": 373,
+  "source_unchanged_during_all_checks": true,
+  "linux": {
+    "tests": "3764",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "8",
+    "time": "712.640",
+    "passed": 3756,
+    "skipped_cases": [
+      "test_active_environment_has_priority",
+      "test_application_exit_code_is_preserved",
+      "test_check_and_start_use_same_environment_without_launching_during_check",
+      "test_explicit_python_can_reuse_an_existing_local_installation",
+      "test_incomplete_active_environment_falls_back_to_ready_project",
+      "test_incomplete_runtime_is_not_reported_as_installed",
+      "test_project_venv_beats_incomplete_global_python",
+      "test_ready_runtime_is_used_before_incomplete_global_python"
+    ],
+    "skip_scope": "Eight Linux omissions require Windows CMD/Python. Native Windows omitted two tests; JUnit summary is captured from CI annotations. The existing recado GUI tests require DISPLAY; no physical installed-candidate coverage is claimed."
+  },
+  "windows_native": {
+    "tests": "3764",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "2",
+    "time": "863.587",
+    "passed": 3762
+  },
+  "windows_runner": "windows-2022, CPython 3.10 x64, pinned runtime dependencies",
+  "windows_actions_run": 48338430373,
+  "windows_actions_url": "https://github.com/dsebastian901-ux/SpeechA/actions/runs/48338430373",
+  "windows_powershell_parser_passed": true,
+  "physical_windows11": false,
+  "exe_compiled": false,
+  "existing_quality_test_expectations_changed": false,
+  "existing_release_revision_constant_updated": true,
+  "intermediate_failures": [
+    "Historical accepted own amount: fixed shared literal binding; old expectations unchanged.",
+    "Incomplete installment offer versus component: fixed shared previous-plan guard; old expectations unchanged.",
+    "Earlier native runner Tk init.tcl read failure observed once; subsequent complete native runs passed without changing that test. Installed Tk still requires candidate validation."
+  ],
+  "full_suite_command": "python -m pytest -q --tb=short --junitxml=regression.xml"
+}

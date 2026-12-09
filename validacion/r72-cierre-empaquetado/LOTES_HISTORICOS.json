@@ -1,0 +1,93 @@
+{
+  "source_commit": "88babd23a14ba70ba46d6fb56e88d855a6e516cc",
+  "batch_evaluations": 201,
+  "unique_complete_transcript_hashes": 186,
+  "counting_policy": "Each batch separately, including calls repeated in another batch. Historical stored labels are not an independent oracle.",
+  "saved_reads_preserved_across_batches": 315,
+  "new_asr_inference": false,
+  "network_attempts": 0,
+  "batches": [
+    {
+      "batch": "current22",
+      "calls": 22,
+      "source_sha256": "340518f15e48423b2f56f8b6e904a7ad38bc0bb5acbb93c7d4f8afc021bd2cb5",
+      "source_unchanged": true,
+      "saved_transcriptions_preserved": 22,
+      "saved_reads_preserved": true,
+      "new_asr_inference": false,
+      "network_attempts": 0,
+      "counts_before": {
+        "REVISAR": 22
+      },
+      "counts_after": {
+        "FALLA_GRAVE": 7,
+        "APROBADO": 3,
+        "REVISAR": 11,
+        "APROBADO_ETIQUETA_CORREGIDA": 1
+      },
+      "errors": [],
+      "elapsed_seconds": 152.38220605100014,
+      "not_an_independent_accuracy_score": true
+    },
+    {
+      "batch": "historical100",
+      "calls": 100,
+      "source_sha256": "17b3c87cdfd59b308cbb068ffddc426a844e6f4ccc6efdc854532b100282e694",
+      "source_unchanged": true,
+      "saved_transcriptions_preserved": 100,
+      "saved_reads_preserved": true,
+      "new_asr_inference": false,
+      "network_attempts": 0,
+      "counts_before": {
+        "REVISAR": 74,
+        "APROBADO": 12,
+        "NO_APROBADO_MENOR_80": 11,
+        "FALLA_GRAVE": 3
+      },
+      "counts_after": {
+        "APROBADO": 17,
+        "REVISAR": 47,
+        "NO_APROBADO_MENOR_80": 14,
+        "FALLA_GRAVE": 4,
+        "FALLA_MINIMA": 5,
+        "APROBADO_ETIQUETA_CORREGIDA": 11,
+        "NO_APROBADO": 1,
+        "APROBADO_DURACION_MENOR": 1
+      },
+      "errors": [],
+      "elapsed_seconds": 107.212734404,
+      "not_an_independent_accuracy_score": true
+    },
+    {
+      "batch": "historical79",
+      "calls": 79,
+      "source_sha256": "941e9dc24bc6d151ff8462e81c4d5b813b7c45e1aacb044fdea02097e3d49fbe",
+      "source_unchanged": true,
+      "saved_transcriptions_preserved": 79,
+      "saved_reads_preserved": true,
+      "new_asr_inference": false,
+      "network_attempts": 0,
+      "counts_before": {
+        "NO_APROBADO": 4,
+        "FALLA_MINIMA": 6,
+        "APROBADO_ETIQUETA_CORREGIDA": 5,
+        "REVISAR": 39,
+        "APROBADO": 6,
+        "SIN_RELACION_EXCEL": 19
+      },
+      "counts_after": {
+        "REVISAR": 19,
+        "APROBADO": 17,
+        "APROBADO_ETIQUETA_CORREGIDA": 8,
+        "FALLA_GRAVE": 8,
+        "NO_APROBADO_MENOR_80": 2,
+        "FALLA_MINIMA": 5,
+        "SIN_RELACION_EXCEL": 19,
+        "NO_APROBADO": 1
+      },
+      "errors": [],
+      "elapsed_seconds": 253.62063639499956,
+      "not_an_independent_accuracy_score": true
+    }
+  ]
+}

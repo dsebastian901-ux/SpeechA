@@ -1,0 +1,13 @@
+# Incidencias que impiden declarar producción
+
+1. **Aceptación operativa incompleta.** La referencia independiente de 22 conversaciones sigue con dos discrepancias de calidad (C07 y C16) y ocho de estatus (C04, C06, C07, C08, C11, C13, C17, C18). No se sustituyeron expectativas por la salida del motor. El comparativo individual conserva ambos resultados y sus bloqueos.
+2. **Ejecución discrepante de Windows no reproducible con sus entradas exactas.** No está disponible `checkpoint_reanalizado(5).json` ni el checkpoint posterior de Windows solicitado. El “sí” recibido no incluía ruta, enlace ni archivo. Se usa el original de 22 con 281 relecturas; no se simula la ejecución faltante. La regresión sintética nativa no acredita paridad de ese lote real.
+3. **Originales del lote de 22 ausentes.** No se puede verificar acústicamente atribución, referencia, cifra o espera ambigua de ese lote. El cotejo textual no certifica escucha humana. C16 requiere revisar el intervalo 144.86–304.74 s, especialmente 224.75–304.74 s; un hueco ASR no demuestra por sí solo silencio de 65 s. Las demás ventanas y códigos pendientes figuran en el comparativo privado generado del checkpoint.
+4. **Windows 11 instalado sin Python/red no probado.** CI Windows Server 2022 ejecuta fuentes con Python instalado. No se compiló EXE ni se realizaron instalación limpia, actualización, desinstalación y corte eléctrico sobre un candidato instalado. La receta y los tests de persistencia no sustituyen esas pruebas.
+5. **Alcance offline y memoria.** Se ejecutó Small y Medium real CPU/INT8 en Linux con flags offline y conexiones Python bloqueadas; no hubo intentos observados. No fue posible aislar el namespace de red (`uid_map` de solo lectura). No se certifica ausencia de tráfico nativo ni consumo de memoria en Windows físico.
+
+C07 conserva atribución incierta del cierre despectivo: no se transforma duda en falla confirmada. C16 conserva duda acústica de espera. C08/C12/C21 mantienen la revisión por queja previa de atención autorizada. Las fallas graves confirmadas conservan prioridad. Los rechazos o aprobaciones históricos de otros lotes no son etiquetas verdaderas ni una medida de precisión.
+
+El empaquetado permanece bloqueado por aceptación incompleta y validación instalada pendiente. No se genera instalador ni se declara terminada la reparación integral.
+
+Las herramientas administrativas externas `.bat`/Python se conservan en el código fuente. La receta actual analiza la entrada GUI y excluye los scripts fuente del paquete; la disponibilidad de cada herramienta externa sin Python debe resolverse y verificarse antes de afirmar paridad funcional del instalador. No se presenta la receta como distribución definitiva de esas herramientas.

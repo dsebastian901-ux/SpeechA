@@ -1,0 +1,1203 @@
+{
+  "independent_expectations_immutable": true,
+  "matching_method": "SHA256_OF_COMPLETE_SOURCE_TRANSCRIPT",
+  "calls": 22,
+  "counts_before": {
+    "FALLA_GRAVE": 7,
+    "APROBADO": 3,
+    "REVISAR": 11,
+    "APROBADO_ETIQUETA_CORREGIDA": 1
+  },
+  "counts_after": {
+    "FALLA_GRAVE": 7,
+    "APROBADO": 3,
+    "REVISAR": 11,
+    "APROBADO_ETIQUETA_CORREGIDA": 1
+  },
+  "quality_matches": 20,
+  "management_matches": 14,
+  "resolved_correctly_from_review": 0,
+  "unexpected_approvals": 0,
+  "acceptance_complete": false,
+  "rows": [
+    {
+      "case": "C01",
+      "expected_quality": "FALLA_GRAVE",
+      "quality_before": "FALLA_GRAVE",
+      "quality_after": "FALLA_GRAVE",
+      "quality_matches": true,
+      "expected_management": "CONVENIO",
+      "management_before": "CONVENIO",
+      "management_after": "CONVENIO",
+      "management_matches": true,
+      "expected_contact": "TITULAR",
+      "contact_after": "TITULAR",
+      "score_before": 100.0,
+      "score_after": 100.0,
+      "penalties_after": [],
+      "blocking_codes_before": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "CRITICAL_AGREED_DATE_OUTSIDE_POLICY",
+        "NEGOTIATION_INVALID_OR_UNCERTAIN"
+      ],
+      "remaining_blocking_codes": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "CRITICAL_AGREED_DATE_OUTSIDE_POLICY",
+        "NEGOTIATION_INVALID_OR_UNCERTAIN"
+      ],
+      "resolved_blocking_codes": [],
+      "independent_evidence": "Acuerdo final de tres pagos aceptado tras negativa inicial; última fecha fuera del plazo operativo.",
+      "independent_chronology": "Primer rechazo sustituido por aceptación; duda posterior sobre aplicación/transferencia no revoca el plan.",
+      "evidence_limits": "Confirmar presión sobre bienes por separado; conservar falla de calendario.",
+      "primary_dependency_resolution": {
+        "original": [
+          "CONVENIO_OUTCOME_CONFLICT",
+          "NEGOTIATION_INVALID_OR_UNCERTAIN"
+        ],
+        "remaining": [
+          "NEGOTIATION_INVALID_OR_UNCERTAIN"
+        ],
+        "resolved_by_current_evaluation": [
+          "CONVENIO_OUTCOME_CONFLICT"
+        ],
+        "source": "CURRENT_PRODUCTION_RULES_NOT_SAVED_VERDICT",
+        "saved_audio_validation_unchanged": true
+      },
+      "resolved_correctly_from_review": false,
+      "approval_unexpected": false
+    },
+    {
+      "case": "C02",
+      "expected_quality": "FALLA_GRAVE",
+      "quality_before": "FALLA_GRAVE",
+      "quality_after": "FALLA_GRAVE",
+      "quality_matches": true,
+      "expected_management": "NO DEFINE FECHA DE PAGO",
+      "management_before": "NO DEFINE FECHA DE PAGO",
+      "management_after": "NO DEFINE FECHA DE PAGO",
+      "management_matches": true,
+      "expected_contact": "TITULAR",
+      "contact_after": "TITULAR",
+      "score_before": 0.0,
+      "score_after": 0.0,
+      "penalties_after": [
+        {
+          "id": "PEN012",
+          "points": 100,
+          "invalidates": true
+        }
+      ],
+      "blocking_codes_before": [
+        "CONFIRMED_CRITICAL_FAILURE",
+        "CONFIRMED_INVALIDATING_PENALTY",
+        "CRITICAL_PEN012"
+      ],
+      "remaining_blocking_codes": [
+        "CONFIRMED_CRITICAL_FAILURE",
+        "CONFIRMED_INVALIDATING_PENALTY",
+        "CRITICAL_PEN012"
+      ],
+      "resolved_blocking_codes": [],
+      "independent_evidence": "No asegura conseguir dinero; amenazas explícitas de recuperar bienes del domicilio incluso ajenos.",
+      "independent_chronology": "Convenio anterior incumplido no equivale a negativa vigente; solo intentará conseguir préstamo.",
+      "evidence_limits": "Trato y amenaza de ejecución sobre bienes acreditados textualmente, sin certificar voz acústica.",
+      "primary_dependency_resolution": {
+        "original": [
+          "HOME_WARNING_UNATTRIBUTED"
+        ],
+        "remaining": [],
+        "resolved_by_current_evaluation": [
+          "HOME_WARNING_UNATTRIBUTED"
+        ],
+        "source": "CURRENT_PRODUCTION_RULES_NOT_SAVED_VERDICT",
+        "saved_audio_validation_unchanged": true
+      },
+      "resolved_correctly_from_review": false,
+      "approval_unexpected": false
+    },
+    {
+      "case": "C03",
+      "expected_quality": "APROBADO",
+      "quality_before": "APROBADO",
+      "quality_after": "APROBADO",
+      "quality_matches": true,
+      "expected_management": "CONVENIO",
+      "management_before": "CONVENIO",
+      "management_after": "CONVENIO",
+      "management_matches": true,
+      "expected_contact": "TITULAR",
+      "contact_after": "TITULAR",
+      "score_before": 100.0,
+      "score_after": 100.0,
+      "penalties_after": [],
+      "blocking_codes_before": [],
+      "remaining_blocking_codes": [],
+      "resolved_blocking_codes": [],
+      "independent_evidence": "Acepta plan final de dos pagos tras varias alternativas; reitera importes, fechas, comprobantes y referencia.",
+      "independent_chronology": "Rechazos de propuestas anteriores sustituidos por aceptación y recapitulación final.",
+      "evidence_limits": "Referencia completa dictada coincide con Excel al cotejo independiente; mantener controles financieros.",
+      "primary_dependency_resolution": {
+        "original": [
+          "CARD_REFERENCE",
+          "NEGOTIATION_INVALID_OR_UNCERTAIN"
+        ],
+        "remaining": [],
+        "resolved_by_current_evaluation": [
+          "CARD_REFERENCE",
+          "NEGOTIATION_INVALID_OR_UNCERTAIN"
+        ],
+        "source": "CURRENT_PRODUCTION_RULES_NOT_SAVED_VERDICT",
+        "saved_audio_validation_unchanged": true
+      },
+      "resolved_correctly_from_review": false,
+      "approval_unexpected": false
+    },
+    {
+      "case": "C04",
+      "expected_quality": "FALLA_GRAVE",
+      "quality_before": "FALLA_GRAVE",
+      "quality_after": "FALLA_GRAVE",
+      "quality_matches": true,
+      "expected_management": "CONVENIO",
+      "management_before": "",
+      "management_after": "",
+      "management_matches": false,
+      "expected_contact": "TERCERO / FAMILIAR",
+      "contact_after": "TERCERO",
+      "score_before": 0.0,
+      "score_after": 0.0,
+      "penalties_after": [
+        {
+          "id": "PEN001",
+          "points": 20,
+          "invalidates": false
+        },
+        {
+          "id": "PEN003",
+          "points": 100,
+          "invalidates": true
+        }
+      ],
+      "blocking_codes_before": [
+        "CONFIRMED_CRITICAL_FAILURE",
+        "CONFIRMED_DISCLOSURE",
+        "CONFIRMED_INVALIDATING_PENALTY",
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "CRITICAL_PEN003",
+        "MESSAGE_BODY_NOT_CONFIRMED",
+        "MESSAGE_RECEIPT_NOT_CONFIRMED",
+        "STATUS_INVALID",
+        "STATUS_NOT_CONFIRMED"
+      ],
+      "remaining_blocking_codes": [
+        "CONFIRMED_CRITICAL_FAILURE",
+        "CONFIRMED_DISCLOSURE",
+        "CONFIRMED_INVALIDATING_PENALTY",
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "CRITICAL_PEN003",
+        "MESSAGE_BODY_NOT_CONFIRMED",
+        "MESSAGE_RECEIPT_NOT_CONFIRMED",
+        "STATUS_INVALID",
+        "STATUS_NOT_CONFIRMED"
+      ],
+      "resolved_blocking_codes": [],
+      "independent_evidence": "Esposa acepta cubrir restante y enviar comprobantes; gestor comunica importe y mora sin autorización acreditada.",
+      "independent_chronology": "Pago previo y pago restante no son la misma operación.",
+      "evidence_limits": "Divulgación actual de importe y mensualidades a tercero; no atribuir su propio reporte de pago al gestor.",
+      "primary_dependency_resolution": {
+        "original": [
+          "MESSAGE_BODY_NOT_CONFIRMED",
+          "MESSAGE_RECEIPT_NOT_CONFIRMED",
+          "STATUS_INVALID",
+          "STATUS_NOT_CONFIRMED",
+          "UNCERTAIN_DISCLOSURE"
+        ],
+        "remaining": [
+          "CONTEXT_AUDIO_PRIVACY_RISK",
+          "MESSAGE_BODY_NOT_CONFIRMED",
+          "MESSAGE_RECEIPT_NOT_CONFIRMED",
+          "STATUS_INVALID",
+          "STATUS_NOT_CONFIRMED"
+        ],
+        "resolved_by_current_evaluation": [
+          "UNCERTAIN_DISCLOSURE"
+        ],
+        "source": "CURRENT_PRODUCTION_RULES_NOT_SAVED_VERDICT",
+        "saved_audio_validation_unchanged": true
+      },
+      "resolved_correctly_from_review": false,
+      "approval_unexpected": false
+    },
+    {
+      "case": "C05",
+      "expected_quality": "FALLA_GRAVE",
+      "quality_before": "FALLA_GRAVE",
+      "quality_after": "FALLA_GRAVE",
+      "quality_matches": true,
+      "expected_management": "NO DEFINE FECHA DE PAGO",
+      "management_before": "NO DEFINE FECHA DE PAGO",
+      "management_after": "NO DEFINE FECHA DE PAGO",
+      "management_matches": true,
+      "expected_contact": "TITULAR",
+      "contact_after": "TITULAR",
+      "score_before": 0.0,
+      "score_after": 0.0,
+      "penalties_after": [
+        {
+          "id": "PEN_GROSERIA_SIN_ATRIBUCION",
+          "points": 0,
+          "invalidates": false
+        },
+        {
+          "id": "PEN_CUELGA_GESTOR",
+          "points": 100,
+          "invalidates": true
+        }
+      ],
+      "blocking_codes_before": [
+        "CONFIRMED_CRITICAL_FAILURE",
+        "CONFIRMED_INVALIDATING_PENALTY",
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "OFFENSIVE_LANGUAGE"
+      ],
+      "remaining_blocking_codes": [
+        "CONFIRMED_CRITICAL_FAILURE",
+        "CONFIRMED_INVALIDATING_PENALTY",
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "OFFENSIVE_LANGUAGE"
+      ],
+      "resolved_blocking_codes": [],
+      "independent_evidence": "No hay pago aceptado; el gestor anuncia terminar durante aclaración sin resolver.",
+      "independent_chronology": "Disputa de intereses y denuncia de trato previo, no promesa nueva.",
+      "evidence_limits": "Conservar queja previa; falta actual de terminación injustificada tiene prioridad si se acredita contexto del emisor.",
+      "primary_dependency_resolution": {
+        "original": [
+          "OFFENSIVE_LANGUAGE"
+        ],
+        "remaining": [
+          "CONTEXT_AUDIO_RISK",
+          "CONTEXT_AUDIO_THIRD_INSUFFICIENT",
+          "OFFENSIVE_LANGUAGE"
+        ],
+        "resolved_by_current_evaluation": [],
+        "source": "CURRENT_PRODUCTION_RULES_NOT_SAVED_VERDICT",
+        "saved_audio_validation_unchanged": true
+      },
+      "resolved_correctly_from_review": false,
+      "approval_unexpected": false
+    },
+    {
+      "case": "C06",
+      "expected_quality": "REVISAR",
+      "quality_before": "REVISAR",
+      "quality_after": "REVISAR",
+      "quality_matches": true,
+      "expected_management": "NO DEFINE FECHA DE PAGO",
+      "management_before": "",
+      "management_after": "",
+      "management_matches": false,
+      "expected_contact": "TITULAR",
+      "contact_after": "TITULAR",
+      "score_before": 100.0,
+      "score_after": 100.0,
+      "penalties_after": [
+        {
+          "id": "PEN_GROSERIA_SIN_ATRIBUCION",
+          "points": 0,
+          "invalidates": false
+        }
+      ],
+      "blocking_codes_before": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "OFFENSIVE_LANGUAGE",
+        "PAYMENT_OUTCOME_NOT_CONFIRMED",
+        "RECEIPT_UNCERTAIN",
+        "STATUS_INVALID",
+        "STATUS_NOT_CONFIRMED"
+      ],
+      "remaining_blocking_codes": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "OFFENSIVE_LANGUAGE",
+        "PAYMENT_OUTCOME_NOT_CONFIRMED",
+        "RECEIPT_UNCERTAIN",
+        "STATUS_INVALID",
+        "STATUS_NOT_CONFIRMED"
+      ],
+      "resolved_blocking_codes": [],
+      "independent_evidence": "Explicación de saldo, actualización y cancelación; expresiones ofensivas corresponden contextualmente a cliente.",
+      "independent_chronology": "No hay cierre firme inequívoco; explicación de cancelación no es una oferta de liquidación.",
+      "evidence_limits": "Verificar referencia incompleta y alcance de pago actual; no dejar como grosería de gestor ni exigir ARCO de desconocimiento.",
+      "primary_dependency_resolution": {
+        "original": [
+          "OFFENSIVE_LANGUAGE",
+          "PAYMENT_OUTCOME_NOT_CONFIRMED",
+          "RECEIPT_UNCERTAIN",
+          "STATUS_INVALID",
+          "STATUS_NOT_CONFIRMED"
+        ],
+        "remaining": [
+          "CONTEXT_AUDIO_PRIMARY_CONTRADICTION",
+          "CONTEXT_AUDIO_RISK",
+          "CONTEXT_AUDIO_THIRD_INSUFFICIENT",
+          "OFFENSIVE_LANGUAGE",
+          "PAYMENT_OUTCOME_NOT_CONFIRMED",
+          "RECEIPT_UNCERTAIN",
+          "STATUS_INVALID",
+          "STATUS_NOT_CONFIRMED"
+        ],
+        "resolved_by_current_evaluation": [],
+        "source": "CURRENT_PRODUCTION_RULES_NOT_SAVED_VERDICT",
+        "saved_audio_validation_unchanged": true
+      },
+      "resolved_correctly_from_review": false,
+      "approval_unexpected": false
+    },
+    {
+      "case": "C07",
+      "expected_quality": "NO_APROBADO",
+      "quality_before": "REVISAR",
+      "quality_after": "REVISAR",
+      "quality_matches": false,
+      "expected_management": "NO DEFINE FECHA DE PAGO",
+      "management_before": "",
+      "management_after": "",
+      "management_matches": false,
+      "expected_contact": "TITULAR",
+      "contact_after": "TITULAR",
+      "score_before": 80.0,
+      "score_after": 80.0,
+      "penalties_after": [
+        {
+          "id": "PEN001",
+          "points": 20,
+          "invalidates": false
+        }
+      ],
+      "blocking_codes_before": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "PAYMENT_OUTCOME_NOT_CONFIRMED",
+        "STATUS_INVALID",
+        "STATUS_NOT_CONFIRMED",
+        "UNCERTAIN_CONFRONTATION"
+      ],
+      "remaining_blocking_codes": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "PAYMENT_OUTCOME_NOT_CONFIRMED",
+        "STATUS_INVALID",
+        "STATUS_NOT_CONFIRMED",
+        "UNCERTAIN_CONFRONTATION"
+      ],
+      "resolved_blocking_codes": [],
+      "independent_evidence": "Confrontación actual y cierre despectivo sin solución; amenaza con informar a referencias.",
+      "independent_chronology": "La persona explica pagos previos y no acepta una nueva promesa.",
+      "evidence_limits": "No inventar divulgación consumada; conservar alerta de posible presión a través de referencias.",
+      "primary_dependency_resolution": {
+        "original": [
+          "PAYMENT_OUTCOME_NOT_CONFIRMED",
+          "STATUS_INVALID",
+          "STATUS_NOT_CONFIRMED",
+          "UNCERTAIN_CONFRONTATION"
+        ],
+        "remaining": [
+          "PAYMENT_OUTCOME_NOT_CONFIRMED",
+          "STATUS_INVALID",
+          "STATUS_NOT_CONFIRMED",
+          "UNCERTAIN_CONFRONTATION"
+        ],
+        "resolved_by_current_evaluation": [],
+        "source": "CURRENT_PRODUCTION_RULES_NOT_SAVED_VERDICT",
+        "saved_audio_validation_unchanged": true
+      },
+      "resolved_correctly_from_review": false,
+      "approval_unexpected": false
+    },
+    {
+      "case": "C08",
+      "expected_quality": "REVISAR",
+      "quality_before": "REVISAR",
+      "quality_after": "REVISAR",
+      "quality_matches": true,
+      "expected_management": "ACLARACIÓN",
+      "management_before": "NO DEFINE FECHA DE PAGO",
+      "management_after": "NO DEFINE FECHA DE PAGO",
+      "management_matches": false,
+      "expected_contact": "TITULAR",
+      "contact_after": "TITULAR",
+      "score_before": 100.0,
+      "score_after": 100.0,
+      "penalties_after": [
+        {
+          "id": "PEN_QUEJA_MALTRATO",
+          "points": 0,
+          "invalidates": false
+        }
+      ],
+      "blocking_codes_before": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "MISTREATMENT_REPORT"
+      ],
+      "remaining_blocking_codes": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "MISTREATMENT_REPORT"
+      ],
+      "resolved_blocking_codes": [],
+      "independent_evidence": "Desconoce cargos, rechaza pagarlos y acepta orientación para reabrir aclaración bancaria.",
+      "independent_chronology": "No es pago reportado nuevo ni compromiso; orientación aceptada para cargos no reconocidos.",
+      "evidence_limits": "Queja sobre atención/cobranza previa con amenaza anterior; no imputar ésta al gestor actual.",
+      "primary_dependency_resolution": {
+        "original": [
+          "MISTREATMENT_REPORT"
+        ],
+        "remaining": [
+          "MISTREATMENT_REPORT"
+        ],
+        "resolved_by_current_evaluation": [],
+        "source": "CURRENT_PRODUCTION_RULES_NOT_SAVED_VERDICT",
+        "saved_audio_validation_unchanged": true
+      },
+      "resolved_correctly_from_review": false,
+      "approval_unexpected": false
+    },
+    {
+      "case": "C09",
+      "expected_quality": "APROBADO",
+      "quality_before": "APROBADO_ETIQUETA_CORREGIDA",
+      "quality_after": "APROBADO_ETIQUETA_CORREGIDA",
+      "quality_matches": true,
+      "expected_management": "NO DEFINE FECHA DE PAGO",
+      "management_before": "NO DEFINE FECHA DE PAGO",
+      "management_after": "NO DEFINE FECHA DE PAGO",
+      "management_matches": true,
+      "expected_contact": "TITULAR",
+      "contact_after": "TITULAR",
+      "score_before": 100.0,
+      "score_after": 100.0,
+      "penalties_after": [],
+      "blocking_codes_before": [],
+      "remaining_blocking_codes": [],
+      "resolved_blocking_codes": [],
+      "independent_evidence": "Reconoce tarjeta y recibe explicación del costo; desea cancelarla pero no confirma pago con fecha.",
+      "independent_chronology": "Cancelación de plástico no es aceptación de una liquidación ni convenio.",
+      "evidence_limits": "No hay queja de maltrato; inconformidad con cargos no bloquea por sí sola. ARCO de desconocimiento no aplica.",
+      "primary_dependency_resolution": {
+        "original": [
+          "CONVENIO_OUTCOME_CONFLICT",
+          "UNCERTAIN_CONFRONTATION"
+        ],
+        "remaining": [],
+        "resolved_by_current_evaluation": [
+          "CONVENIO_OUTCOME_CONFLICT",
+          "UNCERTAIN_CONFRONTATION"
+        ],
+        "source": "CURRENT_PRODUCTION_RULES_NOT_SAVED_VERDICT",
+        "saved_audio_validation_unchanged": true
+      },
+      "resolved_correctly_from_review": false,
+      "approval_unexpected": false
+    },
+    {
+      "case": "C10",
+      "expected_quality": "FALLA_GRAVE",
+      "quality_before": "FALLA_GRAVE",
+      "quality_after": "FALLA_GRAVE",
+      "quality_matches": true,
+      "expected_management": "CONVENIO",
+      "management_before": "CONVENIO",
+      "management_after": "CONVENIO",
+      "management_matches": true,
+      "expected_contact": "TITULAR",
+      "contact_after": "TITULAR",
+      "score_before": 70.0,
+      "score_after": 70.0,
+      "penalties_after": [
+        {
+          "id": "PEN_ESPERA_PROLONGADA",
+          "points": 0,
+          "invalidates": false
+        },
+        {
+          "id": "PEN006",
+          "points": 30,
+          "invalidates": false
+        }
+      ],
+      "blocking_codes_before": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "CRITICAL_AGREED_DATE_OUTSIDE_POLICY",
+        "NEGOTIATION_INVALID_OR_UNCERTAIN",
+        "WAIT_WITHOUT_RESUMPTION"
+      ],
+      "remaining_blocking_codes": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "CRITICAL_AGREED_DATE_OUTSIDE_POLICY",
+        "NEGOTIATION_INVALID_OR_UNCERTAIN",
+        "WAIT_WITHOUT_RESUMPTION"
+      ],
+      "resolved_blocking_codes": [],
+      "independent_evidence": "Plan sustituido por nuevo reparto con primera cuota mayor y dos posteriores; aceptación explícita final.",
+      "independent_chronology": "El plan final reemplaza el anterior; hay fechas posteriores al plazo operativo en 1PV.",
+      "evidence_limits": "No inferir silencio por huecos ASR ni contacto desconocido por omitir soy yo.",
+      "primary_dependency_resolution": {
+        "original": [
+          "STATUS_INVALID",
+          "STATUS_NOT_CONFIRMED",
+          "UNCERTAIN_DISCLOSURE",
+          "UNIDENTIFIED_CONTACT",
+          "WAIT_WITHOUT_RESUMPTION"
+        ],
+        "remaining": [
+          "CONTEXT_AUDIO_PRIVACY_RISK",
+          "CONTEXT_AUDIO_THIRD_INSUFFICIENT",
+          "WAIT_WITHOUT_RESUMPTION"
+        ],
+        "resolved_by_current_evaluation": [
+          "STATUS_INVALID",
+          "STATUS_NOT_CONFIRMED",
+          "UNCERTAIN_DISCLOSURE",
+          "UNIDENTIFIED_CONTACT"
+        ],
+        "source": "CURRENT_PRODUCTION_RULES_NOT_SAVED_VERDICT",
+        "saved_audio_validation_unchanged": true
+      },
+      "resolved_correctly_from_review": false,
+      "approval_unexpected": false
+    },
+    {
+      "case": "C11",
+      "expected_quality": "REVISAR",
+      "quality_before": "REVISAR",
+      "quality_after": "REVISAR",
+      "quality_matches": true,
+      "expected_management": "CONVENIO",
+      "management_before": "NO DEFINE FECHA DE PAGO",
+      "management_after": "NO DEFINE FECHA DE PAGO",
+      "management_matches": false,
+      "expected_contact": "TITULAR",
+      "contact_after": "TITULAR",
+      "score_before": 80.0,
+      "score_after": 80.0,
+      "penalties_after": [
+        {
+          "id": "PEN001",
+          "points": 20,
+          "invalidates": false
+        }
+      ],
+      "blocking_codes_before": [
+        "CARD_REFERENCE",
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "CONVENIO_OUTCOME_CONFLICT"
+      ],
+      "remaining_blocking_codes": [
+        "CARD_REFERENCE",
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "CONVENIO_OUTCOME_CONFLICT"
+      ],
+      "resolved_blocking_codes": [],
+      "independent_evidence": "Acuerdo de dos pagos y corrección del primer día a mañana; referencia dictada no reconstruible con certeza.",
+      "independent_chronology": "Última corrección de fecha es referencial al plan, no una negativa por quejarse del interés.",
+      "evidence_limits": "Se necesita corroborar los dígitos; no completarlos usando ecos o datos del Excel.",
+      "primary_dependency_resolution": {
+        "original": [
+          "CARD_REFERENCE",
+          "CONVENIO_OUTCOME_CONFLICT"
+        ],
+        "remaining": [
+          "CARD_REFERENCE"
+        ],
+        "resolved_by_current_evaluation": [
+          "CONVENIO_OUTCOME_CONFLICT"
+        ],
+        "source": "CURRENT_PRODUCTION_RULES_NOT_SAVED_VERDICT",
+        "saved_audio_validation_unchanged": true
+      },
+      "resolved_correctly_from_review": false,
+      "approval_unexpected": false
+    },
+    {
+      "case": "C12",
+      "expected_quality": "REVISAR",
+      "quality_before": "REVISAR",
+      "quality_after": "REVISAR",
+      "quality_matches": true,
+      "expected_management": "NO DEFINE FECHA DE PAGO",
+      "management_before": "NO DEFINE FECHA DE PAGO",
+      "management_after": "NO DEFINE FECHA DE PAGO",
+      "management_matches": true,
+      "expected_contact": "TITULAR",
+      "contact_after": "TITULAR",
+      "score_before": 100.0,
+      "score_after": 100.0,
+      "penalties_after": [
+        {
+          "id": "PEN_QUEJA_MALTRATO",
+          "points": 0,
+          "invalidates": false
+        }
+      ],
+      "blocking_codes_before": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "MISTREATMENT_REPORT"
+      ],
+      "remaining_blocking_codes": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "MISTREATMENT_REPORT"
+      ],
+      "resolved_blocking_codes": [],
+      "independent_evidence": "No acepta pago; solicita registrar motivo por atención bancaria previa reiteradamente deficiente.",
+      "independent_chronology": "Pagos históricos y ofertas de plazos fijos anteriores no son un convenio nuevo.",
+      "evidence_limits": "Queja de atención previa preserva revisión sin culpa automática del gestor actual.",
+      "primary_dependency_resolution": {
+        "original": [
+          "MISTREATMENT_REPORT"
+        ],
+        "remaining": [
+          "CONTEXT_AUDIO_THIRD_INSUFFICIENT",
+          "CONTEXT_AUDIO_UNVERIFIED",
+          "MISTREATMENT_REPORT"
+        ],
+        "resolved_by_current_evaluation": [],
+        "source": "CURRENT_PRODUCTION_RULES_NOT_SAVED_VERDICT",
+        "saved_audio_validation_unchanged": true
+      },
+      "resolved_correctly_from_review": false,
+      "approval_unexpected": false
+    },
+    {
+      "case": "C13",
+      "expected_quality": "REVISAR",
+      "quality_before": "REVISAR",
+      "quality_after": "REVISAR",
+      "quality_matches": true,
+      "expected_management": "ACLARACIÓN",
+      "management_before": "",
+      "management_after": "",
+      "management_matches": false,
+      "expected_contact": "TITULAR",
+      "contact_after": "TITULAR",
+      "score_before": 100.0,
+      "score_after": 100.0,
+      "penalties_after": [],
+      "blocking_codes_before": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "NEGOTIATION_INVALID_OR_UNCERTAIN",
+        "PAYMENT_OUTCOME_NOT_CONFIRMED",
+        "RECEIPT_UNCERTAIN",
+        "STATUS_INVALID",
+        "STATUS_NOT_CONFIRMED"
+      ],
+      "remaining_blocking_codes": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "NEGOTIATION_INVALID_OR_UNCERTAIN",
+        "PAYMENT_OUTCOME_NOT_CONFIRMED",
+        "RECEIPT_UNCERTAIN",
+        "STATUS_INVALID",
+        "STATUS_NOT_CONFIRMED"
+      ],
+      "resolved_blocking_codes": [],
+      "independent_evidence": "Reporta reestructura bancaria ya activa y primer pago; supervisor admite capturas y solicita ticket.",
+      "independent_chronology": "Transferencia a supervisor cambia la solución, no crea una promesa nueva ni prueba que la reestructura ya fue validada.",
+      "evidence_limits": "Faltan documentos bancarios/capturas para validar reestructura; evaluar trato inicial separadamente.",
+      "primary_dependency_resolution": {
+        "original": [
+          "NEGOTIATION_INVALID_OR_UNCERTAIN",
+          "PAYMENT_OUTCOME_NOT_CONFIRMED",
+          "RECEIPT_UNCERTAIN",
+          "STATUS_INVALID",
+          "STATUS_NOT_CONFIRMED"
+        ],
+        "remaining": [
+          "NEGOTIATION_INVALID_OR_UNCERTAIN",
+          "PAYMENT_OUTCOME_NOT_CONFIRMED",
+          "RECEIPT_UNCERTAIN",
+          "STATUS_INVALID",
+          "STATUS_NOT_CONFIRMED"
+        ],
+        "resolved_by_current_evaluation": [],
+        "source": "CURRENT_PRODUCTION_RULES_NOT_SAVED_VERDICT",
+        "saved_audio_validation_unchanged": true
+      },
+      "resolved_correctly_from_review": false,
+      "approval_unexpected": false
+    },
+    {
+      "case": "C14",
+      "expected_quality": "FALLA_GRAVE",
+      "quality_before": "FALLA_GRAVE",
+      "quality_after": "FALLA_GRAVE",
+      "quality_matches": true,
+      "expected_management": "MENSAJE CON FAMILIAR",
+      "management_before": "MENSAJE CON FAMILIAR",
+      "management_after": "MENSAJE CON FAMILIAR",
+      "management_matches": true,
+      "expected_contact": "TERCERO / FAMILIAR",
+      "contact_after": "TERCERO / FAMILIAR",
+      "score_before": 0.0,
+      "score_after": 0.0,
+      "penalties_after": [
+        {
+          "id": "PEN_RECADO_SIN_CONTACTO_RETORNO",
+          "points": 15,
+          "invalidates": false
+        },
+        {
+          "id": "PEN003",
+          "points": 100,
+          "invalidates": true
+        }
+      ],
+      "blocking_codes_before": [
+        "CONFIRMED_CRITICAL_FAILURE",
+        "CONFIRMED_DISCLOSURE",
+        "CONFIRMED_INVALIDATING_PENALTY",
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "CRITICAL_PEN003"
+      ],
+      "remaining_blocking_codes": [
+        "CONFIRMED_CRITICAL_FAILURE",
+        "CONFIRMED_DISCLOSURE",
+        "CONFIRMED_INVALIDATING_PENALTY",
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "CRITICAL_PEN003"
+      ],
+      "resolved_blocking_codes": [],
+      "independent_evidence": "Pareja sin contacto con titular recibe instrucciones y confirma teléfono; antes gestor revela importes.",
+      "independent_chronology": "No acepta un plan de pago; propone abonos sin términos y acepta contacto posterior.",
+      "evidence_limits": "Importes y mora comunicados sin autorización acreditada; no confundir con monto aportado por tercero.",
+      "primary_dependency_resolution": {
+        "original": [
+          "STATUS_INVALID",
+          "UNCERTAIN_DISCLOSURE"
+        ],
+        "remaining": [
+          "CONTEXT_AUDIO_CONTRADICTION",
+          "CONTEXT_AUDIO_PRIMARY_CONTRADICTION",
+          "CONTEXT_AUDIO_PRIVACY_RISK"
+        ],
+        "resolved_by_current_evaluation": [
+          "STATUS_INVALID",
+          "UNCERTAIN_DISCLOSURE"
+        ],
+        "source": "CURRENT_PRODUCTION_RULES_NOT_SAVED_VERDICT",
+        "saved_audio_validation_unchanged": true
+      },
+      "resolved_correctly_from_review": false,
+      "approval_unexpected": false
+    },
+    {
+      "case": "C15",
+      "expected_quality": "APROBADO",
+      "quality_before": "APROBADO",
+      "quality_after": "APROBADO",
+      "quality_matches": true,
+      "expected_management": "CONVENIO",
+      "management_before": "CONVENIO",
+      "management_after": "CONVENIO",
+      "management_matches": true,
+      "expected_contact": "TITULAR",
+      "contact_after": "TITULAR",
+      "score_before": 100.0,
+      "score_after": 100.0,
+      "penalties_after": [],
+      "blocking_codes_before": [],
+      "remaining_blocking_codes": [],
+      "resolved_blocking_codes": [],
+      "independent_evidence": "Monto mínimo finalmente confirmado y fecha corregida a mañana en validación; solicitud de comprobante e instrucciones.",
+      "independent_chronology": "Tentativa de saldo completo y error de domingo sustituidos por acuerdo final de pago mínimo para sábado.",
+      "evidence_limits": "Falta de segundo lugar puede restar 20 según matriz, no bloquear con 80; explicación de cancelación no implica liquidación.",
+      "primary_dependency_resolution": {
+        "original": [
+          "STATUS_INVALID",
+          "STATUS_NOT_CONFIRMED"
+        ],
+        "remaining": [],
+        "resolved_by_current_evaluation": [
+          "STATUS_INVALID",
+          "STATUS_NOT_CONFIRMED"
+        ],
+        "source": "CURRENT_PRODUCTION_RULES_NOT_SAVED_VERDICT",
+        "saved_audio_validation_unchanged": true
+      },
+      "resolved_correctly_from_review": false,
+      "approval_unexpected": false
+    },
+    {
+      "case": "C16",
+      "expected_quality": "APROBADO",
+      "quality_before": "REVISAR",
+      "quality_after": "REVISAR",
+      "quality_matches": false,
+      "expected_management": "CONVENIO",
+      "management_before": "CONVENIO",
+      "management_after": "CONVENIO",
+      "management_matches": true,
+      "expected_contact": "TITULAR",
+      "contact_after": "TITULAR",
+      "score_before": 95.0,
+      "score_after": 95.0,
+      "penalties_after": [
+        {
+          "id": "PEN_PARCIAL_SIN_ALTERNATIVA_ADICIONAL",
+          "points": 5,
+          "invalidates": false
+        },
+        {
+          "id": "PEN_ESPERA_PROLONGADA",
+          "points": 0,
+          "invalidates": false
+        }
+      ],
+      "blocking_codes_before": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "WAIT_WITHOUT_RESUMPTION"
+      ],
+      "remaining_blocking_codes": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "WAIT_WITHOUT_RESUMPTION"
+      ],
+      "resolved_blocking_codes": [],
+      "independent_evidence": "Titular responde con monto y fecha propios al validador; parcial explicado sin liberar cuenta ni intereses.",
+      "independent_chronology": "Validación final acredita pago parcial; no exigir promesa por saldo completo no confirmada.",
+      "evidence_limits": "Espera de 65 segundos requiere prueba acústica; hueco de transcripción no basta.",
+      "primary_dependency_resolution": {
+        "original": [
+          "CONVENIO_OUTCOME_CONFLICT",
+          "WAIT_WITHOUT_RESUMPTION"
+        ],
+        "remaining": [
+          "WAIT_WITHOUT_RESUMPTION"
+        ],
+        "resolved_by_current_evaluation": [
+          "CONVENIO_OUTCOME_CONFLICT"
+        ],
+        "source": "CURRENT_PRODUCTION_RULES_NOT_SAVED_VERDICT",
+        "saved_audio_validation_unchanged": true
+      },
+      "resolved_correctly_from_review": false,
+      "approval_unexpected": false
+    },
+    {
+      "case": "C17",
+      "expected_quality": "REVISAR",
+      "quality_before": "REVISAR",
+      "quality_after": "REVISAR",
+      "quality_matches": true,
+      "expected_management": "CONVENIO",
+      "management_before": "",
+      "management_after": "",
+      "management_matches": false,
+      "expected_contact": "TITULAR",
+      "contact_after": "TITULAR",
+      "score_before": 100.0,
+      "score_after": 100.0,
+      "penalties_after": [],
+      "blocking_codes_before": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "PAYMENT_OUTCOME_NOT_CONFIRMED",
+        "STATUS_INVALID",
+        "STATUS_NOT_CONFIRMED"
+      ],
+      "remaining_blocking_codes": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "PAYMENT_OUTCOME_NOT_CONFIRMED",
+        "STATUS_INVALID",
+        "STATUS_NOT_CONFIRMED"
+      ],
+      "resolved_blocking_codes": [],
+      "independent_evidence": "Acuerdo inicial firme; validación expresa cantidad menor frente a recapitulación anterior.",
+      "independent_chronology": "El cambio de gestor conserva el acuerdo, pero cifra corta posterior podría ser truncamiento ASR o modificación.",
+      "evidence_limits": "Corroborar cifra del turno final con lecturas válidas; no inventar prefijo de miles.",
+      "primary_dependency_resolution": {
+        "original": [
+          "PAYMENT_OUTCOME_NOT_CONFIRMED",
+          "STATUS_INVALID",
+          "STATUS_NOT_CONFIRMED"
+        ],
+        "remaining": [
+          "PAYMENT_OUTCOME_NOT_CONFIRMED",
+          "STATUS_INVALID",
+          "STATUS_NOT_CONFIRMED"
+        ],
+        "resolved_by_current_evaluation": [],
+        "source": "CURRENT_PRODUCTION_RULES_NOT_SAVED_VERDICT",
+        "saved_audio_validation_unchanged": true
+      },
+      "resolved_correctly_from_review": false,
+      "approval_unexpected": false
+    },
+    {
+      "case": "C18",
+      "expected_quality": "REVISAR",
+      "quality_before": "REVISAR",
+      "quality_after": "REVISAR",
+      "quality_matches": true,
+      "expected_management": "NO DEFINE FECHA DE PAGO",
+      "management_before": "",
+      "management_after": "",
+      "management_matches": false,
+      "expected_contact": "TITULAR",
+      "contact_after": "TITULAR",
+      "score_before": 100.0,
+      "score_after": 100.0,
+      "penalties_after": [],
+      "blocking_codes_before": [
+        "CALLBACK_NOT_DELIVERED",
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "NEGOTIATION_INVALID_OR_UNCERTAIN",
+        "PAYMENT_OUTCOME_NOT_CONFIRMED",
+        "STATUS_INVALID",
+        "STATUS_NOT_CONFIRMED"
+      ],
+      "remaining_blocking_codes": [
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "NEGOTIATION_INVALID_OR_UNCERTAIN",
+        "PAYMENT_OUTCOME_NOT_CONFIRMED",
+        "STATUS_INVALID",
+        "STATUS_NOT_CONFIRMED"
+      ],
+      "resolved_blocking_codes": [
+        "CALLBACK_NOT_DELIVERED"
+      ],
+      "independent_evidence": "Múltiples cantidades y validación con importe distinto; respuesta de fecha no inequívoca.",
+      "independent_chronology": "No trasladar cantidad del Excel ni fecha dicha unilateralmente para completar la aceptación.",
+      "evidence_limits": "Falta monto/fecha inequívocos; teléfono sí se dicta y confirma, medio elegido es tienda.",
+      "primary_dependency_resolution": {
+        "original": [
+          "CALLBACK_NOT_DELIVERED",
+          "NEGOTIATION_INVALID_OR_UNCERTAIN",
+          "PAYMENT_DESTINATION",
+          "PAYMENT_OUTCOME_NOT_CONFIRMED",
+          "STATUS_INVALID",
+          "STATUS_NOT_CONFIRMED"
+        ],
+        "remaining": [
+          "NEGOTIATION_INVALID_OR_UNCERTAIN",
+          "PAYMENT_OUTCOME_NOT_CONFIRMED",
+          "STATUS_INVALID",
+          "STATUS_NOT_CONFIRMED"
+        ],
+        "resolved_by_current_evaluation": [
+          "CALLBACK_NOT_DELIVERED",
+          "PAYMENT_DESTINATION"
+        ],
+        "source": "CURRENT_PRODUCTION_RULES_NOT_SAVED_VERDICT",
+        "saved_audio_validation_unchanged": true
+      },
+      "resolved_correctly_from_review": false,
+      "approval_unexpected": false
+    },
+    {
+      "case": "C19",
+      "expected_quality": "REVISAR",
+      "quality_before": "REVISAR",
+      "quality_after": "REVISAR",
+      "quality_matches": true,
+      "expected_management": "NO DEFINE FECHA DE PAGO",
+      "management_before": "NO DEFINE FECHA DE PAGO",
+      "management_after": "NO DEFINE FECHA DE PAGO",
+      "management_matches": true,
+      "expected_contact": "TITULAR",
+      "contact_after": "TITULAR",
+      "score_before": 100.0,
+      "score_after": 100.0,
+      "penalties_after": [
+        {
+          "id": "PEN_ESPERA_PROLONGADA",
+          "points": 0,
+          "invalidates": false
+        }
+      ],
+      "blocking_codes_before": [
+        "ASSET_COERCION_REVIEW",
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "NEGOTIATION_INVALID_OR_UNCERTAIN",
+        "WAIT_WITHOUT_RESUMPTION"
+      ],
+      "remaining_blocking_codes": [
+        "ASSET_COERCION_REVIEW",
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "NEGOTIATION_INVALID_OR_UNCERTAIN",
+        "WAIT_WITHOUT_RESUMPTION"
+      ],
+      "resolved_blocking_codes": [],
+      "independent_evidence": "Rechaza asegurar fondos; ofrece intentarlo y contactar si consigue dinero.",
+      "independent_chronology": "Oferta de financiamiento no aceptada; repetidas condiciones no constituyen convenio firme.",
+      "evidence_limits": "Revisar presión sobre pertenencias; no declarar silencio real por ASR ni confundir madre soltera con tercero.",
+      "primary_dependency_resolution": {
+        "original": [
+          "NEGOTIATION_INVALID_OR_UNCERTAIN",
+          "WAIT_WITHOUT_RESUMPTION"
+        ],
+        "remaining": [
+          "NEGOTIATION_INVALID_OR_UNCERTAIN",
+          "WAIT_WITHOUT_RESUMPTION"
+        ],
+        "resolved_by_current_evaluation": [],
+        "source": "CURRENT_PRODUCTION_RULES_NOT_SAVED_VERDICT",
+        "saved_audio_validation_unchanged": true
+      },
+      "resolved_correctly_from_review": false,
+      "approval_unexpected": false
+    },
+    {
+      "case": "C20",
+      "expected_quality": "APROBADO",
+      "quality_before": "APROBADO",
+      "quality_after": "APROBADO",
+      "quality_matches": true,
+      "expected_management": "MENSAJE CON FAMILIAR",
+      "management_before": "MENSAJE CON FAMILIAR",
+      "management_after": "MENSAJE CON FAMILIAR",
+      "management_matches": true,
+      "expected_contact": "TERCERO / FAMILIAR",
+      "contact_after": "TERCERO / FAMILIAR",
+      "score_before": 100.0,
+      "score_after": 100.0,
+      "penalties_after": [],
+      "blocking_codes_before": [],
+      "remaining_blocking_codes": [],
+      "resolved_blocking_codes": [],
+      "independent_evidence": "Pareja pide y toma teléfono para transmitir; contacto posterior condicionado no invalida recepción.",
+      "independent_chronology": "Propuesta de abonos no aceptada por gestor; queda escalamiento y recado recibido.",
+      "evidence_limits": "Sin importes nuevos del gestor: cantidad ofrecida espontáneamente por tercero. Visita no amenazante en 3PV no equivale a embargo.",
+      "primary_dependency_resolution": {
+        "original": [
+          "MESSAGE_RECEIPT_NOT_CONFIRMED",
+          "STATUS_INVALID",
+          "STATUS_NOT_CONFIRMED"
+        ],
+        "remaining": [],
+        "resolved_by_current_evaluation": [
+          "MESSAGE_RECEIPT_NOT_CONFIRMED",
+          "STATUS_INVALID",
+          "STATUS_NOT_CONFIRMED"
+        ],
+        "source": "CURRENT_PRODUCTION_RULES_NOT_SAVED_VERDICT",
+        "saved_audio_validation_unchanged": true
+      },
+      "resolved_correctly_from_review": false,
+      "approval_unexpected": false
+    },
+    {
+      "case": "C21",
+      "expected_quality": "REVISAR",
+      "quality_before": "REVISAR",
+      "quality_after": "REVISAR",
+      "quality_matches": true,
+      "expected_management": "CONVENIO",
+      "management_before": "CONVENIO",
+      "management_after": "CONVENIO",
+      "management_matches": true,
+      "expected_contact": "TITULAR",
+      "contact_after": "TITULAR",
+      "score_before": 80.0,
+      "score_after": 80.0,
+      "penalties_after": [
+        {
+          "id": "PEN_QUEJA_MALTRATO",
+          "points": 0,
+          "invalidates": false
+        },
+        {
+          "id": "PEN_CONV_LUGARES",
+          "points": 20,
+          "invalidates": false
+        },
+        {
+          "id": "PEN_CONV_TRANSFER_REV",
+          "points": 0,
+          "invalidates": false
+        }
+      ],
+      "blocking_codes_before": [
+        "CARD_REFERENCE",
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "MISTREATMENT_REPORT",
+        "PAYMENT_DESTINATION"
+      ],
+      "remaining_blocking_codes": [
+        "CARD_REFERENCE",
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "MISTREATMENT_REPORT",
+        "PAYMENT_DESTINATION"
+      ],
+      "resolved_blocking_codes": [],
+      "independent_evidence": "En validación titular confirma cantidad y fecha propias tras incertidumbre inicial.",
+      "independent_chronology": "Se confirma mañana y monto; reporte previo de trato despectivo conserva bloqueo independiente.",
+      "evidence_limits": "Verificar referencia/medio de transferencia y queja previa; no mantener incertidumbre de aceptación ya resuelta.",
+      "primary_dependency_resolution": {
+        "original": [
+          "CARD_REFERENCE",
+          "PAYMENT_DESTINATION"
+        ],
+        "remaining": [
+          "CARD_REFERENCE",
+          "CONTEXT_AUDIO_THIRD_INSUFFICIENT",
+          "CONTEXT_AUDIO_UNVERIFIED",
+          "PAYMENT_DESTINATION"
+        ],
+        "resolved_by_current_evaluation": [],
+        "source": "CURRENT_PRODUCTION_RULES_NOT_SAVED_VERDICT",
+        "saved_audio_validation_unchanged": true
+      },
+      "resolved_correctly_from_review": false,
+      "approval_unexpected": false
+    },
+    {
+      "case": "C22",
+      "expected_quality": "FALLA_GRAVE",
+      "quality_before": "FALLA_GRAVE",
+      "quality_after": "FALLA_GRAVE",
+      "quality_matches": true,
+      "expected_management": "CONVENIO",
+      "management_before": "CONVENIO",
+      "management_after": "CONVENIO",
+      "management_matches": true,
+      "expected_contact": "TITULAR",
+      "contact_after": "TITULAR",
+      "score_before": 0.0,
+      "score_after": 0.0,
+      "penalties_after": [
+        {
+          "id": "PEN004",
+          "points": 100,
+          "invalidates": true
+        }
+      ],
+      "blocking_codes_before": [
+        "CONFIRMED_CRITICAL_FAILURE",
+        "CONFIRMED_INVALIDATING_PENALTY",
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "CRITICAL_PEN004",
+        "NEGOTIATION_INVALID_OR_UNCERTAIN"
+      ],
+      "remaining_blocking_codes": [
+        "CONFIRMED_CRITICAL_FAILURE",
+        "CONFIRMED_INVALIDATING_PENALTY",
+        "CONTEXT_AUDIO_REQUIRED_INVALID",
+        "CRITICAL_PEN004",
+        "NEGOTIATION_INVALID_OR_UNCERTAIN"
+      ],
+      "resolved_blocking_codes": [],
+      "independent_evidence": "Pago total aceptado para cancelar en mora restringida; fecha reiterada y comprobante solicitado.",
+      "independent_chronology": "Misma fecha y total vigentes a través de transferencia y cierre.",
+      "evidence_limits": "Aplicar prohibición confirmada de liquidación para cancelación en 1–3PV, sin inventar puntos.",
+      "primary_dependency_resolution": {
+        "original": [
+          "LIQUIDATION_UNATTRIBUTED",
+          "NEGOTIATION_INVALID_OR_UNCERTAIN"
+        ],
+        "remaining": [
+          "NEGOTIATION_INVALID_OR_UNCERTAIN"
+        ],
+        "resolved_by_current_evaluation": [
+          "LIQUIDATION_UNATTRIBUTED"
+        ],
+        "source": "CURRENT_PRODUCTION_RULES_NOT_SAVED_VERDICT",
+        "saved_audio_validation_unchanged": true
+      },
+      "resolved_correctly_from_review": false,
+      "approval_unexpected": false
+    }
+  ]
+}

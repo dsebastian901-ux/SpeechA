@@ -1,0 +1,168 @@
+{
+  "invariants": {
+    "source_commit": "88babd23a14ba70ba46d6fb56e88d855a6e516cc",
+    "authorized_add_penalty_calls_unchanged": 33,
+    "protected_ui_auth_security_main_files_unchanged": 43,
+    "real_small_medium_load_transcribe_methods_ast_unchanged_from_actual_decode": true,
+    "offline_model_service_catalog_bytes_unchanged": true,
+    "current_analytics_on_saved_actual_decoder_outputs": [
+      {
+        "model": "small",
+        "saved_asr_sha256": "2bb956914ac6c609197305d8930cc1753dfc7c72b9c3edc3f83f1e3eedafba6f",
+        "final_analytics_completed": true,
+        "score": 85.0,
+        "classification": "REVISAR"
+      },
+      {
+        "model": "medium",
+        "saved_asr_sha256": "fa05dec76917fb86f7b92ee28d4f7ee664b4eff0bf098e933b953e632b28c58a",
+        "final_analytics_completed": true,
+        "score": 85.0,
+        "classification": "REVISAR"
+      }
+    ],
+    "no_new_decode_in_this_check": true,
+    "human_listening": false,
+    "windows_physical_test": false
+  },
+  "medium_missing_third": {
+    "scope": "Simulated missing third from genuine historical saved reads and original audio; explicit WhisperService completion API and actual local Medium decoder. Automatic reanalysis would correctly skip this historical tail because its source dependency is already independently resolved. Not target22, not a real power-loss test.",
+    "automatic_recovery_needed": false,
+    "new_actual_decodes": {
+      "attempted": 1,
+      "completed": 1,
+      "failed": 0,
+      "model": "Faster-Whisper:medium",
+      "cache_hits": 0,
+      "actual_decoder_calls": 1
+    },
+    "previous_reads_preserved": true,
+    "source_checkpoint_unchanged": true,
+    "network_attempts": 0,
+    "total_seconds": 30.004654651999772,
+    "new_third_seconds": 26.112035308000486,
+    "third_state": "INSUFICIENTE",
+    "classification": "REVISAR",
+    "stage_seconds": {
+      "audio_decode": 0.07414923099986481,
+      "lock_wait": 6.130000656412449e-06,
+      "inference": 26.111914866000006,
+      "cache_hits": 0,
+      "decoder_calls": 1,
+      "context_total": 26.850175503999708,
+      "model_load_or_reuse": 2.107167044000562
+    },
+    "human_listening": false,
+    "third_pending": false
+  },
+  "batch_resume_exports": {
+    "scope": "FROZEN_FINAL_CODE_REPLAY_OF_GENUINE_FULL_CALL_ASR_WITH_ORIGINAL_AUDIO_PRESENT",
+    "asr_output_doubles": false,
+    "new_inference_on_replay": false,
+    "rows": [
+      {
+        "case": "REAL_1",
+        "classification": "REVISAR",
+        "score": 100.0,
+        "asr_text_sha256": "55a74b7ac63a94d354eb5c6e4c91e4f48856b9c704b230fdcae683cb7dc5efe5",
+        "preserved_genuine_transcript_and_medium_records": true,
+        "fresh_asr_on_final_replay": false,
+        "new_medium_attempts": 0,
+        "reason_matches_canonical": true,
+        "classifications_match_all_outputs": true,
+        "copied_audio_sha256_equal": true,
+        "engine_fingerprint": "cdcb242722e5b7e53f40430c8afb7891c897050c27e875d620af71fb1bad3a01",
+        "confirmed_context_facts": [],
+        "plan_consumed": false
+      },
+      {
+        "case": "REAL_2",
+        "classification": "APROBADO",
+        "score": 100.0,
+        "asr_text_sha256": "31856d6d3c176f1d8fd09495415938eb1fa5e6d50a63cf074f165dbe57bbf34b",
+        "preserved_genuine_transcript_and_medium_records": true,
+        "fresh_asr_on_final_replay": false,
+        "new_medium_attempts": 0,
+        "reason_matches_canonical": true,
+        "classifications_match_all_outputs": true,
+        "copied_audio_sha256_equal": true,
+        "engine_fingerprint": "cdcb242722e5b7e53f40430c8afb7891c897050c27e875d620af71fb1bad3a01",
+        "confirmed_context_facts": [],
+        "plan_consumed": false
+      }
+    ],
+    "quality_excel_generated": true,
+    "nonpayment_excel_generated": true,
+    "checkpoint_generated": true,
+    "human_verified": false,
+    "interrupted_batch_recovered_without_new_asr": true,
+    "interruption_scope": "Simulated saved intermediate processing state on genuine audio/transcripts; not a Windows power-loss test",
+    "dashboard_matches_checkpoint_after_resume": true,
+    "network_attempts": 0,
+    "observed_attempt_counts": {
+      "network": 0,
+      "asr": 0
+    }
+  },
+  "offline_decoder_small_medium": [
+    {
+      "model": "small",
+      "architecture": {
+        "encoder_layers": 12,
+        "decoder_layers": 12,
+        "hidden_size": 768,
+        "mel_bins": 80,
+        "ct2_revision": 3
+      },
+      "device": "cpu",
+      "compute_type": "int8",
+      "model_sha256_unchanged": "ca732cb1379efc49417d028465f543d83a39de2c61f3027678de103dc404ce73",
+      "model_reused": true,
+      "network_attempts": 0,
+      "real_new_asr": true,
+      "source": "12-second derived excerpt of a historical genuine recording, not target22",
+      "human_listening": false,
+      "load_seconds": 1.5482030719999784,
+      "transcribe_seconds": 3.303234707999991,
+      "transcript_sha256": "1d87d1e1681a74ce038a1d8a1a34a13e3590f8544c4600c4f3c9d91204add139",
+      "nonempty_transcript": true,
+      "analytics_completed": true,
+      "evaluation_cache_released": true,
+      "peak_process_rss_kib_linux": 629552
+    },
+    {
+      "model": "medium",
+      "architecture": {
+        "encoder_layers": 24,
+        "decoder_layers": 24,
+        "hidden_size": 1024,
+        "mel_bins": 80,
+        "ct2_revision": 3
+      },
+      "device": "cpu",
+      "compute_type": "int8",
+      "model_sha256_unchanged": "8593ab622e7686ae1e8adc115fda11005fd2b2c854474e00b10212cf1ef614aa",
+      "model_reused": true,
+      "network_attempts": 0,
+      "real_new_asr": true,
+      "source": "12-second derived excerpt of a historical genuine recording, not target22",
+      "human_listening": false,
+      "load_seconds": 3.100268318000076,
+      "transcribe_seconds": 8.971311850999996,
+      "transcript_sha256": "e22bcd03997e249777b56fea6946395fc5b84e24a97577b06fad769722695be8",
+      "nonempty_transcript": true,
+      "analytics_completed": true,
+      "evaluation_cache_released": true,
+      "peak_process_rss_kib_linux": 1325652
+    }
+  ],
+  "build_blocker": {
+    "source_commit": "88babd23a14ba70ba46d6fb56e88d855a6e516cc",
+    "engine_fingerprint": "cdcb242722e5b7e53f40430c8afb7891c897050c27e875d620af71fb1bad3a01",
+    "code_files_in_manifest": 127,
+    "build_gate_with_missing_acceptance_blocks": true,
+    "observed_reason": "Compilación bloqueada: falta aceptación operativa; una duda no se convierte en defecto confirmado.",
+    "exe_built": false,
+    "simulated_gate_inputs_not_a_release_approval": true
+  }
+}
