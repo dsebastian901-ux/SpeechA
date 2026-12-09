@@ -1,7 +1,8 @@
 {
   "engine_fingerprint": "",
   "full_regression_passed": false,
-  "critical_code_defects": 1,
+  "critical_code_defects": 0,
+  "operational_acceptance_passed": false,
   "windows_offline_no_python": false,
   "clean_install": false,
   "upgrade_preserves_state": false,

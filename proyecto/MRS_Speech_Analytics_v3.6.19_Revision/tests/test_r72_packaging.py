@@ -38,9 +38,12 @@ def test_missing_frozen_identity_cannot_silently_reuse_an_empty_engine_hash(tmp_
 
 def test_installer_readiness_requires_real_platform_evidence():
     with pytest.raises(ValueError,match='otro código'):BUILD.check_readiness({},'test')
-    r={'engine_fingerprint':'test','critical_code_defects':0,'full_regression_passed':True}
+    r={'engine_fingerprint':'test','critical_code_defects':0,'full_regression_passed':True,'operational_acceptance_passed':True}
     BUILD.check_readiness(r,'test')
     with pytest.raises(ValueError,match='nativa'):BUILD.check_readiness(r,'test',installer=True)
+    r['operational_acceptance_passed']=False
+    with pytest.raises(ValueError,match='aceptación operativa'):BUILD.check_readiness(r,'test')
+    r['operational_acceptance_passed']=True
     r['critical_code_defects']=1
     with pytest.raises(ValueError,match='críticos'):BUILD.check_readiness(r,'test')
 

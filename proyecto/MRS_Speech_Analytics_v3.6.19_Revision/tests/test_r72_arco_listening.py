@@ -84,3 +84,27 @@ def test_new_undated_payment_intent_does_not_become_followup_of_old_payment():
     assert not m['negotiation_validation']['payment_confirmation_case']
     assert m['status_validation']['detected_status']=='NO DEFINE FECHA DE PAGO'
     assert m['negotiation_validation']['promise_date']is None
+
+
+def test_final_own_amount_replaces_rejected_offer_without_combining_historical_payment():
+    from app.services.negotiation_resolution import resolve_negotiation
+    s=('Ya pagué 900 pesos. Le ofrecemos un pago mínimo de 1200 pesos hoy. '
+       'No voy a poder pagar 1200, pero yo lunes pago 1000 pesos.')
+    p=resolve_negotiation(s)
+    assert p['single_terms']['amount']==1000
+    assert '1200'not in p['plan_text']and '900'not in p['plan_text']
+
+
+@pytest.mark.parametrize('s',['Gestor: Yo lunes pago 1000 pesos.','Tercero: Yo lunes pago 1000 pesos.',
+    'Si consigo dinero voy a pagar 1000 pesos mañana.','Me dijeron que voy a pagar 1000 pesos mañana.'])
+def test_own_amount_binding_does_not_invent_recipient_acceptance(s):
+    from app.services.payment_lifecycle import own_payment_terms
+    assert own_payment_terms(s)==[]
+
+
+def test_later_payment_instruction_cannot_ignore_a_different_own_confirmed_amount():
+    from app.services.current_payment_amounts import explicit_current_amounts,instruction_amount_conflicts
+    s=('Titular: Voy a pagar 900 pesos mañana. '
+       'Gestor: En la aplicación del banco, ingrese un monto de 1500 pesos.')
+    conflicts=instruction_amount_conflicts(explicit_current_amounts(s))
+    assert conflicts and conflicts[0]['accepted_amount']==900 and conflicts[0]['instruction_amount']==1500

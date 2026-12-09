@@ -286,6 +286,33 @@ def payment_decision_events(text, segments=()):
     return events
 
 
+def own_payment_terms(text, segments=()):
+    """Literal amount in an attributed current decision, after earlier refusals.
+
+    The decision extractor already rejects collector statements, quoted,
+    conditional and unrelated objects. Never inherit a rejected offer's amount.
+    """
+    from app.services.reported_payment_amounts import NUMBER, money_value
+    found=[]
+    pattern=re.compile(r'\b(?:pago|pagare|pagar|depositare|depositar|abonar|abonare|cubrir)\s+'
+        r'(?:(?:de|por|la cantidad de)\s+)?(?:\$\s*)?(?P<amount>'+NUMBER+r')(?!\w)')
+    for event in payment_decision_events(text,segments):
+        if not event.get('accepted'):continue
+        value=event.get('date_evidence')or''
+        matches=[]
+        for match in pattern.finditer(value):
+            if re.match(r'\s*(?:dias?|horas?|meses?|anos?|digitos|por ciento)\b',value[match.end():]):continue
+            amount=money_value(match['amount'])
+            if amount is not None and amount>=10:matches.append((match,amount))
+        if len({amount for _,amount in matches})!=1:continue
+        match,amount=matches[-1]
+        found.append(dict(event,amount=amount,amount_text=match['amount'],
+            amount_position=event['position']+match.start('amount'),amount_end=event['position']+match.end('amount'),
+            offer=value,offer_position=event['position'],evidence=value,source_decision_evidence=event['evidence'],
+            end=event['position']+len(value),method='IMPORTE_PROPIO_EN_DECISION_ACTUAL'))
+    return found
+
+
 def active_paid_followup(payment_events, completed_payment_evidence):
     """Una decisión vigente posterior al pago histórico no es seguimiento puro."""
     reports=completed_payment_evidence.get('evidence')or[]

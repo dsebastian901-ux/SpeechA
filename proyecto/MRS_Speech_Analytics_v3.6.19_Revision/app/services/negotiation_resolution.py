@@ -58,6 +58,12 @@ def resolve_negotiation(text, segments=(), call_date=None):
         if event and len({a['amount']for a in amounts})==1:
             terms=dict(event,amount=amounts[0]['amount'])
 
+    if terms is None and commitment.get('accepted') and not schedule['confirmed']:
+        from app.services.payment_lifecycle import own_payment_terms
+        terms=next((e for e in reversed(own_payment_terms(text,segments))
+            if e['position']==commitment.get('position')
+            and component_index(e.get('source_decision_evidence',e['evidence']))is None),None)
+
     component=None
     if terms and component_index(terms['offer']):
         index=component_index(terms['offer'])-1
@@ -106,7 +112,7 @@ def resolve_negotiation(text, segments=(), call_date=None):
     from app.services.negotiation_chronology import payment_method_only
     channel_only=payment_method_only(commitment.get('evidence')or'')
     scoped=(kind in {'SINGLE','SCHEDULE','DECLINED','CONDITIONAL'} or standalone) and not channel_only
-    plan_text=commitment['evidence'] if scoped else text
+    plan_text=(terms['evidence'] if terms and kind=='SINGLE' else commitment['evidence']) if scoped else text
     evidence_at=normalize(text).rfind(normalize(commitment.get('evidence')or''))
     evidence_end=evidence_at+len(normalize(commitment.get('evidence')or'')) if evidence_at>=0 else None
     return {'kind': kind, 'channel_only_intention':channel_only, 'plan_scope_proven':scoped, 'plan_text':plan_text, 'commitment': deepcopy(commitment), 'schedule': deepcopy(schedule),

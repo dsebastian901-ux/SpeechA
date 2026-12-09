@@ -7,6 +7,8 @@ from app.services.reported_payment_amounts import NUMBER,money_value
 def explicit_current_amounts(text,segments=()):
     source=normalize(text)
     events=[dict(e,method='IMPORTE_Y_FECHA_CONFIRMADOS') for e in future_confirmation_events(text,segments) if e.get('amount')]
+    from app.services.payment_lifecycle import own_payment_terms
+    events.extend(own_payment_terms(text,segments))
     from app.services.payment_intent_frames import payment_frames
     for frame in payment_frames(text,segments):
         if not frame['accepted']or frame['history']:continue
@@ -75,7 +77,7 @@ def explicit_current_amounts(text,segments=()):
 def instruction_amount_conflicts(events):
     """Cambio de importe en la operación después de términos aceptados."""
     accepted=[e for e in events if e.get('amount')and e.get('method')in{
-        'IMPORTE_Y_FECHA_CONFIRMADOS','IMPORTE_EN_PREGUNTA_ACTUAL_ACEPTADA'}]
+        'IMPORTE_Y_FECHA_CONFIRMADOS','IMPORTE_EN_PREGUNTA_ACTUAL_ACEPTADA','IMPORTE_PROPIO_EN_DECISION_ACTUAL'}]
     if not accepted:return []
     last=max(accepted,key=lambda e:e['position'])
     return [{'accepted_amount':last['amount'],'instruction_amount':e['amount'],

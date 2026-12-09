@@ -42,6 +42,8 @@ def check_readiness(report, fingerprint, *, installer=False):
     if report.get('engine_fingerprint')!=fingerprint:raise ValueError('La validación pertenece a otro código.')
     if report.get('critical_code_defects')!=0 or report.get('full_regression_passed')is not True:
         raise ValueError('Compilación bloqueada: defectos críticos o regresión pendiente.')
+    if report.get('operational_acceptance_passed')is not True:
+        raise ValueError('Compilación bloqueada: falta aceptación operativa; una duda no se convierte en defecto confirmado.')
     if installer:
         keys=('windows_offline_no_python','clean_install','upgrade_preserves_state','uninstall_preserves_state','installed_regression')
         if any(report.get(k)is not True for k in keys):raise ValueError('Instalador bloqueado: falta validación nativa del candidato instalado.')
