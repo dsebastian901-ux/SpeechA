@@ -189,11 +189,8 @@ class SettingsService:
             return defaults
 
         try:
-            with cls.SETTINGS_FILE.open(
-                "r",
-                encoding="utf-8",
-            ) as file:
-                stored = json.load(file)
+            from app.services.local_io import read_text
+            stored = json.loads(read_text(cls.SETTINGS_FILE))
 
         except (
             OSError,
@@ -234,16 +231,14 @@ class SettingsService:
             exist_ok=True,
         )
 
-        with cls.SETTINGS_FILE.open(
-            "w",
-            encoding="utf-8",
-        ) as file:
-            json.dump(
-                validated,
-                file,
-                ensure_ascii=False,
-                indent=4,
-            )
+        # Keep settings belonging to another installed revision, and never
+        # truncate the previous configuration on a failed/interrupted update.
+        from app.services.local_io import read_text, atomic_write_text
+        stored = json.loads(read_text(cls.SETTINGS_FILE)) if cls.SETTINGS_FILE.exists() else {}
+        if not isinstance(stored, dict):
+            raise ValueError("La configuración existente no es válida; se conserva sin sobrescribir.")
+        stored.update(validated)
+        atomic_write_text(cls.SETTINGS_FILE, json.dumps(stored, ensure_ascii=False, indent=4))
 
         return cls.SETTINGS_FILE
 

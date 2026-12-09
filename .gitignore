@@ -10,3 +10,6 @@ __pycache__/
 proyecto/MRS_Speech_Analytics_v3.6.19_Revision/data/
 proyecto/MRS_Speech_Analytics_v3.6.19_Revision/logs/
 proyecto/MRS_Speech_Analytics_v3.6.19_Revision/reports/
+/packaging/windows/output/
+/packaging/windows/work/
+/packaging/windows/dist/

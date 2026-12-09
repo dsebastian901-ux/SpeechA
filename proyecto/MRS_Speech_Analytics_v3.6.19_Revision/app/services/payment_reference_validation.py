@@ -48,8 +48,12 @@ def callback_numbers(text):
     """Teléfonos completos en un dictado de contacto; no corrige sus dígitos."""
     source=normalize(text)
     found=[]
-    for context in re.finditer(r'\b(?:numero(?: telefonico| de contacto| de telefono)?|telefono|(?:(?:ok|bien)[, ]+)?(?:es el|seria el)(?= \d))\b',source):
+    for context in re.finditer(r'\b(?:numero(?: telefonico| de contacto| de telefono)?|telefono|(?:(?:ok|bien)[, ]+)?(?:es el|seria el)(?= \d)|(?:le )?(?:corroboro|corrobora|confirmo)(?=[, :]+\d))\b',source):
         lead=source[max(0,context.start()-90):context.start()]
+        if re.search(r'corrobor|confirmo', context.group()):
+            prior=source[max(0,context.start()-180):context.start()]
+            if not re.search(r'\b(?:telefono|numero telefonico|numero de contacto|numero de telefono)\b',prior):continue
+            if re.search(r'\b(?:referencia|tarjeta|saldo|importe|folio)\b',prior):continue
         if ('es el' in context.group()or 'seria el' in context.group()) and (not re.search(r'\b(?:numero|telefono)\b',source[max(0,context.start()-400):context.start()]) or re.search(r'\b(?:saldo|pesos|importe|monto|deuda|adeudo|tarjeta|folio|fecha)\b',lead[-80:])):continue
         if re.search(r'\b(?:no (?:le )?(?:voy a|puedo|quiero|podria) (?:dar|dejar|dictar)(?:le)? (?:un |el )?|'
                      r'no (?:le )?(?:dejare|dare|dictare) (?:un |el )?|'
@@ -60,8 +64,10 @@ def callback_numbers(text):
         if not tokens or tokens[0].start()>180:
             continue
         prefix=tail[:tokens[0].start()]
-        if re.search(r'\b(?:tarjeta|referencia|digitos|terminacion|folio|saldo|pesos|importe|pago)\b',prefix):
-            continue
+        payment_receipt_contact=bool(re.search(r'\b(?:telefono|numero telefonico|numero de telefono)\b',context.group())
+            and re.search(r'\b(?:comprobante|ticket)\b',prefix))
+        if re.search(r'\b(?:tarjeta|referencia|digitos|terminacion|folio|saldo|pesos|importe)\b',prefix):continue
+        if re.search(r'\bpago\b',prefix)and not payment_receipt_contact:continue
         group=[tokens[0]]
         for token in tokens[1:]:
             if not SEPARATOR.fullmatch(tail[group[-1].end():token.start()]):

@@ -78,11 +78,13 @@ def evaluate_quality(metadata, score, minimum_score=80, duration_seconds=None, b
     ]:
         pending(domain, field, code, message)
     context_audio=m.get('context_audio_validation')or{}
-    if context_audio.get('third_listening_pending'):
+    from app.services.context_evidence_policy import obsolete_listening_lifecycle
+    lifecycle_resolved=obsolete_listening_lifecycle(m)
+    if context_audio.get('third_listening_pending') and not lifecycle_resolved:
         add(13,'CONTEXT_AUDIO_THIRD_REQUIRED','La tercera escucha requerida todavía no fue ejecutada.', 'context_audio_validation')
     for key,code,message in [('third_listening_failed','CONTEXT_AUDIO_THIRD_FAILED','La tercera escucha se ejecutó y falló técnicamente.'),
             ('third_listening_insufficient','CONTEXT_AUDIO_THIRD_INSUFFICIENT','La tercera escucha se ejecutó; falta evidencia utilizable o atribuible.')]:
-        if context_audio.get(key):add(13,code,message,'context_audio_validation')
+        if context_audio.get(key) and not lifecycle_resolved:add(13,code,message,'context_audio_validation')
     if context_audio.get('primary_conflicting_fact_rules'):
         add(13,'CONTEXT_AUDIO_PRIMARY_CONTRADICTION','Persisten hechos incompatibles entre el ASR original del fragmento y las relecturas; no resolver por mayoría.','context_audio_validation')
     if context_audio.get('contradictory_fact_rules'):
@@ -105,7 +107,7 @@ def evaluate_quality(metadata, score, minimum_score=80, duration_seconds=None, b
             add(8,'CONTEXT_AUDIO_HOME_WARNING','Advertencia domiciliaria en relectura; confirmar emisor y política de mora.','context_audio_validation')
         if any(r.get('type')=='CONFRONTACION_PENDIENTE'for r in risks):
             add(10,'CONTEXT_AUDIO_CONFRONTATION','Expresión confrontativa en relectura; confirmar emisor y contexto.','context_audio_validation')
-        if not risks:
+        if not risks and not lifecycle_resolved:
             add(13,'CONTEXT_AUDIO_UNVERIFIED',context_audio.get('reason')or'Relectura focal pendiente de validación; no confirma por sí sola cumplimiento.','context_audio_validation')
     additional = m.get('audio_block_evidence_validation') or {}
     if additional.get('review_required'):
@@ -373,7 +375,7 @@ def evaluate_quality(metadata, score, minimum_score=80, duration_seconds=None, b
             continue
         domain = 7 if penalty.get('id')=='PEN_CONV_LUGARES' else 12 if penalty.get('category')=='Negociación' else 13
         add(domain,'DEDUCTION_'+str(penalty.get('id')),penalty.get('reason') or penalty.get('id'), 'penalties','DEDUCTION')
-    applicability = {2:bool(status.get('recado_evidence')),6:bool(arco.get('applies')),
+    applicability = {2:bool(status.get('recado_evidence')),6:bool(arco.get('applies') or arco.get('holder_rights_request')),
                      7:bool(payment.get('applies')),10:bool(verified_exception or any(f['rule_group']==10 for f in findings))}
     evaluations = []
     for number, label in RULES:

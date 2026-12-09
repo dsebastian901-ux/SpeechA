@@ -1,40 +1,17 @@
 {
-  "revision": "3.6.19-r71-validacion-operativa-20261208-validacion",
-  "branch": "codex/r71-validacion-operativa",
-  "base_branch": "codex/r70-correccion-integral",
-  "base_commit": "8ed75043835d7a485057cf71956b4ec4a9b6b273",
+  "revision": "3.6.19-r72-cierre-empaquetado-20261209-validacion",
+  "branch": "codex/r72-cierre-empaquetado",
+  "base_branch": "codex/r71-validacion-operativa",
+  "base_commit": "f1d5561f83327ab85e8acace8202c8abd62f652e",
   "production_ready": false,
   "acceptance_complete": false,
   "exe_compiled": false,
-  "validation_status": "PARTIAL_OPERATIONAL_ACCEPTANCE_NOT_PASSED",
+  "validation_status": "IN_PROGRESS",
   "offline_processing_preserved": true,
   "medium_primary_model_activated": false,
   "mrs_academy_added": false,
   "private_inputs_published": false,
-  "details": "validacion/r71-validacion-operativa/README.md",
-  "validation": {
-    "full_regression": {
-      "tests": 3720,
-      "failures": 0,
-      "errors": 0,
-      "skipped": 8,
-      "passed": 3712,
-      "seconds": 673.483
-    },
-    "windows_cmd_ci": "success",
-    "target_real_calls": 22,
-    "saved_medium_readings_preserved": 281,
-    "new_whisper_readings": 0,
-    "review_before": 20,
-    "review_after": 11,
-    "approved_before": 0,
-    "approved_after": 4,
-    "grave_before": 2,
-    "grave_after": 7,
-    "expected_quality_matches": 20,
-    "expected_management_matches": 14,
-    "expected_contact_matches": 21,
-    "details": "validacion/r71-validacion-operativa/PRUEBAS.json"
-  },
-  "source_code_commit": "2d3f5c9660e13e0ea5c0cf23f8144cf6eb015b84"
+  "details": "LEEME_R72.md",
+  "validation": {},
+  "packaging_configuration": "packaging/windows/README.md"
 }

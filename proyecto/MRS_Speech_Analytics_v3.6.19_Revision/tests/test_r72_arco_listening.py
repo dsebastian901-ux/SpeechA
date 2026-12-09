@@ -1,0 +1,72 @@
+from copy import deepcopy
+import pytest
+from app.services.arco_validation import assess_arco
+from app.services.arco_applicability import apply_arco_scope
+from app.services.context_evidence_policy import obsolete_listening_lifecycle,unresolved_dependencies
+from app.services.quality_decision import evaluate_quality
+
+
+def scoped(text,contact='TITULAR',unknown=False):
+    return apply_arco_scope(assess_arco(text,email_given='privacidad@bradesco.com.mx'in text),text,[],contact,unknown)
+
+
+def test_holder_does_not_require_unknown_debtor_documents():
+    r=scoped('Titular: Quiero cancelar mi tarjeta. Gestor: Puede hacerlo en sucursal.')
+    assert not r['applies']and not r['holder_rights_request']and r['reasons']==[]
+    assert r['unknown_procedure_assessment_reasons']
+
+
+def test_holder_rights_request_requires_channel_not_unknown_debtor_script():
+    text=('Titular: Deseo ejercer mis derechos ARCO. '
+          'Gestor: Para atender su solicitud, envíe su solicitud al correo privacidad@bradesco.com.mx.')
+    r=scoped(text)
+    assert r['holder_rights_request']and r['holder_rights_valid']and not r['applies']
+    assert not r['both_documents_requested']and r['reasons']==[]
+    assert not scoped('Titular: Deseo ejercer mis derechos ARCO.')['holder_rights_valid']
+
+
+def test_unknown_debtor_keeps_all_original_obligations():
+    r=scoped('Interlocutor: No conozco a esa persona. Gestor: Para solicitar la baja envíe su INE.',contact='NO CONOCEN A DEUDOR',unknown=True)
+    assert r['applies']and not r['complete_procedure']and r['reasons']
+
+
+def resolved_context():
+    return {'contact_validation':{'confirmed':True,'source':'PRIMARY_TRANSCRIPT'},
+        'context_audio_validation':{'present':True,'valid':True,'review_required':True,
+            'required_findings':['UNIDENTIFIED_CONTACT'],'third_listening_insufficient':['holder']}}
+
+
+def test_valid_but_insufficient_reading_is_not_an_extra_block_when_primary_identity_is_sufficient():
+    m=resolved_context();assert obsolete_listening_lifecycle(m)
+    d=evaluate_quality(m,100,80,90,{'missing_excel_relation':False,'tiene_nombre_final':True,'estatus_autorizado':True})
+    assert not any(f['code']in{'CONTEXT_AUDIO_THIRD_INSUFFICIENT','CONTEXT_AUDIO_UNVERIFIED'}for f in d['decision_findings'])
+
+
+@pytest.mark.parametrize('change',[{'risks':[{'type':'INFORMACION_PROTEGIDA_SIN_VOZ_CONFIRMADA'}]},
+    {'contradictory_fact_rules':['AMOUNT']},{'primary_conflicting_fact_rules':['financial']},
+    {'required_findings':['UNIDENTIFIED_CONTACT','UNKNOWN_NEW_SAFETY_RULE']}])
+def test_independent_risks_and_unknown_requirements_cannot_be_closed(change):
+    m=resolved_context();m['context_audio_validation'].update(change)
+    assert not obsolete_listening_lifecycle(m)
+
+
+def test_acoustic_identity_itself_cannot_close_its_own_pending_listening():
+    m=resolved_context();m['contact_validation']['source']='LOCAL_AUDIO_CONTEXT'
+    assert not obsolete_listening_lifecycle(m)
+
+
+def test_fulfilled_holder_rights_request_closes_its_original_dependency_only():
+    m={'arco_validation':{'holder_rights_request':True,'holder_rights_valid':True},
+       'context_audio_validation':{'present':True,'valid':False,'required_findings':['ARCO_HOLDER_REQUEST_PENDING']}}
+    assert unresolved_dependencies(m)==[]
+    m['context_audio_validation']['required_findings'].append('CARD_REFERENCE')
+    assert unresolved_dependencies(m)==['CARD_REFERENCE']
+
+
+def test_phone_for_receipt_is_not_financial_amount_and_full_readback_is_independent():
+    from app.services.payment_reference_validation import callback_numbers
+    text=('Le proporciono un número de teléfono para que nos comparta el comprobante de pago, '
+          'perdón, 122-0334-56, corrobora, 11-22-0334-56, ¿correcto? Correcto.')
+    assert [x['digits']for x in callback_numbers(text)]==['1122033456']
+    assert callback_numbers('Le proporciono un número de teléfono para el comprobante de pago: 122-0334-56.')==[]
+    assert callback_numbers('Le dicto la referencia de tarjeta, confirmo, 11-22-0334-56.')==[]

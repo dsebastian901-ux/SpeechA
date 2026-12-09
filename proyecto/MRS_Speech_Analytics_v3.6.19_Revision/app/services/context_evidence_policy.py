@@ -1,9 +1,9 @@
 """Dependencias de corroboración: evidencia inválida nunca es respaldo favorable."""
 
 
-def unresolved_dependencies(metadata):
+def unresolved_dependencies(metadata, *, include_valid=False):
     context = metadata.get('context_audio_validation') or {}
-    if not context.get('present') or context.get('valid'):
+    if not context.get('present') or (context.get('valid') and not include_valid):
         return []
     required = set(context.get('required_findings') or [])
     required.update(metadata.get('context_recovery_requirements') or [])
@@ -78,6 +78,10 @@ def unresolved_dependencies(metadata):
             arco=metadata.get('arco_validation')or{}
             independent=bool((arco.get('valid')and arco.get('complete_procedure')and arco.get('source')!='LOCAL_AUDIO_CONTEXT')or
                              (arco.get('applies')is False and not arco.get('holder_rights_request')))
+        elif code=='ARCO_HOLDER_REQUEST_PENDING':
+            arco=metadata.get('arco_validation')or{}
+            independent=bool(arco.get('holder_rights_request') and arco.get('holder_rights_valid')
+                             and arco.get('source')!='LOCAL_AUDIO_CONTEXT')
         elif code=='RECOVERED_AMOUNT_UNVERIFIED':
             review=metadata.get('amount_recovery_validation')or{}
             independent=bool(review.get('human_review_record')and review.get('valid')and
@@ -89,6 +93,23 @@ def unresolved_dependencies(metadata):
     if lifecycle and (unresolved or not(context.get('required_findings')and required)):
         unresolved.extend(sorted(lifecycle))
     return sorted(set(unresolved))
+
+
+def obsolete_listening_lifecycle(metadata):
+    """Execution bookkeeping cannot overrule independently resolved source rules.
+
+    New conflicting or safety evidence still vetoes this closure. This does
+    not make an insufficient reading consumable, valid or human-verified.
+    """
+    context=metadata.get('context_audio_validation')or{}
+    lifecycle={'CONTEXT_AUDIO_THIRD_REQUIRED','CONTEXT_AUDIO_THIRD_FAILED',
+               'CONTEXT_AUDIO_THIRD_INSUFFICIENT','CONTEXT_AUDIO_UNVERIFIED'}
+    specific=set(context.get('required_findings')or[])-lifecycle
+    if not context.get('valid') or not specific or context.get('risks'):
+        return False
+    if context.get('contradictory_fact_rules') or context.get('primary_conflicting_fact_rules'):
+        return False
+    return not unresolved_dependencies(metadata, include_valid=True)
 
 
 def confirmed_fact(context, rule):
@@ -151,6 +172,7 @@ def annotate_decision(metadata, decision):
     """Explicar qué regla se resolvió, con qué hecho y qué bloqueos continúan."""
     context=metadata.get('context_audio_validation')or{}
     if not context.get('present'):return
+    context['lifecycle_resolved_by_independent_primary_rules']=obsolete_listening_lifecycle(metadata)
     context['classification_after']=decision['clasificacion']
     context['decision_justification']=decision['motivo']
     remaining={f['code']for f in decision.get('decision_findings',[])if

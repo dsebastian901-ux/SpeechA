@@ -1603,7 +1603,7 @@ class AnalyticsService:
                 'reason':'Recado aceptado sin teléfono de retorno: falta acreditada; deducir 15 puntos, no bloquear aprobación.',
                 'evidence':message_workflow_validation['events'],
                 'deduction_code':'PEN_RECADO_SIN_CONTACTO_RETORNO'}
-        elif (not recado_real and message_workflow_validation['recipient_accepted']
+        elif (contact_type!='TITULAR' and not recado_real and message_workflow_validation['recipient_accepted']
                 and message_workflow_validation['directed_body'] and not message_workflow_validation['callback_available']
                 and not message_workflow_validation['final_refusal']):
             message_delivery_validation={
@@ -1840,15 +1840,12 @@ class AnalyticsService:
             and asks_ine_or_line_proof
             and gives_privacy_email
         )
-        holder_rights_request=bool(contact_type=='TITULAR'and recipient_statement(text,segments,
-            r'\b(?:quiero|deseo|solicito) (?:ejercer |mis |los )*(?:derechos? arco|(?:acceso|rectificacion|oposicion|cancelacion) de mis datos)\b'))
-        arco_validation.update(applies=bool(unknown_debtor),holder_rights_request=holder_rights_request,
-                               workflow='DESCONOCIMIENTO_DEL_DEUDOR'if unknown_debtor else 'DERECHOS_DEL_TITULAR'if holder_rights_request else 'NO_APLICA',
-                               holder_rights_valid=bool(holder_rights_request and arco_validation.get('process_explained')and gives_privacy_email),
-                               valid=bool(no_conocen_valid),line_tenure_confirmed=line_tenure_confirmed,
+        arco_validation.update(valid=bool(no_conocen_valid),line_tenure_confirmed=line_tenure_confirmed,
                                line_tenure_reply=tenure_reply,unknown_recipient_confirmed=bool(unknown_debtor))
-        if not unknown_debtor:arco_validation['reasons'].append('No se confirmó desconocimiento del titular.')
-        if not line_tenure_confirmed:arco_validation['reasons'].append('No se confirmó antigüedad de la línea.')
+        if unknown_debtor and not line_tenure_confirmed:
+            arco_validation['reasons'].append('No se confirmó antigüedad de la línea.')
+        from app.services.arco_applicability import apply_arco_scope
+        arco_validation=apply_arco_scope(arco_validation,text,segments,contact_type,unknown_debtor)
 
         # ---------------------------------------------------------
         # REGLAS DE NEGOCIACIÓN

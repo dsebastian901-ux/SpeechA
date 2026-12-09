@@ -46,9 +46,8 @@ WINDOW_MIN_HEIGHT = 650
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-DATA_DIR = PROJECT_ROOT / "data"
-LOGS_DIR = PROJECT_ROOT / "logs"
-REPORTS_DIR = PROJECT_ROOT / "reports"
+from app.config.runtime_paths import writable_roots
+DATA_DIR, LOGS_DIR, REPORTS_DIR = writable_roots(PROJECT_ROOT)
 
 AUDIOS_DIR = DATA_DIR / "audios"
 TRANSCRIPTIONS_DIR = DATA_DIR / "transcriptions"

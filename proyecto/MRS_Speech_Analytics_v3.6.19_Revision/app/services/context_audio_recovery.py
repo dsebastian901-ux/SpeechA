@@ -10,6 +10,7 @@ import math
 from pathlib import Path
 import re
 
+from app.services.local_io import file_sha256
 from app.services.audio_block_evidence import binding
 from app.services.conversation_evidence import normalize,holder_confirmation,recipient_statement
 from app.services.contextual_identity_evidence import nonholder_counter_evidence,proxy_account_evidence,BAD_IDENTITY,valid_nominal_request
@@ -264,7 +265,7 @@ def collect(audio_path,data,relation,metadata,read_window,model,*,include_tail=F
     from app.services.context_fact_consensus import consensus, VALIDATOR_REVISION
     decision=metadata.get('shared_classification')or{}
     record={'schema':SCHEMA,'kind':'LOCAL_CONTEXT_ASR_CONSENSUS',
-        'source_binding':binding(data,relation),'audio_sha256':hashlib.sha256(path.read_bytes()).hexdigest(),
+        'source_binding':binding(data,relation),'audio_sha256':file_sha256(path),
         'audio_file':path.name,'model':str(model),'human_verified':False,
         'speaker_roles_confirmed':False,'groups':[], 'engine_revision':ENGINE_REVISION,
         'validator_revision':VALIDATOR_REVISION,
@@ -353,7 +354,7 @@ def validate(record,data,relation,audio_path):
                 or record.get('record_sha256')!=record_digest(record)
                 or record.get('source_binding')!=binding(data,relation)
                 or path.name!=record.get('audio_file')or not path.is_file()
-                or hashlib.sha256(path.read_bytes()).hexdigest()!=record.get('audio_sha256')):
+                or file_sha256(path)!=record.get('audio_sha256')):
             # Recompute saved textual facts for diagnosis without upgrading
             # their authority when the original audio cannot be rebound.
             if result['invalid_reason_codes'] == ['AUDIO_LOCAL_NO_DISPONIBLE']:

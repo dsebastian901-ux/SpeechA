@@ -6,6 +6,7 @@ sus llamadas hayan pasado por ese programa. La vigencia se acredita por llamada.
 from functools import lru_cache
 import hashlib
 import json
+import sys
 from pathlib import Path
 
 
@@ -17,6 +18,18 @@ def digest(value):
 @lru_cache(maxsize=1)
 def engine_fingerprint():
     root = Path(__file__).resolve().parents[1]
+    if getattr(sys, 'frozen', False):
+        # Frozen modules live in PYZ, not as editable .py files. Hashing an
+        # empty directory would otherwise mark every installed engine alike.
+        manifest = json.loads((root/'resources/engine_source_manifest.json').read_text(encoding='utf-8'))
+        value = manifest.get('engine_fingerprint', '')
+        files = manifest.get('files_sha256')
+        import re
+        if (manifest.get('schema') != 1 or not re.fullmatch('[0-9a-f]{64}', value)
+                or not isinstance(files, dict) or not files
+                or manifest.get('manifest_digest') != digest(files)):
+            raise ValueError('La huella del motor instalado no es válida; no se reutilizan dictámenes anteriores.')
+        return value
     result = hashlib.sha256()
     for directory in ('services', 'models', 'config'):
         for path in sorted((root / directory).rglob('*')):
@@ -24,6 +37,12 @@ def engine_fingerprint():
                 result.update(path.relative_to(root).as_posix().encode())
                 result.update(path.read_bytes().replace(b'\r\n', b'\n'))
     return result.hexdigest()
+
+
+def duration_policy():
+    from app.config import approval_rules
+    return {name: getattr(approval_rules,name) for name in (
+        'MIN_APPROVAL_DURATION_SECONDS','MAX_APPROVAL_DURATION_SECONDS','MAX_DURATION_ACTION')}
 
 
 def evaluation_inputs(item):

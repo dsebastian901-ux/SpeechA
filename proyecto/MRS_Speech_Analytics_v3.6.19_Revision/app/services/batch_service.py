@@ -59,6 +59,7 @@ class BatchService:
             'runtime': whisper_service.get_runtime_configuration(),
             'mode': 'A' if self.has_relation_excel() else 'B',
             'minimum_score': self.relation_service.get_minimum_score(),
+            'duration_policy': runtime_state.duration_policy(),
             'authorized_statuses': sorted(self.relation_service.authorized_statuses),
         }
 

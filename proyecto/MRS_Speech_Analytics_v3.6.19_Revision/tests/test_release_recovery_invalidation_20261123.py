@@ -5,7 +5,7 @@ from app.services import batch_runtime_state
 
 
 def test_new_release_and_recovery_schema_invalidate_old_results():
-    assert ENGINE_REVISION == "3.6.19-r71-validacion-operativa-20261208-validacion"
+    assert ENGINE_REVISION == "3.6.19-r72-cierre-empaquetado-20261209-validacion"
     assert SCHEMA == 2
 
 

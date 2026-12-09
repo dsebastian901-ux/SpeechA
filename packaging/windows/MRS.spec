@@ -1,0 +1,28 @@
+# Native Windows x64 one-directory distribution. No user data or source tools.
+import os
+from pathlib import Path
+from PyInstaller.utils.hooks import collect_all, collect_submodules
+ROOT=Path(SPECPATH).resolve().parents[1]
+APP=ROOT/'proyecto/MRS_Speech_Analytics_v3.6.19_Revision'
+MODELS=Path(os.environ['MRS_BUILD_MODELS']).resolve()
+MANIFEST=Path(os.environ['MRS_ENGINE_MANIFEST']).resolve()
+if not MANIFEST.is_file():raise ValueError('Falta huella de código validada.')
+# Explicit data allow-list, not a recursive copy of the project/data/profile.
+datas=[(str(APP/'app/resources/logos'), 'app/resources/logos'),
+       (str(MANIFEST),'app/resources')]
+binaries=[];hiddenimports=[]
+for package in ('customtkinter','faster_whisper','ctranslate2','av','tokenizers','onnxruntime','imageio_ffmpeg','docx','cryptography'):
+    package_data,package_binaries,package_imports=collect_all(package)
+    datas+=package_data;binaries+=package_binaries;hiddenimports+=package_imports
+for name in ('small','medium'):
+    folder=MODELS/name
+    if not folder.is_dir():raise ValueError('Falta modelo local '+name)
+    datas.append((str(folder),'app/resources/models/'+name))
+hiddenimports+=collect_submodules('PIL')
+a=Analysis([str(APP/'main.py')],pathex=[str(APP)],binaries=binaries,datas=datas,
+           hiddenimports=hiddenimports,hookspath=[],runtime_hooks=[],excludes=['pytest','tests'],noarchive=False)
+pyz=PYZ(a.pure)
+exe=EXE(pyz,a.scripts,[],exclude_binaries=True,name='MRS-Speech-Analytics',
+        debug=False,bootloader_ignore_signals=False,strip=False,upx=False,console=False,
+        icon=str(ROOT/'packaging/windows/assets/MRS.ico'),uac_admin=False)
+coll=COLLECT(exe,a.binaries,a.datas,strip=False,upx=False,name='MRS-Speech-Analytics')

@@ -1,0 +1,14 @@
+# Runtime versions observed in the validated r72 Python 3.10 environment.
+# Windows wheel/GUI acceptance is recorded separately, never inferred from Linux.
+customtkinter==5.2.2
+Pillow==11.3.0
+openpyxl==3.1.5
+faster-whisper==1.2.1
+av==15.1.0
+imageio-ffmpeg==0.8.1
+python-docx==1.2.0
+cryptography==46.0.7
+ctranslate2==4.8.5
+onnxruntime==1.23.2
+huggingface-hub==2.4.0
+tokenizers==0.23.3
