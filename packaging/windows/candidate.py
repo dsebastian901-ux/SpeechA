@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import struct
 import subprocess
+import shutil
 import sys
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile, ZIP_DEFLATED
@@ -60,6 +61,7 @@ def seal(bundle, report, provenance):
     manifest=json.loads((bundle/'_internal/app/resources/engine_source_manifest.json').read_text())
     check_candidate_readiness(data,manifest['engine_fingerprint'])
     tool_launchers(bundle/'Herramientas_administrativas')
+    shutil.copy2(ROOT/'packaging/windows/Whisper-LICENSE.txt',bundle/'Whisper-LICENSE.txt')
     write_new(bundle/'CANDIDATO_VALIDACION.json',data)
     (bundle/'LEER_ANTES_DE_VALIDAR.txt').write_text('CANDIDATO r72 PARA VALIDACION. NO LISTO PARA PRODUCCION.\n'
         'Use primero un respaldo de sus datos operativos. Usuarios y datos se conservan en el perfil local.\n'

@@ -5,6 +5,11 @@
 #ifndef DistributionDir
   #error DistributionDir requerido.
 #endif
+#ifdef CandidateBuild
+  #define ShortcutName "MRS Speech Analytics Validacion r72"
+#else
+  #define ShortcutName "MRS Speech Analytics"
+#endif
 [Setup]
 #ifdef CandidateBuild
 AppId={{41617303-D6F0-47C6-A2B8-719A81C55499}_CANDIDATE_R72
@@ -18,7 +23,7 @@ DefaultDirName={localappdata}\Programs\MRS Speech Analytics
 OutputBaseFilename=MRS-Speech-Analytics-Setup-{#ReleaseVersion}
 #endif
 AppVersion={#ReleaseVersion}
-DefaultGroupName=MRS Speech Analytics
+DefaultGroupName={#ShortcutName}
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
@@ -36,8 +41,8 @@ Source: "{#DistributionDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesu
 Source: "{#DistributionDir}\_internal\app\resources\models\small\*"; DestDir: "{localappdata}\MRS_Speech_Analytics\data\models\small"; Flags: recursesubdirs createallsubdirs onlyifdoesntexist uninsneveruninstall; Check: NeedSmallModel
 Source: "{#DistributionDir}\_internal\app\resources\models\medium\*"; DestDir: "{localappdata}\MRS_Speech_Analytics\data\models\medium"; Flags: recursesubdirs createallsubdirs onlyifdoesntexist uninsneveruninstall; Check: NeedMediumModel
 [Icons]
-Name: "{userdesktop}\MRS Speech Analytics"; Filename: "{app}\MRS-Speech-Analytics.exe"; WorkingDir: "{app}"
-Name: "{group}\MRS Speech Analytics"; Filename: "{app}\MRS-Speech-Analytics.exe"; WorkingDir: "{app}"
+Name: "{userdesktop}\{#ShortcutName}"; Filename: "{app}\MRS-Speech-Analytics.exe"; WorkingDir: "{app}"
+Name: "{group}\{#ShortcutName}"; Filename: "{app}\MRS-Speech-Analytics.exe"; WorkingDir: "{app}"
 Name: "{group}\Herramientas administrativas"; Filename: "{win}\explorer.exe"; Parameters: """{app}\Herramientas_administrativas"""
 [Run]
 Filename: "{app}\MRS-Speech-Analytics.exe"; Description: "Abrir MRS Speech Analytics"; Flags: nowait postinstall skipifsilent
