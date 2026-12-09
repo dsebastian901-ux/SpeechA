@@ -13,6 +13,13 @@ def component_index(text):
     return (1 if match[1].startswith('primer')else 2 if match[1].startswith('segund')else 3)if match else None
 
 
+def earlier_unconfirmed_installments(text,position,schedule):
+    if schedule.get('amounts'):return False
+    from app.services.installment_validation import installment_plan
+    from app.services.conversation_evidence import normalize
+    return bool(installment_plan(normalize(text)[:position or 0],[]).get('amounts'))
+
+
 def resolve_negotiation(text, segments=(), call_date=None):
     from app.services.conversation_evidence import payment_commitment, normalize
     from app.services.accepted_schedule_evidence import accepted_two_part_schedule
@@ -63,6 +70,10 @@ def resolve_negotiation(text, segments=(), call_date=None):
         terms=next((e for e in reversed(own_payment_terms(text,segments))
             if e['position']==commitment.get('position')
             and component_index(e.get('source_decision_evidence',e['evidence']))is None),None)
+        if terms and earlier_unconfirmed_installments(text,terms['position'],schedule):
+            # This scalar can be a component of the earlier incomplete offer.
+            # Apply the same whole-plan guard used by standalone commitments.
+            terms=None
 
     component=None
     if terms and component_index(terms['offer']):
@@ -100,15 +111,12 @@ def resolve_negotiation(text, segments=(), call_date=None):
         standalone=bool(DATE.search(normalize(evidence)) and re.search(
             r'\b(?:me comprometo a|voy a) (?:pagar|depositar|abonar)|\b(?:pagare|depositare|abonare)\b',normalize(evidence))
             and amount_confirmed_for_agreement(evidence,[],commitment))
-    if standalone and not schedule.get('amounts'):
+    if standalone and earlier_unconfirmed_installments(text,commitment.get('position'),schedule):
         # An incomplete earlier installment offer is not a validated calendar
         # that this scalar confirmation can safely replace. Preserve its scope
         # until the existing completeness/conflict checks distinguish a new
         # whole payment from a component of that unconfirmed offer.
-        from app.services.installment_validation import installment_plan
-        prior = normalize(text)[:commitment.get('position') or 0]
-        if installment_plan(prior, []).get('amounts'):
-            standalone = False
+        standalone = False
     from app.services.negotiation_chronology import payment_method_only
     channel_only=payment_method_only(commitment.get('evidence')or'')
     scoped=(kind in {'SINGLE','SCHEDULE','DECLINED','CONDITIONAL'} or standalone) and not channel_only
