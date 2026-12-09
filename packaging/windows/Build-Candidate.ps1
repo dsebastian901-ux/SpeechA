@@ -34,8 +34,12 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Inventario o herramientas administrativas incompletos.' }
     $Version=(& $PythonExe -c 'import sys; sys.path.insert(0,sys.argv[1]); from app.config.release import APP_VERSION; print(APP_VERSION)' $App)
     if ($LASTEXITCODE -ne 0) { throw 'Version no disponible.' }
-    & $IsccPath '/DCandidateBuild=1' "/DReleaseVersion=$Version" "/DDistributionDir=$Bundle" "/O$OutputDir" (Join-Path $PSScriptRoot 'MRS.iss')
-    if ($LASTEXITCODE -ne 0) { throw 'Inno Setup no completo el candidato.' }
+    & $IsccPath '/DCandidateBuild=1' "/DReleaseVersion=$Version" "/DDistributionDir=$Bundle" "/O$OutputDir" (Join-Path $PSScriptRoot 'MRS.iss') 2>&1 | Tee-Object -FilePath (Join-Path $OutputDir 'inno-build.log')
+    if ($LASTEXITCODE -ne 0) {
+        $Reason=((Get-Content (Join-Path $OutputDir 'inno-build.log') -Tail 12) -join "`n").Replace('%','%25').Replace("`r",'%0D').Replace("`n",'%0A')
+        Write-Output "::error title=Inno candidate compilation::$Reason"
+        throw 'Inno Setup no completo el candidato.'
+    }
     & $PythonExe $Support portable --bundle $Bundle --inventory (Join-Path $OutputDir 'candidate-inventory.json') --output (Join-Path $OutputDir 'MRS-Speech-Analytics-Candidato-r72-Portable.zip')
     if ($LASTEXITCODE -ne 0) { throw 'ZIP portable no verificado.' }
 } finally {

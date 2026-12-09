@@ -93,4 +93,10 @@ def main():
     elif a.action=='seal':seal(a.bundle,a.report,a.provenance)
     else:portable(a.bundle,a.inventory,a.output)
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    try:
+        main()
+    except Exception as error:
+        message=re.sub(r'https?://[^\s]+','[URL]',type(error).__name__+': '+str(error))[:1500]
+        print('::error title=Candidate preparation failure::'+message.replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+        raise

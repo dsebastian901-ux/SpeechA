@@ -65,4 +65,4 @@ function NeedMediumModel(): Boolean;
 begin
   Result := CopyMedium;
 end;
-; No [UninstallDelete] entries. Accounts, models and operational files survive.
+{ Accounts, models and operational files are preserved by this installer. }
