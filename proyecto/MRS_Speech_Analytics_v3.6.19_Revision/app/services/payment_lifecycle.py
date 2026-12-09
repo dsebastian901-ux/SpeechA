@@ -292,7 +292,7 @@ def active_paid_followup(payment_events, completed_payment_evidence):
     if not completed_payment_evidence.get('confirmed')or not reports:return False
     last_report=max(e.get('text_end',0)for e in reports)
     current=[e for e in payment_events if e['position']>=last_report]
-    return not(current and not max(current,key=lambda e:e['position']).get('accepted'))
+    return not current  # Acceptance, refusal and conditional intent all concern a new decision.
 
 
 def resolve_payment_events(events, confirmations, text=""):

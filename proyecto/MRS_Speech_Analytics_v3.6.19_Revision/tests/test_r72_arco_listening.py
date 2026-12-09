@@ -70,3 +70,17 @@ def test_phone_for_receipt_is_not_financial_amount_and_full_readback_is_independ
     assert [x['digits']for x in callback_numbers(text)]==['1122033456']
     assert callback_numbers('Le proporciono un número de teléfono para el comprobante de pago: 122-0334-56.')==[]
     assert callback_numbers('Le dicto la referencia de tarjeta, confirmo, 11-22-0334-56.')==[]
+
+
+def test_new_undated_payment_intent_does_not_become_followup_of_old_payment():
+    from app.services.analytics_service import AnalyticsService as A
+    from app.models.transcriptions import TranscriptionModel
+    text=('¿Me puede comunicar con Persona Ejemplo? Sí, soy yo. Habla MRS. '
+          'Ya pagué 500 pesos el mes pasado. El banco solicita un pago mínimo de 900 pesos. '
+          'Voy a pagar 900 pesos. Le voy a enviar mi comprobante.')
+    m=A.analyze_transcription(TranscriptionModel.from_dict({'archivo':'synthetic.ogg','texto':text,
+        'duracion_segundos':120,'segmentos':[]}),{'asignacion':'4PV','pago_minimo':900,
+        'saldo_total':5000,'fecha':'2026-11-20','estatus_grabacion':'NO DEFINE FECHA DE PAGO'}).metadata
+    assert not m['negotiation_validation']['payment_confirmation_case']
+    assert m['status_validation']['detected_status']=='NO DEFINE FECHA DE PAGO'
+    assert m['negotiation_validation']['promise_date']is None
