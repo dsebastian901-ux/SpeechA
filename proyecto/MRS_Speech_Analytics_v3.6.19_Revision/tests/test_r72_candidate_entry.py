@@ -102,3 +102,18 @@ def test_candidate_gate_cannot_be_used_as_production_approval():
     for changes in [{'production_ready':True},{'full_regression_passed':False},{'open_operational_limitations':[]},
                     {'engine_fingerprint':'different'},{'operational_acceptance_passed':True}]:
         with pytest.raises(ValueError):module.check_candidate_readiness(dict(r,**changes),'fixture')
+
+
+def test_runtime_diagnostic_failure_is_recorded_without_a_hanging_error_dialog(tmp_path,monkeypatch):
+    import json
+    from app import packaging_check as P
+    def failed():raise ImportError('Synthetic missing runtime DLL')
+    monkeypatch.setattr(P,'runtime_result',failed)
+    destination=tmp_path/'result.json'
+    assert P.check(destination)==1
+    result=json.loads(destination.read_text())
+    assert result['success']is False and result['production_ready']is False
+    assert result['error_type']=='ImportError'
+    before=destination.read_bytes()
+    with pytest.raises(FileExistsError):P.check(destination)
+    assert destination.read_bytes()==before

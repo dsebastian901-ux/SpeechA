@@ -11,6 +11,18 @@ def check(destination):
     target = Path(destination)
     if target.exists():
         raise FileExistsError('El informe ya existe; no se sobrescribe.')
+    try:
+        result = runtime_result()
+        result['success'] = True
+    except Exception as error:
+        result = {'success': False, 'production_ready': False,
+                  'error_type': type(error).__name__, 'error': str(error)[:1600]}
+    with target.open('x', encoding='utf-8') as output:
+        json.dump(result, output, ensure_ascii=False, indent=2)
+    return 0 if result['success'] else 1
+
+
+def runtime_result():
     from tools.check_startup_environment import missing_components
     missing = missing_components()
     if missing:
@@ -48,6 +60,4 @@ def check(destination):
         socket.socket.connect, socket.create_connection = original_connect, original_create
     from app.services.batch_runtime_state import engine_fingerprint
     result['engine_fingerprint'] = engine_fingerprint()
-    with target.open('x', encoding='utf-8') as output:
-        json.dump(result, output, ensure_ascii=False, indent=2)
-    return 0
+    return result

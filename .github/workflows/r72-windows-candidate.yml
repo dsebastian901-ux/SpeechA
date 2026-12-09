@@ -119,9 +119,24 @@ jobs:
                   for f in list(case.findall('failure'))+list(case.findall('error')):
                       text=(f.text or f.get('message',''))[-2200:].replace('%','%25').replace('\r','%0D').replace('\n','%0A')
                       print('::error title='+case.get('name','test')+'::'+text)
+      - name: Publish bounded runtime failures
+        if: always()
+        shell: python
+        run: |
+          import os,json
+          from pathlib import Path
+          root=Path(os.environ['RUNNER_TEMP'])/'r72-candidate'
+          for file in root.glob('*runtime.json'):
+              data=json.loads(file.read_text())
+              if not data.get('success'):
+                  text=str({k:data.get(k)for k in ['success','error_type','error']})
+                  text=text.replace('%','%25').replace('\r','%0D').replace('\n','%0A')
+                  print('::error title=Packaged runtime failure::'+text)
       - name: Publish regression failures if compilation was blocked
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: r72-candidate-failure-evidence
-          path: ${{ runner.temp }}/candidate-regression.xml
+          path: |
+            ${{ runner.temp }}/candidate-regression.xml
+            ${{ runner.temp }}/r72-candidate/*runtime.json
