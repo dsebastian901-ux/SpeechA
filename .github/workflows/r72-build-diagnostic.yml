@@ -35,12 +35,10 @@ jobs:
               if result.returncode:raise RuntimeError('Build log metadata read failed: '+result.stderr[-1200:])
               clean=re.sub(r'\x1b\[[0-?]*[ -/]*[@-~]', '', result.stdout)
               clean=re.sub(r'\x1b\][^\x07]*(?:\x07|\x1b\\)', '', clean)
-              rows=clean.splitlines()
-              selected=[]
-              for n,line in enumerate(rows):
-                  if re.search(r'Traceback|(?:^|\s)(?:ERROR|Error|Exception|ValueError|FileNotFoundError|AssertionError|RuntimeError|SystemExit)|no completo|no complet|no v.lid|incomplet|invalid|failed',line,re.I):
-                      selected.extend(rows[max(0,n-2):min(len(rows),n+4)])
-              text='\n'.join(dict.fromkeys(selected))[-10000:]
+              step=next(s for s in meta['steps'] if s['name'].startswith('Build PyInstaller'))
+              begin,end=step['started_at'][:19],step['completed_at'][:19]
+              rows=[line for line in clean.splitlines()if begin<=line[:19]<=end]
+              text='\n'.join(rows)[-3200:]
               text=re.sub(r'https?://[^\s\)]+','[URL]',text)
               text=re.sub(r'(?:ghp_|github_pat_)[A-Za-z0-9_]+','[TOKEN]',text)
               text=text.replace('%','%25').replace('\r','%0D').replace('\n','%0A')
