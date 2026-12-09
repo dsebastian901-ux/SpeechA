@@ -24,20 +24,28 @@ jobs:
           DIAGNOSTIC_JOB: ${{ inputs.job_id || '148501299902' }}
         run: |
           import os,subprocess,json,re
-          job=os.environ['DIAGNOSTIC_JOB']
-          assert job.isdigit()
-          endpoint='repos/dsebastian901-ux/SpeechA/actions/jobs/'+job
-          meta=json.loads(subprocess.check_output(['gh','api',endpoint]))
-          assert meta['conclusion']=='failure' and meta['name']=='candidate'
-          result=subprocess.run(['gh','api',endpoint+'/logs'],capture_output=True,text=True)
-          if result.returncode:raise RuntimeError('Build log metadata could not be read by repository Actions token.')
-          rows=result.stdout.splitlines()
-          selected=[]
-          for n,line in enumerate(rows):
-              if re.search(r'Traceback|(?:^|\s)(?:ERROR|Error|Exception|ValueError|FileNotFoundError|AssertionError|RuntimeError|SystemExit)|no completo|no complet|no v.lid|incomplet|invalid|failed',line,re.I):
-                  selected.extend(rows[max(0,n-2):min(len(rows),n+4)])
-          text='\n'.join(dict.fromkeys(selected))[-10000:]
-          text=re.sub(r'https?://[^\s\)]+','[URL]',text)
-          text=re.sub(r'(?:ghp_|github_pat_)[A-Za-z0-9_]+','[TOKEN]',text)
-          text=text.replace('%','%25').replace('\r','%0D').replace('\n','%0A')
-          print('::notice title=Bounded candidate compiler failure::'+text)
+          try:
+              job=os.environ['DIAGNOSTIC_JOB']
+              assert job.isdigit()
+              endpoint='repos/dsebastian901-ux/SpeechA/actions/jobs/'+job
+              meta=json.loads(subprocess.check_output(['gh','api',endpoint],stderr=subprocess.PIPE))
+              print('::notice title=Diagnostic job metadata::'+str({k:meta.get(k)for k in ['id','name','status','conclusion']}))
+              assert meta['conclusion']=='failure' and meta['name']=='candidate'
+              result=subprocess.run(['gh','api',endpoint+'/logs'],capture_output=True,text=True,encoding='utf-8',errors='replace')
+              if result.returncode:raise RuntimeError('Build log metadata could not be read by repository Actions token.')
+              rows=result.stdout.splitlines()
+              selected=[]
+              for n,line in enumerate(rows):
+                  if re.search(r'Traceback|(?:^|\s)(?:ERROR|Error|Exception|ValueError|FileNotFoundError|AssertionError|RuntimeError|SystemExit)|no completo|no complet|no v.lid|incomplet|invalid|failed',line,re.I):
+                      selected.extend(rows[max(0,n-2):min(len(rows),n+4)])
+              text='\n'.join(dict.fromkeys(selected))[-10000:]
+              text=re.sub(r'https?://[^\s\)]+','[URL]',text)
+              text=re.sub(r'(?:ghp_|github_pat_)[A-Za-z0-9_]+','[TOKEN]',text)
+              text=text.replace('%','%25').replace('\r','%0D').replace('\n','%0A')
+              print('::notice title=Bounded candidate compiler failure::'+text)
+          except Exception as error:
+              detail=type(error).__name__+": "+str(error)
+              if isinstance(error,subprocess.CalledProcessError):detail+=" "+str(error.stderr or "")[-700:]
+              detail=re.sub(r"https?://[^\s]+","[URL]",detail)
+              print("::error title=Diagnostic reader failure::"+detail.replace("%","%25").replace("\r","%0D").replace("\n","%0A"))
+              raise SystemExit(1)
