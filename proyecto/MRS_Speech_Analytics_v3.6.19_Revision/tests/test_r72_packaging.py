@@ -70,3 +70,9 @@ def test_duration_customizations_change_resume_stamp(monkeypatch):
     from app.config import approval_rules as P
     before=B.duration_policy();monkeypatch.setattr(P,'MIN_APPROVAL_DURATION_SECONDS',before['MIN_APPROVAL_DURATION_SECONDS']+1)
     assert before!=B.duration_policy()
+
+
+def test_model_payload_cannot_include_customer_documents_or_local_profiles(tmp_path):
+    for name in ('model.bin','config.json','tokenizer.json','cuentas.json','customer_document.xlsx','batch_checkpoint.json'):
+        (tmp_path/name).write_bytes(b'synthetic fixture')
+    assert {p.name for p in BUILD.model_payload(tmp_path)}=={'model.bin','config.json','tokenizer.json'}

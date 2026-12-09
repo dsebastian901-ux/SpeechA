@@ -10,6 +10,14 @@ import sys
 ROOT=Path(__file__).resolve().parents[2]
 APP=ROOT/'proyecto/MRS_Speech_Analytics_v3.6.19_Revision'
 sys.path.insert(0,str(APP))
+MODEL_FILES=('model.bin','config.json','tokenizer.json','vocabulary.json',
+             'vocabulary.txt','preprocessor_config.json','mrs_model_manifest.json')
+
+
+def model_payload(folder):
+    """Explicit model files only; never collect unrelated documents or profiles."""
+    folder=Path(folder)
+    return [folder/name for name in MODEL_FILES if (folder/name).is_file()]
 
 
 def engine_manifest(app=APP):
@@ -34,7 +42,17 @@ def check_models(root):
         if path.is_symlink()or not path.is_dir():raise ValueError('Falta carpeta local completa del modelo '+name)
         architecture=inspect_model(path,name)
         if any(p.is_symlink()for p in path.rglob('*')):raise ValueError('El modelo contiene enlaces; no se empaqueta.')
-        out[name]={'architecture':architecture,'files':{f.name:file_sha256(f)for f in path.iterdir()if f.is_file()}}
+        manifest=path/'mrs_model_manifest.json'
+        if manifest.is_file():
+            from app.services.local_model_catalog import imported_model_info
+            metadata=imported_model_info(path,verify=True)
+            allowed={'schema','model_name','architecture','files_sha256','installed_at','source'}
+            if (set(metadata)-allowed or metadata.get('source')!='LOCAL_FOLDER'
+                    or metadata.get('architecture')!=architecture):
+                raise ValueError('El manifiesto contiene metadatos ajenos al modelo; no se empaqueta.')
+            from datetime import datetime
+            datetime.fromisoformat(metadata.get('installed_at',''))
+        out[name]={'architecture':architecture,'files':{f.name:file_sha256(f)for f in model_payload(path)}}
     return out
 
 

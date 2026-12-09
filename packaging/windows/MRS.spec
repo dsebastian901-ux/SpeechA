@@ -1,9 +1,12 @@
 # Native Windows x64 one-directory distribution. No user data or source tools.
 import os
+import sys
 from pathlib import Path
 from PyInstaller.utils.hooks import collect_all, collect_submodules
 ROOT=Path(SPECPATH).resolve().parents[1]
 APP=ROOT/'proyecto/MRS_Speech_Analytics_v3.6.19_Revision'
+sys.path.insert(0,str(ROOT/'packaging/windows'))
+from build_support import model_payload
 MODELS=Path(os.environ['MRS_BUILD_MODELS']).resolve()
 MANIFEST=Path(os.environ['MRS_ENGINE_MANIFEST']).resolve()
 if not MANIFEST.is_file():raise ValueError('Falta huella de código validada.')
@@ -17,7 +20,7 @@ for package in ('customtkinter','faster_whisper','ctranslate2','av','tokenizers'
 for name in ('small','medium'):
     folder=MODELS/name
     if not folder.is_dir():raise ValueError('Falta modelo local '+name)
-    datas.append((str(folder),'app/resources/models/'+name))
+    datas.extend((str(file),'app/resources/models/'+name)for file in model_payload(folder))
 hiddenimports+=collect_submodules('PIL')
 a=Analysis([str(APP/'main.py')],pathex=[str(APP)],binaries=binaries,datas=datas,
            hiddenimports=hiddenimports,hookspath=[],runtime_hooks=[],excludes=['pytest','tests'],noarchive=False)
