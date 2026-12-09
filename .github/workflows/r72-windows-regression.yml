@@ -4,10 +4,17 @@ on:
     branches: [codex/r72-cierre-empaquetado]
     paths: ['proyecto/MRS_Speech_Analytics_v3.6.19_Revision/**', 'packaging/windows/**', '.github/workflows/r72-windows-regression.yml']
   workflow_dispatch:
+    inputs:
+      diagnostic_run_id:
+        description: Historical synthetic test artifact to summarize (leave empty for regression)
+        required: false
+        default: ''
 permissions:
   contents: read
+  actions: read
 jobs:
   regression:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.diagnostic_run_id == '' }}
     runs-on: windows-2022
     timeout-minutes: 45
     steps:
@@ -33,9 +40,55 @@ jobs:
           TRANSFORMERS_OFFLINE: '1'
           HF_DATASETS_OFFLINE: '1'
         run: python -m pytest -q --tb=short --junitxml=windows-regression.xml
+      - name: Publish bounded synthetic JUnit failures
+        if: always()
+        shell: python
+        run: |
+          import xml.etree.ElementTree as E
+          from pathlib import Path
+          import re
+          file=Path('proyecto/MRS_Speech_Analytics_v3.6.19_Revision/windows-regression.xml')
+          if file.exists():
+              root=E.parse(file).getroot()
+              for case in root.iter('testcase'):
+                  for failure in list(case.findall('failure'))+list(case.findall('error')):
+                      text=(failure.text or failure.get('message',''))[-2500:]
+                      text=re.sub(r'\d{10,}', '[NUMBER]', text)
+                      text=text.replace('%','%25').replace('\r','%0D').replace('\n','%0A')
+                      print('::error title='+case.get('name','test')+'::'+text)
+              for suite in root.iter('testsuite'):
+                  print('::notice title=Windows JUnit summary::'+str({k:suite.get(k)for k in ('tests','failures','errors','skipped','time')}))
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: r72-synthetic-windows-regression
           path: proyecto/MRS_Speech_Analytics_v3.6.19_Revision/windows-regression.xml
           if-no-files-found: ignore
+
+  historical-junit:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.diagnostic_run_id != '' }}
+    runs-on: windows-2022
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.diagnostic_run_id }}
+          name: r72-synthetic-windows-regression
+          path: historical-synthetic-junit
+      - name: Summarize original synthetic failure without customer inputs
+        shell: python
+        run: |
+          from pathlib import Path
+          import xml.etree.ElementTree as E
+          import re
+          file=next(Path('historical-synthetic-junit').rglob('*.xml'))
+          root=E.parse(file).getroot()
+          for suite in root.iter('testsuite'):
+              print('::notice title=Historical JUnit summary::'+str({k:suite.get(k)for k in ('tests','failures','errors','skipped','time')}))
+          for case in root.iter('testcase'):
+              for failure in list(case.findall('failure'))+list(case.findall('error')):
+                  text=(failure.text or failure.get('message',''))[-3500:]
+                  text=re.sub(r'\d{10,}', '[NUMBER]', text)
+                  text=text.replace('%','%25').replace('\r','%0D').replace('\n','%0A')
+                  print('::notice title='+case.get('name','test')+'::'+text)

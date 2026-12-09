@@ -24,5 +24,6 @@ a=Analysis([str(APP/'main.py')],pathex=[str(APP)],binaries=binaries,datas=datas,
 pyz=PYZ(a.pure)
 exe=EXE(pyz,a.scripts,[],exclude_binaries=True,name='MRS-Speech-Analytics',
         debug=False,bootloader_ignore_signals=False,strip=False,upx=False,console=False,
-        icon=str(ROOT/'packaging/windows/assets/MRS.ico'),uac_admin=False)
+        icon=str(ROOT/'packaging/windows/assets/MRS.ico'),uac_admin=False,
+        manifest=str(ROOT/'packaging/windows/app.manifest'))
 coll=COLLECT(exe,a.binaries,a.datas,strip=False,upx=False,name='MRS-Speech-Analytics')

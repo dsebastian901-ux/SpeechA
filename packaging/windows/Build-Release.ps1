@@ -1,5 +1,5 @@
 param(
-    [Parameter(Mandatory=$true)][string]$ModelsDir,
+    [string]$ModelsDir,
     [ValidateSet('Check','Build','Installer')][string]$Mode='Check',
     [string]$PythonExe='python',
     [string]$ValidationReport,
@@ -30,6 +30,7 @@ try {
         return
     }
     $Manifest=Join-Path $Stage 'engine_source_manifest.json'
+    if (!$ModelsDir) { throw 'Falta carpeta local de modelos para Check/Build.' }
     $Arguments=@($Support,'--models',$ModelsDir,'--manifest',$Manifest)
     if ($Mode -eq 'Build') {
         if (!$ValidationReport) { throw 'Falta informe de validación del código exacto.' }

@@ -106,3 +106,47 @@ def test_existing_signed_credentials_and_individual_permissions_survive_update(t
     updated=AccessStore();updated.login('OPERADOR PRUEBA','Operator-fixture-72!')
     assert updated.allowed('reports') and not updated.allowed('users') and not updated.allowed('batch')
     assert files=={p.name:p.read_bytes()for p in updated.directory.iterdir()if p.is_file()}
+
+
+def test_existing_model_directory_is_not_mixed_with_missing_files_from_legacy(tmp_path):
+    old=tmp_path/'old';target=tmp_path/'current'
+    (old/'models/medium').mkdir(parents=True);(target/'models/medium').mkdir(parents=True)
+    (old/'models/medium/config.json').write_text('old revision configuration')
+    (old/'models/medium/model.bin').write_bytes(b'old weights')
+    (target/'models/medium/model.bin').write_bytes(b'current weights')
+    R.migrate_legacy(old,target)
+    assert not(target/'models/medium/config.json').exists()
+    assert(target/'models/medium/model.bin').read_bytes()==b'current weights'
+
+
+def test_completed_migration_does_not_restore_a_project_intentionally_deleted_later(tmp_path,monkeypatch):
+    old=tmp_path/'old';target=tmp_path/'profile/data';(old/'data/projects').mkdir(parents=True)
+    (old/'data/projects/p1.json').write_text('preserved original')
+    monkeypatch.setenv('MRS_DATA_DIR',str(target));monkeypatch.setenv('MRS_LEGACY_DIR',str(old))
+    monkeypatch.setattr(sys,'frozen',True,raising=False)
+    R.writable_roots(tmp_path/'installed');(target/'projects/p1.json').unlink()
+    R.writable_roots(tmp_path/'installed')
+    assert not(target/'projects/p1.json').exists()
+    assert(old/'data/projects/p1.json').read_text()=='preserved original'
+
+
+def test_nested_migration_destination_cannot_recopy_itself(tmp_path):
+    (tmp_path/'file').write_text('original')
+    with pytest.raises(ValueError,match='dentro del origen'):R.migrate_legacy(tmp_path,tmp_path/'nested')
+    assert not(tmp_path/'nested').exists()
+
+
+def test_legacy_repository_root_finds_its_original_application_data(tmp_path,monkeypatch):
+    repo=tmp_path/'old repository';app=repo/'proyecto/MRS_Speech_Analytics_v3.6.19_Revision'
+    (app/'data').mkdir(parents=True);(app/'data/app_settings.json').write_text('{"whisper_model":"medium"}')
+    target=tmp_path/'profile/data';monkeypatch.setenv('MRS_DATA_DIR',str(target));monkeypatch.setenv('MRS_LEGACY_DIR',str(repo))
+    monkeypatch.setattr(sys,'frozen',True,raising=False)
+    R.writable_roots(tmp_path/'new')
+    assert(target/'app_settings.json').read_bytes()==(app/'data/app_settings.json').read_bytes()
+
+
+def test_explicit_unrecognized_legacy_path_is_not_reported_as_migrated(tmp_path,monkeypatch):
+    monkeypatch.setenv('MRS_DATA_DIR',str(tmp_path/'profile/data'));monkeypatch.setenv('MRS_LEGACY_DIR',str(tmp_path/'wrong'))
+    monkeypatch.setattr(sys,'frozen',True,raising=False)
+    with pytest.raises(ValueError,match='instalación anterior'):R.writable_roots(tmp_path/'new')
+    assert not(tmp_path/'profile/data/.legacy_migrations_v1.json').exists()
