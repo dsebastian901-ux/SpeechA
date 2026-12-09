@@ -136,7 +136,9 @@ def reanalyze_checkpoint(checkpoint_path, output_directory=None, *, relation_exc
                 else:
                     try:
                         valid_context=analysis.metadata.get('context_audio_validation')or{}
-                        if valid_context.get('valid'):
+                        from app.services.context_evidence_policy import pending_third_recovery
+                        completing_third=pending_third_recovery(analysis.metadata)
+                        if valid_context.get('valid')and not completing_third:
                             item['relectura_r59']='EVIDENCIA_VALIDA_REUTILIZADA'
                             # Reutilizar lecturas vinculadas; no volver a ejecutar
                             # Whisper para una regla que aún exige voz humana.
@@ -156,7 +158,7 @@ def reanalyze_checkpoint(checkpoint_path, output_directory=None, *, relation_exc
                             item['relectura_r59'] = 'MODELO_LOCAL_NO_DISPONIBLE'
                         else:
                             recovery_method=(whisper_service.recover_medium_context if medium_review else whisper_service.recover_context)
-                            recovered = recovery_method(audio,data,relation,analysis.metadata)
+                            recovered = recovery_method(audio,data,relation,analysis.metadata,**({'existing_record':item.get('context_asr_recovery')}if completing_third else{}))
                             if recovered is not None:
                                 item['context_asr_recovery'] = recovered
                                 new_context_asr_recovery = True
@@ -170,7 +172,7 @@ def reanalyze_checkpoint(checkpoint_path, output_directory=None, *, relation_exc
                                     'VALIDADA' if validation.get('valid') else
                                     'EVIDENCIA_NO_VERIFICADA')
                                 from app.services.context_audio_recovery import execution_status
-                                executed=execution_status(recovered)
+                                executed=execution_status(recovered,new_only=bool(recovered.get('resumed_from_record_sha256')))
                                 if executed['completed']:
                                     relecturas['realizadas'] += 1
                                 if executed['failed']:

@@ -193,9 +193,12 @@ def reading_summary(record):
     return rows
 
 
-def execution_status(record):
+def execution_status(record, *, new_only=False):
     """Contabilidad de llamadas al decodificador, separada del consenso."""
-    attempts=[a for group in (record or{}).get('groups',[])for a in group.get('attempts',[])]
+    attempts=[a for i,group in enumerate((record or{}).get('groups',[]),1)
+        for n,a in enumerate(group.get('attempts',[]),1)
+        if not new_only or not(record or{}).get('resumed_from_record_sha256')
+        or (i in record.get('resumed_groups',[])and n==3)]
     return {'attempted':len(attempts),'completed':sum(not bool(a.get('error'))for a in attempts),
             'failed':sum(bool(a.get('error'))for a in attempts),'model':(record or{}).get('model'),
             'cache_hits':sum(bool(a.get('cache_hit'))for a in attempts),
@@ -249,6 +252,59 @@ def _focused_windows(data,metadata):
     return merged
 
 
+def execute_read(read_window,start,end,beam,index,reason,model):
+    import time
+    began=time.perf_counter();cpu_began=time.process_time()
+    attempt={'start':start,'end':end,'beam_size':beam,'listening_index':index,
+             'model':str(model),'trigger_reason':reason}
+    try:
+        reading=read_window(start,end,beam)
+        attempt.update(text=str(reading.get('text')or''),segments=reading.get('segments')or[])
+        attempt['stage_seconds']=reading.get('stage_seconds',{})
+        attempt['cache_hit']=bool(reading.get('cache_hit'))
+    except Exception as error:
+        attempt.update(text='',segments=[],error=type(error).__name__)
+    attempt['seconds']=time.perf_counter()-began
+    attempt['process_cpu_seconds']=time.process_time()-cpu_began
+    attempt['elapsed_anomaly']=attempt['seconds']>max(120.,(end-start)*10.)
+    attempt['text_sha256']=digest(attempt['text'])
+    return attempt
+
+
+def complete_pending_thirds(record,audio_path,data,relation,read_window,model):
+    """Append only a missing third read; preserve the two original decodes."""
+    checked=validate(record,data,relation,audio_path)
+    pending=[g['group_index']for g in checked.get('fact_validations',[])
+             if g.get('third_listening_state')=='PENDIENTE']
+    if not checked.get('valid')or not pending:return None
+    from copy import deepcopy
+    from app.services.context_fact_consensus import consensus,VALIDATOR_REVISION
+    from app.services.listening_lifecycle import third_state
+    from app.config.release import ENGINE_REVISION
+    updated=deepcopy(record);duration=float(data['duracion_segundos'])
+    updated.update(resumed_from_record_sha256=record['record_sha256'],resumed_groups=pending,
+        previous_stage_seconds=deepcopy(record.get('stage_seconds')or{}),
+        validator_revision=VALIDATOR_REVISION,engine_revision=ENGINE_REVISION)
+    for index in pending:
+        group=updated['groups'][index-1];attempts=group['attempts']
+        if len(attempts)!=2:raise ValueError('La reanudación requiere dos lecturas originales intactas.')
+        first_two=consensus(group['purpose'],attempts,relation,context=data)
+        pair=[(a['start'],a['end'])for a in attempts]
+        start=max(0.,pair[0][0]-2.);end=min(duration,start+45.,max(p[1]for p in pair)+2.)
+        if(start,end)in pair:
+            start=max(0.,start-1.);end=min(duration,start+45.,max(p[1]for p in pair)+2.)
+        reason=group.get('third_read_reason')or'REANUDACION_TERCERA_REQUERIDA'
+        attempts.append(execute_read(read_window,start,end,8,3,reason,model))
+        result=consensus(group['purpose'],attempts,relation,context=data)
+        group.update(consensus=result,first_two_consensus=first_two,third_read_required=True,third_read_reason=reason,
+            third_listening_state=third_state(True,attempts,result))
+    models=sorted({str(a.get('model')or record.get('model'))for g in updated['groups']for a in g['attempts']})
+    updated['models_used']=models
+    updated['model']=models[0]if len(models)==1 else'MIXED_LOCAL_CONTEXT_ASR'
+    updated['record_sha256']=record_digest(updated)
+    return updated
+
+
 def collect(audio_path,data,relation,metadata,read_window,model,*,include_tail=False,focused=False):
     """read_window lee PCM real mediante el modelo ya cargado, sin prompt de cuenta."""
     requested=needs_recovery(metadata)
@@ -287,22 +343,7 @@ def collect(audio_path,data,relation,metadata,read_window,model,*,include_tail=F
         primary_text=' '.join(primary)
         attempts=[]
         def execute(start,end,beam,index,reason):
-            import time
-            began=time.perf_counter();cpu_began=time.process_time()
-            attempt={'start':start,'end':end,'beam_size':beam,'listening_index':index,
-                     'model':str(model),'trigger_reason':reason}
-            try:
-                reading=read_window(start,end,beam)
-                attempt.update(text=str(reading.get('text')or''),segments=reading.get('segments')or[])
-                attempt['stage_seconds']=reading.get('stage_seconds',{})
-                attempt['cache_hit']=bool(reading.get('cache_hit'))
-            except Exception as error:
-                attempt.update(text='',segments=[],error=type(error).__name__)
-            attempt['seconds']=time.perf_counter()-began
-            attempt['process_cpu_seconds']=time.process_time()-cpu_began
-            attempt['elapsed_anomaly']=attempt['seconds']>max(120.,(end-start)*10.)
-            attempt['text_sha256']=digest(attempt['text'])
-            return attempt
+            return execute_read(read_window,start,end,beam,index,reason,model)
         for index,((start,end),beam) in enumerate(zip(pair,(5,10)),1):
             attempts.append(execute(start,end,beam,index,'CONTRASTE_FOCAL_INICIAL'))
         from app.services.listening_lifecycle import primary_fact_conflict, third_state

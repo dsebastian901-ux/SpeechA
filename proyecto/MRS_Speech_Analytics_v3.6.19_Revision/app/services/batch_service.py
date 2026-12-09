@@ -909,7 +909,9 @@ class BatchService:
                 # una vez por evidencia vinculada al audio y cuenta actuales.
                 from app.services.context_audio_recovery import needs_recovery
                 pending_context=needs_recovery(analysis.metadata)
-                already_checked=(analysis.metadata.get('context_audio_validation')or{}).get('valid')
+                from app.services.context_evidence_policy import pending_third_recovery
+                completing_third=pending_third_recovery(analysis.metadata)
+                already_checked=bool((analysis.metadata.get('context_audio_validation')or{}).get('valid')and not completing_third)
                 recovery_applicable=bool(pending_context and not already_checked
                     and (record is not None or not self.has_relation_excel()))
                 if recovery_applicable and not whisper_service.has_local_medium_review and not whisper_service.is_model_loaded and not context_model_unavailable:
@@ -925,13 +927,13 @@ class BatchService:
                     recovery_started=perf_counter()
                     try:
                         recovered_context=whisper_service.recover_review_context(item['path'],item['result'],
-                            operational_context,analysis.metadata)
+                            operational_context,analysis.metadata,**({'existing_record':item.get('context_asr_recovery')}if completing_third else{}))
                         if recovered_context is not None:
                             item['context_asr_recovery']=recovered_context
                             item.pop('context_asr_recovery_error',None)
                             item['context_recovery_status']='FRAGMENTOS_RELEIDOS_LOCALMENTE'
                             from app.services.context_audio_recovery import execution_status
-                            executed=execution_status(recovered_context)
+                            executed=execution_status(recovered_context,new_only=bool(recovered_context.get('resumed_from_record_sha256')))
                             if executed['failed']:
                                 item['context_recovery_status']='RELECTURA_PARCIAL_CON_ERRORES' if executed['completed'] else 'ERROR_RELECTURA'
                                 item['context_asr_recovery_error']='Error en '+str(executed['failed'])+' fragmento(s) de segunda escucha.'

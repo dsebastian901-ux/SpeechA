@@ -270,7 +270,7 @@ class WhisperService:
         from app.services.offline_model_service import local_model_identity
         return bool(local_model_identity('medium'))
 
-    def recover_medium_context(self, audio_path, data, relation, metadata, *, model_source='medium'):
+    def recover_medium_context(self, audio_path, data, relation, metadata, *, model_source='medium',existing_record=None):
         """Segunda escucha Medium separada del modelo primario del lote."""
         with self._model_lock:
             reviewer=getattr(self,'_medium_reviewer',None)
@@ -286,20 +286,20 @@ class WhisperService:
         reviewer.load_model(model_name=source,device='cpu',compute_type='int8')
         load_seconds=time.perf_counter()-began
         record=reviewer._collect_context(audio_path,data,relation,metadata,reviewer._model,
-            'Faster-Whisper:medium',focused=True)
+            'Faster-Whisper:medium',focused=True,**({'existing_record':existing_record}if existing_record is not None else{}))
         if record:
             from app.services.context_audio_recovery import record_digest
             record.setdefault('stage_seconds',{})['model_load_or_reuse']=load_seconds
             record['record_sha256']=record_digest(record)
         return record
 
-    def recover_review_context(self, audio_path, data, relation, metadata):
+    def recover_review_context(self, audio_path, data, relation, metadata, *, existing_record=None):
         """Usar Medium local cuando esté importado; registrar siempre el modelo real."""
         if self.has_local_medium_review:
-            return self.recover_medium_context(audio_path,data,relation,metadata)
-        return self.recover_context(audio_path,data,relation,metadata)
+            return self.recover_medium_context(audio_path,data,relation,metadata,**({'existing_record':existing_record}if existing_record is not None else{}))
+        return self.recover_context(audio_path,data,relation,metadata,**({'existing_record':existing_record}if existing_record is not None else{}))
 
-    def recover_context(self, audio_path, data, relation, metadata):
+    def recover_context(self, audio_path, data, relation, metadata, *, existing_record=None):
         """Dos lecturas locales con el modelo actual; no descarga ni sustituye ASR."""
         with self._model_lock:
             model=self._model
@@ -311,11 +311,15 @@ class WhisperService:
                                 compute_type=data.get('tipo_calculo')or loaded[2])
                 model=self._model
         return self._collect_context(audio_path,data,relation,metadata,model,
-            'Faster-Whisper:'+str(data.get('modelo')or'local'))
+            'Faster-Whisper:'+str(data.get('modelo')or'local'),**({'existing_record':existing_record}if existing_record is not None else{}))
 
-    def _collect_context(self, audio_path, data, relation, metadata, model, model_label, *, focused=False):
+    def _collect_context(self, audio_path, data, relation, metadata, model, model_label, *, focused=False,existing_record=None):
         from faster_whisper.audio import decode_audio
         from app.services.context_audio_recovery import collect
+        if existing_record is not None:
+            from app.services.context_audio_recovery import validate
+            checked=validate(existing_record,data,relation,audio_path)
+            if not checked.get('valid')or not checked.get('third_listening_pending'):return None
         import time
         from copy import deepcopy
         began=time.perf_counter()
@@ -355,8 +359,12 @@ class WhisperService:
             cache[key]=deepcopy(result)
             return result
 
-        record=collect(audio_path,data,relation,metadata,read_window,
-                       model_label,include_tail=True,focused=focused)
+        if existing_record is not None:
+            from app.services.context_audio_recovery import complete_pending_thirds
+            record=complete_pending_thirds(existing_record,audio_path,data,relation,read_window,model_label)
+        else:
+            record=collect(audio_path,data,relation,metadata,read_window,
+                           model_label,include_tail=True,focused=focused)
         if record:
             from app.services.context_audio_recovery import record_digest
             record['stage_seconds']=stage

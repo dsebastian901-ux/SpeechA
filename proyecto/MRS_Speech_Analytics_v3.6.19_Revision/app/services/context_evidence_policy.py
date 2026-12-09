@@ -112,6 +112,12 @@ def obsolete_listening_lifecycle(metadata):
     return not unresolved_dependencies(metadata, include_valid=True)
 
 
+def pending_third_recovery(metadata):
+    context=metadata.get('context_audio_validation')or{}
+    return bool(context.get('valid')and context.get('third_listening_pending')
+                and not obsolete_listening_lifecycle(metadata))
+
+
 def confirmed_fact(context, rule):
     """Solo el validador vigente y una vinculación válida habilitan consumo."""
     from app.services.context_fact_consensus import VALIDATOR_REVISION
