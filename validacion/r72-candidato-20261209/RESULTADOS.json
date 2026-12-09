@@ -1,0 +1,188 @@
+{
+  "purpose": "PHYSICAL_VALIDATION_CANDIDATE",
+  "production_ready": false,
+  "operational_acceptance_complete": false,
+  "compiled_source_commit": "28f94e68b6d3305df693d632f56daf52eee7d91d",
+  "branch": "codex/r72-cierre-empaquetado",
+  "candidate_run_url": "https://github.com/dsebastian901-ux/SpeechA/actions/runs/48367446501",
+  "artifact": {
+    "name": "MRS-r72-candidato-validacion-Windows-x64",
+    "id": 16317127738,
+    "download_url": "https://github.com/dsebastian901-ux/SpeechA/actions/runs/48367446501/artifacts/16317127738",
+    "size_bytes": 3973838506,
+    "digest": "sha256:ec4b745506c2977ad0278e6f868562a607826f417fbe54c41b3195d0a9424136",
+    "expires_at": "2026-12-16T18:19:07Z"
+  },
+  "contents": [
+    "MRS-Speech-Analytics-Candidato-r72-Setup.exe",
+    "MRS-Speech-Analytics-Candidato-r72-Portable.zip",
+    "candidate-validation.json",
+    "candidate-inventory.json",
+    "portable-runtime.json",
+    "installed-runtime.json",
+    "install-preservation-1.json",
+    "install-preservation-2.json",
+    "uninstall-preservation.json",
+    "candidate-regression.xml",
+    "model-provenance.json",
+    "tk-capture-diagnostic.json"
+  ],
+  "native_windows_server2025": {
+    "tests": "3782",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "2",
+    "time": "809.225",
+    "passed": 3780
+  },
+  "native_windows_server2022": {
+    "tests": "3782",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "2",
+    "time": "694.790",
+    "passed": 3780
+  },
+  "affected_linux": {
+    "tests": "235",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "49.465"
+  },
+  "tcl_probe_actual": "[(True, 1, 1, 0), (False, 60, 0, 0)]",
+  "stage_results": [
+    {
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-09T17:55:04Z",
+      "completed_at": "2026-12-09T17:55:05Z"
+    },
+    {
+      "name": "Run actions/checkout@v4",
+      "conclusion": "success",
+      "started_at": "2026-12-09T17:55:05Z",
+      "completed_at": "2026-12-09T17:55:12Z"
+    },
+    {
+      "name": "Run actions/setup-python@v5",
+      "conclusion": "success",
+      "started_at": "2026-12-09T17:55:12Z",
+      "completed_at": "2026-12-09T17:55:52Z"
+    },
+    {
+      "name": "Install pinned build and test dependencies",
+      "conclusion": "success",
+      "started_at": "2026-12-09T17:55:52Z",
+      "completed_at": "2026-12-09T17:56:28Z"
+    },
+    {
+      "name": "Verify native Tcl startup and fd-capture mechanism",
+      "conclusion": "success",
+      "started_at": "2026-12-09T17:56:28Z",
+      "completed_at": "2026-12-09T17:56:29Z"
+    },
+    {
+      "name": "Freeze complete source before regression",
+      "conclusion": "success",
+      "started_at": "2026-12-09T17:56:29Z",
+      "completed_at": "2026-12-09T17:56:36Z"
+    },
+    {
+      "name": "Full regression before compiling candidate",
+      "conclusion": "success",
+      "started_at": "2026-12-09T17:56:36Z",
+      "completed_at": "2026-12-09T18:10:07Z"
+    },
+    {
+      "name": "Prepare explicit build-time model inputs from public upstream",
+      "conclusion": "success",
+      "started_at": "2026-12-09T18:10:07Z",
+      "completed_at": "2026-12-09T18:10:18Z"
+    },
+    {
+      "name": "Build PyInstaller candidate, Inno installer and verified portable ZIP",
+      "conclusion": "success",
+      "started_at": "2026-12-09T18:10:18Z",
+      "completed_at": "2026-12-09T18:17:57Z"
+    },
+    {
+      "name": "Check portable EXE with no external Python in PATH and no Python sockets",
+      "conclusion": "success",
+      "started_at": "2026-12-09T18:17:57Z",
+      "completed_at": "2026-12-09T18:18:05Z"
+    },
+    {
+      "name": "Install, reinstall and uninstall preserving a synthetic existing profile",
+      "conclusion": "success",
+      "started_at": "2026-12-09T18:18:05Z",
+      "completed_at": "2026-12-09T18:19:06Z"
+    },
+    {
+      "name": "Publish candidate and validation evidence only",
+      "conclusion": "success",
+      "started_at": "2026-12-09T18:19:06Z",
+      "completed_at": "2026-12-09T18:19:32Z"
+    },
+    {
+      "name": "Publish bounded regression result",
+      "conclusion": "success",
+      "started_at": "2026-12-09T18:19:32Z",
+      "completed_at": "2026-12-09T18:19:32Z"
+    },
+    {
+      "name": "Publish bounded runtime failures",
+      "conclusion": "success",
+      "started_at": "2026-12-09T18:19:32Z",
+      "completed_at": "2026-12-09T18:19:32Z"
+    },
+    {
+      "name": "Publish regression failures if compilation was blocked",
+      "conclusion": "skipped",
+      "started_at": "2026-12-09T18:19:32Z",
+      "completed_at": "2026-12-09T18:19:32Z"
+    },
+    {
+      "name": "Post Run actions/setup-python@v5",
+      "conclusion": "success",
+      "started_at": "2026-12-09T18:19:32Z",
+      "completed_at": "2026-12-09T18:19:32Z"
+    },
+    {
+      "name": "Post Run actions/checkout@v4",
+      "conclusion": "success",
+      "started_at": "2026-12-09T18:19:32Z",
+      "completed_at": "2026-12-09T18:19:34Z"
+    },
+    {
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-12-09T18:19:34Z",
+      "completed_at": "2026-12-09T18:19:34Z"
+    }
+  ],
+  "runtime_scope": "Real frozen EXE, actual local Small and Medium load/reuse CPU INT8; external Python removed from PATH; Python sockets blocked. No physical Windows 11 or OS-wide firewall certification.",
+  "preservation_scope": "Actual native install/reinstall/uninstall with synthetic signed accounts, passwords, granular permissions, custom settings/rules, pending checkpoint and existing real model files. Not an upgrade from a historical installer or a human GUI login test.",
+  "operator_arco_clarification": "Unknown-debtor third party: line owner official ID, ownership proof, privacidad1@bradesco.com.mx; holder rights request separate.",
+  "known_issues_not_hidden": [
+    "Independent22 acceptance: 2 quality and 8 management discrepancies remain",
+    "Discrepant Windows checkpoint and original target22 audio missing",
+    "Physical Windows11 clean machine without Python and network pending",
+    "Human acoustic validation pending"
+  ],
+  "prior_failed_checks": [
+    {
+      "run": 48354825552,
+      "stage": "Tcl startup under fd capture",
+      "outcome": "gate blocked compilation; reproduced and changed test capture without omitting cases"
+    },
+    {
+      "run": 48359358975,
+      "stage": "Inno Pascal grammar comment",
+      "outcome": "PyInstaller completed; Inno blocked before delivery; corrected and native compiler regression added"
+    }
+  ],
+  "private_inputs_in_github": false,
+  "mrs_academy_added": false,
+  "auditoria_gestiones_added": false
+}

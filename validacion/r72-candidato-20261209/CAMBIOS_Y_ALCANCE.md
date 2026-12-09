@@ -1,0 +1,12 @@
+# Cambios de cierre r72 para candidato de validación
+
+- ARCO sigue la última aclaración de la usuaria: tercero que desconoce al titular, identificación oficial del propietario de la línea, comprobante de propiedad y privacidad1@bradesco.com.mx. Se reconoce el dictado explícito del dígito uno; no se inventa. Una solicitud de derechos del propio titular se atiende por separado. No se acredita pedir identificación del deudor como identificación del propietario de la línea.
+- Se integran las 12 herramientas administrativas existentes en el mismo intérprete del EXE. La carpeta contiene 18 accesos; los existentes conservan sus nombres y opciones originales; las revisiones requieren autenticación y permisos antes de importar y ejecutar el módulo. Se rechazan nombres de módulos o archivos arbitrarios. No se utiliza Python de PATH.
+- El instalador candidato tiene identidad, carpeta y accesos distintos de la instalación estable; conserva el perfil operativo común. Los modelos existentes no se mezclan ni sobrescriben. No se agregan borrados del perfil al desinstalar.
+- Los controles de producción permanecen activos. La ruta candidata requiere alcance explícito de validación, regresión completa del mismo código, fuentes intactas y limitaciones abiertas; no declara aceptación operativa ni producción.
+- La incompatibilidad de Tcl con la captura de descriptores de pytest se reproduce mediante procesos aislados. Se usa captura sys sin eliminar pruebas ni cambiar sus aserciones. No se modificó la GUI para ocultar el fallo.
+- Se corrigió el comentario inválido dentro del bloque Pascal de Inno. Una prueba nativa con archivos de prueba verifica que compilen ambas ramas del guion; esos instaladores de prueba no se entregan como producto.
+
+Se conservaron las 33 llamadas de penalización y los archivos revisados de negociación, privacidad independiente de ARCO, permisos, seguridad, GUI y recuperación de escuchas. No hay cambio de diseño, MRS Academy ni Auditoría de gestiones añadida. El único fixture histórico de calidad ajustado cambia el correo del ejemplo positivo a privacidad1; su expectativa permanece igual.
+
+La aceptación operativa independiente de 22 conversaciones sigue incompleta: 11 REVISAR, 7 FALLA_GRAVE y 4 aprobaciones, sin recuperaciones adicionales frente a la entrega previa. Permanecen dos discrepancias de calidad y ocho de estatus. No hay escucha humana ni validación física de Windows 11; los resultados nativos automatizados se informan por separado.

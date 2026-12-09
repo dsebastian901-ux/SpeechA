@@ -1,0 +1,6 @@
+{
+  "files_scanned": 76,
+  "full_customer_identifiers_scanned": 147,
+  "full_customer_identifier_matches": 0,
+  "scope": "Only r72 changes against r71; original checkpoints/audio/customer Excel/credentials excluded from Git. Deliverables with original names remain outside the repository."
+}

@@ -1,7 +1,7 @@
-# MRS Speech Analytics r72 — validación y empaquetado pendiente
+# MRS Speech Analytics r72 — candidato para validación física
 
-Rama `codex/r72-cierre-empaquetado`, base r71 `f1d5561`. Código consolidado y probado; **aceptación operativa incompleta, no listo para producción**. No se generó EXE.
+EXE, instalador y ZIP portable generados y comprobados en Windows Server. **No listo para producción; aceptación operativa y Windows 11 físico pendientes.** Misma rama `codex/r72-cierre-empaquetado`.
 
-Resultados comprobables, comparativo individual, cambios y limitaciones: [validacion/r72-cierre-empaquetado](validacion/r72-cierre-empaquetado/README.md). Configuración de compilación: [packaging/windows](packaging/windows/README.md).
+[Descarga, resultados comprobables y limitaciones](validacion/r72-candidato-20261209/README.md). [Configuración y alcance del candidato](packaging/windows/CANDIDATO_R72.md). La evidencia histórica de la entrega anterior permanece en `validacion/r72-cierre-empaquetado/`, con su commit original.
 
-Se conservan reglas, puntuaciones, fallas graves, mínimo de 80, usuarios, permisos, GUI, lotes, modelos locales y originales. No se incorpora MRS Academy ni Auditoría de gestiones. Los datos privados permanecen fuera de GitHub.
+Se conservan las reglas, penalizaciones, mínimo de 80, privacidad, usuarios, permisos, GUI, modelos y datos existentes. ARCO sigue la última aclaración de la usuaria registrada en AGENTS.md. No se agrega MRS Academy ni Auditoría de gestiones. Datos privados fuera de GitHub.

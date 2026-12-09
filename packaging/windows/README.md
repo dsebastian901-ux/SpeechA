@@ -1,6 +1,6 @@
 # Preparación Windows 11 x64 r72
 
-**No es un instalador compilado ni una certificación de producción.** El código de compilación y los controles de actualización se validan por separado de una instalación real.
+**Configuración de compilación y candidato de validación; no es una certificación de producción.** El EXE, instalador y ZIP portable se generaron y comprobaron en Windows Server. Descarga, evidencias y límites: [candidato r72](../../validacion/r72-candidato-20261209/README.md). Windows 11 físico sigue pendiente.
 
 El destino usa PyInstaller onedir y CPython 3.10 x64 incluido. El usuario final no necesitará instalar Python. Inno Setup 6 genera acceso directo y desinstalador. No hay pip, descargas de modelos ni actualización por red en el programa instalado. No se incluye MRS Academy ni se agrega Auditoría de gestiones.
 
@@ -32,3 +32,9 @@ Proporcionar una carpeta local con `small/` y `medium/`, archivos CTranslate2/Fa
 Windows CI comprueba las pruebas sintéticas y el parser PowerShell; no contiene datos de clientes ni modelos reales. No reemplaza Windows 11 físico. Las versiones de runtime están fijadas y las ruedas Windows deben verificarse por CI; cualquier cambio requiere repetir la regresión.
 
 Antes de autorizar el instalador hay que ejecutar el mismo candidato con red deshabilitada y sin Python en PATH, instalar en perfil limpio, actualizar sobre un perfil con cuentas/permisos/preferencias/reglas/modelos/proyectos, interrumpir y recuperar un lote, generar sus Excel/dashboard/etiquetas y desinstalar. Comparar hashes de todos los datos operativos antes/después. La compilación no declara esas pruebas como superadas por inspeccionar esta receta.
+
+## Herramientas administrativas empaquetadas
+
+Las 12 herramientas existentes se ejecutan dentro del EXE, con autenticación y permiso de revisiones antes de importar y ejecutar su entrada. Los accesos están en `Herramientas_administrativas`; conservan las opciones de los lanzadores anteriores y no invocan Python del sistema. El paquete no incorpora scripts operativos de la máquina de compilación ni perfiles de usuario.
+
+`Build-Candidate.ps1` prepara exclusivamente el candidato solicitado para validación física, con regresión completa del código exacto y límites declarados. `Build-Release.ps1` conserva sus controles de producción. La comprobación con perfil sintético y Python fuera de PATH no sustituye una instalación física limpia sin Python ni una actualización desde un instalador histórico real.

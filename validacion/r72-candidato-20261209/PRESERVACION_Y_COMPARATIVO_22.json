@@ -1,0 +1,33 @@
+{
+  "source_commit": "0e455fa352de6ea29036823e5b8a8f13d9d7010c",
+  "protected_gui_security_permissions_negotiation_listening_files_unchanged": 47,
+  "authorized_penalty_calls_unchanged": 33,
+  "original_checkpoint_unchanged": true,
+  "original_transcripts_and_reads_unchanged": true,
+  "counters": {
+    "network": 0,
+    "new_asr": 0
+  },
+  "comparison22": {
+    "independent_expectations_immutable": true,
+    "matching_method": "SHA256_OF_COMPLETE_SOURCE_TRANSCRIPT",
+    "calls": 22,
+    "counts_before": {
+      "FALLA_GRAVE": 7,
+      "APROBADO": 3,
+      "REVISAR": 11,
+      "APROBADO_ETIQUETA_CORREGIDA": 1
+    },
+    "counts_after": {
+      "FALLA_GRAVE": 7,
+      "APROBADO": 3,
+      "REVISAR": 11,
+      "APROBADO_ETIQUETA_CORREGIDA": 1
+    },
+    "quality_matches": 20,
+    "management_matches": 14,
+    "resolved_correctly_from_review": 0,
+    "unexpected_approvals": 0,
+    "acceptance_complete": false
+  }
+}

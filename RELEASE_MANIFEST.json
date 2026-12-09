@@ -5,45 +5,39 @@
   "base_commit": "f1d5561f83327ab85e8acace8202c8abd62f652e",
   "production_ready": false,
   "acceptance_complete": false,
-  "exe_compiled": false,
-  "validation_status": "REGRESSION_PASSED_OPERATIONAL_ACCEPTANCE_INCOMPLETE",
+  "exe_compiled": true,
+  "validation_status": "WINDOWS_X64_CANDIDATE_BUILT_PHYSICAL_VALIDATION_PENDING",
   "offline_processing_preserved": true,
   "medium_primary_model_activated": false,
   "mrs_academy_added": false,
   "private_inputs_published": false,
-  "details": "LEEME_R72.md",
+  "details": "validacion/r72-candidato-20261209/README.md",
   "validation": {
-    "linux": {
-      "tests": "3764",
-      "failures": "0",
-      "errors": "0",
-      "skipped": "8",
-      "time": "712.640",
-      "passed": 3756,
-      "skipped_cases": [
-        "test_active_environment_has_priority",
-        "test_application_exit_code_is_preserved",
-        "test_check_and_start_use_same_environment_without_launching_during_check",
-        "test_explicit_python_can_reuse_an_existing_local_installation",
-        "test_incomplete_active_environment_falls_back_to_ready_project",
-        "test_incomplete_runtime_is_not_reported_as_installed",
-        "test_project_venv_beats_incomplete_global_python",
-        "test_ready_runtime_is_used_before_incomplete_global_python"
-      ],
-      "skip_scope": "Eight Linux omissions require Windows CMD/Python. Native Windows omitted two tests; JUnit summary is captured from CI annotations. The existing recado GUI tests require DISPLAY; no physical installed-candidate coverage is claimed."
-    },
-    "windows_native": {
-      "tests": "3764",
+    "native_windows_server2025": {
+      "tests": "3782",
       "failures": "0",
       "errors": "0",
       "skipped": "2",
-      "time": "863.587",
-      "passed": 3762
+      "time": "809.225",
+      "passed": 3780
     },
-    "windows_actions_url": "https://github.com/dsebastian901-ux/SpeechA/actions/runs/48338430373",
-    "historical_batch_evaluations": 201,
-    "historical_unique_transcript_hashes": 186,
-    "acceptance22": {
+    "native_windows_server2022": {
+      "tests": "3782",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "2",
+      "time": "694.790",
+      "passed": 3780
+    },
+    "affected_linux": {
+      "tests": "235",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "49.465"
+    },
+    "physical_windows11": false,
+    "source_replay22": {
       "independent_expectations_immutable": true,
       "matching_method": "SHA256_OF_COMPLETE_SOURCE_TRANSCRIPT",
       "calls": 22,
@@ -65,10 +59,20 @@
       "unexpected_approvals": 0,
       "acceptance_complete": false
     },
-    "windows11_installed_candidate_tested": false,
-    "code_unchanged_during_validation": true
+    "candidate_checks_succeeded": [
+      "Full regression before compiling candidate",
+      "Build PyInstaller candidate, Inno installer and verified portable ZIP",
+      "Check portable EXE with no external Python in PATH and no Python sockets",
+      "Install, reinstall and uninstall preserving a synthetic existing profile",
+      "Publish candidate and validation evidence only"
+    ]
   },
   "packaging_configuration": "packaging/windows/README.md",
-  "validated_code_commit": "88babd23a14ba70ba46d6fb56e88d855a6e516cc",
-  "engine_fingerprint": "cdcb242722e5b7e53f40430c8afb7891c897050c27e875d620af71fb1bad3a01"
+  "validated_code_commit": "28f94e68b6d3305df693d632f56daf52eee7d91d",
+  "engine_fingerprint": "cdcb242722e5b7e53f40430c8afb7891c897050c27e875d620af71fb1bad3a01",
+  "installer_compiled": true,
+  "portable_generated": true,
+  "candidate_ready_for_physical_validation": true,
+  "candidate_download_url": "https://github.com/dsebastian901-ux/SpeechA/actions/runs/48367446501/artifacts/16317127738",
+  "candidate_artifact_digest": "sha256:ec4b745506c2977ad0278e6f868562a607826f417fbe54c41b3195d0a9424136"
 }
