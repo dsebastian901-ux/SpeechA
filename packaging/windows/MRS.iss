@@ -6,10 +6,18 @@
   #error DistributionDir requerido.
 #endif
 [Setup]
+#ifdef CandidateBuild
+AppId={{41617303-D6F0-47C6-A2B8-719A81C55499}_CANDIDATE_R72
+AppName=MRS Speech Analytics - Candidato de validacion r72
+DefaultDirName={localappdata}\Programs\MRS Speech Analytics Validacion r72
+OutputBaseFilename=MRS-Speech-Analytics-Candidato-r72-Setup
+#else
 AppId={{41617303-D6F0-47C6-A2B8-719A81C55499}
 AppName=MRS Speech Analytics
-AppVersion={#ReleaseVersion}
 DefaultDirName={localappdata}\Programs\MRS Speech Analytics
+OutputBaseFilename=MRS-Speech-Analytics-Setup-{#ReleaseVersion}
+#endif
+AppVersion={#ReleaseVersion}
 DefaultGroupName=MRS Speech Analytics
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
@@ -17,7 +25,6 @@ ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.22000
 SetupIconFile=assets\MRS.ico
 UninstallDisplayIcon={app}\MRS-Speech-Analytics.exe
-OutputBaseFilename=MRS-Speech-Analytics-Setup-{#ReleaseVersion}
 OutputDir=output
 Compression=lzma2
 SolidCompression=yes
@@ -25,12 +32,13 @@ WizardStyle=modern
 CloseApplications=yes
 RestartApplications=no
 [Files]
-Source: "{#DistributionDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "_internal\app\resources\models\*,data\*,logs\*,reports\*,tests\*,tools\*,*.bat,*.cmd,*.ps1,*checkpoint*.json,cuentas.json,administradora.*"
+Source: "{#DistributionDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "_internal\app\resources\models\*,data\*,logs\*,reports\*,tests\*,tools\*,*.bat,*.ps1,*checkpoint*.json,cuentas.json,administradora.*"
 Source: "{#DistributionDir}\_internal\app\resources\models\small\*"; DestDir: "{localappdata}\MRS_Speech_Analytics\data\models\small"; Flags: recursesubdirs createallsubdirs onlyifdoesntexist uninsneveruninstall; Check: NeedSmallModel
 Source: "{#DistributionDir}\_internal\app\resources\models\medium\*"; DestDir: "{localappdata}\MRS_Speech_Analytics\data\models\medium"; Flags: recursesubdirs createallsubdirs onlyifdoesntexist uninsneveruninstall; Check: NeedMediumModel
 [Icons]
 Name: "{userdesktop}\MRS Speech Analytics"; Filename: "{app}\MRS-Speech-Analytics.exe"; WorkingDir: "{app}"
 Name: "{group}\MRS Speech Analytics"; Filename: "{app}\MRS-Speech-Analytics.exe"; WorkingDir: "{app}"
+Name: "{group}\Herramientas administrativas"; Filename: "{win}\explorer.exe"; Parameters: """{app}\Herramientas_administrativas"""
 [Run]
 Filename: "{app}\MRS-Speech-Analytics.exe"; Description: "Abrir MRS Speech Analytics"; Flags: nowait postinstall skipifsilent
 [Code]

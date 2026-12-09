@@ -9,6 +9,12 @@ from mrs_runtime import prepare_tk_environment, prepare_console
 prepare_tk_environment()
 prepare_console()
 
+if __name__ == '__main__':
+    from app.admin_entry import dispatch
+    administrative_result = dispatch()
+    if administrative_result is not None:
+        raise SystemExit(administrative_result)
+
 import customtkinter as ctk
 
 from app.core.application import SpeechAnalyticsApplication

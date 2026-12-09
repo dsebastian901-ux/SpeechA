@@ -1818,6 +1818,9 @@ class AnalyticsService:
             r"(?<![\w.+-])privacidad1?@bradesco\.com\.mx(?![\w-]|\.[\w.-])")
         email_dictation=dictated_privacy_email(text,segments)
         gives_privacy_email=bool(gives_privacy_email or email_dictation['detected'])
+        if unknown_debtor:
+            from app.services.arco_official_channel import unknown_debtor_email
+            gives_privacy_email = unknown_debtor_email(text, segments)
         arco_validation = assess_arco(text, segments, email_given=gives_privacy_email)
         from app.services.context_evidence_policy import confirmed_fact
         recovered_arco=confirmed_fact(context.get('_context_audio_validation')or{},'ARCO')
@@ -1825,6 +1828,9 @@ class AnalyticsService:
             recovered_text=recovered_arco['matching_evidence'][0]['text']
             recovered_email=bool(re.search(r'(?<![\w.+-])privacidad1?@bradesco\.com\.mx(?![\w-]|\.[\w.-])',
                 norm(recovered_text))or dictated_privacy_email(recovered_text)['detected'])
+            if unknown_debtor:
+                from app.services.arco_official_channel import unknown_debtor_email
+                recovered_email = unknown_debtor_email(recovered_text)
             verified_arco=assess_arco(recovered_text,email_given=recovered_email)
             if verified_arco['complete_procedure']:
                 arco_validation=dict(verified_arco,source='LOCAL_AUDIO_CONTEXT',

@@ -67,6 +67,19 @@ def check_readiness(report, fingerprint, *, installer=False):
         if any(report.get(k)is not True for k in keys):raise ValueError('Instalador bloqueado: falta validación nativa del candidato instalado.')
 
 
+def check_candidate_readiness(report, fingerprint):
+    """Explicit validation candidate, never a substitute production approval."""
+    if (report.get('purpose') != 'PHYSICAL_VALIDATION_CANDIDATE'
+            or report.get('production_ready') is not False
+            or report.get('operational_acceptance_passed') is not False
+            or report.get('validation_candidate_requested') is not True):
+        raise ValueError('Falta alcance explícito de candidato de validación, sin aprobación de producción.')
+    if report.get('engine_fingerprint') != fingerprint or report.get('full_regression_passed') is not True:
+        raise ValueError('Candidato bloqueado: falta regresión del mismo código.')
+    if not isinstance(report.get('open_operational_limitations'), list) or not report['open_operational_limitations']:
+        raise ValueError('Conserve explícitamente las limitaciones operativas pendientes.')
+
+
 def distribution_inventory(folder):
     from app.services.local_io import file_sha256
     folder=Path(folder)
@@ -81,7 +94,8 @@ def distribution_inventory(folder):
         if file.is_symlink():raise ValueError('Enlace no permitido en la distribución.')
         if file.is_file():
             if (file.name in {'cuentas.json','administradora.pem','administradora.pub','app_settings.json'}
-                    or 'checkpoint' in file.name.lower() or relative.parts[0] in {'data','logs','reports'}):
+                    or ('checkpoint' in file.name.lower() and file.suffix.lower()=='.json')
+                    or relative.parts[0] in {'data','logs','reports'}):
                 raise ValueError('La distribución contiene estado operativo; se cancela el empaquetado.')
             files[relative.as_posix()]=file_sha256(file)
     return files

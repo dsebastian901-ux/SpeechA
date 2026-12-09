@@ -3,13 +3,13 @@ import re
 from app.services.conversation_evidence import agent_statement, normalize, sentence_evidence, _role_at
 
 
-ID_DOCUMENT = r'(?:ine|identificacion oficial)'
-LINE_DOCUMENT = r'(?:(?:comprobante|recibo) (?:de (?:la |su )?)?(?:linea(?: telefonica)?|telefono|titularidad de (?:la |su )?linea|propiedad de (?:la |su )?linea))'
+ID_DOCUMENT = r'(?:ine|identificacion oficial|id oficial)'
+LINE_DOCUMENT = r'(?:(?:comprobante|recibo) (?:de (?:la |su )?)?(?:linea(?: telefonica)?|telefono|titularidad de (?:la |su )?linea|propiedad de (?:la |su )?linea)|(?:comprobante|documento) que (?:acredite|demuestre|compruebe) (?:la |su )?(?:propiedad|titularidad) de (?:la |su |esta )?linea)'
 REQUEST = r'\b(?:envie|enviar|enviarnos|mande|mandar|adjunte|adjuntar|adjuntando|juntar|juntando|anexar|anexando|ingresar|ingresarlo|ingresando|agregar|compartir|comparta|compartiendo|proporcione|proporcionar|presente|presentar|solicito|solicitamos|solicitare|pido|pedir|pedire|requiere|requerimos|necesito|necesitamos)\b'
 
 
 def document_requests(text, segments=()):
-    requested={'ine':False,'line_proof':False};evidence=[];previous='';alternatives=False
+    requested={'ine':False,'line_proof':False};evidence=[];previous='';alternatives=False;wrong_owner=False
     for unit in sentence_evidence(text,segments):
         if unit['speaker_role'] in {'TITULAR','TERCERO','INTERLOCUTOR'}:
             previous='';continue
@@ -28,6 +28,8 @@ def document_requests(text, segments=()):
                 negative=bool(re.search(r'\b(?:no|nunca|jamas|tampoco|evite|evitar|prohibido)(?: (?:le|les))?(?: voy a| vamos a| debe| tiene que)?\s*$',request_prefix)
                     or re.search(r'\b(?:no es necesario|no se requiere|no hace falta|no (?:le )?(?:pido|pedimos|solicito|solicitamos))\b[^.!?]{0,40}$',request_prefix))
                 requested[key]=not negative;found[key]=not negative
+                if key == 'ine' and not negative:
+                    wrong_owner = bool(re.match(r'\s+(?:del deudor|del titular de (?:la cuenta|la tarjeta)|de la persona que no conoce)\b', block[match.end():]))
                 evidence.append({'document':key,'requested':not negative,'text':unit['text'],
                                  'speaker_role':unit['speaker_role'],'start':unit['start'],'end':unit['end']})
         if found.get('ine') and found.get('line_proof'):
@@ -37,7 +39,8 @@ def document_requests(text, segments=()):
         previous=block if found else ''
     return {'ine_requested':requested['ine'],'line_proof_requested':requested['line_proof'],
             'documents_as_alternatives':alternatives,
-            'both_documents_requested':all(requested.values()) and not alternatives,'evidence':evidence}
+            'both_documents_requested':all(requested.values()) and not alternatives and not wrong_owner,
+            'owner_document_mismatch':wrong_owner,'evidence':evidence}
 
 
 def qualitative_line_tenure(text,segments=()):
@@ -88,6 +91,7 @@ def assess_arco(text,segments=(),*,email_given=False):
     if not documents['ine_requested']:reasons.append('No se detectó solicitud de INE o identificación oficial.')
     if not documents['line_proof_requested']:reasons.append('No se detectó solicitud del comprobante de la línea.')
     if documents['documents_as_alternatives']:reasons.append('INE y comprobante se ofrecieron como alternativas; se requieren ambos documentos.')
+    if documents['owner_document_mismatch']:reasons.append('Se pidió identificación del deudor; corresponde la del propietario de la línea.')
     if denied:reasons.append('Se detectó negación expresa del trámite de derechos ARCO.')
     return {'rights_mentioned':rights,'process_explained':bool(rights and process and not denied),
             'email_given':bool(email_given),**documents,'removal_guidance':removal,'process_denied':denied,

@@ -1,0 +1,127 @@
+name: r72 validation candidate Windows x64
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/r72-cierre-empaquetado]
+    paths: [.github/workflows/r72-windows-candidate.yml]
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: windows-2025
+    timeout-minutes: 120
+    env:
+      PYTHONUTF8: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          architecture: x64
+      - name: Install pinned build and test dependencies
+        run: python -m pip install -r packaging/windows/requirements-build.txt "pytest>=8,<10"
+      - name: Freeze complete source before regression
+        run: python packaging/windows/candidate.py freeze --frozen "$env:RUNNER_TEMP/source-freeze.json"
+      - name: Full regression before compiling candidate
+        working-directory: proyecto/MRS_Speech_Analytics_v3.6.19_Revision
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: python -m pytest -q --tb=short --junitxml="$env:RUNNER_TEMP/candidate-regression.xml"
+      - name: Prepare explicit build-time model inputs from public upstream
+        shell: python
+        run: |
+          import os,json
+          from pathlib import Path
+          from huggingface_hub import HfApi,snapshot_download
+          root=Path(os.environ['RUNNER_TEMP'])/'candidate-models'
+          provenance=[]
+          for name in ['small','medium']:
+              repo='Systran/faster-whisper-'+name
+              info=HfApi().model_info(repo)
+              snapshot_download(repo,revision=info.sha,local_dir=root/name,
+                  allow_patterns=['model.bin','config.json','tokenizer.json','vocabulary.json','vocabulary.txt','preprocessor_config.json'])
+              provenance.append({'model':name,'repository':repo,'revision':info.sha,'download_scope':'Build-time only; runtime uses local_files_only. No customer data.'})
+          (Path(os.environ['RUNNER_TEMP'])/'model-provenance.json').write_text(json.dumps(provenance,indent=2))
+      - name: Build PyInstaller candidate, Inno installer and verified portable ZIP
+        shell: pwsh
+        run: |
+          ./packaging/windows/Build-Candidate.ps1 -ModelsDir "$env:RUNNER_TEMP/candidate-models" -FrozenSource "$env:RUNNER_TEMP/source-freeze.json" -RegressionXml "$env:RUNNER_TEMP/candidate-regression.xml" -OutputDir "$env:RUNNER_TEMP/r72-candidate" -ModelProvenance "$env:RUNNER_TEMP/model-provenance.json"
+      - name: Check portable EXE with no external Python in PATH and no Python sockets
+        shell: pwsh
+        run: |
+          $OldPath=$env:PATH
+          $OldProfile=$env:LOCALAPPDATA
+          try {
+            $env:PATH="$env:SystemRoot\system32;$env:SystemRoot"
+            $env:LOCALAPPDATA="$env:RUNNER_TEMP/portable-validation-profile"
+            $env:HF_HUB_OFFLINE='1'
+            $env:TRANSFORMERS_OFFLINE='1'
+            $p=Start-Process "$env:RUNNER_TEMP/r72-candidate/MRS-Speech-Analytics/MRS-Speech-Analytics.exe" -ArgumentList '--mrs-runtime-check',"$env:RUNNER_TEMP/r72-candidate/portable-runtime.json" -PassThru
+            if (!$p.WaitForExit(300000)) { $p.Kill(); throw 'Candidate process timeout.' }
+            if ($p.ExitCode -ne 0) { throw 'Portable EXE failed offline runtime check.' }
+          } finally { $env:PATH=$OldPath; $env:LOCALAPPDATA=$OldProfile }
+      - name: Install, reinstall and uninstall preserving a synthetic existing profile
+        shell: pwsh
+        run: |
+          $OldProfile=$env:LOCALAPPDATA
+          $Root="$env:RUNNER_TEMP/r72-candidate"
+          try {
+            python packaging/windows/qa_state.py prepare --profile $env:LOCALAPPDATA --models "$env:RUNNER_TEMP/candidate-models" --snapshot "$env:RUNNER_TEMP/state-before.json"
+            if ($LASTEXITCODE -ne 0) { throw 'Synthetic fixture preparation failed.' }
+            $Setup="$Root/MRS-Speech-Analytics-Candidato-r72-Setup.exe"
+            1..2 | ForEach-Object {
+              $p=Start-Process $Setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-' -PassThru
+            if (!$p.WaitForExit(300000)) { $p.Kill(); throw 'Candidate process timeout.' }
+              if ($p.ExitCode -ne 0) { throw 'Candidate installation failed.' }
+              python packaging/windows/qa_state.py verify --profile $env:LOCALAPPDATA --snapshot "$env:RUNNER_TEMP/state-before.json" --output "$Root/install-preservation-$_.json"
+              if ($LASTEXITCODE -ne 0) { throw 'Existing fixture state changed.' }
+            }
+            $Installed="$env:LOCALAPPDATA/Programs/MRS Speech Analytics Validacion r72"
+            $OldPath=$env:PATH
+            try {
+              $env:PATH="$env:SystemRoot\system32;$env:SystemRoot"
+              $p=Start-Process "$Installed/MRS-Speech-Analytics.exe" -ArgumentList '--mrs-runtime-check',"$Root/installed-runtime.json" -PassThru
+            if (!$p.WaitForExit(300000)) { $p.Kill(); throw 'Candidate process timeout.' }
+              if ($p.ExitCode -ne 0) { throw 'Installed runtime without Python failed.' }
+            } finally { $env:PATH=$OldPath }
+            $p=Start-Process "$Installed/unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -PassThru
+            if (!$p.WaitForExit(300000)) { $p.Kill(); throw 'Candidate process timeout.' }
+            if ($p.ExitCode -ne 0) { throw 'Uninstall failed.' }
+            python packaging/windows/qa_state.py verify --profile $env:LOCALAPPDATA --snapshot "$env:RUNNER_TEMP/state-before.json" --output "$Root/uninstall-preservation.json"
+            if ($LASTEXITCODE -ne 0) { throw 'Uninstall changed preserved fixture state.' }
+          } finally { $env:LOCALAPPDATA=$OldProfile }
+      - name: Publish candidate and validation evidence only
+        uses: actions/upload-artifact@v4
+        with:
+          name: MRS-r72-candidato-validacion-Windows-x64
+          compression-level: 0
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/r72-candidate/*Setup.exe
+            ${{ runner.temp }}/r72-candidate/*Portable.zip
+            ${{ runner.temp }}/r72-candidate/*.json
+            ${{ runner.temp }}/candidate-regression.xml
+            ${{ runner.temp }}/model-provenance.json
+      - name: Publish bounded regression result
+        if: always()
+        shell: python
+        run: |
+          import os,xml.etree.ElementTree as E
+          from pathlib import Path
+          file=Path(os.environ['RUNNER_TEMP'])/'candidate-regression.xml'
+          if file.exists():
+              root=E.parse(file).getroot()
+              for s in root.iter('testsuite'):
+                  print('::notice title=Candidate JUnit::'+str({k:s.get(k)for k in ['tests','failures','errors','skipped','time']}))
+              for case in root.iter('testcase'):
+                  for f in list(case.findall('failure'))+list(case.findall('error')):
+                      text=(f.text or f.get('message',''))[-2200:].replace('%','%25').replace('\r','%0D').replace('\n','%0A')
+                      print('::error title='+case.get('name','test')+'::'+text)
+      - name: Publish regression failures if compilation was blocked
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: r72-candidate-failure-evidence
+          path: ${{ runner.temp }}/candidate-regression.xml
