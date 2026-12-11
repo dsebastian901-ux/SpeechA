@@ -1,0 +1,272 @@
+{
+  "status": "MEJORA_FUNCIONAL_LIMITADA_NO_LIBERAR",
+  "base_commit": "9708494f7df9b4b99a1cdffa5525d8399688e4a8",
+  "branch": "codex/r73-nucleo-hechos",
+  "evaluations": 304,
+  "counts_before": {
+    "FALLA_GRAVE": 29,
+    "APROBADO": 56,
+    "REVISAR": 147,
+    "APROBADO_ETIQUETA_CORREGIDA": 23,
+    "NO_APROBADO_MENOR_80": 17,
+    "FALLA_MINIMA": 10,
+    "NO_APROBADO": 2,
+    "APROBADO_DURACION_MENOR": 1,
+    "SIN_RELACION_EXCEL": 19
+  },
+  "counts_after": {
+    "FALLA_GRAVE": 29,
+    "APROBADO": 56,
+    "REVISAR": 147,
+    "APROBADO_ETIQUETA_CORREGIDA": 23,
+    "NO_APROBADO_MENOR_80": 17,
+    "FALLA_MINIMA": 10,
+    "NO_APROBADO": 2,
+    "APROBADO_DURACION_MENOR": 1,
+    "SIN_RELACION_EXCEL": 19
+  },
+  "changes": [],
+  "storage": [
+    {
+      "batch": "B22",
+      "before_bytes": 12573168,
+      "after_bytes": 7683896
+    },
+    {
+      "batch": "B100",
+      "before_bytes": 21240353,
+      "after_bytes": 11461978
+    },
+    {
+      "batch": "B79",
+      "before_bytes": 33099264,
+      "after_bytes": 17886908
+    },
+    {
+      "batch": "N103",
+      "before_bytes": 21629978,
+      "after_bytes": 12171372
+    }
+  ],
+  "replay_before": {
+    "batches": [
+      {
+        "batch": "B22",
+        "calls": 22,
+        "source_sha256": "340518f15e48423b2f56f8b6e904a7ad38bc0bb5acbb93c7d4f8afc021bd2cb5",
+        "engine": "3.6.19-r73-nucleo-hechos-20261211-desarrollo",
+        "outcomes": {
+          "FALLA_GRAVE": 7,
+          "APROBADO": 3,
+          "REVISAR": 11,
+          "APROBADO_ETIQUETA_CORREGIDA": 1
+        },
+        "elapsed_seconds": 23.551376953000727,
+        "original_input_unchanged": true,
+        "transcripts_preserved": 22,
+        "saved_readings_preserved": 281,
+        "errors": []
+      },
+      {
+        "batch": "B100",
+        "calls": 100,
+        "source_sha256": "17b3c87cdfd59b308cbb068ffddc426a844e6f4ccc6efdc854532b100282e694",
+        "engine": "3.6.19-r73-nucleo-hechos-20261211-desarrollo",
+        "outcomes": {
+          "APROBADO": 17,
+          "REVISAR": 47,
+          "NO_APROBADO_MENOR_80": 14,
+          "FALLA_GRAVE": 4,
+          "FALLA_MINIMA": 5,
+          "APROBADO_ETIQUETA_CORREGIDA": 11,
+          "NO_APROBADO": 1,
+          "APROBADO_DURACION_MENOR": 1
+        },
+        "elapsed_seconds": 47.898830301997805,
+        "original_input_unchanged": true,
+        "transcripts_preserved": 100,
+        "saved_readings_preserved": 0,
+        "errors": []
+      },
+      {
+        "batch": "B79",
+        "calls": 79,
+        "source_sha256": "941e9dc24bc6d151ff8462e81c4d5b813b7c45e1aacb044fdea02097e3d49fbe",
+        "engine": "3.6.19-r73-nucleo-hechos-20261211-desarrollo",
+        "outcomes": {
+          "REVISAR": 19,
+          "APROBADO": 17,
+          "APROBADO_ETIQUETA_CORREGIDA": 8,
+          "FALLA_GRAVE": 8,
+          "NO_APROBADO_MENOR_80": 2,
+          "FALLA_MINIMA": 5,
+          "SIN_RELACION_EXCEL": 19,
+          "NO_APROBADO": 1
+        },
+        "elapsed_seconds": 60.52389448900067,
+        "original_input_unchanged": true,
+        "transcripts_preserved": 79,
+        "saved_readings_preserved": 34,
+        "errors": []
+      },
+      {
+        "batch": "N103",
+        "calls": 103,
+        "source_sha256": "862212fe02ec339f283339b0965c48405ba8c879f925afa5f7953c6dd0e99658",
+        "engine": "3.6.19-r73-nucleo-hechos-20261211-desarrollo",
+        "outcomes": {
+          "REVISAR": 70,
+          "APROBADO_ETIQUETA_CORREGIDA": 3,
+          "FALLA_GRAVE": 10,
+          "APROBADO": 19,
+          "NO_APROBADO_MENOR_80": 1
+        },
+        "elapsed_seconds": 56.81078514600085,
+        "original_input_unchanged": true,
+        "transcripts_preserved": 103,
+        "saved_readings_preserved": 0,
+        "errors": []
+      }
+    ],
+    "counters": {
+      "network": 0,
+      "new_asr": 0
+    },
+    "elapsed_seconds": 189.14948381100112,
+    "cpu_seconds": 188.377774347,
+    "peak_rss_kib_linux": 556472
+  },
+  "replay_after": {
+    "batches": [
+      {
+        "batch": "B22",
+        "calls": 22,
+        "source_sha256": "340518f15e48423b2f56f8b6e904a7ad38bc0bb5acbb93c7d4f8afc021bd2cb5",
+        "engine": "3.6.19-r73-nucleo-hechos-20261211-desarrollo",
+        "outcomes": {
+          "FALLA_GRAVE": 7,
+          "APROBADO": 3,
+          "REVISAR": 11,
+          "APROBADO_ETIQUETA_CORREGIDA": 1
+        },
+        "elapsed_seconds": 32.318296839999675,
+        "original_input_unchanged": true,
+        "transcripts_preserved": 22,
+        "saved_readings_preserved": 281,
+        "errors": []
+      },
+      {
+        "batch": "B100",
+        "calls": 100,
+        "source_sha256": "17b3c87cdfd59b308cbb068ffddc426a844e6f4ccc6efdc854532b100282e694",
+        "engine": "3.6.19-r73-nucleo-hechos-20261211-desarrollo",
+        "outcomes": {
+          "APROBADO": 17,
+          "REVISAR": 47,
+          "NO_APROBADO_MENOR_80": 14,
+          "FALLA_GRAVE": 4,
+          "FALLA_MINIMA": 5,
+          "APROBADO_ETIQUETA_CORREGIDA": 11,
+          "NO_APROBADO": 1,
+          "APROBADO_DURACION_MENOR": 1
+        },
+        "elapsed_seconds": 47.86759664499914,
+        "original_input_unchanged": true,
+        "transcripts_preserved": 100,
+        "saved_readings_preserved": 0,
+        "errors": []
+      },
+      {
+        "batch": "B79",
+        "calls": 79,
+        "source_sha256": "941e9dc24bc6d151ff8462e81c4d5b813b7c45e1aacb044fdea02097e3d49fbe",
+        "engine": "3.6.19-r73-nucleo-hechos-20261211-desarrollo",
+        "outcomes": {
+          "REVISAR": 19,
+          "APROBADO": 17,
+          "APROBADO_ETIQUETA_CORREGIDA": 8,
+          "FALLA_GRAVE": 8,
+          "NO_APROBADO_MENOR_80": 2,
+          "FALLA_MINIMA": 5,
+          "SIN_RELACION_EXCEL": 19,
+          "NO_APROBADO": 1
+        },
+        "elapsed_seconds": 59.87100884599931,
+        "original_input_unchanged": true,
+        "transcripts_preserved": 79,
+        "saved_readings_preserved": 34,
+        "errors": []
+      },
+      {
+        "batch": "N103",
+        "calls": 103,
+        "source_sha256": "862212fe02ec339f283339b0965c48405ba8c879f925afa5f7953c6dd0e99658",
+        "engine": "3.6.19-r73-nucleo-hechos-20261211-desarrollo",
+        "outcomes": {
+          "REVISAR": 70,
+          "APROBADO_ETIQUETA_CORREGIDA": 3,
+          "FALLA_GRAVE": 10,
+          "APROBADO": 19,
+          "NO_APROBADO_MENOR_80": 1
+        },
+        "elapsed_seconds": 53.63057293500242,
+        "original_input_unchanged": true,
+        "transcripts_preserved": 103,
+        "saved_readings_preserved": 0,
+        "errors": []
+      }
+    ],
+    "counters": {
+      "network": 0,
+      "new_asr": 0
+    },
+    "elapsed_seconds": 194.09570376699776,
+    "cpu_seconds": 184.395365723,
+    "peak_rss_kib_linux": 414564
+  },
+  "before_after_latency_comparable": false,
+  "latency_note": "Final replay ran concurrently with regression; no speedup claimed from these wall times. RSS is per process.",
+  "remaining_review_codes": {
+    "CONTEXT_AUDIO_REQUIRED_INVALID": 11,
+    "RECEIPT_UNCERTAIN": 5,
+    "STATUS_NOT_CONFIRMED": 105,
+    "STATUS_INVALID": 107,
+    "PAYMENT_OUTCOME_NOT_CONFIRMED": 23,
+    "OFFENSIVE_LANGUAGE": 5,
+    "UNCERTAIN_CONFRONTATION": 2,
+    "MISTREATMENT_REPORT": 24,
+    "CARD_REFERENCE": 6,
+    "CONVENIO_OUTCOME_CONFLICT": 3,
+    "NEGOTIATION_INVALID_OR_UNCERTAIN": 26,
+    "WAIT_WITHOUT_RESUMPTION": 5,
+    "ASSET_COERCION_REVIEW": 2,
+    "PAYMENT_DESTINATION": 2,
+    "UNIDENTIFIED_CONTACT": 53,
+    "NO_COLLECTION_ATTEMPT": 6,
+    "HOME_WARNING_UNATTRIBUTED": 3,
+    "UNCERTAIN_DISCLOSURE": 37,
+    "MESSAGE_RECEIPT_NOT_CONFIRMED": 19,
+    "MESSAGE_BODY_NOT_CONFIRMED": 14,
+    "CALLBACK_NOT_DELIVERED": 11,
+    "DISMISSIVE_CONDUCT": 4,
+    "CALL_END": 2,
+    "LIQUIDATION_UNATTRIBUTED": 1,
+    "ARCO_INCOMPLETE": 1,
+    "CALLBACK_NOT_CONFIRMED": 9,
+    "CONTACT_CONTRADICTION": 1,
+    "SHORT_MANAGEMENT_INCOMPLETE": 1
+  },
+  "protected_r72_files": 55,
+  "protected_r72_files_unchanged": true,
+  "penalty_ast_call_count": 33,
+  "penalty_ast_unchanged": true,
+  "existing_test_expectations_modified": false,
+  "all_original_asr_and315_reads_preserved": true,
+  "all_approved_ge80": true,
+  "r72_head": "c66ac2c129ea8419664cb3522b36c080a69ee6ce",
+  "reserved_quality_hypotheses": 4,
+  "reserved_quality_matches": 2,
+  "human_labels_scope": "Only G01/G02/G03 exact clips; not propagated into engine or whole calls",
+  "missing_544_lots": "Both attachment downloads rejected above 32MiB; not opened or processed",
+  "no_physical_windows_or500calls_in8h_validation": true
+}

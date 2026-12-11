@@ -73,11 +73,19 @@ def reanalyze_checkpoint(checkpoint_path, output_directory=None, *, relation_exc
             and not any(isinstance(i.get('result'),dict) for i in payload['items'])):
         raise ValueError('Seleccionó una lectura adicional, no el checkpoint del lote. '
                          'Use INCORPORAR_LECTURAS_BLOQUE para incorporarla sin sustituir transcripciones.')
-    updated = deepcopy(payload)
+    from app.services.checkpoint_storage import coalesce_metadata
+    coalesce_metadata(payload)
+    # Copy-on-write: all updated item fields are assigned, never mutate source results.
+    updated = dict(payload)
+    updated["items"] = [dict(item) for item in payload["items"]]
     mora_update=None
     if relation_excel is not None:
         from app.services.checkpoint_mora_update import fill_missing_mora
         updated,mora_update=fill_missing_mora(payload,relation_excel)
+    # Once copied into working items, legacy analytics need not remain alive
+    # for the entire lot. Keep only immutable recovery evidence for restoration.
+    original_context_records = [("context_asr_recovery" in item, item.get("context_asr_recovery"))
+        for item in payload.pop("items")]
     target = create_checkpoint_output(output_directory,
         "Reanalisis_MRS_" + AnalyticsService.ENGINE_REVISION.rsplit("-", 1)[-1] + "_")
     destination = target/"checkpoint_reanalizado.json"
@@ -264,13 +272,16 @@ def reanalyze_checkpoint(checkpoint_path, output_directory=None, *, relation_exc
     # El generador de reportes también recibe los items y puede manipularlos.
     # Restaurar desde el JSON de entrada justo antes de persistir: nunca
     # sustituir la evidencia original salvo que haya ASR realmente nuevo.
-    for item_index, source_item in enumerate(payload["items"]):
+    for item_index, (had_context, source_context) in enumerate(original_context_records):
         if item_index not in newly_recorded_context_indices:
-            if 'context_asr_recovery'in source_item:
-                updated["items"][item_index]["context_asr_recovery"] = deepcopy(source_item['context_asr_recovery'])
+            if had_context:
+                updated["items"][item_index]["context_asr_recovery"] = deepcopy(source_context)
             else:
                 updated["items"][item_index].pop('context_asr_recovery',None)
-    destination.write_text(json.dumps(updated, ensure_ascii=False, indent=2), encoding="utf-8")
+    from app.services.checkpoint_storage import storage_items
+    stored = dict(updated, items=storage_items(updated["items"]))
+    with destination.open("w", encoding="utf-8") as stream:
+        json.dump(stored, stream, ensure_ascii=False, indent=2)
     assert source.read_bytes() == raw, "El origen cambió durante el reanálisis"
     return {"report": report, "nonpayment_report": companion_status["path"], "nonpayment_report_error": companion_status["error"], "checkpoint": str(destination), "outcomes": outcomes,
             "evaluations": sum(outcomes.values()), "pending_preserved": pending_count,

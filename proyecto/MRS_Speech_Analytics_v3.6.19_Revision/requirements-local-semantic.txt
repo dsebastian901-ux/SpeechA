@@ -1,0 +1,5 @@
+# Optional evaluation backend only. No model is selected for production.
+# Model wheels are local files, installed explicitly; startup never downloads.
+spacy==3.8.11
+click>=8.1,<9
+numpy>=1.26,<2

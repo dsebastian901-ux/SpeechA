@@ -162,6 +162,7 @@ class BatchService:
                       all((i.get('evaluation_stamp') or {}).get(k) == v
                           for k, v in context.items()) for i in self.items)
         outdated = sum(i.get('status') == 'completado' for i in self.items) - current
+        from app.services.checkpoint_storage import storage_items
         payload = {
             "version": 1,
             "engine_revision": AnalyticsService.ENGINE_REVISION,
@@ -177,7 +178,7 @@ class BatchService:
             "last_nonpayment_report_path": self.last_nonpayment_report_path,
             "nonpayment_report_error": self.nonpayment_report_error,
             "batch_elapsed_seconds": self.batch_elapsed_seconds,
-            "items": self._json_safe(self.items),
+            "items": self._json_safe(storage_items(self.items)),
         }
         temp = path.with_suffix(".tmp")
         backup = path.with_name("batch_checkpoint_backup.json")

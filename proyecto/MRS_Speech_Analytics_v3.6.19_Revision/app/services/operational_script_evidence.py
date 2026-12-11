@@ -121,6 +121,13 @@ def receipt_request_evidence(text, segments=()):
             if re.search(r'\b(?:no|nunca|diga que|repita que)\s*$',value[:match.start()]):continue
             if re.search(r'\bhace (?:dos|tres|cuatro|cinco|\d+) anos\b',value):continue
             received.append(dict(unit,phrase=match.group(),method='ENVIO_REPORTADO_EN_CONVERSACION'))
+    # The same accredited document predicate feeds both followup and the
+    # financial receipt requirement. Withdrawal/channel guards below still apply.
+    from app.services.document_request_facts import document_requests
+    for fact in document_requests(text, segments, RECEIPT):
+        if fact.get('method') == 'NEURAL_DEPENDENCY_LOCAL_SOURCE_BOUND':
+            if not any(normalize(fact['phrase']) == normalize(r['phrase']) for r in requests):
+                requests.append(fact)
     # La instrucción vigente prevalece sobre una petición retirada después.
     # Conservar las peticiones retiradas para auditoría, sin darles puntos.
     withdrawals=[];cursor=0

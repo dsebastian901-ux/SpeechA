@@ -8,7 +8,7 @@ import re
 
 from app.services.conversation_evidence import normalize, sentence_evidence
 
-VALIDATOR_REVISION = 'r72-contexto-operativo-20261209-v1'
+VALIDATOR_REVISION = 'r73-hechos-procedurales-compartidos-20261211-v1'
 STATES = {'CONFIRMADO', 'DESCARTADO_CON_EVIDENCIA', 'CONTRADICTORIO',
           'SIN_ATRIBUCION', 'EVIDENCIA_INSUFICIENTE', 'NO_APLICA', 'PENDIENTE_COMPROBACION'}
 OFFENSE = re.compile(r'\b(?:que poca madre|chingad[ao]s?|chingues|chingue|'
@@ -149,22 +149,7 @@ def extract_facts(reading, purpose, relation=None, *, context=None):
                 role=next(iter(roles))if len(roles)==1 else 'NO DETERMINADO'
                 facts.append(_fact('COMMITMENT_WITHOUT_DATE', True, evidence,
                                    role,attributed=role in {'TITULAR','INTERLOCUTOR'}))
-        receipt = receipt_request_evidence(text, segments)
-        from app.services.context_rule_scope import receipt_role_from_source
-        directed_source = any(e['speaker_role'] == 'NO DETERMINADO' for e in receipt['request_evidence']) and receipt_role_from_source(context, reading)
-        for item in receipt['request_evidence']:
-            if directed_source and item['speaker_role'] == 'NO DETERMINADO':
-                item = dict(item, contextual_request_attribution=True)
-            facts.append(_fact('RECEIPT_REQUEST', True, item['text'], item['speaker_role'],
-                               attributed=item['speaker_role'] == 'GESTOR' or item.get('contextual_request_attribution',False)))
-        for item in receipt['withdrawal_evidence']:
-            facts.append(_fact('RECEIPT_REQUEST', True, item['text'], item['speaker_role'],
-                               polarity=False, attributed=item['speaker_role'] == 'GESTOR'))
-        from app.config.payment_places import AUTHORIZED_PAYMENT_PLACES
-        from app.services.conversation_evidence import payment_places
-        places = payment_places(text, segments, AUTHORIZED_PAYMENT_PLACES)
-        for place in places:
-            facts.append(_fact('PAYMENT_PLACES', place['place'], place['text'], place['speaker_role']))
+    facts.extend(procedural_facts(reading, context=context, purpose=purpose))
     if purpose in {'financial','safety','general'}:
         reference = find_reference(text)
         for item in reference['detected']:
@@ -205,6 +190,52 @@ def extract_facts(reading, purpose, relation=None, *, context=None):
                     if rule == 'OFFENSE' and unit['speaker_role'] in {'TERCERO', 'TITULAR', 'INTERLOCUTOR'}:
                         facts.append(_fact('INTERLOCUTOR_HOSTILITY', match.group(), unit['text'],
                                            unit['speaker_role'], polarity=not denied))
+    return facts
+
+
+def procedural_facts(reading, *, context=None, purpose='financial'):
+    """Same source predicates as primary rules, reusable from every window.
+
+    This supports receipt/venue requirements only. It cannot identify a payer,
+    certify a voice, accept a plan, verify an account or clear privacy risks.
+    """
+    from app.services.conversation_evidence import _role_at
+    from app.services.operational_script_evidence import receipt_request_evidence
+    text = reading.get('text') or ''
+    segments = reading.get('segments') or []
+    facts = []
+    receipt = receipt_request_evidence(text, segments)
+    from app.services.context_rule_scope import receipt_role_from_source
+    directed_source = any(e['speaker_role'] == 'NO DETERMINADO' for e in receipt['request_evidence']) and receipt_role_from_source(context, reading)
+    for item in receipt['request_evidence']:
+        if directed_source and item['speaker_role'] == 'NO DETERMINADO':
+            item = dict(item, contextual_request_attribution=True)
+        facts.append(_fact('RECEIPT_REQUEST', True, item['text'], item['speaker_role'],
+                           attributed=item['speaker_role'] == 'GESTOR' or item.get('contextual_request_attribution',False)))
+    for item in receipt['withdrawal_evidence']:
+        facts.append(_fact('RECEIPT_REQUEST', True, item['text'], item['speaker_role'],
+                           polarity=False, attributed=item['speaker_role'] == 'GESTOR'))
+    from app.config.payment_places import AUTHORIZED_PAYMENT_PLACES
+    from app.services.conversation_evidence import payment_places
+    places = payment_places(text, segments, AUTHORIZED_PAYMENT_PLACES)
+    from app.services.bank_service_evidence import CODES, bank_service_payment
+    bank = bank_service_payment(text, segments)
+    contextual_support = not bank['review_required'] and not bank['destination_present']
+    if purpose not in {'financial', 'general'} and not contextual_support:
+        # Expanded reuse cannot certify a fragment with unvalidated bank data.
+        facts = [f for f in facts if not f['polarity']]
+    for place in places:
+        is_bank = place['place'] in CODES
+        if purpose not in {'financial', 'general'} and (is_bank or not contextual_support):continue
+        facts.append(dict(_fact('PAYMENT_PLACES', place['place'], place['text'], place['speaker_role'],
+            attributed=place['speaker_role'] == 'GESTOR' or
+                (not is_bank and contextual_support and place['speaker_role'] == 'NO DETERMINADO' and not place.get('role_conflict'))),
+            attribution_scope='PAYMENT_INSTRUCTION_ONLY_NOT_VOICE_IDENTITY'))
+    from app.services.recovered_payment_place_facts import negative_places
+    for place in negative_places(text, segments):
+        if place['place'] in CODES and purpose not in {'financial', 'general'}:continue
+        facts.append(_fact('PAYMENT_PLACES', place['place'], place['text'],
+            place['speaker_role'], polarity=False, attributed=True))
     return facts
 
 
@@ -277,8 +308,9 @@ def consensus(purpose, attempts, relation=None, *, context=None):
         outcome={'rule': rule, 'state': state, 'reason_code': reason,
                          'matching_evidence': matching,
                          'contradictory_evidence': [f for row in by_reading for f in row] if contradiction else [],
-                         'speaker_attribution': ('CONTEXTUAL' if rule in {'IDENTITY', 'CALLBACK', 'PAYMENT_PLAN'}
-                                                 and matching else 'EXPLICITA_EN_TEXTO' if matching and
+                         'speaker_attribution': ('CONTEXTUAL' if matching and (rule in {'IDENTITY', 'CALLBACK', 'PAYMENT_PLAN'}
+                                                 or (rule in {'PAYMENT_PLACES', 'RECEIPT_REQUEST'}
+                                                     and any(f['speaker_role']=='NO DETERMINADO' for f in matching))) else 'EXPLICITA_EN_TEXTO' if matching and
                                                  all(f['attributed'] for f in matching) else 'NO_ACREDITADA'),
                          'resolves_codes': []}
         if rule=='REFERENCE':

@@ -33,11 +33,12 @@ def explicit_current_amounts(text,segments=()):
             'position':frame['position'],'evidence':frame['evidence'],'method':'IMPORTE_EN_PREGUNTA_ACTUAL_ACEPTADA'})
     # La aceptación propia inmediata puede remitir al único importe
     # ofrecido. Nunca completar desde Excel ni de un saldo, teléfono o fecha.
-    from app.services.payment_lifecycle import financial_response_events
+    from app.services.payment_lifecycle import financial_response_events, AMOUNT_DATE_RESPONSE_METHODS
     for response in financial_response_events(text,segments):
-        if response.get('method')=='RESPUESTA_ACTUAL_DE_IMPORTE_Y_FECHA':
+        if response.get('method') in AMOUNT_DATE_RESPONSE_METHODS:
             events.append({k:response[k]for k in ['amount','amount_position','amount_end','amount_text','position','evidence']}
-                |{'method':'IMPORTE_Y_FECHA_CONFIRMADOS','human_verified':False})
+                |{'method':('IMPORTE_Y_FECHA_CONFIRMADOS' if response['method']=='RESPUESTA_ACTUAL_DE_IMPORTE_Y_FECHA'
+                    else 'IMPORTE_DE_OPCION_ELEGIDA_Y_FECHA'),'human_verified':False})
             continue
         offer=response['offer'];offset=response['offer_position']
         matches=list(re.finditer(r'\b(?:pagar|depositar|abonar|pago(?: (?:es|seria))?)(?: de| por)?\s+(?:\$\s*)?(?P<amount>'+NUMBER+r')(?!\w)',offer))
@@ -81,7 +82,7 @@ def explicit_current_amounts(text,segments=()):
 def instruction_amount_conflicts(events):
     """Cambio de importe en la operación después de términos aceptados."""
     accepted=[e for e in events if e.get('amount')and e.get('method')in{
-        'IMPORTE_Y_FECHA_CONFIRMADOS','IMPORTE_EN_PREGUNTA_ACTUAL_ACEPTADA','IMPORTE_PROPIO_EN_DECISION_ACTUAL'}]
+        'IMPORTE_Y_FECHA_CONFIRMADOS','IMPORTE_DE_OPCION_ELEGIDA_Y_FECHA','IMPORTE_EN_PREGUNTA_ACTUAL_ACEPTADA','IMPORTE_PROPIO_EN_DECISION_ACTUAL'}]
     if not accepted:return []
     last=max(accepted,key=lambda e:e['position'])
     return [{'accepted_amount':last['amount'],'instruction_amount':e['amount'],

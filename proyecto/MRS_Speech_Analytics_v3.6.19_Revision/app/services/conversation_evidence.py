@@ -1036,9 +1036,7 @@ def payment_places(text, segments, catalog):
     payment_context=False
     # Solo separadores tipográficos de marcas YA autorizadas; no coincidencia
     # difusa ni bancos sin convenio. La evidencia conserva la frase encontrada.
-    def brand_pattern(variant):
-        words = re.split(r"[ /-]+", normalize(variant))
-        return r"[ /-]+".join(re.sub(r"(?<=\d)(?=[a-z])", r"[ -]*", re.escape(w)) for w in words)
+    from app.services.payment_brand_forms import brand_pattern, numeric_venue_context
 
     patterns = [(place, re.compile(r"(?<!\w)" + brand_pattern(v) + r"(?!\w)"))
                 for place, variants in catalog.items() for v in variants]
@@ -1116,6 +1114,7 @@ def payment_places(text, segments, catalog):
             continue
         selected = []
         for start, end, place, phrase in sorted(matches, key=lambda x: -(x[1]-x[0])):
+            if not numeric_venue_context(s,start,end,[(a,b,p)for a,b,c,p in matches]):continue
             if any(start < b and end > a for a, b in selected):
                 continue
             selected.append((start, end))

@@ -27,7 +27,7 @@ from app.services.conversation_facts import shared_evidence
 def resolve_negotiation(text, segments=(), call_date=None):
     from app.services.conversation_evidence import payment_commitment, normalize
     from app.services.accepted_schedule_evidence import accepted_two_part_schedule
-    from app.services.payment_lifecycle import financial_response_events
+    from app.services.payment_lifecycle import financial_response_events, AMOUNT_DATE_RESPONSE_METHODS
 
     commitment = payment_commitment(text, segments)
     schedule = accepted_two_part_schedule(text, segments, call_date)
@@ -54,7 +54,7 @@ def resolve_negotiation(text, segments=(), call_date=None):
     terms = None
     if commitment.get('accepted') and not schedule['confirmed']:
         terms = next((e for e in reversed(financial_response_events(text, segments))
-                      if e.get('method') == 'RESPUESTA_ACTUAL_DE_IMPORTE_Y_FECHA'
+                      if e.get('method') in AMOUNT_DATE_RESPONSE_METHODS
                       and e['position'] == commitment.get('position')), None)
 
     if terms is None and commitment.get('accepted') and not schedule['confirmed']:
@@ -124,7 +124,7 @@ def resolve_negotiation(text, segments=(), call_date=None):
     from app.services.negotiation_chronology import payment_method_only
     channel_only=payment_method_only(commitment.get('evidence')or'')
     scoped=(kind in {'SINGLE','SCHEDULE','DECLINED','CONDITIONAL'} or standalone) and not channel_only
-    plan_text=(terms['evidence'] if terms and kind=='SINGLE' else commitment['evidence']) if scoped else text
+    plan_text=(terms.get('plan_text',terms['evidence']) if terms and kind=='SINGLE' else commitment['evidence']) if scoped else text
     evidence_at=normalize(text).rfind(normalize(commitment.get('evidence')or''))
     evidence_end=evidence_at+len(normalize(commitment.get('evidence')or'')) if evidence_at>=0 else None
     return {'kind': kind, 'channel_only_intention':channel_only, 'plan_scope_proven':scoped, 'plan_text':plan_text, 'commitment': deepcopy(commitment), 'schedule': deepcopy(schedule),

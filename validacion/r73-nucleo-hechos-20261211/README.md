@@ -1,5 +1,7 @@
 # r73 — cambios del núcleo, validación parcial
 
+Este documento conserva la primera validación r73. La continuación, correcciones funcionales y evaluación de modelos locales se registran en [r73-semantica-local-20261211](../r73-semantica-local-20261211/README.md), con resultados nuevos y límites explícitos.
+
 Base intacta: `codex/r72-cierre-empaquetado`, `c66ac2c129ea8419664cb3522b36c080a69ee6ce`. Desarrollo separado: `codex/r73-nucleo-hechos`. No se compiló ni liberó instalador. La reducción operativa de REVISAR todavía es insuficiente.
 
 ## Cambios productivos

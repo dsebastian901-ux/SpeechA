@@ -561,6 +561,8 @@ class AnalyticsService:
         analysis.compliance_status = compliance_status_for(decision)
         analysis.metadata["compliance_status_after_decision"] = analysis.compliance_status
 
+        from app.services.local_semantic_facts import evidence as semantic_evidence
+        analysis.metadata['local_semantic_evidence'] = semantic_evidence(text, enriched_context['_segments'])
         from app.services.conversation_facts import ledger, metrics
         analysis.metadata['conversation_facts'] = ledger(text, enriched_context['_segments'],
             context_validation=context_audio_validation,

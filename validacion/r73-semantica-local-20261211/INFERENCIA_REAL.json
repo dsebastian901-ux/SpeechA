@@ -1,0 +1,133 @@
+{
+  "before": {
+    "tag": "full-before",
+    "scope": "Complete fresh inference on two available historical original recordings, not 437/107 production lots",
+    "rows": [
+      {
+        "case": "REAL_1",
+        "duration_seconds": 95.7,
+        "classification": "REVISAR",
+        "score": 100.0,
+        "whisper_seconds": 45.667994569001166,
+        "analytics_seconds": 0.7197009800001979,
+        "copy_seconds": 0.009074685000086902,
+        "checkpoint_seconds": 0.012788666001142701,
+        "recovery_seconds": 99.04421765400184,
+        "reads": 5,
+        "new_transcript_sha256": "266d01d9ca9be3a58a53d1bb8abd28fcdb65556cfe60705fa32e53284bb8ef9d"
+      },
+      {
+        "case": "REAL_2",
+        "duration_seconds": 101.0,
+        "classification": "APROBADO",
+        "score": 100.0,
+        "whisper_seconds": 17.85599640700093,
+        "analytics_seconds": 0.3070996759997797,
+        "copy_seconds": 0.0035049550024268683,
+        "checkpoint_seconds": 0.019570002998079872,
+        "recovery_seconds": null,
+        "reads": 0,
+        "new_transcript_sha256": "31856d6d3c176f1d8fd09495415938eb1fa5e6d50a63cf074f165dbe57bbf34b"
+      }
+    ],
+    "elapsed_seconds": 164.0341971050002,
+    "cpu_seconds": 423.947440244,
+    "counts": {
+      "fresh_primary_transcriptions": 2,
+      "context_recovery_calls": 0,
+      "medium_recovery_calls": 1
+    },
+    "network_attempts": 0,
+    "peak_rss_kib_linux": 3422936,
+    "model_config": {
+      "primary": "small",
+      "recovery": "medium when required by existing rules",
+      "device": "cpu",
+      "compute_type": "int8",
+      "beam_size": 5
+    },
+    "report_checkpoint_folder_parity": true,
+    "source_audio_unchanged": true,
+    "human_listening": false,
+    "fresh_checkpoint_resumed_without_retranscribing": true
+  },
+  "after_before_numeric_guard": {
+    "tag": "full-closure",
+    "scope": "Complete fresh inference on two available historical original recordings, not 437/107 production lots",
+    "rows": [
+      {
+        "case": "REAL_1",
+        "duration_seconds": 95.7,
+        "classification": "APROBADO",
+        "score": 80.0,
+        "whisper_seconds": 38.14719375099958,
+        "analytics_seconds": 0.38028251299692784,
+        "copy_seconds": 0.005204480003158096,
+        "checkpoint_seconds": 0.006221763000212377,
+        "recovery_seconds": null,
+        "reads": 0,
+        "new_transcript_sha256": "1a9e4cea9efa5fc63d97de500778aa9632007ab6d6a7bfab77453b06f0cb0a0f"
+      },
+      {
+        "case": "REAL_2",
+        "duration_seconds": 101.0,
+        "classification": "APROBADO",
+        "score": 100.0,
+        "whisper_seconds": 17.454351551998116,
+        "analytics_seconds": 0.29328675600118004,
+        "copy_seconds": 0.003558243999577826,
+        "checkpoint_seconds": 0.010117772999365116,
+        "recovery_seconds": null,
+        "reads": 0,
+        "new_transcript_sha256": "31856d6d3c176f1d8fd09495415938eb1fa5e6d50a63cf074f165dbe57bbf34b"
+      }
+    ],
+    "elapsed_seconds": 56.87087308899936,
+    "cpu_seconds": 137.88294772999998,
+    "counts": {
+      "fresh_primary_transcriptions": 2,
+      "context_recovery_calls": 0,
+      "medium_recovery_calls": 0
+    },
+    "network_attempts": 0,
+    "peak_rss_kib_linux": 1199928,
+    "model_config": {
+      "primary": "small",
+      "recovery": "medium when required by existing rules",
+      "device": "cpu",
+      "compute_type": "int8",
+      "beam_size": 5
+    },
+    "report_checkpoint_folder_parity": true,
+    "source_audio_unchanged": true,
+    "human_listening": false,
+    "fresh_checkpoint_resumed_without_retranscribing": true
+  },
+  "controlled_identical_asr_comparison_final_source": [
+    {
+      "case": "REAL_1",
+      "quality_before": "REVISAR",
+      "quality_after": "APROBADO",
+      "score_before": 80.0,
+      "score_after": 100.0,
+      "management_before": "NO DEFINE FECHA DE PAGO",
+      "management_after": "CONVENIO",
+      "remaining_codes": [],
+      "identical_transcripts_and_saved_reads": true,
+      "new_asr": 0
+    },
+    {
+      "case": "REAL_2",
+      "quality_before": "APROBADO",
+      "quality_after": "APROBADO",
+      "score_before": 100.0,
+      "score_after": 100.0,
+      "management_before": "CONVENIO",
+      "management_after": "CONVENIO",
+      "remaining_codes": [],
+      "identical_transcripts_and_saved_reads": true,
+      "new_asr": 0
+    }
+  ],
+  "caveat": "Two historical originals only, multiple fresh development passes, ASR text varies across passes. Not a Windows throughput or acoustic accuracy claim."
+}

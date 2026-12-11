@@ -1,0 +1,91 @@
+{
+  "groups": [
+    {
+      "group": 0,
+      "returncode": 0,
+      "tests": 110,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 8,
+      "junit_sha256": "7bb63a8cc880724e0fabbce631877b18e6fc2f6d4276935994684ed8ec0eb69e"
+    },
+    {
+      "group": 1,
+      "returncode": 0,
+      "tests": 1165,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit_sha256": "943f693ae429f789f45522416bd04f76c7d73820c8daa8d4dd678e35316fdba9"
+    },
+    {
+      "group": 2,
+      "returncode": 0,
+      "tests": 1329,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2,
+      "junit_sha256": "27f34ccfdba97c329834f375546df3b7f3703f089bcb1e2b17bcb8a0f494b3f6"
+    },
+    {
+      "group": 3,
+      "returncode": 0,
+      "tests": 1313,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit_sha256": "cdd70dc396cb4b1ca80c4480261f7452fef16cdfbeeaedbf7dbfea3ec59626e6"
+    }
+  ],
+  "tests": 3917,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 10,
+  "source_unchanged": true,
+  "expected_collected_nodes": 3917,
+  "wall_seconds": 232.7078962179985,
+  "passed": 3907,
+  "skips": [
+    {
+      "test": "tests.test_r72_inno_native::test_actual_inno_compiler_accepts_both_recipe_branches[True]",
+      "reason": "Native Inno Setup compiler required."
+    },
+    {
+      "test": "tests.test_r72_inno_native::test_actual_inno_compiler_accepts_both_recipe_branches[False]",
+      "reason": "Native Inno Setup compiler required."
+    },
+    {
+      "test": "tests.test_startup_windows.WindowsStartupTests::test_active_environment_has_priority",
+      "reason": "Requiere CMD y Python de Windows."
+    },
+    {
+      "test": "tests.test_startup_windows.WindowsStartupTests::test_application_exit_code_is_preserved",
+      "reason": "Requiere CMD y Python de Windows."
+    },
+    {
+      "test": "tests.test_startup_windows.WindowsStartupTests::test_check_and_start_use_same_environment_without_launching_during_check",
+      "reason": "Requiere CMD y Python de Windows."
+    },
+    {
+      "test": "tests.test_startup_windows.WindowsStartupTests::test_explicit_python_can_reuse_an_existing_local_installation",
+      "reason": "Requiere CMD y Python de Windows."
+    },
+    {
+      "test": "tests.test_startup_windows.WindowsStartupTests::test_incomplete_active_environment_falls_back_to_ready_project",
+      "reason": "Requiere CMD y Python de Windows."
+    },
+    {
+      "test": "tests.test_startup_windows.WindowsStartupTests::test_incomplete_runtime_is_not_reported_as_installed",
+      "reason": "Requiere CMD y Python de Windows."
+    },
+    {
+      "test": "tests.test_startup_windows.WindowsStartupTests::test_project_venv_beats_incomplete_global_python",
+      "reason": "Requiere CMD y Python de Windows."
+    },
+    {
+      "test": "tests.test_startup_windows.WindowsStartupTests::test_ready_runtime_is_used_before_incomplete_global_python",
+      "reason": "Requiere CMD y Python de Windows."
+    }
+  ],
+  "source_manifest_sha256": "e4f7563f3032d3ecf338091914705a7968432a1c505bb7bdeda6c76ce13457df"
+}

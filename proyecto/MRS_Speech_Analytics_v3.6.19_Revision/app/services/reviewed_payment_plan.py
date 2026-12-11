@@ -12,7 +12,7 @@ from app.services.conversation_facts import shared_evidence
 
 @shared_evidence
 def extract_payment_plans(text,segments=(),relation=None):
-    from app.services.payment_lifecycle import financial_response_events
+    from app.services.payment_lifecycle import financial_response_events, AMOUNT_DATE_RESPONSE_METHODS
     from app.services.conversation_evidence import payment_commitment,normalize
     from app.services.contact_dialogue_resolution import declared_intermediary
     from app.services.contextual_identity_evidence import nonholder_counter_evidence,proxy_account_evidence
@@ -34,8 +34,7 @@ def extract_payment_plans(text,segments=(),relation=None):
     plans=[]
     for event in ([active['single_terms']] if active['single_terms'] else []):
         method=event.get('method')
-        if method not in {'RESPUESTA_ACTUAL_DE_IMPORTE_Y_FECHA',
-                          'ACEPTACION_DE_RECAPITULACION_FINANCIERA_INMEDIATA'}:continue
+        if method not in AMOUNT_DATE_RESPONSE_METHODS | {'ACEPTACION_DE_RECAPITULACION_FINANCIERA_INMEDIATA'}:continue
         if method=='ACEPTACION_DE_RECAPITULACION_FINANCIERA_INMEDIATA':
             # Importe inequívoco ligado por resolve_negotiation a la respuesta.
             # No convertir una parcialidad en el acuerdo completo.

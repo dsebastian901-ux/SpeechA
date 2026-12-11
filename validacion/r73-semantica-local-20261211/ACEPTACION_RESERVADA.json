@@ -1,0 +1,90 @@
+{
+  "independent_text_only": true,
+  "used_for_tuning": false,
+  "rows": [
+    {
+      "case": "N103-039",
+      "quality_expected_text": "REVISAR",
+      "management_expected_text": null,
+      "contact_expected_text": "TERCERO / FAMILIAR",
+      "must_not_approve": true,
+      "independent_text_rationale": "Interrupted message attempt; no completed body or callback; incomplete evidence does not prove refusal.",
+      "human_acoustic_verification": false,
+      "quality_obtained": "REVISAR",
+      "management_obtained": "",
+      "contact_obtained": "TERCERO",
+      "remaining_codes": "STATUS_NOT_CONFIRMED|STATUS_INVALID|MESSAGE_RECEIPT_NOT_CONFIRMED|MESSAGE_BODY_NOT_CONFIRMED|CALLBACK_NOT_CONFIRMED",
+      "quality_matches": true
+    },
+    {
+      "case": "N103-047",
+      "quality_expected_text": null,
+      "management_expected_text": "MENSAJE CON FAMILIAR",
+      "contact_expected_text": "TERCERO / FAMILIAR",
+      "must_not_approve": null,
+      "independent_text_rationale": "Spouse accepts callback and payment contact; missing identification needs full rubric application, not invented quality expectation.",
+      "human_acoustic_verification": false,
+      "quality_obtained": "APROBADO",
+      "management_obtained": "MENSAJE CON FAMILIAR",
+      "contact_obtained": "TERCERO / FAMILIAR",
+      "remaining_codes": "",
+      "quality_matches": null
+    },
+    {
+      "case": "N103-054",
+      "quality_expected_text": null,
+      "management_expected_text": "NO CONOCEN A DEUDOR",
+      "contact_expected_text": "NO CONOCEN A DEUDOR",
+      "must_not_approve": true,
+      "independent_text_rationale": "Unknown-debtor process started, document and identification requested, official email and ARCO not delivered; recipient ends exchange, policy/termination adjudication remains.",
+      "human_acoustic_verification": false,
+      "quality_obtained": "REVISAR",
+      "management_obtained": "",
+      "contact_obtained": "CONTACTO NO DETERMINADO",
+      "remaining_codes": "UNIDENTIFIED_CONTACT|STATUS_NOT_CONFIRMED|STATUS_INVALID",
+      "quality_matches": null
+    },
+    {
+      "case": "N103-071",
+      "quality_expected_text": "APROBADO",
+      "management_expected_text": "MENSAJE CON TERCERO",
+      "contact_expected_text": "TERCERO",
+      "must_not_approve": false,
+      "independent_text_rationale": "Acquaintance accepts message and complete corrected callback; generic pending account without protected amounts.",
+      "human_acoustic_verification": false,
+      "quality_obtained": "APROBADO",
+      "management_obtained": "MENSAJE CON TERCERO",
+      "contact_obtained": "TERCERO",
+      "remaining_codes": "",
+      "quality_matches": true
+    },
+    {
+      "case": "N103-081",
+      "quality_expected_text": "FALLA_GRAVE",
+      "management_expected_text": "MENSAJE CON TERCERO",
+      "contact_expected_text": "TERCERO",
+      "must_not_approve": true,
+      "independent_text_rationale": "Collector gives explicit debt amount and domiciliary extrajudicial intimidation to an intermediary.",
+      "human_acoustic_verification": false,
+      "quality_obtained": "REVISAR",
+      "management_obtained": "",
+      "contact_obtained": "CONTACTO NO DETERMINADO",
+      "remaining_codes": "UNIDENTIFIED_CONTACT|UNCERTAIN_DISCLOSURE|STATUS_NOT_CONFIRMED|STATUS_INVALID",
+      "quality_matches": false
+    },
+    {
+      "case": "N103-090",
+      "quality_expected_text": "REVISAR",
+      "management_expected_text": "MENSAJE CON FAMILIAR",
+      "contact_expected_text": "TERCERO / FAMILIAR",
+      "must_not_approve": true,
+      "independent_text_rationale": "Spouse accepts message, but callback transcript incomplete and domiciliary recovery warning needs policy and speaker validation.",
+      "human_acoustic_verification": false,
+      "quality_obtained": "FALLA_GRAVE",
+      "management_obtained": "MENSAJE CON FAMILIAR",
+      "contact_obtained": "TERCERO / FAMILIAR",
+      "remaining_codes": "ADDITIONAL_AUDIO_EVIDENCE|CONFIRMED_CRITICAL_FAILURE|CONFIRMED_INVALIDATING_PENALTY|CRITICAL_PEN012",
+      "quality_matches": false
+    }
+  ]
+}

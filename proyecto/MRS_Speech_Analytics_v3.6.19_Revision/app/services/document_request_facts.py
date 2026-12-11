@@ -54,4 +54,19 @@ def document_requests(text, segments=(), document_pattern=DEATH_DOCUMENT):
                 method='REQUEST_DELIVERY_ACTION_AND_DOCUMENT_OBJECT',
                 contextual_requester='GESTOR', acoustic_voice_confirmed=False,
                 bank_or_document_authenticity_verified=False))
+    # The neural parser contributes grounded predicate/object relations, not
+    # a classification. Reapply source, actor, document and polarity guards.
+    from app.services.local_semantic_facts import evidence, grounded
+    expected_objects = {'acta', 'certificado'} if 'defuncion' in document_pattern else {'comprobante', 'ticket', 'recibo'}
+    for fact in evidence(text, segments)['facts']:
+        if (fact['kind'] != 'DOCUMENT_REQUEST' or not fact['admissible_positive']
+                or not grounded(fact, text, segments)
+                or fact['speaker_role'] in {'TITULAR', 'TERCERO', 'INTERLOCUTOR'}
+                or not expected_objects.intersection(fact['object_lemmas'])
+                or not re.search(document_pattern, fact['text'])):
+            continue
+        if any(f['position'] <= fact['position'] < f['end_position'] for f in facts):
+            continue
+        facts.append(dict(fact, phrase=fact['text'], document_pattern=document_pattern,
+            contextual_requester='GESTOR', bank_or_document_authenticity_verified=False))
     return facts

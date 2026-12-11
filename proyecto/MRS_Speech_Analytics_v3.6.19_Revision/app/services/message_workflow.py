@@ -33,6 +33,30 @@ def absent_message_offer_events(text, segments=()):
             'contextual_role': 'TERCERO', 'attribution_source': 'ACCEPTED_RELAY_FOR_ABSENT_PERSON',
             'source_start': question['start'], 'human_verified': False,
             'acoustic_voice_identified': False, 'contact_digits_verified': False})
+    from app.services.local_semantic_facts import evidence, grounded
+    semantic = evidence(text, segments)['facts']
+    for offer in semantic:
+        if (offer['kind'] != 'MESSAGE_OFFER' or not offer['admissible_positive']
+                or not grounded(offer, text, segments)
+                or offer['speaker_role'] in {'TITULAR', 'INTERLOCUTOR', 'TERCERO'}):
+            continue
+        # Link only an adjacent reply about relaying words to an absent target.
+        if not re.search(r'\b(?:cuando|en cuanto)\b[^.!?]{0,65}\b(?:regrese|llegue|vuelva|lo vea|la vea)\b', offer['text']):
+            continue
+        for row, reply in zip(rows, rows[1:]):
+            if not (row['start'] <= offer['position'] < row['end']):continue
+            if reply['role'] in {'GESTOR', 'TITULAR'}:continue
+            acceptance = next((f for f in semantic if f['kind']=='MESSAGE_ACCEPTANCE'
+                and f['admissible_positive'] and grounded(f,text,segments)
+                and reply['start']<=f['position']<reply['end']), None)
+            if not acceptance and (not FIRM.match(reply['text']) or '?' in reply['text']):continue
+            if re.search(r'\b(?:no puedo|no quiero|no voy a|si puedo|si tengo tiempo)\b',reply['text']):continue
+            if any(e['position']==reply['start'] for e in events):continue
+            events.append({'text':row['text']+' '+reply['text'], 'position':reply['start'],
+                'normalized_end':reply['end'], 'answer':reply['text'], 'source_start':row['start'],
+                'method':'DEPENDENCY_LINKED_ABSENT_MESSAGE_ACCEPTANCE', 'speaker_role':reply['role'],
+                'contextual_role':'TERCERO', 'attribution_source':'ACCEPTED_RELAY_FOR_ABSENT_PERSON',
+                'human_verified':False, 'acoustic_voice_identified':False, 'contact_digits_verified':False})
     return events
 
 

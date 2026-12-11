@@ -20,7 +20,7 @@ def amount_confirmed_for_agreement(text, segments, commitment, accepted_schedule
         return False
     if (accepted_schedule or {}).get('confirmed') and (accepted_schedule or {}).get('amounts'):
         return True
-    accepted_methods={'IMPORTE_Y_FECHA_CONFIRMADOS','IMPORTE_EN_PREGUNTA_ACTUAL_ACEPTADA','IMPORTE_DE_OFERTA_INMEDIATA_ACEPTADA'}
+    accepted_methods={'IMPORTE_DE_OPCION_ELEGIDA_Y_FECHA','IMPORTE_Y_FECHA_CONFIRMADOS','IMPORTE_EN_PREGUNTA_ACTUAL_ACEPTADA','IMPORTE_DE_OFERTA_INMEDIATA_ACEPTADA'}
     if any(e.get('amount') and e.get('method') in accepted_methods
            for e in explicit_current_amounts(text,segments)):
         return True

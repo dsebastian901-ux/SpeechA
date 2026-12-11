@@ -30,13 +30,19 @@ def money_value(token):
     if hybrid:
         return float(UNITS.get(hybrid[1],1)*1000+int(hybrid[2]))
     if re.fullmatch(r'[\d.,]+',value):
-        if re.fullmatch(r'\d{1,3}(?:[.,]\d{3})+',value):
-            value=re.sub(r'[.,]','',value)
-        elif ',' in value and '.' in value:
-            value=value.replace(',','')
-        else:
-            value=value.replace(',','.')
-        return float(value)
+        # Accept complete numeric forms, never repair an ambiguous ASR token.
+        # In particular «1.613.92» is not a safe decimal or grouped integer.
+        if re.fullmatch(r'\d+',value):
+            return float(value)
+        if re.fullmatch(r'\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?',value):
+            return float(value.replace(',',''))
+        if re.fullmatch(r'\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?',value):
+            return float(value.replace('.','').replace(',','.'))
+        if re.fullmatch(r'\d+[.,]\d{1,2}',value):
+            return float(value.replace(',','.'))
+        return None
+    if not value:
+        return None
     total=current=0
     for word in value.split():
         if word=='y': continue

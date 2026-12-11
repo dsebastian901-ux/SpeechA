@@ -64,7 +64,8 @@ def bank_service_payment(text,segments=()):
     invalid=any(not record['valid'] and not record.get('superseded_incomplete_dictation') for record in codes)
     # No certificar una CLABE ni agregar bancos por mencionar su nombre.
     # Si no se dicta convenio, la omisión de opciones conserva su puntuación.
-    return {'present':bool(routes or codes),'service_only':bool(routes or codes) and not destination,
+    return {'present':bool(routes or codes),'destination_present':destination,
+            'service_only':bool(routes or codes) and not destination,
             'review_required':invalid,'routes':routes,'codes':codes,
             'authorized_banks':sorted({record['bank'] for record in codes if record['valid']}),
             'separates_from_clabe':bool(routes or codes) and not destination and not invalid}

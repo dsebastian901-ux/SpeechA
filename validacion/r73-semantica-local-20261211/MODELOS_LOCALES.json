@@ -1,0 +1,316 @@
+{
+  "semantic_candidates": [
+    {
+      "model": "rules",
+      "scope": "Analytics on 103 full historical transcripts; no fresh ASR, no human listening",
+      "total_seconds": 42.49516756999947,
+      "cpu_seconds": 42.341782026999994,
+      "analysis_seconds": 42.39165291000245,
+      "peak_rss_kib_linux": 69260,
+      "counts": {
+        "REVISAR": 70,
+        "APROBADO_ETIQUETA_CORREGIDA": 3,
+        "FALLA_GRAVE": 10,
+        "APROBADO": 19,
+        "NO_APROBADO_MENOR_80": 1
+      },
+      "semantic_facts": 0,
+      "neural_predicate_probes": {
+        "correct": 10,
+        "total": 16,
+        "failures": [
+          "REQUEST_CLITIC",
+          "REQUEST_POSITIVE",
+          "REQUEST_LATER",
+          "RELAY_OFFER",
+          "RELAY_ACCEPT",
+          "PAY_FUTURE"
+        ]
+      },
+      "network_blocked": true,
+      "selected_for_production": true,
+      "selection_scope": "Existing deterministic baseline, no added neural model"
+    },
+    {
+      "model": "es_core_news_sm",
+      "scope": "Analytics on 103 full historical transcripts; no fresh ASR, no human listening",
+      "total_seconds": 50.98867788899952,
+      "cpu_seconds": 50.845784563,
+      "analysis_seconds": 50.42590549998931,
+      "peak_rss_kib_linux": 190572,
+      "counts": {
+        "REVISAR": 70,
+        "APROBADO_ETIQUETA_CORREGIDA": 3,
+        "FALLA_GRAVE": 10,
+        "APROBADO": 19,
+        "NO_APROBADO_MENOR_80": 1
+      },
+      "semantic_facts": 4,
+      "neural_predicate_probes": {
+        "correct": 14,
+        "total": 16,
+        "failures": [
+          "REQUEST_CLITIC",
+          "REQUEST_LATER"
+        ]
+      },
+      "network_blocked": true,
+      "selected_for_production": false,
+      "decisions_changed_vs_rules": 0
+    },
+    {
+      "model": "es_core_news_md",
+      "scope": "Analytics on 103 full historical transcripts; no fresh ASR, no human listening",
+      "total_seconds": 51.27384605200132,
+      "cpu_seconds": 51.188689095,
+      "analysis_seconds": 49.85256550801205,
+      "peak_rss_kib_linux": 370344,
+      "counts": {
+        "REVISAR": 70,
+        "APROBADO_ETIQUETA_CORREGIDA": 3,
+        "FALLA_GRAVE": 10,
+        "APROBADO": 19,
+        "NO_APROBADO_MENOR_80": 1
+      },
+      "semantic_facts": 4,
+      "neural_predicate_probes": {
+        "correct": 13,
+        "total": 16,
+        "failures": [
+          "REQUEST_CLITIC",
+          "REQUEST_LATER",
+          "RELAY_ACCEPT"
+        ]
+      },
+      "network_blocked": true,
+      "selected_for_production": false,
+      "decisions_changed_vs_rules": 0
+    }
+  ],
+  "semantic_comparison_scope": "103 historical full texts plus16 synthetic predicate probes; no full acoustic truth; rules profile has no neural extractor and its10/16 is not deterministic engine accuracy",
+  "local_dependencies": "Isolated spaCy3.8.11, Spanish small/medium3.8.0; optional requirements only, not bundled or autoenabled",
+  "contextual_not_acoustic_identity": true,
+  "diarization_candidates": [
+    {
+      "embedding": "campplus",
+      "segmentation": "pyannote3-local-onnx",
+      "threads": 2,
+      "load_seconds": 0.5181812449991412,
+      "peak_rss_kib_linux": 305912,
+      "network_attempts": 0,
+      "results": [
+        {
+          "case": "CONTROLLED_PUBLIC_2_VOICES",
+          "duration_seconds": 18.4263125,
+          "inference_seconds": 1.1800879830007034,
+          "real_time_factor": 0.06404363233287741,
+          "speaker_clusters": 2,
+          "speaker_role_identification": false,
+          "coverage": 0.9918032786885246,
+          "covered_assignment_accuracy": 1.0,
+          "energy_active_scored_frames": 122,
+          "human_rttm_ground_truth": false
+        },
+        {
+          "case": "REAL_MONO_1",
+          "duration_seconds": 95.7,
+          "inference_seconds": 10.0028300030026,
+          "real_time_factor": 0.10452277955070638,
+          "speaker_clusters": 7,
+          "speaker_role_identification": false
+        },
+        {
+          "case": "REAL_MONO_2",
+          "duration_seconds": 101.0,
+          "inference_seconds": 11.183634400000301,
+          "real_time_factor": 0.11072905346534952,
+          "speaker_clusters": 7,
+          "speaker_role_identification": false
+        }
+      ],
+      "selected_for_production": false
+    },
+    {
+      "embedding": "wespeaker",
+      "segmentation": "pyannote3-local-onnx",
+      "threads": 2,
+      "load_seconds": 0.11858618199767079,
+      "peak_rss_kib_linux": 311124,
+      "network_attempts": 0,
+      "results": [
+        {
+          "case": "CONTROLLED_PUBLIC_2_VOICES",
+          "duration_seconds": 18.4263125,
+          "inference_seconds": 2.8080912039986288,
+          "real_time_factor": 0.1523957223670568,
+          "speaker_clusters": 1,
+          "speaker_role_identification": false,
+          "coverage": 0.9918032786885246,
+          "covered_assignment_accuracy": 0.5041322314049587,
+          "energy_active_scored_frames": 122,
+          "human_rttm_ground_truth": false
+        },
+        {
+          "case": "REAL_MONO_1",
+          "duration_seconds": 95.7,
+          "inference_seconds": 21.986797760000627,
+          "real_time_factor": 0.22974710303030957,
+          "speaker_clusters": 2,
+          "speaker_role_identification": false
+        },
+        {
+          "case": "REAL_MONO_2",
+          "duration_seconds": 101.0,
+          "inference_seconds": 21.087888045,
+          "real_time_factor": 0.20879097074257424,
+          "speaker_clusters": 4,
+          "speaker_role_identification": false
+        }
+      ],
+      "selected_for_production": false
+    },
+    {
+      "embedding": "eres2net",
+      "segmentation": "pyannote3-local-onnx",
+      "threads": 2,
+      "load_seconds": 0.3472245330012811,
+      "peak_rss_kib_linux": 480952,
+      "network_attempts": 0,
+      "results": [
+        {
+          "case": "CONTROLLED_PUBLIC_2_VOICES",
+          "duration_seconds": 18.4263125,
+          "inference_seconds": 2.2451307789997372,
+          "real_time_factor": 0.12184373726429187,
+          "speaker_clusters": 2,
+          "speaker_role_identification": false,
+          "coverage": 0.9918032786885246,
+          "covered_assignment_accuracy": 1.0,
+          "energy_active_scored_frames": 122,
+          "human_rttm_ground_truth": false
+        },
+        {
+          "case": "REAL_MONO_1",
+          "duration_seconds": 95.7,
+          "inference_seconds": 21.3575736970015,
+          "real_time_factor": 0.22317213894463425,
+          "speaker_clusters": 10,
+          "speaker_role_identification": false
+        },
+        {
+          "case": "REAL_MONO_2",
+          "duration_seconds": 101.0,
+          "inference_seconds": 20.182695771,
+          "real_time_factor": 0.19982867099999999,
+          "speaker_clusters": 15,
+          "speaker_role_identification": false
+        }
+      ],
+      "selected_for_production": false
+    }
+  ],
+  "human_labelled_voice_presence": [
+    {
+      "model": "campplus",
+      "case": "G01",
+      "human_annotation": "GESTOR",
+      "expected_voice_presence": "SINGLE",
+      "predicted_voice_presence": "SINGLE",
+      "predicted_cluster_count": 1,
+      "voice_presence_match": true,
+      "automatic_agent_role_prediction_available": false,
+      "scope": "3 user-labelled excerpts, not full-call DER or role precision"
+    },
+    {
+      "model": "campplus",
+      "case": "G02",
+      "human_annotation": "AMBOS",
+      "expected_voice_presence": "MULTIPLE",
+      "predicted_voice_presence": "MULTIPLE",
+      "predicted_cluster_count": 3,
+      "voice_presence_match": true,
+      "automatic_agent_role_prediction_available": false,
+      "scope": "3 user-labelled excerpts, not full-call DER or role precision"
+    },
+    {
+      "model": "campplus",
+      "case": "G03",
+      "human_annotation": "GESTOR",
+      "expected_voice_presence": "SINGLE",
+      "predicted_voice_presence": "MULTIPLE",
+      "predicted_cluster_count": 2,
+      "voice_presence_match": false,
+      "automatic_agent_role_prediction_available": false,
+      "scope": "3 user-labelled excerpts, not full-call DER or role precision"
+    },
+    {
+      "model": "wespeaker",
+      "case": "G01",
+      "human_annotation": "GESTOR",
+      "expected_voice_presence": "SINGLE",
+      "predicted_voice_presence": "SINGLE",
+      "predicted_cluster_count": 1,
+      "voice_presence_match": true,
+      "automatic_agent_role_prediction_available": false,
+      "scope": "3 user-labelled excerpts, not full-call DER or role precision"
+    },
+    {
+      "model": "wespeaker",
+      "case": "G02",
+      "human_annotation": "AMBOS",
+      "expected_voice_presence": "MULTIPLE",
+      "predicted_voice_presence": "MULTIPLE",
+      "predicted_cluster_count": 2,
+      "voice_presence_match": true,
+      "automatic_agent_role_prediction_available": false,
+      "scope": "3 user-labelled excerpts, not full-call DER or role precision"
+    },
+    {
+      "model": "wespeaker",
+      "case": "G03",
+      "human_annotation": "GESTOR",
+      "expected_voice_presence": "SINGLE",
+      "predicted_voice_presence": "MULTIPLE",
+      "predicted_cluster_count": 2,
+      "voice_presence_match": false,
+      "automatic_agent_role_prediction_available": false,
+      "scope": "3 user-labelled excerpts, not full-call DER or role precision"
+    },
+    {
+      "model": "eres2net",
+      "case": "G01",
+      "human_annotation": "GESTOR",
+      "expected_voice_presence": "SINGLE",
+      "predicted_voice_presence": "SINGLE",
+      "predicted_cluster_count": 1,
+      "voice_presence_match": true,
+      "automatic_agent_role_prediction_available": false,
+      "scope": "3 user-labelled excerpts, not full-call DER or role precision"
+    },
+    {
+      "model": "eres2net",
+      "case": "G02",
+      "human_annotation": "AMBOS",
+      "expected_voice_presence": "MULTIPLE",
+      "predicted_voice_presence": "MULTIPLE",
+      "predicted_cluster_count": 4,
+      "voice_presence_match": true,
+      "automatic_agent_role_prediction_available": false,
+      "scope": "3 user-labelled excerpts, not full-call DER or role precision"
+    },
+    {
+      "model": "eres2net",
+      "case": "G03",
+      "human_annotation": "GESTOR",
+      "expected_voice_presence": "SINGLE",
+      "predicted_voice_presence": "MULTIPLE",
+      "predicted_cluster_count": 2,
+      "voice_presence_match": false,
+      "automatic_agent_role_prediction_available": false,
+      "scope": "3 user-labelled excerpts, not full-call DER or role precision"
+    }
+  ],
+  "diarization_scope": "Controlled public source-splice is a sanity test, not natural Spanish DER. Three user-labelled private clips permit only coarse single/multiple voice comparison. No automatic role prediction qualified.",
+  "human_labels_not_injected_into_engine": true,
+  "additional_language_model_evaluation": "No local GGUF weights; Hugging Face fetch rejected by proxy403. No LLM quality or throughput results claimed."
+}

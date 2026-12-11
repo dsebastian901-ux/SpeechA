@@ -1,0 +1,7 @@
+{
+  "files_examined": 36,
+  "private_reference_patterns": 541,
+  "exact_private_identifier_hits": 0,
+  "credential_marker_hits": 0,
+  "scope": "Added lines and all new text files, including final model and test summaries; not a formal guarantee against every indirect identifier"
+}

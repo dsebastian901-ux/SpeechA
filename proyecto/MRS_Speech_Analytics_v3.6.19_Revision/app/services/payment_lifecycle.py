@@ -35,6 +35,10 @@ def frames(text, segments=()):
     return result
 
 
+AMOUNT_DATE_RESPONSE_METHODS = frozenset({'RESPUESTA_ACTUAL_DE_IMPORTE_Y_FECHA',
+    'SELECCION_REFERENCIAL_DE_OPCION_Y_FECHA'})
+
+
 @shared_evidence
 def financial_response_events(text, segments=()):
     """Aceptación de una recapitulación; no exige el signo '?' de Whisper.
@@ -92,7 +96,9 @@ def financial_response_events(text, segments=()):
     events.extend(_payment_terms_responses(text,segments,rows))
     from app.services.negotiation_chronology import validation_terms
     events.extend(validation_terms(text,segments))
-    return events
+    from app.services.payment_choice_evidence import selected_option_events
+    events.extend(selected_option_events(text, segments))
+    return sorted(events, key=lambda e: e['position'])
 
 
 def _payment_terms_responses(text,segments,rows):
@@ -278,6 +284,22 @@ def payment_decision_events(text, segments=()):
                     'declined':result is False,'conditional':result is None,'evidence':unit['text'],
                     'date_evidence':dated,'decision_phrase':match.group(),'method':'SECUENCIA_COMPLETA_DE_DECISIONES_DE_PAGO',
                     'speaker_role':_role_at(text,segments,pos),'human_verified':False})
+    # A neural dependency relation can supply a previously missed future
+    # decision, but cannot overwrite another decision in that same clause.
+    # Require explicit recipient attribution, amount AND date from this source.
+    from app.services.local_semantic_facts import evidence as semantic_evidence, grounded
+    for fact in semantic_evidence(text, segments)['facts']:
+        if (fact['kind'] != 'PAYMENT_DECISION' or not fact['admissible_positive']
+                or not grounded(fact, text, segments) or unrelated_payment_object(fact['text'])
+                or fact['speaker_role'] not in {'TITULAR', 'INTERLOCUTOR'}
+                or not AMOUNT.search(fact['text']) or not DATE.search(fact['text'])
+                or any(fact['source_start'] <= e['position'] < fact['source_end'] for e in events)):
+            continue
+        events.append({'position':fact['position'], 'end':fact['end_position'],
+            'accepted':True, 'declined':False, 'conditional':False,
+            'evidence':fact['text'], 'date_evidence':fact['text'],
+            'decision_phrase':fact['lemma'], 'method':fact['method'],
+            'speaker_role':fact['speaker_role'], 'human_verified':False})
     # Respuesta personal negativa al pago solicitado: estado pendiente,
     # sin convertir una falta de reporte/comprobante del gestor en negativa.
     from app.services.contact_evidence_graph import own_payment_responses
