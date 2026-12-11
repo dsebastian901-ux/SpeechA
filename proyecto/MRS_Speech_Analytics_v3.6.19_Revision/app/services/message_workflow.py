@@ -4,6 +4,39 @@ from app.services.conversation_evidence import normalize, _role_at
 from app.services.message_contact_evidence import _outside_question, BAD_PREFIX
 
 
+from app.services.conversation_facts import shared_evidence
+
+
+@shared_evidence
+def absent_message_offer_events(text, segments=()):
+    """One fact shared by contact identity and message reception.
+
+    An accepted offer to relay words when somebody returns identifies an
+    intermediary, not a family relationship. It does not certify a phone.
+    """
+    from app.services.payment_lifecycle import frames, FIRM
+    from app.services.speech_scope import nonassertive_prefix
+    rows = frames(text, segments); events = []
+    for question, reply in zip(rows, rows[1:]):
+        if question['role'] in {'TITULAR', 'INTERLOCUTOR', 'TERCERO'} or reply['role'] in {'GESTOR', 'TITULAR'}:
+            continue
+        q = question['text']; answer = reply['text']
+        offer = re.search(r'\b(?:dejar(?:le)?|dar(?:le)?)\b[^.!?]{0,70}\b(?:recado|mensaje)\b', q)
+        if not offer or nonassertive_prefix(q, offer.start()):continue
+        target = re.search(r'\b(?:cuando|en cuanto)\b[^.!?]{0,45}\b(?:se encuentre|llegue|regrese|vuelva|lo vea|la vea)\b'
+            r'[^.!?]{0,65}\b(?:proporcionar|proporcione|pasar|pase|entregar|entregue|comentar|comente|avisar|avise)\b', q)
+        if not target or not FIRM.match(answer) or '?' in answer:continue
+        if re.search(r'\b(?:pero no|no puedo|no quiero|no voy a|si puedo|si tengo tiempo)\b', answer):continue
+        events.append({'text': q+' '+answer, 'position': reply['start'],
+            'normalized_end': reply['end'], 'answer': answer,
+            'method': 'RECEPCION_DE_RECADO_PARA_AUSENTE', 'speaker_role': reply['role'],
+            'contextual_role': 'TERCERO', 'attribution_source': 'ACCEPTED_RELAY_FOR_ABSENT_PERSON',
+            'source_start': question['start'], 'human_verified': False,
+            'acoustic_voice_identified': False, 'contact_digits_verified': False})
+    return events
+
+
+@shared_evidence
 def receipt_events(text, segments=()):
     source=normalize(text);events=[]
     patterns=[
@@ -83,6 +116,7 @@ def workflow_validation(text,segments,assessment,body,refusal,delivery,human=Non
             negatives=list(re.finditer(r'\bno (?:puedo anotar|tengo (?:donde|con que) anotar)\b',source))
             if negatives and last>negatives[-1].end():valid=True
     return {'complete':valid,'recipient_accepted':bool(assessment.get('acceptance')),
+        'message_received':bool(assessment.get('acceptance') and body and not refusal.get('confirmed')),
         'directed_body':bool(body),'callback_available':supplied,
         'previous_contact_confirmed':bool(known),'final_refusal':bool(refusal.get('confirmed')),
         'events':sorted(events,key=lambda e:e['position']),

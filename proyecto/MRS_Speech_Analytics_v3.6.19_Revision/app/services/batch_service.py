@@ -183,10 +183,11 @@ class BatchService:
         backup = path.with_name("batch_checkpoint_backup.json")
 
         # Escribe primero un archivo temporal completo.
-        temp.write_text(
-            json.dumps(payload, ensure_ascii=False, indent=2),
-            encoding="utf-8",
-        )
+        # Stream JSON chunks instead of keeping a second full serialized
+        # checkpoint in RAM; validate before the existing atomic replacement.
+        with temp.open("w", encoding="utf-8") as stream:
+            json.dump(payload, stream, ensure_ascii=False, indent=2)
+            stream.flush()
 
         # Valida el temporal antes de tocar el checkpoint principal.
         json.loads(temp.read_text(encoding="utf-8"))

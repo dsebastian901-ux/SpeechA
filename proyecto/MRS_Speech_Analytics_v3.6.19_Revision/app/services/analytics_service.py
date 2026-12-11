@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import re
+from time import perf_counter
 
 from collections import Counter
 from datetime import datetime, date, timedelta
@@ -224,6 +225,7 @@ class AnalyticsService:
         """
         Ejecuta el análisis local de una transcripción.
         """
+        analysis_started = perf_counter()
 
         if transcription is None:
             raise ValueError(
@@ -327,6 +329,7 @@ class AnalyticsService:
         # CUMPLIMIENTO
         # -----------------------------------------------------
 
+        preparation_finished = perf_counter()
         enriched_context = dict(operational_context or {})
         from app.services.account_source_validation import apply_output_name_authority
         naming_copy = {'relation':enriched_context}
@@ -366,10 +369,12 @@ class AnalyticsService:
             (transcription.metadata or {}).get('home_warning_confirmation'),(transcription.metadata or {}).get('audio_block_evidence'))
         enriched_context['_home_warning_validation']=warning_review
 
+        evidence_finished = perf_counter()
         compliance = cls.calculate_basic_compliance(
             text,
             operational_context=enriched_context,
         )
+        compliance_finished = perf_counter()
 
         analysis.set_compliance_score(
             compliance["score"]
@@ -555,6 +560,23 @@ class AnalyticsService:
         from app.services.quality_decision import compliance_status_for
         analysis.compliance_status = compliance_status_for(decision)
         analysis.metadata["compliance_status_after_decision"] = analysis.compliance_status
+
+        from app.services.conversation_facts import ledger, metrics
+        analysis.metadata['conversation_facts'] = ledger(text, enriched_context['_segments'],
+            context_validation=context_audio_validation,
+            active_negotiation=(analysis.metadata.get('negotiation_validation') or {}).get('active_negotiation'))
+        analysis.metadata['conversation_fact_metrics'] = metrics()
+        from app.services.recovery_requests import requests
+        analysis.metadata['evidence_recovery_requests'] = requests(analysis.metadata)
+        analysis_finished = perf_counter()
+        analysis.metadata['analysis_stage_seconds'] = {
+            'preparation': preparation_finished - analysis_started,
+            'evidence_validation': evidence_finished - preparation_finished,
+            'compliance': compliance_finished - evidence_finished,
+            'decision_and_trace': analysis_finished - compliance_finished,
+            'total': analysis_finished - analysis_started,
+            'clock': 'PERF_COUNTER_WALL_SECONDS',
+        }
 
         return analysis
 
@@ -1061,6 +1083,7 @@ class AnalyticsService:
             return cut, None
 
     @classmethod
+    @evaluation_cache
     def calculate_basic_compliance(
         cls,
         text: str,
@@ -1443,8 +1466,10 @@ class AnalyticsService:
 
         # RECADO REF1/REF2: análisis contextual del destinatario del recado.
         # "soy yo" puede responder a la identificación del REFERENTE, no del titular.
-        recado_expected = canonical_excel_status == "MENSAJE CON FAMILIAR"
-        recado_applies = recado_expected or (not excel_status and family)
+        # Select the observed workflow before comparing the spreadsheet label.
+        # A mislabeled holder must not become an unconfirmed family recado.
+        recado_expected = bool(family)
+        recado_applies = bool(family)
         recado_family_evidence = [e["phrase"] for e in recado_assessment["family"]]
         # Distinguir "no vive aquí" de "no conozco"; el primero no niega parentesco.
         recado_unknown_explicit = unknown_debtor_statement(text, segments)
@@ -1593,7 +1618,8 @@ class AnalyticsService:
             and not callback_offer_unverified
             and not re.search(r'\b(?:numero|telefono|contacto)\b[^.!?]{0,40}\d{3,}',normalized))
         recado_estatus_acreditado=bool(
-            recado_real or no_puede_transmitir_recado or recado_sin_contacto_confirmado)
+            recado_real or no_puede_transmitir_recado or recado_sin_contacto_confirmado
+            or message_workflow_validation.get('message_received'))
         message_workflow_validation['recado_aceptado_sin_poder_transmitir']=no_puede_transmitir_recado
         message_workflow_validation['recado_sin_contacto_confirmado']=recado_sin_contacto_confirmado
         message_workflow_validation['contacto_ofrecido_no_verificable']=callback_offer_unverified
@@ -1622,7 +1648,7 @@ class AnalyticsService:
         own_finance_proof = titular and any(e['kind']=='OWN_FINANCES' for e in dialogue['events'])
         recado_applies = bool((recado_expected and not unknown_debtor and not own_finance_proof
                               and not (recado_estatus_acreditado and contact_type in {'TERCERO','TERCERO / TRABAJO'}))
-                             or (family and recado_estatus_acreditado) or (not excel_status and family))
+                             or (family and recado_estatus_acreditado) or family)
         if recado_applies:
             # La relación familiar explícita prevalece sobre "soy yo" (identidad del referente).
             if recado_family_evidence and not recado_unknown_explicit:
@@ -3177,10 +3203,9 @@ class AnalyticsService:
             "RECADO REF2",
             "NO CONOCEN A DEUDOR",
         }
-        # Excel identifies the expected workflow, not the actual person speaking.
-        # In a recado, an unverified recipient remains protected; only positive
-        # evidence that the speaker is the cardholder can override that assumption.
-        expected_third_party = excel_status in protected_third_statuses and not titular
+        # Protect an unidentified recipient regardless of spreadsheet label.
+        # This is a risk guard, never proof that the voice is a third party.
+        expected_third_party = contact_type == 'CONTACTO NO DETERMINADO' and not titular
         observed_third_party = detected_status in protected_third_statuses
         is_third_party_contact = bool(observed_third_party or (expected_third_party and not titular))
 
@@ -3319,14 +3344,14 @@ class AnalyticsService:
                  or prior_payment_binding["review_required"]))
         clarification_validation=reported_card_clarification(text,segments)
         dispute_guidance = bool(contact_type == 'TITULAR' and (
-            (clarification_validation.get('active_dispute_followup') and not payment_confirmation_case)
+            ((clarification_validation.get('confirmed')
+              or clarification_validation.get('reported_resolution_pending')) and not payment_confirmation_case)
             or (
             any(e['kind']=='ACCOUNT_DISPUTE' for e in dialogue['events'])
             and re.search(r'\b(?:folio de aclaracion|aclaracion por cargos no reconocidos|estado de cuenta detallado)\b',normalized)
             and re.search(r'\b(?:servicio a clientes?|reverso de la tarjeta|numero que viene)\b',normalized))))
         missing_collection_attempt = bool(
             contact_type == "TITULAR"
-            and canonical_excel_status != 'ACLARACION'
             and not dispute_guidance
             and not negotiation_attempt
             and not explicit_holder_hangup
@@ -4593,12 +4618,6 @@ class AnalyticsService:
             negotiation_validation['review_required'] = True
             negotiation_validation['reasons'].append('Mes de pago interpretado en un año posterior sin año explícito y con salto mayor a 90 días; confirmar fecha y contexto en audio.')
 
-        if (excel_status != "CONVENIO" and not payment_confirmation_case
-                and confirms_commitment and promise_date and parsed_due_date and promise_date > parsed_due_date):
-            negotiation_validation['valid'] = False
-            negotiation_validation['review_required'] = True
-            negotiation_validation['reasons'].append('Nueva promesa posterior al vencimiento con estatus distinto de CONVENIO; verificar fecha y dictaminación antes de aprobar.')
-
         if requires_new_negotiation_validation and promise_date and parsed_due_date:
             if promise_date > parsed_due_date:
                 negotiation_validation["valid"] = False
@@ -4845,6 +4864,8 @@ class AnalyticsService:
                     if no_puede_transmitir_recado else
                     'RECADO_ACEPTADO_SIN_CONTACTO_PENALIZADO'
                     if recado_sin_contacto_confirmado else
+                    'RECADO_RECIBIDO_CONTACTO_PENDIENTE'
+                    if not message_workflow_validation.get('callback_available') else
                     'RECADO_ACEPTADO_CON_CONTACTO')
                 if confirmed_family.get('valid'):
                     status_evidence='Parentesco confirmado por usuario: '+confirmed_family['relationship']+'. '+status_evidence
@@ -4874,6 +4895,12 @@ class AnalyticsService:
             "evidence_method": status_evidence_method,
             "evidence": status_evidence,
             "amount_confirmed_from_dialogue": bool(confirmed_agreement_amount),
+        }
+        status_validation['conversation_outcome'] = {
+            'detected_status': detected_status, 'contact_type': contact_type,
+            'detection_confidence': status_detection_confidence,
+            'evidence': status_evidence, 'evidence_method': status_evidence_method,
+            'source': 'DIALOGUE_BEFORE_EXCEL_COMPARISON',
         }
 
         if status_evidence_method=='SEGUIMIENTO_PAGO_REPORTADO_CON_COMPROBANTE_SIN_ACREDITACION':
@@ -4966,7 +4993,12 @@ class AnalyticsService:
                         + ("evidencia alta." if status_detection_confidence == "ALTA" else "confirmar audio antes de declarar mal dictaminado.")
                     )
 
-        if recado_applies or (recado_expected and not unknown_debtor and not own_finance_proof):
+        # Preserve report evidence for every observed message attempt, even
+        # when the recipient's family relationship is NOT established. Its
+        # presence is diagnostic and must not select a workflow from Excel.
+        if contact_type not in {'TITULAR', 'NO CONOCEN A DEUDOR'} and (recado_applies or recado_transmitted
+                or recado_recibido_explicito or message_refusal_validation.get('confirmed')
+                or canonical_excel_status == 'MENSAJE CON FAMILIAR'):
             status_validation["recado_evidence"] = {
                 "family_phrases": recado_family_evidence[:8],
                 "message_transmitted": recado_transmitted,
@@ -4976,6 +5008,7 @@ class AnalyticsService:
                 "evidence": recado_assessment,
                 "confirmed_recado": bool(recado_family_evidence and recado_estatus_acreditado and not recado_unknown_explicit),
             }
+        if recado_applies or (recado_expected and not unknown_debtor and not own_finance_proof):
             if recado_applies and not message_refusal_validation.get('confirmed') and (not recado_family_evidence or not recado_estatus_acreditado):
                 status_validation["valid"] = False
                 status_validation["review_required"] = True
@@ -5181,7 +5214,7 @@ class AnalyticsService:
             },
         }
 
-        return {
+        result = {
             "score": round(score, 2),
             "checks": checks,
             "blocks": blocks,
@@ -5243,6 +5276,15 @@ class AnalyticsService:
             "manual_rules": manual_rules,
             "final_result": final_result,
         }
+        # Status describes what happened; it cannot suppress a different
+        # validator's already-established uncertainty. Consume every pending
+        # validator in this compatibility API, without creating a new rule.
+        pending_fields = sorted(key for key, value in result.items()
+            if isinstance(value, dict) and value.get('review_required'))
+        result['pending_rule_fields'] = pending_fields
+        if not critical_failures and not minor_fact and pending_fields:
+            result['final_result'] = 'REVISAR'
+        return result
 
     # =========================================================
     # CARPETA DE ANALYTICS

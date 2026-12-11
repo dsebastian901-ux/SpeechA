@@ -4,6 +4,10 @@ import re
 from app.services.conversation_evidence import normalize, sentence_evidence, _role_at
 
 
+from app.services.conversation_facts import shared_evidence
+
+
+@shared_evidence
 def company_alias_evidence(text, segments=()):
     """Una variante no acredita MRS si no pertenece a la presentación."""
     source = normalize(text)
@@ -38,15 +42,14 @@ def company_alias_evidence(text, segments=()):
 RECEIPT = r'(?:comprobantes?(?!\s+de\s+(?:(?:la|su|el)\s+)?(?:domicilio|linea|telefono|titularidad|propiedad))|tickets?|tickers?|tiquet[ea]?s?|tiques?|capturas?|fichas? de pago|recibos? de (?:su )?pago|(?:fotos?|fotografias?) de (?:su |el )?pago)'
 
 
+@shared_evidence
 def receipt_request_evidence(text, segments=()):
     """Solicitud/expectativa de comprobante y canal se acreditan por separado."""
     source = normalize(text)
     requests, received, channels, pending = [], [], [], []
     explicit_refusal = False
-    verbs = (r'(?:mandar(?:me|nos|lo|la|les)?|mand(?:e|a|as)(?:me|nos)?|mandando|enviar(?:me|nos|lo|la|les)?|envi(?:e|a|as|en)(?:me|nos|lo|la)?|enviarme|enviarnos|enviando|'
-             r'compartir|compartiria(?:mos)?|nos compartiria|comparta(?:me|nos)?|comparte|compartirnos|compartiendo|hagan? llegar|hacer(?:me|nos)? llegar|adjunte|agregue|anexe|reportar|reporte|reporta|reportarnos|regala|'
-             r'proporcione|proporcionar|remitir|remita)')
-    request = re.compile(rf'\b{verbs}\b[^.!?]{{0,100}}?\b{RECEIPT}\b')
+    from app.services.document_request_facts import request_pattern
+    request = request_pattern(RECEIPT)
     reporting = re.compile(r'\b(?:reporte|reportar|reportarnos|reportando|reporteme)\b[^.!?]{0,65}'
                            r'\b(?:pagos?|depositos?|abonos?)\b[^.!?]{0,100}\b(?:whatsapp|whats app|guasap|wasap)\b')
     expectation = re.compile(

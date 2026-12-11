@@ -1028,6 +1028,9 @@ class BatchReportService:
         cls._style_sheet(add_context_recovery_sheet(wb,source_items))
         from app.services.conversation_timeline import add_timeline_sheet
         cls._style_sheet(add_timeline_sheet(wb,source_items))
+        from app.services.conversation_fact_report import add_fact_sheet, add_recovery_route_sheet
+        cls._style_sheet(add_fact_sheet(wb, source_items))
+        cls._style_sheet(add_recovery_route_sheet(wb, source_items))
         from app.services.medium_review_plan import add_medium_plan_sheet
         cls._style_sheet(add_medium_plan_sheet(wb,source_items))
 

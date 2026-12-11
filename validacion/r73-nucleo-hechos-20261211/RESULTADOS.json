@@ -1,0 +1,469 @@
+{
+  "status": "DESARROLLO_VALIDADO_PARCIALMENTE_NO_LIBERACION",
+  "date": "2026-12-11",
+  "branch": "codex/r73-nucleo-hechos",
+  "base_commit": "c66ac2c129ea8419664cb3522b36c080a69ee6ce",
+  "engine": "3.6.19-r73-nucleo-hechos-20261211-desarrollo",
+  "automated_tests": {
+    "groups": [
+      {
+        "group": 0,
+        "returncode": 0,
+        "tests": 110,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 8,
+        "junit_sha256": "f4dc374bbc3336eb98cf8c8ecf772ff851b338df7692a4403dff405fe7a8a93a"
+      },
+      {
+        "group": 1,
+        "returncode": 0,
+        "tests": 1221,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 2,
+        "junit_sha256": "8c2ecf0fce3c740f990b5ba23fcb41d99327e58d4b0ffef95af9f88e6e3c8dd4"
+      },
+      {
+        "group": 2,
+        "returncode": 0,
+        "tests": 1272,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "junit_sha256": "fbcedf6a5b732b104786a13066dbea0c7fbf7528514f91a11ef74854009c8a4f"
+      },
+      {
+        "group": 3,
+        "returncode": 0,
+        "tests": 1239,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "junit_sha256": "0cd84dfa47737a98aaac828fe6ae9cbbed1863a9bd631b139605691adcd2569d"
+      }
+    ],
+    "tests": 3842,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 10,
+    "source_unchanged": true,
+    "expected_collected_nodes": 3842,
+    "wall_seconds": 236.038438349,
+    "passed": 3832
+  },
+  "before": {
+    "batches": [
+      {
+        "batch": "B22",
+        "calls": 22,
+        "source_sha256": "340518f15e48423b2f56f8b6e904a7ad38bc0bb5acbb93c7d4f8afc021bd2cb5",
+        "engine": "3.6.19-r72-cierre-empaquetado-20261209-validacion",
+        "outcomes": {
+          "FALLA_GRAVE": 7,
+          "APROBADO": 3,
+          "REVISAR": 11,
+          "APROBADO_ETIQUETA_CORREGIDA": 1
+        },
+        "elapsed_seconds": 148.1244701579999,
+        "original_input_unchanged": true,
+        "transcripts_preserved": 22,
+        "saved_readings_preserved": 281,
+        "errors": []
+      },
+      {
+        "batch": "B100",
+        "calls": 100,
+        "source_sha256": "17b3c87cdfd59b308cbb068ffddc426a844e6f4ccc6efdc854532b100282e694",
+        "engine": "3.6.19-r72-cierre-empaquetado-20261209-validacion",
+        "outcomes": {
+          "APROBADO": 17,
+          "REVISAR": 47,
+          "NO_APROBADO_MENOR_80": 14,
+          "FALLA_GRAVE": 4,
+          "FALLA_MINIMA": 5,
+          "APROBADO_ETIQUETA_CORREGIDA": 11,
+          "NO_APROBADO": 1,
+          "APROBADO_DURACION_MENOR": 1
+        },
+        "elapsed_seconds": 103.7485555710009,
+        "original_input_unchanged": true,
+        "transcripts_preserved": 100,
+        "saved_readings_preserved": 0,
+        "errors": []
+      },
+      {
+        "batch": "B79",
+        "calls": 79,
+        "source_sha256": "941e9dc24bc6d151ff8462e81c4d5b813b7c45e1aacb044fdea02097e3d49fbe",
+        "engine": "3.6.19-r72-cierre-empaquetado-20261209-validacion",
+        "outcomes": {
+          "REVISAR": 19,
+          "APROBADO": 17,
+          "APROBADO_ETIQUETA_CORREGIDA": 8,
+          "FALLA_GRAVE": 8,
+          "NO_APROBADO_MENOR_80": 2,
+          "FALLA_MINIMA": 5,
+          "SIN_RELACION_EXCEL": 19,
+          "NO_APROBADO": 1
+        },
+        "elapsed_seconds": 237.50867583500076,
+        "original_input_unchanged": true,
+        "transcripts_preserved": 79,
+        "saved_readings_preserved": 34,
+        "errors": []
+      },
+      {
+        "batch": "N103",
+        "calls": 103,
+        "source_sha256": "862212fe02ec339f283339b0965c48405ba8c879f925afa5f7953c6dd0e99658",
+        "engine": "3.6.19-r72-cierre-empaquetado-20261209-validacion",
+        "outcomes": {
+          "REVISAR": 71,
+          "FALLA_GRAVE": 10,
+          "APROBADO": 19,
+          "APROBADO_ETIQUETA_CORREGIDA": 2,
+          "NO_APROBADO_MENOR_80": 1
+        },
+        "elapsed_seconds": 64.55654037400018,
+        "original_input_unchanged": true,
+        "transcripts_preserved": 103,
+        "saved_readings_preserved": 0,
+        "errors": []
+      }
+    ],
+    "counters": {
+      "network": 0,
+      "new_asr": 0
+    },
+    "elapsed_seconds": 554.2343814750002,
+    "cpu_seconds": 553.60327189,
+    "peak_rss_kib_linux": 373260
+  },
+  "after": {
+    "batches": [
+      {
+        "batch": "B22",
+        "calls": 22,
+        "source_sha256": "340518f15e48423b2f56f8b6e904a7ad38bc0bb5acbb93c7d4f8afc021bd2cb5",
+        "engine": "3.6.19-r73-nucleo-hechos-20261211-desarrollo",
+        "outcomes": {
+          "FALLA_GRAVE": 7,
+          "APROBADO": 3,
+          "REVISAR": 11,
+          "APROBADO_ETIQUETA_CORREGIDA": 1
+        },
+        "elapsed_seconds": 23.551376953000727,
+        "original_input_unchanged": true,
+        "transcripts_preserved": 22,
+        "saved_readings_preserved": 281,
+        "errors": []
+      },
+      {
+        "batch": "B100",
+        "calls": 100,
+        "source_sha256": "17b3c87cdfd59b308cbb068ffddc426a844e6f4ccc6efdc854532b100282e694",
+        "engine": "3.6.19-r73-nucleo-hechos-20261211-desarrollo",
+        "outcomes": {
+          "APROBADO": 17,
+          "REVISAR": 47,
+          "NO_APROBADO_MENOR_80": 14,
+          "FALLA_GRAVE": 4,
+          "FALLA_MINIMA": 5,
+          "APROBADO_ETIQUETA_CORREGIDA": 11,
+          "NO_APROBADO": 1,
+          "APROBADO_DURACION_MENOR": 1
+        },
+        "elapsed_seconds": 47.898830301997805,
+        "original_input_unchanged": true,
+        "transcripts_preserved": 100,
+        "saved_readings_preserved": 0,
+        "errors": []
+      },
+      {
+        "batch": "B79",
+        "calls": 79,
+        "source_sha256": "941e9dc24bc6d151ff8462e81c4d5b813b7c45e1aacb044fdea02097e3d49fbe",
+        "engine": "3.6.19-r73-nucleo-hechos-20261211-desarrollo",
+        "outcomes": {
+          "REVISAR": 19,
+          "APROBADO": 17,
+          "APROBADO_ETIQUETA_CORREGIDA": 8,
+          "FALLA_GRAVE": 8,
+          "NO_APROBADO_MENOR_80": 2,
+          "FALLA_MINIMA": 5,
+          "SIN_RELACION_EXCEL": 19,
+          "NO_APROBADO": 1
+        },
+        "elapsed_seconds": 60.52389448900067,
+        "original_input_unchanged": true,
+        "transcripts_preserved": 79,
+        "saved_readings_preserved": 34,
+        "errors": []
+      },
+      {
+        "batch": "N103",
+        "calls": 103,
+        "source_sha256": "862212fe02ec339f283339b0965c48405ba8c879f925afa5f7953c6dd0e99658",
+        "engine": "3.6.19-r73-nucleo-hechos-20261211-desarrollo",
+        "outcomes": {
+          "REVISAR": 70,
+          "APROBADO_ETIQUETA_CORREGIDA": 3,
+          "FALLA_GRAVE": 10,
+          "APROBADO": 19,
+          "NO_APROBADO_MENOR_80": 1
+        },
+        "elapsed_seconds": 56.81078514600085,
+        "original_input_unchanged": true,
+        "transcripts_preserved": 103,
+        "saved_readings_preserved": 0,
+        "errors": []
+      }
+    ],
+    "counters": {
+      "network": 0,
+      "new_asr": 0
+    },
+    "elapsed_seconds": 189.14948381100112,
+    "cpu_seconds": 188.377774347,
+    "peak_rss_kib_linux": 556472
+  },
+  "counts_after": {
+    "FALLA_GRAVE": 29,
+    "APROBADO": 56,
+    "REVISAR": 147,
+    "APROBADO_ETIQUETA_CORREGIDA": 23,
+    "NO_APROBADO_MENOR_80": 17,
+    "FALLA_MINIMA": 10,
+    "NO_APROBADO": 2,
+    "APROBADO_DURACION_MENOR": 1,
+    "SIN_RELACION_EXCEL": 19
+  },
+  "calls": 304,
+  "batch_counting": "Cada lote separado; no afirmar 304 conversaciones únicas. N103 tiene 103 textos distintos de los 201 anteriores.",
+  "changed_quality_score_management_or_contact_cases": [
+    "N103-008",
+    "N103-009",
+    "N103-016",
+    "N103-027",
+    "N103-028",
+    "N103-051",
+    "N103-052",
+    "N103-073",
+    "N103-074"
+  ],
+  "review_before": 148,
+  "review_after": 147,
+  "reviews_resolved_as_approved": 1,
+  "new_approval_independent_acoustic_validation": false,
+  "new_approval_textual_rationale": "Oferta dirigida de recado para persona ausente, aceptación y contacto; instrucciones de pago para repetir al cajero no acreditan titular ni convenio propio.",
+  "grave_before": 29,
+  "grave_after": 29,
+  "baseline_approvals_preserved": true,
+  "all_scores_unchanged": true,
+  "all_approved_scores_ge80": true,
+  "all_original_transcripts_and_readings_unchanged": true,
+  "source_protection": {
+    "protected_files": 57,
+    "all_protected_files_byte_identical": true,
+    "modified_protected_files": [],
+    "penalty_calls_before": 33,
+    "penalty_calls_after": 33,
+    "penalty_ast_calls_unchanged": true,
+    "source_matches_test_freeze": true,
+    "source_changed": [],
+    "protected_r72_head": "c66ac2c129ea8419664cb3522b36c080a69ee6ce"
+  },
+  "excel_parity": [
+    {
+      "batch": "B22",
+      "checkpoint_classifications_equal_excel": true,
+      "fact_and_route_rows_equal_checkpoint": true,
+      "quality_report_sha256": "530132e88524ec11df87214a3aba53e8fb6f08182041b4a430378dbd39728e5f"
+    },
+    {
+      "batch": "B100",
+      "checkpoint_classifications_equal_excel": true,
+      "fact_and_route_rows_equal_checkpoint": true,
+      "quality_report_sha256": "a8a5473e643eeb4991042b1aad6684a9f34001343f5467dd88b1f83ba2d9a95a"
+    },
+    {
+      "batch": "B79",
+      "checkpoint_classifications_equal_excel": true,
+      "fact_and_route_rows_equal_checkpoint": true,
+      "quality_report_sha256": "4423c0f09aa3244f521fc1553505366285f38fed6cd9fef7176c41253ecb073b"
+    },
+    {
+      "batch": "N103",
+      "checkpoint_classifications_equal_excel": true,
+      "fact_and_route_rows_equal_checkpoint": true,
+      "quality_report_sha256": "3497895decaae04e3218e9364f061630a5abd87bf7016f84c2f1d20bc9d7da8a"
+    }
+  ],
+  "recovery_routing_requests": {
+    "ASR_CANDIDATE": 557,
+    "HUMAN_VALIDATION": 44,
+    "OUTPUT_LABEL_VALIDATION": 7
+  },
+  "remaining_review_codes": {
+    "CONTEXT_AUDIO_REQUIRED_INVALID": 11,
+    "OFFENSIVE_LANGUAGE": 5,
+    "PAYMENT_OUTCOME_NOT_CONFIRMED": 23,
+    "RECEIPT_UNCERTAIN": 5,
+    "STATUS_INVALID": 107,
+    "STATUS_NOT_CONFIRMED": 105,
+    "UNCERTAIN_CONFRONTATION": 2,
+    "MISTREATMENT_REPORT": 24,
+    "CARD_REFERENCE": 6,
+    "CONVENIO_OUTCOME_CONFLICT": 3,
+    "NEGOTIATION_INVALID_OR_UNCERTAIN": 26,
+    "WAIT_WITHOUT_RESUMPTION": 5,
+    "ASSET_COERCION_REVIEW": 2,
+    "PAYMENT_DESTINATION": 2,
+    "UNIDENTIFIED_CONTACT": 53,
+    "NO_COLLECTION_ATTEMPT": 6,
+    "HOME_WARNING_UNATTRIBUTED": 3,
+    "MESSAGE_BODY_NOT_CONFIRMED": 14,
+    "MESSAGE_RECEIPT_NOT_CONFIRMED": 19,
+    "UNCERTAIN_DISCLOSURE": 37,
+    "CALLBACK_NOT_DELIVERED": 11,
+    "DISMISSIVE_CONDUCT": 4,
+    "CALL_END": 2,
+    "LIQUIDATION_UNATTRIBUTED": 1,
+    "ARCO_INCOMPLETE": 1,
+    "CALLBACK_NOT_CONFIRMED": 9,
+    "CONTACT_CONTRADICTION": 1,
+    "SHORT_MANAGEMENT_INCOMPLETE": 1
+  },
+  "max_shared_cache_entries": 309,
+  "cache_limit_reached_calls": 0,
+  "acceptance22": {
+    "independent_expectations_immutable": true,
+    "matching_method": "SHA256_OF_COMPLETE_SOURCE_TRANSCRIPT",
+    "calls": 22,
+    "counts_before": {
+      "FALLA_GRAVE": 7,
+      "APROBADO": 3,
+      "REVISAR": 11,
+      "APROBADO_ETIQUETA_CORREGIDA": 1
+    },
+    "counts_after": {
+      "FALLA_GRAVE": 7,
+      "APROBADO": 3,
+      "REVISAR": 11,
+      "APROBADO_ETIQUETA_CORREGIDA": 1
+    },
+    "quality_matches": 20,
+    "management_matches": 14,
+    "resolved_correctly_from_review": 0,
+    "unexpected_approvals": 0,
+    "acceptance_complete": false
+  },
+  "reserved_validation": {
+    "reserved_conversations": 90,
+    "independently_text_reviewed_sample": 6,
+    "quality_hypotheses_specified": 4,
+    "quality_hypotheses_match": 2,
+    "three_grave_hypotheses": {
+      "confirmed_grave_by_engine": 1,
+      "retained_review": 2,
+      "approved": 0
+    },
+    "human_listening": false,
+    "acoustic_speaker_precision_measured": false,
+    "not_used_for_tuning": true,
+    "oracle_sha256": "f4bdcebb0d2d18f6308215f3d73f9e2ddff0687278186cf95503bf9f7a9e33a3"
+  },
+  "offline_inference": [
+    {
+      "model": "small",
+      "architecture": {
+        "encoder_layers": 12,
+        "decoder_layers": 12,
+        "hidden_size": 768,
+        "mel_bins": 80,
+        "ct2_revision": 3
+      },
+      "device": "cpu",
+      "compute_type": "int8",
+      "model_sha256_unchanged": "ca732cb1379efc49417d028465f543d83a39de2c61f3027678de103dc404ce73",
+      "model_reused": true,
+      "network_attempts": 0,
+      "real_new_asr": true,
+      "source": "12-second derived excerpt of a historical genuine recording, not target22",
+      "human_listening": false,
+      "load_seconds": 1.0022717930005456,
+      "transcribe_seconds": 2.989535723998415,
+      "nonempty_transcript": true,
+      "analytics_completed": true,
+      "evaluation_cache_released": true,
+      "peak_process_rss_kib_linux": 611152
+    },
+    {
+      "model": "medium",
+      "architecture": {
+        "encoder_layers": 24,
+        "decoder_layers": 24,
+        "hidden_size": 1024,
+        "mel_bins": 80,
+        "ct2_revision": 3
+      },
+      "device": "cpu",
+      "compute_type": "int8",
+      "model_sha256_unchanged": "8593ab622e7686ae1e8adc115fda11005fd2b2c854474e00b10212cf1ef614aa",
+      "model_reused": true,
+      "network_attempts": 0,
+      "real_new_asr": true,
+      "source": "12-second derived excerpt of a historical genuine recording, not target22",
+      "human_listening": false,
+      "load_seconds": 0.532405789999757,
+      "transcribe_seconds": 6.8806675400010135,
+      "nonempty_transcript": true,
+      "analytics_completed": true,
+      "evaluation_cache_released": true,
+      "peak_process_rss_kib_linux": 1321548
+    }
+  ],
+  "genuine_cached_batch_and_resume": {
+    "scope": "FROZEN_FINAL_CODE_REPLAY_OF_GENUINE_FULL_CALL_ASR_WITH_ORIGINAL_AUDIO_PRESENT",
+    "asr_output_doubles": false,
+    "new_inference_on_replay": false,
+    "quality_excel_generated": true,
+    "nonpayment_excel_generated": true,
+    "checkpoint_generated": true,
+    "human_verified": false,
+    "interrupted_batch_recovered_without_new_asr": true,
+    "interruption_scope": "Simulated saved intermediate processing state on genuine audio/transcripts; not a Windows power-loss test",
+    "dashboard_matches_checkpoint_after_resume": true,
+    "network_attempts": 0,
+    "calls": 2
+  },
+  "channel_evaluation": {
+    "historical_genuine_recordings": 30,
+    "all_mono": true,
+    "channel_separation_applicable_to_sample": false,
+    "optional_diarization_models_available": false,
+    "human_verified_speaker_annotations": false
+  },
+  "limits": [
+    "Los dos checkpoints recientes de 544 audios no se pudieron descargar: cada adjunto excede el límite de 32 MiB. No se han leído ni validado.",
+    "Sin audios originales de los lotes 22 y 544, sin escucha humana y sin verdad acústica independiente.",
+    "No se demuestra todavía mejora generalizable de precisión ni reducción operativa suficiente de REVISAR.",
+    "Tiempos medidos en Linux cloud reutilizando ASR, no en i5-6500T/8GB/Windows10 ni en 500 llamadas con Whisper nuevo.",
+    "Los modelos INT8 locales probados fueron conversiones disponibles; no se certifica identidad binaria con los modelos del equipo Windows.",
+    "La traza de hechos incrementa tamaño de checkpoint y pico RSS; no hay prueba de reducción de memoria total.",
+    "Sin prueba física Windows, instalación/actualización/desinstalación definitiva ni instalador r73. Omitidas 8 pruebas CMD/Windows y 2 compilaciones nativas Inno.",
+    "Hay callbacks y atribuciones discrepantes en aceptación textual que requieren revisión humana; no hay tasa global demostrada de falsas aprobaciones."
+  ],
+  "tested_source_manifest_sha256": "6d68490ebca2e06aedb3fec609868a48a9b02b44f720eeba018f32a9dae78ae1",
+  "tested_source_file_count": 359,
+  "runtime_engine_fingerprint": "2f80e8330e407e07ca52db61c21eb9c402077f86c3dd0061f495469d778b67b9",
+  "gui_test_diagnostics": {
+    "tcl_after_callback_messages": 2,
+    "also_reproduced_on_unchanged_r72_baseline": true,
+    "baseline_gui_passed": 102,
+    "baseline_gui_skipped": 8,
+    "baseline_junit_sha256": "171f56f8f77bb28f7b7f4eec0b9033f6a8cc01fa577f2a154c5e2d4d9641f4e3",
+    "physical_gui_stability_proven": false
+  }
+}

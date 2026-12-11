@@ -53,6 +53,10 @@ def ambiguous_negative_reply(question, answer):
      normalize(answer)))
 
 
+from app.services.conversation_facts import shared_evidence
+
+
+@shared_evidence
 def payment_frames(text,segments=()):
  cache=current_cache();key=(str(text or ''),id(segments))
  saved=cache.setdefault('payment_frames',{}).get(key)if cache is not None else None

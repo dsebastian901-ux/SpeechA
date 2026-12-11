@@ -4,6 +4,10 @@ from app.services.conversation_evidence import normalize,_role_at
 from app.services.dialogue_confirmation_evidence import future_confirmation_events
 from app.services.reported_payment_amounts import NUMBER,money_value
 
+from app.services.conversation_facts import shared_evidence
+
+
+@shared_evidence
 def explicit_current_amounts(text,segments=()):
     source=normalize(text)
     events=[dict(e,method='IMPORTE_Y_FECHA_CONFIRMADOS') for e in future_confirmation_events(text,segments) if e.get('amount')]

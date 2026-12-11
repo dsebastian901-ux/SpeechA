@@ -99,5 +99,9 @@ def test_near_december_january_boundary_keeps_deadline_validation():
 def test_missing_convenio_label_does_not_approve_a_new_overdue_promise():
     a=analyze('Habla MRS. Soy yo. Me comprometo a pagar 500 pesos el 18 de junio de 2027.',
         asignacion='1PV',fecha='2026-10-31',vencimiento='2026-11-25',pago_minimo='500',saldo_total='2000')
-    assert a.metadata['negotiation_validation']['review_required']
+    # Confirmed r66 policy: a dated, accepted overdue agreement is a proven
+    # violation, not acoustic uncertainty selected by the spreadsheet label.
+    assert a.metadata['status_validation']['detected_status'] == 'CONVENIO'
+    assert a.metadata['shared_classification']['clasificacion'] == 'FALLA_GRAVE'
+    assert a.metadata['shared_classification']['operational_folder'] == 'NEGOCIACION_INVALIDA'
     assert not a.metadata['shared_classification']['aprobado']

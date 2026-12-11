@@ -17,10 +17,17 @@ def death_followup(text,segments=()):
     # Fecha respondida a la pregunta de fallecimiento en un seguimiento documental.
     q=re.search(r'\b(?:hace )?cuanto tiempo fallecio(?:[, ]+perdon)?\?\s*(?P<answer>\d{1,2} de [a-z]+)',source)
     if q and _role_at(text,segments,q.start('answer'))!='GESTOR':reports.append({'text':q.group(),'method':'FECHA_DE_DEFUNCION_REPORTADA','human_verified':False})
-    document=re.search(r'\b(?:mande|mandar|enviar|mandando|mandando|compartir(?:me)?|mandar|manden|envie|solicita)[^.!?]{0,65}\b(?:acta de defuncion|acto certificado de funcion|certificado de defuncion)\b',source)
+    from app.services.document_request_facts import document_requests
+    requests = document_requests(text, segments)
+    document = requests[0]['phrase'] if requests else ''
     from app.services.message_dialogue_evidence import callback_available
-    contact=bool(reports and document and callback_available(text,segments))
+    from app.services.payment_reference_validation import document_channel_numbers
+    document_channels = [e for e in document_channel_numbers(text)
+        if _role_at(text, segments, e['text_start']) not in {'TITULAR', 'INTERLOCUTOR', 'TERCERO'}]
+    contact=bool(reports and document and (callback_available(text,segments) or document_channels))
     valid=bool(reports and document and contact)
     return {'valid':valid,'reported_death':bool(reports),'requested_death_document':bool(document),
-        'contact_available':bool(contact),'evidence':reports,'document_evidence':document.group()if document else'',
+        'contact_available':bool(contact),'evidence':reports,'document_evidence':document,
+        'document_request_facts': requests,
+        'document_contact_evidence': document_channels,
         'human_verified':False,'civil_death_verified':False,'policy_source':'ACLARACION_USUARIO_CONSERVAR_ESTATUS_FALLECIMIENTO_20261108'}

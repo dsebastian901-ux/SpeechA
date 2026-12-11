@@ -17,6 +17,7 @@ from app.services.contextual_identity_evidence import nonholder_counter_evidence
 from app.services.payment_reference_validation import callback_numbers
 
 SCHEMA=2
+from app.services.conversation_cache import evaluation_cache
 
 
 def digest(value):
@@ -86,6 +87,14 @@ def nominal_self_reply(text):
 
 
 def needs_recovery(metadata):
+    from app.services.recovery_requests import asr_metadata
+    actionable, routed = asr_metadata(metadata)
+    if routed and not any(r['action'] == 'ASR_CANDIDATE' for r in routed):
+        return set()
+    return _candidate_recovery_purposes(actionable)
+
+
+def _candidate_recovery_purposes(metadata):
     """Releer dudas acústicas de TODO REVISAR, sin convertir la relectura en aprobación."""
     decision=metadata.get('shared_classification')or{}
     category=str(decision.get('clasificacion')or'')
@@ -208,6 +217,10 @@ def execution_status(record, *, new_only=False):
 def _focused_windows(data,metadata):
     """Ejecutar las ventanas del reporte, agrupadas sin duplicar el mismo PCM."""
     from app.services.medium_review_plan import plan_for_item
+    from app.services.recovery_requests import asr_metadata
+    metadata, routed = asr_metadata(metadata)
+    if routed and not any(r['action'] == 'ASR_CANDIDATE' for r in routed):
+        return []
     decision=metadata.get('shared_classification')or{}
     plan=plan_for_item({'result':data,'analytics_metadata':metadata,'classification':decision})
     duration=float(data.get('duracion_segundos')or 0);groups={}
@@ -305,9 +318,12 @@ def complete_pending_thirds(record,audio_path,data,relation,read_window,model):
     return updated
 
 
+@evaluation_cache
 def collect(audio_path,data,relation,metadata,read_window,model,*,include_tail=False,focused=False):
     """read_window lee PCM real mediante el modelo ya cargado, sin prompt de cuenta."""
     requested=needs_recovery(metadata)
+    if not requested:
+        return None
     plan=_focused_windows(data,metadata)if focused else windows(data,requested)
     located=bool(plan)
     if focused and not plan:
@@ -373,6 +389,7 @@ def collect(audio_path,data,relation,metadata,read_window,model,*,include_tail=F
     return record
 
 
+@evaluation_cache
 def validate(record,data,relation,audio_path):
     result={'present':record is not None,'valid':False,'holder':False,'callback':None,
             'evidence':[],'risks':[],'review_required':False,'message_receipt':None,

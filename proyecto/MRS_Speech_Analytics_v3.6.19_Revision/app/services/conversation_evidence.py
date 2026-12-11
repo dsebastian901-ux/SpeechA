@@ -2,7 +2,7 @@
 
 import re
 import unicodedata
-from app.services.conversation_cache import current_cache
+from app.services.conversation_cache import current_cache, evidence_source_key
 
 
 def normalize(text):
@@ -94,10 +94,10 @@ def evidence_units(text, segments=()):
 
 def sentence_evidence(text, segments=()):
     cache=current_cache()
-    key=(str(text or ''),id(segments))
+    key=evidence_source_key(text, segments)
     if cache is not None:
         saved=cache['sentences'].get(key)
-        if saved is not None and saved[0] is segments:
+        if saved is not None:
             return [dict(unit) for unit in saved[1]]
     result=_sentence_evidence(text,segments)
     if cache is not None and len(cache['sentences'])<40:
@@ -149,6 +149,10 @@ def _sentence_evidence(text, segments=()):
     return result
 
 
+from app.services.conversation_facts import shared_evidence
+
+
+@shared_evidence
 def holder_confirmation(text, segments=()):
     """Confirmación conversacional del titular, independiente de la etiqueta Excel."""
     s = normalize(text)
@@ -306,10 +310,10 @@ def holder_confirmation(text, segments=()):
 
 def _role_at(text, segments, position):
     cache=current_cache()
-    key=(str(text or ''),id(segments))
+    key=evidence_source_key(text, segments)
     if cache is not None:
         saved=cache['roles'].get(key)
-        if saved is None or saved[0] is not segments:
+        if saved is None:
             source=normalize(text);cursor=0;spans=[]
             for unit in sentence_evidence(text,segments):
                 folded=normalize(unit['text']);start=source.find(folded,cursor)
@@ -419,6 +423,7 @@ def _payment_review_deferral(value):
     return match
 
 
+@shared_evidence
 def payment_commitment(text, segments=()):
     """Una propuesta, pregunta o mención de convenio no equivale a aceptación."""
     source = normalize(text)
@@ -625,9 +630,10 @@ def payment_commitment(text, segments=()):
     if not events:
         return {"accepted": False, "declined": False, "evidence": ""}
     from app.services.payment_lifecycle import resolve_payment_events
-    return resolve_payment_events(events,extra_events,text)
+    return resolve_payment_events(events,extra_events,text,segments)
 
 
+@shared_evidence
 def completed_payment(text, segments=()):
     evidence = []
     source, cursor = normalize(text), 0
@@ -737,7 +743,7 @@ def completed_payment(text, segments=()):
     return {"confirmed": bool(evidence), "evidence": evidence}
 
 
-KIN = r"(?:espos[oa]|marido|mujer|pareja|herman[oa]|hij[oa]|mama|madre|papa|padre|sobrin[oa]|prim[oa]|ti[oa]|abuel[oa]|cunad[oa]|suegr[oa]|yerno|nuera|niet[oa]|padrastro|madrastra|hijastr[oa])"
+KIN = r"(?:espos[oa]|marido|mujer|pareja|herman[oa]|hij[oa]|mama|madre|papa|padre|sobrin[oa]|prim[oa]|ti[oa]|abuel[oa]|cunad[oa]|suegr[oa]|yerno|nuera|niet[oa]|padrastro|madrastra|hijastr[oa]|pariente|familiar)"
 FAMILY = re.compile(rf"\b(?:(?:soy|era) (?:su |un |una )?familiar|soy su {KIN}|(?:es|era) mi {KIN}|(?:es|era) (?:espos[oa]|pareja) de mi {KIN})\b")
 ACCEPTANCE = re.compile(
     r"\b(?:lo anoto|dejelo anoto|dejeme anotarlo|lo puedo anotar|puedo anotarlo|puedo (?:hasta )?tomar nota|ya estoy anotando|yo se lo (?:envio|mando)|"
@@ -754,6 +760,7 @@ DECLINES = re.compile(
     r"no soy (?:su )?mensajer[oa]|no me interesa recibir el recado)\b")
 
 
+@shared_evidence
 def assess_recado(text, segments=()):
     from app.services.context_rules import unknown_debtor_statement
     families, acceptances, refusals, unknown = [], [], [], []
@@ -1188,6 +1195,7 @@ def financial_answer_evidence(text,segments=()):
     return found
 
 
+@shared_evidence
 def assess_home_recovery_warning(text,segments=(),mora=''):
     applies=mora in {'1PV','2PV'};evidence=[]
     if applies:
@@ -1225,6 +1233,48 @@ def assess_home_recovery_warning(text,segments=(),mora=''):
     return {'applies':bool(applies or evidence),'confirmed':confirmed,'review_required':bool(evidence) and not confirmed,'evidence':evidence}
 
 
+def _documentary_cancellation_exchange(text, segments):
+    """Bind folio reply and recording action across explicit dialogue turns.
+
+    Labels and ASR sentence boundaries cannot break a question/reply pair.
+    A collector's answer, a phone dictation or a hypothetical cancellation
+    never supplies the recipient's documentary evidence.
+    """
+    from app.services.payment_lifecycle import frames, FIRM, CONDITION, QUOTE
+    rows = frames(text, segments)
+    for index, question in enumerate(rows[:-1]):
+        q = question['text']
+        if question['role'] in {'TITULAR', 'INTERLOCUTOR', 'TERCERO'}:
+            continue
+        match = re.search(r'\b(?:tendra|tendras|tiene|cuenta con) (?:usted )?(?:(?:un|el) )?'
+                          r'(?:numero de )?folio de cancelacion\b', q)
+        from app.services.speech_scope import nonassertive_prefix
+        if not match or nonassertive_prefix(q, match.start()) or QUOTE.search(q):
+            continue
+        reply = rows[index + 1]
+        value = reply['text']
+        if (reply['role'] == 'GESTOR' or not FIRM.match(value) or CONDITION.search(value)
+                or QUOTE.search(value) or '?' in value):
+            continue
+        local = []
+        for row in rows[index + 1:]:
+            if row['start'] - reply['start'] > 280:
+                break
+            if re.search(r'\b(?:telefono|whatsapp|contacto|pago|pesos)\b', row['text']):
+                break
+            local.append(row)
+        digits = re.search(r'\d[\d, .-]{3,}', ' '.join(r['text'] for r in local))
+        if not digits or not 4 <= len(re.sub(r'\D', '', digits.group())) <= 10:
+            continue
+        recording = agent_statement(text, segments,
+            r'\b(?:ponerlo|poniendo|registrando) (?:aqui |lo )?en (?:el )?sistema\b'
+            r'[^.!?]{0,100}\b(?:no le generen mas llamadas|evitar[^.!?]*llamadas|no[^.!?]*llamadas)\b')
+        if recording:
+            return True
+    return False
+
+
+@shared_evidence
 def reported_card_clarification(text,segments=()):
     """Pérdida/robo reportado, folio confirmado y seguimiento de resolución."""
     source=normalize(text)
@@ -1268,10 +1318,14 @@ def reported_card_clarification(text,segments=()):
     recorded=agent_statement(text,segments,r'\b(?:lo metemos|lo manejamos|manejamos|se registra|registramos|paso el reporte)\b[^.!?]{0,65}\baclaracion\b')
     cancelled_followup=bool(explicit_cancel and folio_reference and recorded and re.search(r'\bcancelad[ao]\b',source))
     cancellation_confirmed=bool(cancellation_confirmed or cancelled_followup)
+    if cancellation and not cancellation_confirmed:
+        cancellation_confirmed = _documentary_cancellation_exchange(text, segments)
     from app.services.active_clarification_evidence import active_clarification
     active=active_clarification(text,segments)
     return {'confirmed':bool(loss and folio and followup) or cancellation_confirmed or active['confirmed'],
             'active_dispute_followup':active['confirmed'],'active_dispute_evidence':active['evidence'],
+            'reported_resolution_pending':active['reported_resolution_pending'],
+            'reported_case_evidence':active['reported_case_evidence'],
             'reported_cancellation':cancellation, 'cancellation_followup':cancellation_confirmed,
             'reported_loss':bool(loss),
             'case_number_acknowledged':folio,'resolution_followup':followup,
@@ -1334,6 +1388,7 @@ def sensitive_financial_matches(text):
     return matches + list(CARD.finditer(source))
 
 
+@shared_evidence
 def assess_privacy(text, segments=(), *, third_party_confirmed=False,
                    expected_third_party=False, titular=False, legacy_financial=False):
     evidence = []

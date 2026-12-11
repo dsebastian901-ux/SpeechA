@@ -53,6 +53,10 @@ DISPUTE = re.compile(
     r'eso no me explicaron|no me dieron ningun contrato)\b')
 
 
+from app.services.conversation_facts import shared_evidence
+
+
+@shared_evidence
 def scan_dialogue(text, segments=()):
     source = normalize(text)
     units, cursor = [], 0

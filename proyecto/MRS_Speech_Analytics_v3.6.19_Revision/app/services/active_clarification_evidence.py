@@ -25,6 +25,11 @@ def active_clarification(text,segments=()):
         r'(?P<answer>(?:le digo que |le comento que )?(?:manana|hoy|el (?:lunes|martes|miercoles|jueves|viernes|sabado|domingo)|el dia \d{1,2}))\b',source):
         if _role_at(text,segments,match.start('answer'))!='GESTOR':resolution=True
     confirmed=bool(reported and acknowledged and requested and resolution)
+    reported_pending = bool(reported and re.search(
+        r'\bme (?:dijeron|indicaron|pidieron)\b[^.!?]{0,65}\b(?:esperar|espere|esperara)\b'
+        r'[^.!?]{0,35}\b(?:resolucion|dictamen)\b', source))
     return {'confirmed':confirmed,'evidence':' / '.join(reported)if confirmed else'',
+            'case_reported':bool(reported),'reported_resolution_pending':reported_pending,
+            'reported_case_evidence':reported,
             'case_number_reported_by_customer':bool(acknowledged),'document_requested':bool(requested),
             'resolution_date_reported':resolution,'bank_confirmation':False,'human_verified':False}

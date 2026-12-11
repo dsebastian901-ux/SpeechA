@@ -3,6 +3,7 @@ import math
 import re
 
 from app.services.conversation_evidence import normalize
+from app.services.conversation_cache import evaluation_cache
 
 FIELDS = {
     'ASSET_COERCION_REVIEW': ('treatment_validation',),
@@ -165,9 +166,12 @@ def execution_for_window(item,code,start,end):
     return 'MEDIUM_EJECUTADO_REGISTRO_VALIDADO'if frontier>=end else'NO_EJECUTADO_COMPLETO'
 
 
+@evaluation_cache
 def plan_for_item(item):
     """Conservar cada bloqueo y señalar el intervalo a cotejar, nunca cerrarlo."""
     metadata=item.get('analytics_metadata')or{}
+    from app.services.recovery_requests import requests
+    routes = {r['finding_code']:r for r in requests(metadata)}
     decision=item.get('classification')or metadata.get('shared_classification')or{}
     if decision.get('clasificacion')=='SIN_RELACION_EXCEL':return []
     findings=[f for f in decision.get('decision_findings',[])if
@@ -234,26 +238,29 @@ def plan_for_item(item):
                 unique[-1]=(unique[-1][0],max(b,unique[-1][1]))
             else:unique.append((a,b))
         for a,b in unique:
+            route = routes.get(code, {'action':'ASR_CANDIDATE'})
+            acoustic = route['action'] == 'ASR_CANDIDATE'
             result.append({'file_name':item.get('file_name')or data.get('archivo'),
                 'audio_sha256_expected':(item.get('context_asr_recovery')or{}).get('audio_sha256'),
                 'finding_code':code,'start':a,'end':b,'location_basis':basis,
                 'missing_evidence':' | '.join(finding.get('reasons')or[]),
-                'required_model':'medium','execution':execution_for_window(item,code,a,b),
+                'required_model':'medium' if acoustic else None,
+                'required_action':route['action'],
+                'execution':execution_for_window(item,code,a,b) if acoustic else 'NO_ASR_'+route['action'],
                 'speaker_assignment_required':code in{'ASSET_COERCION_REVIEW','THIRD_PARTY_PAYMENT_GUIDANCE','UNIDENTIFIED_CONTACT','UNCERTAIN_DISCLOSURE','OFFENSIVE_LANGUAGE','HOME_WARNING_UNATTRIBUTED','UNCERTAIN_CONFRONTATION'},
                 'classification_preserved':decision.get('clasificacion')})
     return result
 
 
 def add_medium_plan_sheet(workbook,items):
+    from app.services.excel_rows import append_literal_row
     sheet=workbook.create_sheet('SEGUNDA_ESCUCHA_MEDIUM')
     headers=['Archivo','Hallazgo','Inicio (s)','Fin (s)','Evidencia faltante','Ubicación',
-             'Modelo solicitado','Ejecución','Atribuir emisor','Dictamen conservado']
+             'Modelo solicitado','Ejecución','Atribuir emisor','Dictamen conservado','Acción requerida']
     sheet.append(headers)
     for item in items:
         for row in plan_for_item(item):
-            sheet.append([row['file_name'],row['finding_code'],row['start'],row['end'],
+            append_literal_row(sheet, [row['file_name'],row['finding_code'],row['start'],row['end'],
                 row['missing_evidence'],row['location_basis'],row['required_model'],row['execution'],
-                'SI'if row['speaker_assignment_required']else'NO',row['classification_preserved']])
-            for cell in sheet[sheet.max_row]:
-                if isinstance(cell.value,str):cell.data_type='s'
+                'SI'if row['speaker_assignment_required']else'NO',row['classification_preserved'],row['required_action']])
     return sheet

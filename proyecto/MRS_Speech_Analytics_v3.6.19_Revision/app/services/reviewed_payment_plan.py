@@ -7,6 +7,10 @@ from datetime import date
 import re
 
 
+from app.services.conversation_facts import shared_evidence
+
+
+@shared_evidence
 def extract_payment_plans(text,segments=(),relation=None):
     from app.services.payment_lifecycle import financial_response_events
     from app.services.conversation_evidence import payment_commitment,normalize

@@ -17,6 +17,10 @@ DATE=re.compile(r'\b(?:hoy|manana|(?:el |este )?(?:lunes|martes|miercoles|jueves
 AMOUNT=re.compile(r'(?<!\w)(?:\$\s*\d[\d,.]*|\d[\d,.]*\s*pesos|(?:un |dos |tres |cuatro |cinco |seis |siete |ocho |nueve |diez )?mil|[a-z]+cientos|quinientos|(?:cantidad|monto|pago|deposito|abono) (?:de |por )?\d[\d,.]*)(?!\w)')
 
 
+from app.services.conversation_facts import shared_evidence
+
+
+@shared_evidence
 def frames(text, segments=()):
     source=normalize(text);result=[]
     # No partir importes decimales ni siglas; las preguntas sí cierran objeto.
@@ -31,6 +35,7 @@ def frames(text, segments=()):
     return result
 
 
+@shared_evidence
 def financial_response_events(text, segments=()):
     """Aceptación de una recapitulación; no exige el signo '?' de Whisper.
 
@@ -165,6 +170,7 @@ def unrelated_payment_object(value):
         r'(?:servilleta|semilleta|taxi|estacionamiento|comida|cafe)\b',value))
 
 
+@shared_evidence
 def payment_decision_events(text, segments=()):
     """Todos los cambios de decisión, no solo el primer verbo de cada ventana.
 
@@ -222,8 +228,8 @@ def payment_decision_events(text, segments=()):
             r'me comprometo a (?:ir )?(?:estar )?pagando\b[^.!?]{0,110}\b(?:quincenalmente|semanalmente))\b',value))
         for accepted,found in [(True,positives),(False,negatives),(None,conditions)]:
             for match in found:
-                from app.services.speech_scope import nonassertive_prefix
-                if nonassertive_prefix(value,match.start()):continue
+                from app.services.speech_scope import nonassertive_prefix, instructional_rehearsal
+                if nonassertive_prefix(value,match.start()) or instructional_rehearsal(value,match.start()):continue
                 pos=at+match.start();before=value[max(0,match.start()-100):match.start()]
                 if _role_at(text,segments,pos)in{'GESTOR','TERCERO'}:continue
                 if re.search(r'\b(?:usted dice|usted dijo|tu dices|usted menciona|usted comento|diga que|repita que|por ejemplo|supongamos que)\b[^.!?;]{0,65}$',before):continue
@@ -286,6 +292,7 @@ def payment_decision_events(text, segments=()):
     return events
 
 
+@shared_evidence
 def own_payment_terms(text, segments=()):
     """Literal amount in an attributed current decision, after earlier refusals.
 
@@ -322,14 +329,32 @@ def active_paid_followup(payment_events, completed_payment_evidence):
     return not current  # Acceptance, refusal and conditional intent all concern a new decision.
 
 
-def resolve_payment_events(events, confirmations, text=""):
+def resolve_payment_events(events, confirmations, text="", segments=()):
     """Un solo cierre para todos los extractores; el método no reemplaza el pacto.
 
     Las candidatas conservan su posición original. Condición y negativa ganan
     ante una aceptación de la misma respuesta; no se heredan fechas ajenas.
     """
     choices=[]
+    source = normalize(text)
+    explicit_turns = []
+    if segments:
+        from app.services.conversation_evidence import sentence_evidence
+        cursor = 0
+        for unit in sentence_evidence(text, segments):
+            value = normalize(unit['text']); at = source.find(value, cursor)
+            if at < 0:continue
+            cursor = at + len(value)
+            if unit['speaker_role'] != 'NO DETERMINADO':
+                explicit_turns.append((at, cursor, value))
     for position,accepted,evidence in sorted(events,key=lambda e:e[0]):
+        from app.services.speech_scope import instructional_rehearsal
+        scope_text, scope_position = source, position
+        for start, end, value in explicit_turns:
+            if start <= position < end:
+                scope_text, scope_position = value, position-start
+                break
+        if text and instructional_rehearsal(scope_text, scope_position):continue
         value=normalize(evidence)
         if unrelated_payment_object(value):continue
         # Una duda sobre las condiciones de un acuerdo ANTERIOR no es una

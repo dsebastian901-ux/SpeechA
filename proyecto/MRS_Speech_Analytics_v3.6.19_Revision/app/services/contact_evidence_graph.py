@@ -65,6 +65,10 @@ def nonholder_context(text,segments=()):
  return bool(nonholder_counter_evidence(text,segments))
 
 
+from app.services.conversation_facts import shared_evidence
+
+
+@shared_evidence
 def own_payment_responses(text,segments=()):
  source=normalize(text);found=[]
  question=(r'(?:ya (?:pudo|puedo|puede|ha podido|realizo|hizo)|(?:ya )?(?:podemos|podriamos|podiamos|puedo|podria) contar con|'

@@ -1,7 +1,8 @@
 """Chronological text acts; contextual roles never certify an acoustic voice."""
 import re
+from copy import deepcopy
 from app.services.conversation_evidence import normalize, _role_at
-from app.services.conversation_cache import current_cache
+from app.services.conversation_cache import current_cache, evidence_source_key
 from app.services.speech_scope import nonassertive_prefix
 
 AGENT = re.compile(r'\b(?:le (?:comento|reitero|indico|proporciono|dicto|confirmo|corroboro|solicito)|'
@@ -27,9 +28,9 @@ SHORT = re.compile(r'^(?:(?:ah|bueno|ok)[, ]+)*(?:si|no|correcto|de acuerdo|asi 
 
 
 def turns(text, segments=()):
-    cache=current_cache();key=(str(text),id(segments))
+    cache=current_cache();key=evidence_source_key(text, segments)
     saved=cache.setdefault('chronological_turns',{}).get(key)if cache is not None else None
-    if saved is not None and saved[0] is segments:return saved[1]
+    if saved is not None:return deepcopy(saved[1])
     from app.services.payment_lifecycle import frames
     from app.services.negotiation_chronology import HANDOFF
     source=normalize(text);rows=frames(text,segments);area=0;out=[]
@@ -54,7 +55,7 @@ def turns(text, segments=()):
             segment_end=max((r['end']for r in overlaps),default=None),timing_source='ASR_SEGMENT_BOUNDS_NOT_WORD_TIMING',
             attribution_source='EXPLICIT_ROLE'if explicit!='NO DETERMINADO'else 'CONTEXTUAL_DIALOGUE'if role!='NO DETERMINADO'else 'UNATTRIBUTED',
             acoustic_voice_confirmed=False,anchors=anchors))
-    if cache is not None:cache['chronological_turns'][key]=(segments,out)
+    if cache is not None:cache['chronological_turns'][key]=(segments,deepcopy(out))
     return out
 
 
@@ -68,16 +69,15 @@ def role_evidence(text, segments, position):
 
 def add_timeline_sheet(workbook,items):
     """Same contextual attribution as the checkpoint; no fabricated voices."""
+    from app.services.excel_rows import append_literal_row
     sheet=workbook.create_sheet('CRONOLOGIA_GESTION')
     sheet.append(['Archivo','Intervención','Área de diálogo','Inicio texto','Fin texto',
         'Inicio segmento ASR','Fin segmento ASR','Rol explícito','Rol contextual',
         'Fuente atribución','Voz acústica confirmada','Evidencia textual','Anclas de atribución'])
     for item in items:
         for number,row in enumerate((item.get('analytics_metadata')or{}).get('conversation_timeline')or[],1):
-            sheet.append([item.get('file_name',''),number,row.get('area'),row.get('start'),row.get('end'),
+            append_literal_row(sheet, [item.get('file_name',''),number,row.get('area'),row.get('start'),row.get('end'),
                 row.get('segment_start'),row.get('segment_end'),row.get('explicit_role'),row.get('contextual_role'),
                 row.get('attribution_source'),row.get('acoustic_voice_confirmed',False),row.get('text'),
                 ' | '.join(row.get('anchors')or[])])
-            for cell in sheet[sheet.max_row]:
-                if isinstance(cell.value,str):cell.data_type='s'
     return sheet

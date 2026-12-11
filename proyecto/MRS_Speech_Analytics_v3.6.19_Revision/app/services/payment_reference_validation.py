@@ -46,6 +46,21 @@ def _digits(token):
 
 def callback_numbers(text):
     """Teléfonos completos en un dictado de contacto; no corrige sus dígitos."""
+    return _contact_numbers(text, CALLBACK_INTENT, 'TELEFONO_COMPLETO_EN_CONTEXTO_DE_RECONTACTO')
+
+
+DOCUMENT_CONTACT_INTENT = re.compile(r'\b(?:whatsapp|whats app|guasap|wasap)\b[^.!?]{0,120}'
+    r'\b(?:documentos?|acta|defuncion|comprobante|identificacion)\b|'
+    r'\b(?:acta|documentos?|comprobante|identificacion)\b[^.!?]{0,120}\b(?:whatsapp|whats app|guasap|wasap)\b|'
+    r'\bpara que\b[^.!?]{0,60}\b(?:hacer llegar|envie|mande|enviar|mandar)\b')
+
+
+def document_channel_numbers(text):
+    """A document delivery channel is not a promise of a voice callback."""
+    return _contact_numbers(text, DOCUMENT_CONTACT_INTENT, 'TELEFONO_COMPLETO_EN_CANAL_DOCUMENTAL')
+
+
+def _contact_numbers(text, intention, method):
     source=normalize(text)
     found=[]
     for context in re.finditer(r'\b(?:numero(?: telefonico| de contacto| de telefono)?|telefono|(?:(?:ok|bien)[, ]+)?(?:es el|seria el)(?= \d)|(?:le )?(?:corroboro|corrobora|confirmo)(?=[, :]+\d))\b',source):
@@ -80,12 +95,12 @@ def callback_numbers(text):
             digits=parts[0]  # Dos dictados completos iguales; nunca completar fragmentos.
         if len(digits)!=10:continue
         before=source[max(0,context.start()-250):context.end()+tokens[0].start()]
-        if not CALLBACK_INTENT.search(before+' '+source[context.end()+group[-1].end():context.end()+group[-1].end()+200]):continue
+        if not intention.search(before+' '+source[context.end()+group[-1].end():context.end()+group[-1].end()+200]):continue
         if re.search(r'\b(?:no se comunique|no (?:me |nos )?(?:llame|marque))\b',before):continue
         if re.match(r'^[\W_]*(?:pesos|por ciento|digitos)\b',tail[group[-1].end():]):continue
         found.append({'digits':digits,'text':tail[group[0].start():group[-1].end()],
                       'text_start':context.end()+group[0].start(),'text_end':context.end()+group[-1].end(),
-                      'method':'TELEFONO_COMPLETO_EN_CONTEXTO_DE_RECONTACTO'})
+                      'method':method})
     return found
 
 

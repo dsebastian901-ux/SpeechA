@@ -314,6 +314,10 @@ class WhisperService:
             'Faster-Whisper:'+str(data.get('modelo')or'local'),**({'existing_record':existing_record}if existing_record is not None else{}))
 
     def _collect_context(self, audio_path, data, relation, metadata, model, model_label, *, focused=False,existing_record=None):
+        from app.services.recovery_requests import requests
+        routed = requests(metadata)
+        if existing_record is None and routed and not any(r['action'] == 'ASR_CANDIDATE' for r in routed):
+            return None
         from faster_whisper.audio import decode_audio
         from app.services.context_audio_recovery import collect
         if existing_record is not None:

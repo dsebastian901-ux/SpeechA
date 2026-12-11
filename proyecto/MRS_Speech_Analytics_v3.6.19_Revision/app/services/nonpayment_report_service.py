@@ -101,12 +101,9 @@ class NonpaymentReportService:
 
     @staticmethod
     def _append(ws, values):
+        from app.services.excel_rows import append_literal_row
         values = [json.dumps(v, ensure_ascii=False) if isinstance(v, (dict, list)) else v for v in values]
-        ws.append(values)
-        for cell in ws[ws.max_row]:
-            if isinstance(cell.value, str):
-                cell.data_type = 's'
-                cell.number_format = '@'
+        append_literal_row(ws, values, text_format=True)
 
     @classmethod
     def generate_report(cls, items, quality_report):

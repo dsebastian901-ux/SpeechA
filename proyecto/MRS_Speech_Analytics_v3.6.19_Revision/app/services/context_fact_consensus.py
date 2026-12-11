@@ -208,6 +208,10 @@ def extract_facts(reading, purpose, relation=None, *, context=None):
     return facts
 
 
+from app.services.conversation_cache import evaluation_cache
+
+
+@evaluation_cache
 def consensus(purpose, attempts, relation=None, *, context=None):
     """Dos coincidencias de hecho; una contradicción explícita nunca se vota fuera."""
     from app.services.context_audio_recovery import reading_quality

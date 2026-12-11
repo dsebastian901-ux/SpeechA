@@ -60,13 +60,12 @@ def trace_rows(item):
 
 
 def add_context_recovery_sheet(workbook,items):
+    from app.services.excel_rows import append_literal_row
     sheet=workbook.create_sheet('EVIDENCIA_RELECTURAS')
     sheet.append(HEADERS)
     for item in items:
         for row in trace_rows(item):
-            sheet.append([row.get(header,'')for header in HEADERS])
-            for cell in sheet[sheet.max_row]:
-                if isinstance(cell.value,str):cell.data_type='s'
+            append_literal_row(sheet, [row.get(header,'')for header in HEADERS])
     return sheet
 
 

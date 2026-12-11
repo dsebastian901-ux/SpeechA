@@ -20,6 +20,10 @@ def earlier_unconfirmed_installments(text,position,schedule):
     return bool(installment_plan(normalize(text)[:position or 0],[]).get('amounts'))
 
 
+from app.services.conversation_facts import shared_evidence
+
+
+@shared_evidence
 def resolve_negotiation(text, segments=(), call_date=None):
     from app.services.conversation_evidence import payment_commitment, normalize
     from app.services.accepted_schedule_evidence import accepted_two_part_schedule
@@ -36,7 +40,7 @@ def resolve_negotiation(text, segments=(), call_date=None):
         if commitment.get('evidence') and commitment.get('position') is not None:
             state = True if commitment.get('accepted') else False if commitment.get('declined') else None
             events.append((commitment['position'], state, commitment['evidence']))
-        commitment = resolve_payment_events(events, commitment.get('contextual_confirmation_events', []), text)
+        commitment = resolve_payment_events(events, commitment.get('contextual_confirmation_events', []), text, segments)
         superseded = bool(commitment.get('position', 0) > schedule['end'])
         if superseded:
             schedule = dict(schedule, confirmed=False)

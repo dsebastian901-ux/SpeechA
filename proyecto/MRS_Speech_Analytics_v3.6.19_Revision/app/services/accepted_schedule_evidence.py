@@ -26,6 +26,10 @@ def unresolved_remainder_dates(text,segments=()):
     return result
 
 
+from app.services.conversation_facts import shared_evidence
+
+
+@shared_evidence
 def accepted_two_part_schedule(text,segments,call_date):
     none={'confirmed':False,'amounts':[],'dates':[],'evidence':'','human_verified':False}
     if not isinstance(call_date,date):return none

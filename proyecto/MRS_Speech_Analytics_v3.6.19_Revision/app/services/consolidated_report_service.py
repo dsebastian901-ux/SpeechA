@@ -378,11 +378,11 @@ class ConsolidatedReportService:
         wb = Workbook(); wb.remove(wb.active)
         calls, keys, family, dataset = report['calls'], report['keys'], report['family'], report['dataset']
         def sheet(name, headers, rows):
+            from app.services.excel_rows import append_literal_row
             ws = wb.create_sheet(name)
             for values in [headers, *rows]:
-                ws.append([json.dumps(v, ensure_ascii=False) if isinstance(v, (dict, list)) else v for v in values])
-                for c in ws[ws.max_row]:
-                    if isinstance(c.value, str): c.data_type = 's'; c.number_format = '@'
+                cells = append_literal_row(ws, [json.dumps(v, ensure_ascii=False) if isinstance(v, (dict, list)) else v for v in values], text_format=True)
+                for c in cells:
                     c.alignment = Alignment(vertical='top', wrap_text=True)
             ws.freeze_panes = 'A2'; ws.auto_filter.ref = ws.dimensions
             for c in ws[1]: c.font = Font(bold=True, color='FFFFFF'); c.fill = PatternFill('solid', fgColor='4B276B')

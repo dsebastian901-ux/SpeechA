@@ -126,6 +126,13 @@ def declared_intermediary(text,segments=()):
     from app.services.management_subject_evidence import management_subject
     subject=management_subject(text,segments)
     if subject['confirmed']:return subject
+    from app.services.message_workflow import absent_message_offer_events
+    for event in absent_message_offer_events(text, segments):
+        if re.search(r'\b(?:se lo comunico|le paso al titular|ahora habla (?:el|la) titular)\b', source[event['normalized_end']:]):
+            continue
+        return {'confirmed':True, 'method':event['method'], 'evidence':event['text'],
+            'recipient_accepted':True, 'answer':event['answer'], 'position':event['position'],
+            'speaker_role':event['speaker_role'], 'human_verified':False}
     # Confirmar el nombre del receptor al cerrar un recado no identifica al
     # titular. La intermediación se prueba por el diálogo, no por el Excel.
     relay_queries=[

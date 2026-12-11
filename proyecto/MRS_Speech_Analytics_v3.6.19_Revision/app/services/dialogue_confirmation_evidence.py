@@ -7,6 +7,10 @@ from app.services.reported_payment_amounts import NUMBER,money_value
 DATE=r'(?:hoy|manana|(?:el )?dia \d{1,2}|(?:el )?(?:lunes|martes|miercoles|jueves|viernes|sabado|domingo))'
 BAD=r'\b(?:si pudiera|si tuviera|si consigo|si me da tiempo|a lo mejor|yo creo|no puedo|no tengo|no sabria|supongamos|por ejemplo|diga que|usted dijo)\b'
 
+from app.services.conversation_facts import shared_evidence
+
+
+@shared_evidence
 def future_confirmation_events(text,segments=()):
     source=normalize(text);found=[];unbound_amounts=[]
     patterns=[('OFERTA_ACTUAL_CON_IMPORTE_FECHA_Y_RESPUESTA',re.compile(

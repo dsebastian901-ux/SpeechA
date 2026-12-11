@@ -78,7 +78,10 @@ def nonholder_counter_evidence(text,segments=()):
     source=normalize(text);found=[]
     for match in COUNTER.finditer(source):
         from app.services.speech_scope import personal_family_background
-        if personal_family_background(source,match.start(),match.end()):continue
+        # A nearby relative does not establish kinship with the debtor, but
+        # still prevents assuming that only one person is answering a nominal
+        # identification. Do not convert uncertain participation into identity.
+        if personal_family_background(source,match.start(),match.end(),relationship_inference=False):continue
         role=_role_at(text,segments,match.start())
         if role=='GESTOR':continue
         from app.services.message_contact_evidence import _outside_question
@@ -102,6 +105,8 @@ def personal_financial_statement(value):
         r'(?:yo )?voy a (?:saldar|liquidar|cubrir) (?:el |mi |la )?(?:total|saldo|cantidad|tarjeta|cuenta)|'
         r'(?:segun )?yo (?:ya )?(?:no (?:tenia|debia)|tenia) (?:nada|saldo|(?:ese |el |mi )?pago))\b')
     for match in expression.finditer(source):
+        from app.services.speech_scope import instructional_rehearsal
+        if instructional_rehearsal(source, match.start()):continue
         before=source[max(0,match.start()-100):match.start()]
         if re.search(r'\b(?:dice que|dijo que|diga|repita|supongamos|si tuviera|si fuera|cuando|para que)\b[^.!?]{0,65}$',before):continue
         return match
@@ -111,6 +116,8 @@ def personal_financial_statement(value):
 def own_marker_is_instruction(value,marker):
     """«Cuando lo realice» del gestor no es «yo lo realicé»."""
     before=normalize(value)[:marker.start()]
+    from app.services.speech_scope import instructional_rehearsal
+    if instructional_rehearsal(normalize(value), marker.start()):return True
     if not re.search(r'\b(?:cuando|en cuanto|para que|si|que)(?: (?:usted|lo|le|se|ya)){0,3}\s*$',before):return False
     personal=marker.group().startswith(('mi ','mis ','me estan cobrando','me siguen cobrando','me han estado cobrando'))
     if personal:return False
@@ -209,6 +216,12 @@ def contextual_holder_confirmation(text, segments, identification):
                                  source[max(request.end(),start-180):end]):continue
                 own=OWN_ACCOUNT.search(statement)
                 if not own:continue
+                # A conditional/negative personal budget statement can still
+                # identify whose account is discussed. Only supplied wording
+                # for somebody else to repeat is excluded from this identity
+                # fact; firmness is evaluated separately by negotiation.
+                from app.services.speech_scope import instructional_rehearsal
+                if instructional_rehearsal(statement, own.start()):continue
                 if own.group().startswith('ya les digo') and re.search(r'\b(?:whatsapp|numero|anotar|comprobante)\b',source[max(start-100,request.end()):start]):continue
                 if 'entreguen' in own.group() or 'envien' in own.group() or 'que me den' in own.group():
                     if not re.search(r'\b(?:carta finiquito|carta convenio|carta de no adeudo)\b',source[max(request.end(),start-250):end]):continue
