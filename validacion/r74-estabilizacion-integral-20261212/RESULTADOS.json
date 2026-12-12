@@ -1,0 +1,334 @@
+{
+  "status": "VALIDACION_OPERATIVA_INCOMPLETA_NO_LIBERAR",
+  "date": "2026-12-12",
+  "branch": "codex/r74-estabilizacion-integral",
+  "r73_base": "06d40fe2cb825324cb17002594176650e65f42de",
+  "integrated_roundtrip_commit": "004a928b79472c7b8030073dcdd19301ed9b5dd0",
+  "operative_replay_commit": "176197a4ac2f94b35e363e4007ad5df1b2d801cc",
+  "sealed_code_commit": "2b206cdf227f43725a3631803dfd7f6e38b5cb7a",
+  "grading_modules_unchanged_between_replay_and_sealed": true,
+  "files_changed_since_first_replay": [
+    "packaging/windows/MRS.iss",
+    "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/local_io.py",
+    "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/offline_model_service.py",
+    "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_r74_checkpoint_and_medium.py"
+  ],
+  "final707_roundtrip_executed_on_sealed_code": true,
+  "evaluations": 707,
+  "unique_nonempty_transcripts": 692,
+  "count_each_batch_separately": true,
+  "batches": [
+    {
+      "batch": "B22",
+      "evaluations": 22,
+      "scope": "FULL_REANALYSIS_AND_EXPORTS",
+      "counts": {
+        "r72": {
+          "FALLA_GRAVE": 7,
+          "APROBADO": 3,
+          "REVISAR": 11,
+          "APROBADO_ETIQUETA_CORREGIDA": 1
+        },
+        "r73": {
+          "FALLA_GRAVE": 7,
+          "APROBADO": 3,
+          "REVISAR": 11,
+          "APROBADO_ETIQUETA_CORREGIDA": 1
+        },
+        "r74": {
+          "FALLA_GRAVE": 7,
+          "APROBADO": 3,
+          "REVISAR": 11,
+          "APROBADO_ETIQUETA_CORREGIDA": 1
+        }
+      },
+      "reviews_percent": {
+        "r72": 50.0,
+        "r73": 50.0,
+        "r74": 50.0
+      }
+    },
+    {
+      "batch": "B100",
+      "evaluations": 100,
+      "scope": "FULL_REANALYSIS_AND_EXPORTS",
+      "counts": {
+        "r72": {
+          "APROBADO": 17,
+          "REVISAR": 47,
+          "NO_APROBADO_MENOR_80": 14,
+          "FALLA_GRAVE": 4,
+          "FALLA_MINIMA": 5,
+          "APROBADO_ETIQUETA_CORREGIDA": 11,
+          "NO_APROBADO": 1,
+          "APROBADO_DURACION_MENOR": 1
+        },
+        "r73": {
+          "APROBADO": 17,
+          "REVISAR": 47,
+          "NO_APROBADO_MENOR_80": 14,
+          "FALLA_GRAVE": 4,
+          "FALLA_MINIMA": 5,
+          "APROBADO_ETIQUETA_CORREGIDA": 11,
+          "NO_APROBADO": 1,
+          "APROBADO_DURACION_MENOR": 1
+        },
+        "r74": {
+          "APROBADO": 17,
+          "REVISAR": 47,
+          "NO_APROBADO_MENOR_80": 14,
+          "FALLA_GRAVE": 4,
+          "FALLA_MINIMA": 5,
+          "APROBADO_ETIQUETA_CORREGIDA": 11,
+          "NO_APROBADO": 1,
+          "APROBADO_DURACION_MENOR": 1
+        }
+      },
+      "reviews_percent": {
+        "r72": 47.0,
+        "r73": 47.0,
+        "r74": 47.0
+      }
+    },
+    {
+      "batch": "B79",
+      "evaluations": 79,
+      "scope": "FULL_REANALYSIS_AND_EXPORTS",
+      "counts": {
+        "r72": {
+          "REVISAR": 19,
+          "APROBADO": 17,
+          "APROBADO_ETIQUETA_CORREGIDA": 8,
+          "FALLA_GRAVE": 8,
+          "NO_APROBADO_MENOR_80": 2,
+          "FALLA_MINIMA": 5,
+          "SIN_RELACION_EXCEL": 19,
+          "NO_APROBADO": 1
+        },
+        "r73": {
+          "REVISAR": 19,
+          "APROBADO": 17,
+          "APROBADO_ETIQUETA_CORREGIDA": 8,
+          "FALLA_GRAVE": 8,
+          "NO_APROBADO_MENOR_80": 2,
+          "FALLA_MINIMA": 5,
+          "SIN_RELACION_EXCEL": 19,
+          "NO_APROBADO": 1
+        },
+        "r74": {
+          "REVISAR": 19,
+          "APROBADO": 17,
+          "APROBADO_ETIQUETA_CORREGIDA": 8,
+          "FALLA_GRAVE": 8,
+          "NO_APROBADO_MENOR_80": 2,
+          "FALLA_MINIMA": 5,
+          "SIN_RELACION_EXCEL": 19,
+          "NO_APROBADO": 1
+        }
+      },
+      "reviews_percent": {
+        "r72": 24.051,
+        "r73": 24.051,
+        "r74": 24.051
+      }
+    },
+    {
+      "batch": "N103",
+      "evaluations": 103,
+      "scope": "FULL_REANALYSIS_AND_EXPORTS",
+      "counts": {
+        "r72": {
+          "REVISAR": 71,
+          "FALLA_GRAVE": 10,
+          "APROBADO": 19,
+          "APROBADO_ETIQUETA_CORREGIDA": 2,
+          "NO_APROBADO_MENOR_80": 1
+        },
+        "r73": {
+          "REVISAR": 70,
+          "APROBADO_ETIQUETA_CORREGIDA": 3,
+          "FALLA_GRAVE": 10,
+          "APROBADO": 19,
+          "NO_APROBADO_MENOR_80": 1
+        },
+        "r74": {
+          "REVISAR": 70,
+          "APROBADO_ETIQUETA_CORREGIDA": 3,
+          "FALLA_GRAVE": 10,
+          "APROBADO": 19,
+          "NO_APROBADO_MENOR_80": 1
+        }
+      },
+      "reviews_percent": {
+        "r72": 68.932,
+        "r73": 67.961,
+        "r74": 67.961
+      }
+    },
+    {
+      "batch": "H403",
+      "evaluations": 403,
+      "scope": "BASELINES_ANALYTICS_API_ONLY_R74_ALSO_REANALYSIS_AND_EXPORTS",
+      "counts": {
+        "r72": {
+          "REVISAR": 255,
+          "FALLA_GRAVE": 50,
+          "APROBADO": 63,
+          "APROBADO_ETIQUETA_CORREGIDA": 27,
+          "APROBADO_SIN_ETIQUETAR": 2,
+          "NO_APROBADO_MENOR_80": 5,
+          "FALLA_MINIMA": 1
+        },
+        "r73": {
+          "REVISAR": 254,
+          "FALLA_GRAVE": 51,
+          "APROBADO": 62,
+          "APROBADO_ETIQUETA_CORREGIDA": 27,
+          "APROBADO_SIN_ETIQUETAR": 2,
+          "NO_APROBADO_MENOR_80": 6,
+          "FALLA_MINIMA": 1
+        },
+        "r74": {
+          "REVISAR": 253,
+          "FALLA_GRAVE": 52,
+          "APROBADO": 62,
+          "APROBADO_ETIQUETA_CORREGIDA": 27,
+          "APROBADO_SIN_ETIQUETAR": 2,
+          "NO_APROBADO_MENOR_80": 6,
+          "FALLA_MINIMA": 1
+        }
+      },
+      "reviews_percent": {
+        "r72": 63.275,
+        "r73": 63.027,
+        "r74": 62.779
+      }
+    }
+  ],
+  "counts": {
+    "r72": {
+      "FALLA_GRAVE": 79,
+      "APROBADO": 119,
+      "REVISAR": 403,
+      "APROBADO_ETIQUETA_CORREGIDA": 49,
+      "NO_APROBADO_MENOR_80": 22,
+      "FALLA_MINIMA": 11,
+      "NO_APROBADO": 2,
+      "APROBADO_DURACION_MENOR": 1,
+      "SIN_RELACION_EXCEL": 19,
+      "APROBADO_SIN_ETIQUETAR": 2
+    },
+    "r73": {
+      "FALLA_GRAVE": 80,
+      "APROBADO": 118,
+      "REVISAR": 401,
+      "APROBADO_ETIQUETA_CORREGIDA": 50,
+      "NO_APROBADO_MENOR_80": 23,
+      "FALLA_MINIMA": 11,
+      "NO_APROBADO": 2,
+      "APROBADO_DURACION_MENOR": 1,
+      "SIN_RELACION_EXCEL": 19,
+      "APROBADO_SIN_ETIQUETAR": 2
+    },
+    "r74": {
+      "FALLA_GRAVE": 81,
+      "APROBADO": 118,
+      "REVISAR": 400,
+      "APROBADO_ETIQUETA_CORREGIDA": 50,
+      "NO_APROBADO_MENOR_80": 23,
+      "FALLA_MINIMA": 11,
+      "NO_APROBADO": 2,
+      "APROBADO_DURACION_MENOR": 1,
+      "SIN_RELACION_EXCEL": 19,
+      "APROBADO_SIN_ETIQUETAR": 2
+    }
+  },
+  "changed_r73_to_r74": [
+    {
+      "case": "N103-003",
+      "batch": "N103",
+      "baseline_scope": "FULL_REANALYSIS_AND_EXPORTS",
+      "r72_quality": "REVISAR",
+      "r72_score": 80.0,
+      "r72_management": "",
+      "r72_contact": "TITULAR",
+      "r73_quality": "REVISAR",
+      "r73_score": 80.0,
+      "r73_management": "",
+      "r73_contact": "TITULAR",
+      "r74_quality": "REVISAR",
+      "r74_score": 80.0,
+      "r74_management": "MENSAJE CON TERCERO",
+      "r74_contact": "TERCERO",
+      "r74_remaining_codes": "CALLBACK_NOT_DELIVERED|UNCERTAIN_DISCLOSURE|STATUS_INVALID",
+      "r73_to_r74_changed": true
+    },
+    {
+      "case": "N103-005",
+      "batch": "N103",
+      "baseline_scope": "FULL_REANALYSIS_AND_EXPORTS",
+      "r72_quality": "REVISAR",
+      "r72_score": 100.0,
+      "r72_management": "",
+      "r72_contact": "TITULAR",
+      "r73_quality": "REVISAR",
+      "r73_score": 100.0,
+      "r73_management": "",
+      "r73_contact": "TITULAR",
+      "r74_quality": "REVISAR",
+      "r74_score": 100.0,
+      "r74_management": "",
+      "r74_contact": "CONTACTO NO DETERMINADO",
+      "r74_remaining_codes": "UNIDENTIFIED_CONTACT|STATUS_NOT_CONFIRMED|STATUS_INVALID",
+      "r73_to_r74_changed": true
+    },
+    {
+      "case": "H403-374",
+      "batch": "H403",
+      "baseline_scope": "BASELINES_ANALYTICS_API_ONLY_R74_ALSO_REANALYSIS_AND_EXPORTS",
+      "r72_quality": "REVISAR",
+      "r72_score": 100.0,
+      "r72_management": "",
+      "r72_contact": "CONTACTO NO DETERMINADO",
+      "r73_quality": "REVISAR",
+      "r73_score": 100.0,
+      "r73_management": "",
+      "r73_contact": "CONTACTO NO DETERMINADO",
+      "r74_quality": "FALLA_GRAVE",
+      "r74_score": 0.0,
+      "r74_management": "",
+      "r74_contact": "TERCERO",
+      "r74_remaining_codes": "CONFIRMED_CRITICAL_FAILURE|CONFIRMED_INVALIDATING_PENALTY|CRITICAL_PEN003|CONFIRMED_DISCLOSURE|STATUS_NOT_CONFIRMED|STATUS_INVALID|MESSAGE_RECEIPT_NOT_CONFIRMED|MESSAGE_BODY_NOT_CONFIRMED|CALLBACK_NOT_CONFIRMED",
+      "r73_to_r74_changed": true
+    }
+  ],
+  "reviews_correctly_closed_as_approved_r73_to_r74": 0,
+  "reviews_closed_as_grave_r73_to_r74": 1,
+  "all_approved_ge80": true,
+  "technical_replay_errors": 0,
+  "stored_readings_preserved": 315,
+  "routing_requests": {
+    "r73": {
+      "ASR_CANDIDATE": 1474,
+      "HUMAN_VALIDATION": 53,
+      "OUTPUT_LABEL_VALIDATION": 50
+    },
+    "r74": {
+      "ASR_CANDIDATE": 1472,
+      "REVIEW_EXISTING_EVIDENCE": 2,
+      "HUMAN_VALIDATION": 53,
+      "OUTPUT_LABEL_VALIDATION": 50
+    }
+  },
+  "routing_is_not_observed_acoustic_reads": true,
+  "penalty_ast_calls_preserved": 33,
+  "protected_UI_accounts_config_final_decision_files": 50,
+  "all_protected_files_byte_identical": true,
+  "existing_expectations_changed": "Only literal ENGINE_REVISION r73 -> r74; no quality/grade expectations changed",
+  "missing_inputs": [
+    "MRS_r72_lote_107.zip",
+    "MRS_r72_lote_437.zip"
+  ],
+  "requested496_records_not_processed": true,
+  "no_MRS_Academy_or_UI_redesign": true
+}

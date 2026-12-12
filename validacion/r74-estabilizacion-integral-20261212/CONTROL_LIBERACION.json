@@ -1,0 +1,8 @@
+{
+  "release_gate_blocked": true,
+  "gate_not_overridden": true,
+  "same_source_fingerprint": true,
+  "full_source_regression_passed": true,
+  "operational_acceptance_passed": false,
+  "reason": "Compilación bloqueada: defectos críticos o regresión pendiente."
+}

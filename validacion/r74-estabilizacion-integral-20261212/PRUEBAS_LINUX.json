@@ -1,0 +1,48 @@
+{
+  "groups": [
+    {
+      "group": 0,
+      "returncode": 0,
+      "tests": 110,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 8,
+      "junit_sha256": "291146e4c035ba0999515a7fbd51caa8d0aa619e945c743490b2141eac65c0b4"
+    },
+    {
+      "group": 1,
+      "returncode": 0,
+      "tests": 1195,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit_sha256": "e05e68dcdcacaa05341c5267f4caa913499be8b870a2df2949a8842b50e9d345"
+    },
+    {
+      "group": 2,
+      "returncode": 0,
+      "tests": 1353,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 3,
+      "junit_sha256": "853a40679db1e6777e56f4d065e533d21bc2f85f45a12ff83e9e36ff1df91e4f"
+    },
+    {
+      "group": 3,
+      "returncode": 0,
+      "tests": 1332,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit_sha256": "c9631ccc6aba360d1ca65279c90b0410252d28938f1e314c2a21c5ed88406d3f"
+    }
+  ],
+  "tests": 3990,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 11,
+  "source_unchanged": true,
+  "expected_collected_nodes": 3990,
+  "wall_seconds": 245.38035910100007,
+  "passed": 3979
+}

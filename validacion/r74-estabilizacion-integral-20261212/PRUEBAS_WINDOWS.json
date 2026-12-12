@@ -1,0 +1,63 @@
+{
+  "scope": "Full source regression, Windows Server2022, Python3.10 x64; synthetic fixtures, no customer recordings, no model downloads",
+  "source": "Official GitHub run metadata and check-run annotations",
+  "prior_failures": [
+    {
+      "run_id": 49012140089,
+      "source_commit": "176197a4ac2f94b35e363e4007ad5df1b2d801cc",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/dsebastian901-ux/SpeechA/actions/runs/49012140089",
+      "counts_from_published_junit_notice": {
+        "tests": 3985,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 2,
+        "time": 917.017,
+        "passed": 3982
+      },
+      "failure_test_titles": [
+        "test_windows_change_time_detects_in_place_edit_with_restored_write_time"
+      ]
+    },
+    {
+      "run_id": 49013627743,
+      "source_commit": "05520f7387e9d24e3a896256b29312e846086e54",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/dsebastian901-ux/SpeechA/actions/runs/49013627743",
+      "counts_from_published_junit_notice": {
+        "tests": 3989,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 2,
+        "time": 883.139,
+        "passed": 3986
+      },
+      "failure_test_titles": [
+        "test_windows_change_time_detects_in_place_edit_with_restored_write_time"
+      ]
+    }
+  ],
+  "demonstrated_root_cause": "Native FILE_BASIC_INFO.ChangeTime remained unchanged after an in-place edit and restored mtime; final code includes a streamed SHA256 on Windows without changing the native regression assertion.",
+  "final_run": {
+    "run_id": 49015038892,
+    "source_commit": "2b206cdf227f43725a3631803dfd7f6e38b5cb7a",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/dsebastian901-ux/SpeechA/actions/runs/49015038892",
+    "counts_from_published_junit_notice": {
+      "tests": 3990,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2,
+      "time": 884.379,
+      "passed": 3988
+    },
+    "failure_test_titles": []
+  },
+  "junit_artifact_downloaded": false,
+  "artifact_limit": "GitHub artifact and log archive blob destination returned403 in this environment; counts use the workflow-published JUnit annotation, not a fabricated local XML.",
+  "installed_windows11_tested": false,
+  "physical_reference_hardware_tested": false
+}

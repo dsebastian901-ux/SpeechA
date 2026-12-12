@@ -1,0 +1,785 @@
+{
+  "comparison_scope": "Pipeline304 matched inputs; separate403 API benchmark; Linux Cloud, not the two physical reference machines",
+  "pipeline304": {
+    "r72": {
+      "batches": [
+        {
+          "batch": "B22",
+          "calls": 22,
+          "source_sha256": "340518f15e48423b2f56f8b6e904a7ad38bc0bb5acbb93c7d4f8afc021bd2cb5",
+          "engine": "3.6.19-r72-cierre-empaquetado-20261209-validacion",
+          "outcomes": {
+            "FALLA_GRAVE": 7,
+            "APROBADO": 3,
+            "REVISAR": 11,
+            "APROBADO_ETIQUETA_CORREGIDA": 1
+          },
+          "elapsed_seconds": 148.1244701579999,
+          "original_input_unchanged": true,
+          "transcripts_preserved": 22,
+          "saved_readings_preserved": 281,
+          "errors": []
+        },
+        {
+          "batch": "B100",
+          "calls": 100,
+          "source_sha256": "17b3c87cdfd59b308cbb068ffddc426a844e6f4ccc6efdc854532b100282e694",
+          "engine": "3.6.19-r72-cierre-empaquetado-20261209-validacion",
+          "outcomes": {
+            "APROBADO": 17,
+            "REVISAR": 47,
+            "NO_APROBADO_MENOR_80": 14,
+            "FALLA_GRAVE": 4,
+            "FALLA_MINIMA": 5,
+            "APROBADO_ETIQUETA_CORREGIDA": 11,
+            "NO_APROBADO": 1,
+            "APROBADO_DURACION_MENOR": 1
+          },
+          "elapsed_seconds": 103.7485555710009,
+          "original_input_unchanged": true,
+          "transcripts_preserved": 100,
+          "saved_readings_preserved": 0,
+          "errors": []
+        },
+        {
+          "batch": "B79",
+          "calls": 79,
+          "source_sha256": "941e9dc24bc6d151ff8462e81c4d5b813b7c45e1aacb044fdea02097e3d49fbe",
+          "engine": "3.6.19-r72-cierre-empaquetado-20261209-validacion",
+          "outcomes": {
+            "REVISAR": 19,
+            "APROBADO": 17,
+            "APROBADO_ETIQUETA_CORREGIDA": 8,
+            "FALLA_GRAVE": 8,
+            "NO_APROBADO_MENOR_80": 2,
+            "FALLA_MINIMA": 5,
+            "SIN_RELACION_EXCEL": 19,
+            "NO_APROBADO": 1
+          },
+          "elapsed_seconds": 237.50867583500076,
+          "original_input_unchanged": true,
+          "transcripts_preserved": 79,
+          "saved_readings_preserved": 34,
+          "errors": []
+        },
+        {
+          "batch": "N103",
+          "calls": 103,
+          "source_sha256": "862212fe02ec339f283339b0965c48405ba8c879f925afa5f7953c6dd0e99658",
+          "engine": "3.6.19-r72-cierre-empaquetado-20261209-validacion",
+          "outcomes": {
+            "REVISAR": 71,
+            "FALLA_GRAVE": 10,
+            "APROBADO": 19,
+            "APROBADO_ETIQUETA_CORREGIDA": 2,
+            "NO_APROBADO_MENOR_80": 1
+          },
+          "elapsed_seconds": 64.55654037400018,
+          "original_input_unchanged": true,
+          "transcripts_preserved": 103,
+          "saved_readings_preserved": 0,
+          "errors": []
+        }
+      ],
+      "counters": {
+        "network": 0,
+        "new_asr": 0
+      },
+      "elapsed_seconds": 554.2343814750002,
+      "cpu_seconds": 553.60327189,
+      "peak_rss_kib_linux": 373260
+    },
+    "r73": {
+      "batches": [
+        {
+          "batch": "B22",
+          "calls": 22,
+          "source_sha256": "340518f15e48423b2f56f8b6e904a7ad38bc0bb5acbb93c7d4f8afc021bd2cb5",
+          "engine": "3.6.19-r73-nucleo-hechos-20261211-desarrollo",
+          "outcomes": {
+            "FALLA_GRAVE": 7,
+            "APROBADO": 3,
+            "REVISAR": 11,
+            "APROBADO_ETIQUETA_CORREGIDA": 1
+          },
+          "elapsed_seconds": 32.318296839999675,
+          "original_input_unchanged": true,
+          "transcripts_preserved": 22,
+          "saved_readings_preserved": 281,
+          "errors": []
+        },
+        {
+          "batch": "B100",
+          "calls": 100,
+          "source_sha256": "17b3c87cdfd59b308cbb068ffddc426a844e6f4ccc6efdc854532b100282e694",
+          "engine": "3.6.19-r73-nucleo-hechos-20261211-desarrollo",
+          "outcomes": {
+            "APROBADO": 17,
+            "REVISAR": 47,
+            "NO_APROBADO_MENOR_80": 14,
+            "FALLA_GRAVE": 4,
+            "FALLA_MINIMA": 5,
+            "APROBADO_ETIQUETA_CORREGIDA": 11,
+            "NO_APROBADO": 1,
+            "APROBADO_DURACION_MENOR": 1
+          },
+          "elapsed_seconds": 47.86759664499914,
+          "original_input_unchanged": true,
+          "transcripts_preserved": 100,
+          "saved_readings_preserved": 0,
+          "errors": []
+        },
+        {
+          "batch": "B79",
+          "calls": 79,
+          "source_sha256": "941e9dc24bc6d151ff8462e81c4d5b813b7c45e1aacb044fdea02097e3d49fbe",
+          "engine": "3.6.19-r73-nucleo-hechos-20261211-desarrollo",
+          "outcomes": {
+            "REVISAR": 19,
+            "APROBADO": 17,
+            "APROBADO_ETIQUETA_CORREGIDA": 8,
+            "FALLA_GRAVE": 8,
+            "NO_APROBADO_MENOR_80": 2,
+            "FALLA_MINIMA": 5,
+            "SIN_RELACION_EXCEL": 19,
+            "NO_APROBADO": 1
+          },
+          "elapsed_seconds": 59.87100884599931,
+          "original_input_unchanged": true,
+          "transcripts_preserved": 79,
+          "saved_readings_preserved": 34,
+          "errors": []
+        },
+        {
+          "batch": "N103",
+          "calls": 103,
+          "source_sha256": "862212fe02ec339f283339b0965c48405ba8c879f925afa5f7953c6dd0e99658",
+          "engine": "3.6.19-r73-nucleo-hechos-20261211-desarrollo",
+          "outcomes": {
+            "REVISAR": 70,
+            "APROBADO_ETIQUETA_CORREGIDA": 3,
+            "FALLA_GRAVE": 10,
+            "APROBADO": 19,
+            "NO_APROBADO_MENOR_80": 1
+          },
+          "elapsed_seconds": 53.63057293500242,
+          "original_input_unchanged": true,
+          "transcripts_preserved": 103,
+          "saved_readings_preserved": 0,
+          "errors": []
+        }
+      ],
+      "counters": {
+        "network": 0,
+        "new_asr": 0
+      },
+      "elapsed_seconds": 194.09570376699776,
+      "cpu_seconds": 184.395365723,
+      "peak_rss_kib_linux": 414564
+    },
+    "r74": {
+      "batches": [
+        {
+          "batch": "B22",
+          "calls": 22,
+          "source_sha256": "340518f15e48423b2f56f8b6e904a7ad38bc0bb5acbb93c7d4f8afc021bd2cb5",
+          "engine": "3.6.19-r74-estabilizacion-integral-20261212-desarrollo",
+          "outcomes": {
+            "FALLA_GRAVE": 7,
+            "APROBADO": 3,
+            "REVISAR": 11,
+            "APROBADO_ETIQUETA_CORREGIDA": 1
+          },
+          "elapsed_seconds": 24.389834259000054,
+          "original_input_unchanged": true,
+          "transcripts_preserved": 22,
+          "saved_readings_preserved": 281,
+          "errors": []
+        },
+        {
+          "batch": "B100",
+          "calls": 100,
+          "source_sha256": "17b3c87cdfd59b308cbb068ffddc426a844e6f4ccc6efdc854532b100282e694",
+          "engine": "3.6.19-r74-estabilizacion-integral-20261212-desarrollo",
+          "outcomes": {
+            "APROBADO": 17,
+            "REVISAR": 47,
+            "NO_APROBADO_MENOR_80": 14,
+            "FALLA_GRAVE": 4,
+            "FALLA_MINIMA": 5,
+            "APROBADO_ETIQUETA_CORREGIDA": 11,
+            "NO_APROBADO": 1,
+            "APROBADO_DURACION_MENOR": 1
+          },
+          "elapsed_seconds": 45.358130987999175,
+          "original_input_unchanged": true,
+          "transcripts_preserved": 100,
+          "saved_readings_preserved": 0,
+          "errors": []
+        },
+        {
+          "batch": "B79",
+          "calls": 79,
+          "source_sha256": "941e9dc24bc6d151ff8462e81c4d5b813b7c45e1aacb044fdea02097e3d49fbe",
+          "engine": "3.6.19-r74-estabilizacion-integral-20261212-desarrollo",
+          "outcomes": {
+            "REVISAR": 19,
+            "APROBADO": 17,
+            "APROBADO_ETIQUETA_CORREGIDA": 8,
+            "FALLA_GRAVE": 8,
+            "NO_APROBADO_MENOR_80": 2,
+            "FALLA_MINIMA": 5,
+            "SIN_RELACION_EXCEL": 19,
+            "NO_APROBADO": 1
+          },
+          "elapsed_seconds": 61.47684676099925,
+          "original_input_unchanged": true,
+          "transcripts_preserved": 79,
+          "saved_readings_preserved": 34,
+          "errors": []
+        },
+        {
+          "batch": "N103",
+          "calls": 103,
+          "source_sha256": "862212fe02ec339f283339b0965c48405ba8c879f925afa5f7953c6dd0e99658",
+          "engine": "3.6.19-r74-estabilizacion-integral-20261212-desarrollo",
+          "outcomes": {
+            "REVISAR": 70,
+            "APROBADO_ETIQUETA_CORREGIDA": 3,
+            "FALLA_GRAVE": 10,
+            "APROBADO": 19,
+            "NO_APROBADO_MENOR_80": 1
+          },
+          "elapsed_seconds": 56.742144940999424,
+          "original_input_unchanged": true,
+          "transcripts_preserved": 103,
+          "saved_readings_preserved": 0,
+          "errors": []
+        }
+      ],
+      "counters": {
+        "network": 0,
+        "new_asr": 0
+      },
+      "elapsed_seconds": 188.29175184300038,
+      "cpu_seconds": 188.039734457,
+      "peak_rss_kib_linux": 416832
+    }
+  },
+  "pipeline707_r74": {
+    "batches": [
+      {
+        "batch": "B22",
+        "calls": 22,
+        "source_sha256": "340518f15e48423b2f56f8b6e904a7ad38bc0bb5acbb93c7d4f8afc021bd2cb5",
+        "engine": "3.6.19-r74-estabilizacion-integral-20261212-desarrollo",
+        "outcomes": {
+          "FALLA_GRAVE": 7,
+          "APROBADO": 3,
+          "REVISAR": 11,
+          "APROBADO_ETIQUETA_CORREGIDA": 1
+        },
+        "elapsed_seconds": 55.07162803499887,
+        "original_input_unchanged": true,
+        "transcripts_preserved": 22,
+        "saved_readings_preserved": 281,
+        "errors": []
+      },
+      {
+        "batch": "B100",
+        "calls": 100,
+        "source_sha256": "17b3c87cdfd59b308cbb068ffddc426a844e6f4ccc6efdc854532b100282e694",
+        "engine": "3.6.19-r74-estabilizacion-integral-20261212-desarrollo",
+        "outcomes": {
+          "APROBADO": 17,
+          "REVISAR": 47,
+          "NO_APROBADO_MENOR_80": 14,
+          "FALLA_GRAVE": 4,
+          "FALLA_MINIMA": 5,
+          "APROBADO_ETIQUETA_CORREGIDA": 11,
+          "NO_APROBADO": 1,
+          "APROBADO_DURACION_MENOR": 1
+        },
+        "elapsed_seconds": 63.35738899700118,
+        "original_input_unchanged": true,
+        "transcripts_preserved": 100,
+        "saved_readings_preserved": 0,
+        "errors": []
+      },
+      {
+        "batch": "B79",
+        "calls": 79,
+        "source_sha256": "941e9dc24bc6d151ff8462e81c4d5b813b7c45e1aacb044fdea02097e3d49fbe",
+        "engine": "3.6.19-r74-estabilizacion-integral-20261212-desarrollo",
+        "outcomes": {
+          "REVISAR": 19,
+          "APROBADO": 17,
+          "APROBADO_ETIQUETA_CORREGIDA": 8,
+          "FALLA_GRAVE": 8,
+          "NO_APROBADO_MENOR_80": 2,
+          "FALLA_MINIMA": 5,
+          "SIN_RELACION_EXCEL": 19,
+          "NO_APROBADO": 1
+        },
+        "elapsed_seconds": 84.12327834200005,
+        "original_input_unchanged": true,
+        "transcripts_preserved": 79,
+        "saved_readings_preserved": 34,
+        "errors": []
+      },
+      {
+        "batch": "N103",
+        "calls": 103,
+        "source_sha256": "862212fe02ec339f283339b0965c48405ba8c879f925afa5f7953c6dd0e99658",
+        "engine": "3.6.19-r74-estabilizacion-integral-20261212-desarrollo",
+        "outcomes": {
+          "REVISAR": 70,
+          "APROBADO_ETIQUETA_CORREGIDA": 3,
+          "FALLA_GRAVE": 10,
+          "APROBADO": 19,
+          "NO_APROBADO_MENOR_80": 1
+        },
+        "elapsed_seconds": 58.81938343300135,
+        "original_input_unchanged": true,
+        "transcripts_preserved": 103,
+        "saved_readings_preserved": 0,
+        "errors": []
+      },
+      {
+        "batch": "H403",
+        "calls": 403,
+        "source_sha256": "e32113269c6662004a6e0eeb0cf18e12902acc07b607eab1892a7c0d4d68d24e",
+        "engine": "3.6.19-r74-estabilizacion-integral-20261212-desarrollo",
+        "outcomes": {
+          "REVISAR": 253,
+          "FALLA_GRAVE": 52,
+          "APROBADO": 62,
+          "APROBADO_ETIQUETA_CORREGIDA": 27,
+          "APROBADO_SIN_ETIQUETAR": 2,
+          "NO_APROBADO_MENOR_80": 6,
+          "FALLA_MINIMA": 1
+        },
+        "elapsed_seconds": 173.17212275400016,
+        "original_input_unchanged": true,
+        "transcripts_preserved": 403,
+        "saved_readings_preserved": 0,
+        "errors": []
+      }
+    ],
+    "counters": {
+      "network": 0,
+      "new_asr": 0
+    },
+    "elapsed_seconds": 435.6764449630009,
+    "cpu_seconds": 376.961945984,
+    "peak_rss_kib_linux": 817624
+  },
+  "API403": {
+    "r72": {
+      "tag": "r72",
+      "engine": "3.6.19-r72-cierre-empaquetado-20261209-validacion",
+      "scope": "403 distinct full historical transcripts via production Analytics API, no exports or newASR",
+      "counts": {
+        "REVISAR": 255,
+        "FALLA_GRAVE": 50,
+        "APROBADO": 63,
+        "APROBADO_ETIQUETA_CORREGIDA": 27,
+        "APROBADO_SIN_ETIQUETAR": 2,
+        "NO_APROBADO_MENOR_80": 5,
+        "FALLA_MINIMA": 1
+      },
+      "elapsed_seconds": 141.38942002900058,
+      "cpu_seconds": 137.093282313,
+      "peak_rss_kib_linux": 182992,
+      "counters": {
+        "network": 0,
+        "asr": 0
+      },
+      "source_unchanged": true,
+      "source_sha256": "e32113269c6662004a6e0eeb0cf18e12902acc07b607eab1892a7c0d4d68d24e"
+    },
+    "r73": {
+      "tag": "r73",
+      "engine": "3.6.19-r73-nucleo-hechos-20261211-desarrollo",
+      "scope": "403 distinct full historical transcripts via production Analytics API, no exports or newASR",
+      "counts": {
+        "REVISAR": 254,
+        "FALLA_GRAVE": 51,
+        "APROBADO": 62,
+        "APROBADO_ETIQUETA_CORREGIDA": 27,
+        "APROBADO_SIN_ETIQUETAR": 2,
+        "NO_APROBADO_MENOR_80": 6,
+        "FALLA_MINIMA": 1
+      },
+      "elapsed_seconds": 162.42108896899936,
+      "cpu_seconds": 145.829328296,
+      "peak_rss_kib_linux": 183164,
+      "counters": {
+        "network": 0,
+        "asr": 0
+      },
+      "source_unchanged": true,
+      "source_sha256": "e32113269c6662004a6e0eeb0cf18e12902acc07b607eab1892a7c0d4d68d24e"
+    },
+    "r74": {
+      "tag": "r74-consolidated",
+      "engine": "3.6.19-r74-estabilizacion-integral-20261212-desarrollo",
+      "scope": "403 distinct full historical transcripts via production Analytics API, no exports or newASR",
+      "counts": {
+        "REVISAR": 253,
+        "FALLA_GRAVE": 52,
+        "APROBADO": 62,
+        "APROBADO_ETIQUETA_CORREGIDA": 27,
+        "APROBADO_SIN_ETIQUETAR": 2,
+        "NO_APROBADO_MENOR_80": 6,
+        "FALLA_MINIMA": 1
+      },
+      "elapsed_seconds": 191.22105238299991,
+      "cpu_seconds": 151.370543196,
+      "peak_rss_kib_linux": 183340,
+      "counters": {
+        "network": 0,
+        "asr": 0
+      },
+      "source_unchanged": true,
+      "source_sha256": "e32113269c6662004a6e0eeb0cf18e12902acc07b607eab1892a7c0d4d68d24e"
+    }
+  },
+  "windows_model_cache_caveat": "Windows native timestamps proved insufficient; final code additionally streams SHA256 on identity checks. Linux warm-cache benchmark cannot be attributed to Windows.",
+  "model_preparation": {
+    "r73": {
+      "tag": "r73",
+      "scope": "Five preparation requests with genuine imported Medium weights; acoustic decoding intentionally disabled, no classifications",
+      "request_seconds": [
+        8.68946330000017,
+        0.9827515039996797,
+        0.6522471420003058,
+        0.5997316390003107,
+        0.5822322559997701
+      ],
+      "elapsed_seconds": 12.011863190999975,
+      "cpu_seconds": 12.112875917,
+      "model_loads": 1,
+      "full_hash_file_reads": 24,
+      "bytes_hashed_during_preparation": 4687968486,
+      "network_attempts": 0,
+      "peak_rss_kib_linux": 949192,
+      "all_source_model_files_unchanged": true
+    },
+    "r74": {
+      "tag": "r74",
+      "scope": "Five preparation requests with genuine imported Medium weights; acoustic decoding intentionally disabled, no classifications",
+      "request_seconds": [
+        7.765146973999435,
+        0.0006247729997994611,
+        0.0006608269995922456,
+        0.0005703210008505266,
+        0.0007162709998738137
+      ],
+      "elapsed_seconds": 8.401117974000044,
+      "cpu_seconds": 8.438130643000001,
+      "model_loads": 1,
+      "full_hash_file_reads": 8,
+      "bytes_hashed_during_preparation": 1562656162,
+      "network_attempts": 0,
+      "peak_rss_kib_linux": 915432,
+      "all_source_model_files_unchanged": true
+    }
+  },
+  "actual_offline_import": {
+    "imports": [
+      {
+        "model": "small",
+        "seconds": 3.7284922659991935,
+        "source_weights_unchanged": true,
+        "architecture": {
+          "encoder_layers": 12,
+          "decoder_layers": 12,
+          "hidden_size": 768,
+          "mel_bins": 80,
+          "ct2_revision": 3
+        },
+        "network_used": false
+      },
+      {
+        "model": "medium",
+        "seconds": 5.573831443000017,
+        "source_weights_unchanged": true,
+        "architecture": {
+          "encoder_layers": 24,
+          "decoder_layers": 24,
+          "hidden_size": 1024,
+          "mel_bins": 80,
+          "ct2_revision": 3
+        },
+        "network_used": false
+      }
+    ],
+    "actual_importer_manifest_accepted_by_build_check": true,
+    "no_inference_no_classification": true
+  },
+  "full_fresh_audio_two_historical_originals": {
+    "r73": {
+      "tag": "full-closure",
+      "scope": "Complete fresh inference on two available historical original recordings, not 437/107 production lots",
+      "rows": [
+        {
+          "case": "REAL_1",
+          "duration_seconds": 95.7,
+          "classification": "APROBADO",
+          "score": 80.0,
+          "whisper_seconds": 38.14719375099958,
+          "analytics_seconds": 0.38028251299692784,
+          "copy_seconds": 0.005204480003158096,
+          "checkpoint_seconds": 0.006221763000212377,
+          "recovery_seconds": null,
+          "reads": 0,
+          "new_transcript_sha256": "1a9e4cea9efa5fc63d97de500778aa9632007ab6d6a7bfab77453b06f0cb0a0f"
+        },
+        {
+          "case": "REAL_2",
+          "duration_seconds": 101.0,
+          "classification": "APROBADO",
+          "score": 100.0,
+          "whisper_seconds": 17.454351551998116,
+          "analytics_seconds": 0.29328675600118004,
+          "copy_seconds": 0.003558243999577826,
+          "checkpoint_seconds": 0.010117772999365116,
+          "recovery_seconds": null,
+          "reads": 0,
+          "new_transcript_sha256": "31856d6d3c176f1d8fd09495415938eb1fa5e6d50a63cf074f165dbe57bbf34b"
+        }
+      ],
+      "elapsed_seconds": 56.87087308899936,
+      "cpu_seconds": 137.88294772999998,
+      "counts": {
+        "fresh_primary_transcriptions": 2,
+        "context_recovery_calls": 0,
+        "medium_recovery_calls": 0
+      },
+      "network_attempts": 0,
+      "peak_rss_kib_linux": 1199928,
+      "model_config": {
+        "primary": "small",
+        "recovery": "medium when required by existing rules",
+        "device": "cpu",
+        "compute_type": "int8",
+        "beam_size": 5
+      },
+      "report_checkpoint_folder_parity": true,
+      "source_audio_unchanged": true,
+      "human_listening": false,
+      "fresh_checkpoint_resumed_without_retranscribing": true
+    },
+    "r74": {
+      "tag": "full-r74",
+      "scope": "Complete fresh inference on two available historical original recordings, not 437/107 production lots",
+      "rows": [
+        {
+          "case": "REAL_1",
+          "duration_seconds": 95.7,
+          "classification": "APROBADO",
+          "score": 100.0,
+          "whisper_seconds": 58.27379433199985,
+          "analytics_seconds": 0.4375677119996908,
+          "copy_seconds": 0.0031370440001410316,
+          "checkpoint_seconds": 0.006674342000223987,
+          "recovery_seconds": null,
+          "reads": 0,
+          "new_transcript_sha256": "97404d114ce9426c7cd1493eed0fb7fbfb614194fccd373f06d9967ce3d83b59"
+        },
+        {
+          "case": "REAL_2",
+          "duration_seconds": 101.0,
+          "classification": "APROBADO",
+          "score": 100.0,
+          "whisper_seconds": 28.975346566000553,
+          "analytics_seconds": 0.320245380000415,
+          "copy_seconds": 0.00210665099984908,
+          "checkpoint_seconds": 0.010386062000179663,
+          "recovery_seconds": null,
+          "reads": 0,
+          "new_transcript_sha256": "31856d6d3c176f1d8fd09495415938eb1fa5e6d50a63cf074f165dbe57bbf34b"
+        }
+      ],
+      "elapsed_seconds": 88.66538175799997,
+      "cpu_seconds": 109.116135238,
+      "counts": {
+        "fresh_primary_transcriptions": 2,
+        "context_recovery_calls": 0,
+        "medium_recovery_calls": 0
+      },
+      "network_attempts": 0,
+      "peak_rss_kib_linux": 1201552,
+      "model_config": {
+        "primary": "small",
+        "recovery": "medium when required by existing rules",
+        "device": "cpu",
+        "compute_type": "int8",
+        "beam_size": 5
+      },
+      "report_checkpoint_folder_parity": true,
+      "source_audio_unchanged": true,
+      "human_listening": false,
+      "fresh_checkpoint_resumed_without_retranscribing": true
+    }
+  },
+  "fresh_audio_caveat": "Two historical originals, different ASR text across fresh passes, concurrent Cloud load; not a controlled precision/speedup or 500calls benchmark. Full inference preceded final actor/IO guards; final reader+classification consumed its unchanged real ASR again.",
+  "final_flow_refresh": {
+    "scope": "Actual BatchService refresh of cloned fresh-audio project on final source; existing genuine ASR reused, no new acoustic inference",
+    "outdated_detected": 2,
+    "completed_current": 2,
+    "grades": [
+      100,
+      100
+    ],
+    "classifications": [
+      "APROBADO",
+      "APROBADO"
+    ],
+    "elapsed_seconds": 1.4593736460010405,
+    "counters": {
+      "network": 0,
+      "new_asr": 0
+    },
+    "original_project_checkpoint_unchanged": true,
+    "metadata_aliases_restored_on_resume": true,
+    "compact_checkpoint_rewritten_and_readable": true,
+    "excel_checkpoint_folder_parity": true,
+    "dashboard_records": 2,
+    "source_audio_copy_hashes_match": true
+  },
+  "checkpoint_roundtrip_previous": {
+    "batches": [
+      {
+        "batch": "B22",
+        "calls": 22,
+        "same_quality_scores_status_contacts": true,
+        "original_asr_and_readings_preserved": true,
+        "source_copies_unchanged": true,
+        "source_sha256": "09099c78c8fed445127ce7f6f4b19ef866c6a94ff191d726b7bf9cd084882928",
+        "seconds": 24.870220161999896
+      },
+      {
+        "batch": "B100",
+        "calls": 100,
+        "same_quality_scores_status_contacts": true,
+        "original_asr_and_readings_preserved": true,
+        "source_copies_unchanged": true,
+        "source_sha256": "67d57791a15860be9b404b5b4ff3be8aa72305c77a09829100bab8b529b99acd",
+        "seconds": 46.558655639999415
+      },
+      {
+        "batch": "B79",
+        "calls": 79,
+        "same_quality_scores_status_contacts": true,
+        "original_asr_and_readings_preserved": true,
+        "source_copies_unchanged": true,
+        "source_sha256": "741c9f2bd55813fcc564f7cbabd1d4102ba2b751416a5fe8215cb9c7a2109fe0",
+        "seconds": 63.589411012999335
+      },
+      {
+        "batch": "N103",
+        "calls": 103,
+        "same_quality_scores_status_contacts": true,
+        "original_asr_and_readings_preserved": true,
+        "source_copies_unchanged": true,
+        "source_sha256": "ad24bfa8f71bad79801be72e3b3a4a24d3312e72e9cd86a4589dcf182962dfda",
+        "seconds": 54.93298720200073
+      },
+      {
+        "batch": "H403",
+        "calls": 403,
+        "same_quality_scores_status_contacts": true,
+        "original_asr_and_readings_preserved": true,
+        "source_copies_unchanged": true,
+        "source_sha256": "0166f30f12978a2fc858a3c64ae3a7c09bbdbd2b7c07ecd58574b582bce1f74a",
+        "seconds": 196.16303145599886
+      }
+    ],
+    "counters": {
+      "network": 0,
+      "asr": 0
+    }
+  },
+  "checkpoint_roundtrip_final_code": {
+    "batches": [
+      {
+        "batch": "B22",
+        "calls": 22,
+        "same_quality_scores_status_contacts": true,
+        "original_asr_and_readings_preserved": true,
+        "source_copies_unchanged": true,
+        "source_sha256": "09099c78c8fed445127ce7f6f4b19ef866c6a94ff191d726b7bf9cd084882928",
+        "seconds": 35.54757275600059
+      },
+      {
+        "batch": "B100",
+        "calls": 100,
+        "same_quality_scores_status_contacts": true,
+        "original_asr_and_readings_preserved": true,
+        "source_copies_unchanged": true,
+        "source_sha256": "67d57791a15860be9b404b5b4ff3be8aa72305c77a09829100bab8b529b99acd",
+        "seconds": 52.01632287400025
+      },
+      {
+        "batch": "B79",
+        "calls": 79,
+        "same_quality_scores_status_contacts": true,
+        "original_asr_and_readings_preserved": true,
+        "source_copies_unchanged": true,
+        "source_sha256": "741c9f2bd55813fcc564f7cbabd1d4102ba2b751416a5fe8215cb9c7a2109fe0",
+        "seconds": 64.74030723500073
+      },
+      {
+        "batch": "N103",
+        "calls": 103,
+        "same_quality_scores_status_contacts": true,
+        "original_asr_and_readings_preserved": true,
+        "source_copies_unchanged": true,
+        "source_sha256": "ad24bfa8f71bad79801be72e3b3a4a24d3312e72e9cd86a4589dcf182962dfda",
+        "seconds": 57.1206040069992
+      },
+      {
+        "batch": "H403",
+        "calls": 403,
+        "same_quality_scores_status_contacts": true,
+        "original_asr_and_readings_preserved": true,
+        "source_copies_unchanged": true,
+        "source_sha256": "0166f30f12978a2fc858a3c64ae3a7c09bbdbd2b7c07ecd58574b582bce1f74a",
+        "seconds": 175.21225110900014
+      }
+    ],
+    "counters": {
+      "network": 0,
+      "asr": 0
+    }
+  },
+  "checkpoint_sizes": [
+    {
+      "batch": "B22",
+      "bytes": 7693611
+    },
+    {
+      "batch": "B100",
+      "bytes": 11500932
+    },
+    {
+      "batch": "B79",
+      "bytes": 17917827
+    },
+    {
+      "batch": "N103",
+      "bytes": 12215597
+    },
+    {
+      "batch": "H403",
+      "bytes": 41171368
+    }
+  ],
+  "target_calls": 500,
+  "target_seconds": 28800,
+  "budget_seconds_per_call": 57.6,
+  "i5_6500T_8GB_measured": false,
+  "Core_Ultra7_32GB_measured": false
+}
