@@ -1478,10 +1478,19 @@ def assess_privacy(text, segments=(), *, third_party_confirmed=False,
     for claim in connected_arrears(text,segments):
         role=claim['speaker_role']
         if role in {'TITULAR','TERCERO','INTERLOCUTOR'}:continue
-        confirmed=bool(third_party_confirmed and claim['contextual_agent'])
-        review=bool((third_party_confirmed or expected_third_party or not titular)and not confirmed)
+        from app.services.conversation_timeline import turns
+        prior=[r for r in turns(text,segments)if r['start']<=claim['position']
+            and r['explicit_role']in{'TITULAR','TERCERO','INTERLOCUTOR'}]
+        recipient=prior[-1]['explicit_role']if prior else None
+        transfers=list(re.finditer(r'\b(?:se lo comunico|ya se lo paso|le paso al titular|ahora habla (?:el|la) titular)\b',
+            normalize(text)[:claim['position']]))
+        changed=bool(transfers and (not prior or prior[-1]['start']<transfers[-1].end()))
+        protected=bool(not changed and (recipient=='TERCERO'or(third_party_confirmed and recipient!='TITULAR')))
+        confirmed=bool(protected and claim['contextual_agent'])
+        review=bool(recipient!='TITULAR'and(third_party_confirmed or expected_third_party or not titular)and not confirmed)
         if not any(e.get('phrase')==claim['phrase']and e.get('confirmed')==confirmed for e in evidence):
-            evidence.append(dict(claim,confirmed=confirmed,review_required=review))
+            evidence.append(dict(claim,confirmed=confirmed,review_required=review,
+                recipient_role=recipient,recipient_changed_without_new_confirmation=changed))
     # Conserva los bloqueos previos que aún no tienen un extractor específico.
     if legacy_financial and not evidence and (third_party_confirmed or (expected_third_party and not titular) or not titular):
         evidence.append({"text": "Señal financiera contextual sin atribución de voz confirmada.",

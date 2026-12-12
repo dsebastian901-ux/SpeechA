@@ -24,7 +24,9 @@ def connected_arrears(text,segments=()):
         for match in pattern.finditer(value):
             if nonassertive_prefix(value,match.start()):continue
             if re.search(r'\b(?:no|nunca|sin|si|supongamos que)\s*$',value[:match.start()]):continue
-            if re.search(r'\b(?:antiguedad|hace|adquiri\w*|abri\w*|apertur\w*|contrat\w*|saqu\w*|tramite|cumpl\w*|lleva|desde que|cuando|si|no)\b',match['bridge']):continue
+            if re.search(r'\b(?:antiguedad|hace|adquiri\w*|abri\w*|apertur\w*|contrat\w*|saqu\w*|tramite|cumpl\w*|lleva|desde que|cuando|si|no|'
+                r'plan|plazo|convenio|promocion|beneficio|reestructur\w*|ofrec\w*|abonos|'
+                r'pagar|liquidar|regularizar|comunicar|anotar|enviar|dictar|telefono|whatsapp)\b',match['bridge']):continue
             count=money_value(match['count'])
             if count is None or count<=0:continue
             pos=row['start']+match.start();end=row['start']+match.end()
