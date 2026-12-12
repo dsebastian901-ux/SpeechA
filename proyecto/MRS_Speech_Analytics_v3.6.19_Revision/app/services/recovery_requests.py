@@ -13,6 +13,8 @@ ATTRIBUTION_RULES = {'UNCERTAIN_DISCLOSURE': 'DISCLOSURE', 'CONTEXT_AUDIO_PRIVAC
     'OFFENSIVE_LANGUAGE': 'OFFENSE', 'CONTEXT_AUDIO_RISK': 'OFFENSE',
     'HOME_WARNING_UNATTRIBUTED': 'HOME_WARNING', 'CONTEXT_AUDIO_HOME_WARNING': 'HOME_WARNING',
     'UNCERTAIN_CONFRONTATION': 'CONFRONTATION', 'CONTEXT_AUDIO_CONFRONTATION': 'CONFRONTATION'}
+LIFECYCLE = {'CONTEXT_AUDIO_REQUIRED_INVALID', 'CONTEXT_AUDIO_UNVERIFIED',
+             'CONTEXT_AUDIO_THIRD_REQUIRED'}
 
 
 def requests(metadata):
@@ -23,11 +25,7 @@ def requests(metadata):
         for r in g.get('rules') or [] if isinstance(r, dict)
         and r.get('state') == 'SIN_ATRIBUCION' and len(r.get('matching_evidence') or []) >= 2}
     status = metadata.get('status_validation') or {}
-    result = []
-    for finding in findings:
-        if finding.get('severity') not in {None, 'REVIEW', 'PENDING_ALERT'}:
-            continue
-        code = str(finding.get('code') or '')
+    def route(code):
         if code in EXTERNAL:
             action, reason = 'EXTERNAL_VALIDATION', 'Falta cotejar datos o una confirmación externa; ASR no la sustituye.'
         elif code in HUMAN:
@@ -42,6 +40,21 @@ def requests(metadata):
             action, reason = 'OUTPUT_LABEL_VALIDATION', 'El resultado conversacional está acreditado; cotejar etiqueta y datos de salida, sin repetir ASR.'
         else:
             action, reason = 'ASR_CANDIDATE', 'Localizar evidencia textual relevante; conservar atribución y controles independientes.'
+        return action, reason
+
+    result = []
+    for finding in findings:
+        if finding.get('severity') not in {None, 'REVIEW', 'PENDING_ALERT'}:
+            continue
+        code = str(finding.get('code') or '')
+        action, reason = route(code)
+        if code in LIFECYCLE:
+            # A bookkeeping wrapper cannot revive an external/actor-only
+            # dependency already routed away from transcription. Keep the
+            # original classification and every specific finding unchanged.
+            required = set(context.get('required_findings') or []) - LIFECYCLE - TERMINAL
+            if required and all(route(dependency)[0] != 'ASR_CANDIDATE' for dependency in required):
+                action, reason = 'REVIEW_EXISTING_EVIDENCE', 'Las dependencias de esta escucha no se resuelven con otra transcripción; conservar sus controles y la evidencia existente.'
         result.append({'finding_code': code, 'action': action, 'reason': reason,
                        'classification_preserved': decision.get('clasificacion')})
     return result

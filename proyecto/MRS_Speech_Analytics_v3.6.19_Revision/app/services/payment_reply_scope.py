@@ -19,3 +19,18 @@ def communication_repair(reply):
                     for m in COMMUNICATION.finditer(value))
                 or re.search(r'\b(?:repita|repetir|se (?:corta|corto|entrecorta))\b',value))
     return bool(difficulty and COMMUNICATION.search(value) and not FINANCIAL_DECISION.search(value))
+
+
+def information_withholding(reply):
+    """Withholding account information is not inability to fund a payment.
+
+    Keep a separate financial decision in the same reply. In particular,
+    «no puedo confirmar una cantidad» still expresses uncertainty about terms.
+    This predicate does not identify the speaker or clear privacy findings.
+    """
+    from app.services.conversation_evidence import normalize
+    value = normalize(reply)
+    return bool(re.search(r'\bno (?:(?:le|les|te|se) )?(?:puedo|podria|podemos) '
+        r'(?:dar|proporcionar|divulgar|revelar|compartir) '
+        r'(?:esa |la |esta )?(?:informacion|datos|cantidades|montos|saldos)\b', value)
+        and not FINANCIAL_DECISION.search(value))

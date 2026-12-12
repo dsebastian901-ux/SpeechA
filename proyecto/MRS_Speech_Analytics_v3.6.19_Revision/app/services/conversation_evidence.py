@@ -300,11 +300,14 @@ def holder_confirmation(text, segments=()):
     from app.services.contextual_identity_evidence import OWN_ACCOUNT, valid_nominal_request
     for prompt in re.finditer(r"\btengo el gusto[, ]+(?P<name>[a-z]+(?: [a-z]+){1,5})[,?]",s):
         if not valid_nominal_request(s,prompt.start(),prompt['name']):continue
-        own=re.search(OWN_ACCOUNT.pattern+r'|\bmi linea de credito\b',s[prompt.end():])
-        if own and _role_at(text,segments,prompt.end()+own.start()) not in {'GESTOR','TERCERO'}:
-            return {'confirmed':True,'method':'NOMBRE_Y_DECLARACION_DE_CUENTA_PROPIA',
-                'evidence':prompt.group()+' / '+own.group(),'speaker_role':'CONTEXTO_TITULAR',
-                'human_verified':False,'acoustic_voice_identified':False}
+        if third_person:continue
+        from app.services.contextual_identity_evidence import own_marker_is_instruction
+        for own in re.finditer(OWN_ACCOUNT.pattern+r'|\bmi linea de credito\b',s):
+            if own.start()<prompt.end() or own_marker_is_instruction(s,own):continue
+            if _role_at(text,segments,own.start()) not in {'GESTOR','TERCERO'}:
+                return {'confirmed':True,'method':'NOMBRE_Y_DECLARACION_DE_CUENTA_PROPIA',
+                    'evidence':prompt.group()+' / '+own.group(),'speaker_role':'CONTEXTO_TITULAR',
+                    'human_verified':False,'acoustic_voice_identified':False}
     return {"confirmed": False, "method": "SIN_CONFIRMACION", "evidence": ""}
 
 
@@ -1394,6 +1397,7 @@ def assess_privacy(text, segments=(), *, third_party_confirmed=False,
     allowed_mentions = []
     allowed_arrears = []
     last_recipient = None
+    attributed_claim_spans = {}
     privacy_units = sentence_evidence(text, segments)
     for unit_index, unit in enumerate(privacy_units):
         role = unit["speaker_role"]
@@ -1433,17 +1437,34 @@ def assess_privacy(text, segments=(), *, third_party_confirmed=False,
             protected = last_recipient == "TERCERO" or (third_party_confirmed and last_recipient != "TITULAR")
             asr_uncertainty=bool(re.fullmatch(r"por la trazo de su tarjeta|deudo con su tarjeta|la deudo que presenta|el adebro|mes(?:es)? de atras o|(?:tiene|presenta) solidades vencidas|nacionalidades vencidas",match.group()))
             scoped_role=None
-            if role=="NO DETERMINADO" and protected and not hypothetical and not asr_uncertainty:
+            complete_scoped_claim=True
+            if role=='NO DETERMINADO' and match.group()in{'saldo pendiente','saldo vencido'}:
+                from app.services.payment_lifecycle import frames
+                clause=next((r for r in frames(s) if r['start']<=match.start()<r['end']),None)
+                complete_scoped_claim=bool(clause and any(
+                    clause['start']+m.start()==match.start() and clause['start']+m.end()==match.end()
+                    for m in sensitive_financial_matches(clause['text'])))
+            if role=="NO DETERMINADO" and protected and not hypothetical and not asr_uncertainty and complete_scoped_claim:
                 from app.services.scoped_institutional_speech import institutional_clause_evidence
                 scoped_role=institutional_clause_evidence(unit['text'],match.group())
-            if scoped_role is None and role=='NO DETERMINADO'and protected and not hypothetical and not asr_uncertainty:
+            if scoped_role is None and role=='NO DETERMINADO'and protected and not hypothetical and not asr_uncertainty and complete_scoped_claim:
                 from app.services.conversation_timeline import role_evidence
                 at=normalize(text).find(s)
                 candidate=role_evidence(text,segments,at+match.start())if at>=0 else{}
-                # A joined 'balance. amount' unit must not inherit the
-                # first statement's actor for an unknown second speaker.
-                if (candidate.get('speaker_role')=='GESTOR'and candidate.get('source_start',-1)<=at
-                        and candidate.get('source_end',-1)>=at+len(s)):scoped_role=candidate
+                # Attribute this protected claim, not an entire ASR segment
+                # containing several utterances. Re-extract the complete
+                # financial predicate inside the actor's bounded clause:
+                # 'saldo pendiente. Son 800' cannot inherit the first actor.
+                lo,hi=candidate.get('source_start'),candidate.get('source_end')
+                if (candidate.get('speaker_role')=='GESTOR' and isinstance(lo,int)
+                        and isinstance(hi,int) and lo<=at+match.start()<hi):
+                    bounds=(lo,hi)
+                    if bounds not in attributed_claim_spans:
+                        clause=normalize(text)[lo:hi]
+                        attributed_claim_spans[bounds]={(lo+m.start(),lo+m.end(),m.group())
+                            for m in sensitive_financial_matches(clause)}
+                    if (at+match.start(),at+match.end(),match.group()) in attributed_claim_spans[bounds]:
+                        scoped_role=candidate
             effective_role="GESTOR" if scoped_role else role
             confirmed = effective_role == "GESTOR" and protected and not hypothetical and not asr_uncertainty
             uncertain = (effective_role == "NO DETERMINADO" or hypothetical or asr_uncertainty
@@ -1451,6 +1472,16 @@ def assess_privacy(text, segments=(), *, third_party_confirmed=False,
             relevant = unit.get('role_conflict') or protected or third_party_confirmed or expected_third_party or not titular
             evidence.append(dict(unit, phrase=match.group(), confirmed=confirmed, role_evidence=scoped_role,
                                  review_required=bool(relevant and uncertain)))
+    # ASR containers may split a single grammatical claim before its duration.
+    # Consume that bounded object without spreading a voice to other clauses.
+    from app.services.arrears_claim_evidence import connected_arrears
+    for claim in connected_arrears(text,segments):
+        role=claim['speaker_role']
+        if role in {'TITULAR','TERCERO','INTERLOCUTOR'}:continue
+        confirmed=bool(third_party_confirmed and claim['contextual_agent'])
+        review=bool((third_party_confirmed or expected_third_party or not titular)and not confirmed)
+        if not any(e.get('phrase')==claim['phrase']and e.get('confirmed')==confirmed for e in evidence):
+            evidence.append(dict(claim,confirmed=confirmed,review_required=review))
     # Conserva los bloqueos previos que aún no tienen un extractor específico.
     if legacy_financial and not evidence and (third_party_confirmed or (expected_third_party and not titular) or not titular):
         evidence.append({"text": "Señal financiera contextual sin atribución de voz confirmada.",

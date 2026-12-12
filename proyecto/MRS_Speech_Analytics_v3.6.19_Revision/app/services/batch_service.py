@@ -232,6 +232,8 @@ class BatchService:
 
         if payload is None:
             return None
+        from app.services.checkpoint_storage import coalesce_metadata
+        coalesce_metadata(payload)
         if not payload.get("items"):
             return None
         items = payload["items"]
@@ -270,6 +272,8 @@ class BatchService:
         if payload is None:
             raise RuntimeError("El checkpoint principal y su respaldo no son válidos.")
 
+        from app.services.checkpoint_storage import coalesce_metadata
+        coalesce_metadata(payload)
         if not payload.get("items"):
             raise RuntimeError("No existe un lote pendiente válido.")
         self.items = payload["items"]

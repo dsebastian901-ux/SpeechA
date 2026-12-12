@@ -272,20 +272,33 @@ class WhisperService:
 
     def recover_medium_context(self, audio_path, data, relation, metadata, *, model_source='medium',existing_record=None):
         """Segunda escucha Medium separada del modelo primario del lote."""
+        from app.services.offline_model_service import local_model_source, local_model_identity
+        from app.services.local_model_catalog import inspect_model
+        import time
+        began=time.perf_counter()
         with self._model_lock:
             reviewer=getattr(self,'_medium_reviewer',None)
             if reviewer is None:
                 reviewer=WhisperService()
                 self._medium_reviewer=reviewer
-        from app.services.offline_model_service import local_model_source
-        from app.services.local_model_catalog import inspect_model
-        source=local_model_source(str(model_source))
-        inspect_model(source,'medium')  # Nunca etiquetar Small como Medium.
-        import time
-        began=time.perf_counter()
-        reviewer.load_model(model_name=source,device='cpu',compute_type='int8')
+            identity=local_model_identity(str(model_source))
+            key=(str(model_source),identity)
+            # Reuse already verified, loaded weights. Any file/manifest/path
+            # change (including same-size replacement) requires full integrity
+            # and architecture verification before a new model is used.
+            cached=identity is not None and getattr(self,'_verified_medium_key',None)==key
+            source=getattr(self,'_verified_medium_source',None) if cached else None
+            if not source:
+                source=local_model_source(str(model_source))
+                inspect_model(source,'medium')  # Never label Small as Medium.
+            reviewer.load_model(model_name=source,device='cpu',compute_type='int8')
+            if identity != local_model_identity(str(model_source)):
+                raise ValueError('El modelo Medium cambió durante su carga; no se usa esa lectura.')
+            self._verified_medium_key=key
+            self._verified_medium_source=source
+            review_model=reviewer._model
         load_seconds=time.perf_counter()-began
-        record=reviewer._collect_context(audio_path,data,relation,metadata,reviewer._model,
+        record=reviewer._collect_context(audio_path,data,relation,metadata,review_model,
             'Faster-Whisper:medium',focused=True,**({'existing_record':existing_record}if existing_record is not None else{}))
         if record:
             from app.services.context_audio_recovery import record_digest

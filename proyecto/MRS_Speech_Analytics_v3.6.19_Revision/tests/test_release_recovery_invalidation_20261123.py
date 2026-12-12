@@ -1,11 +1,11 @@
-"""La revisión r71 debe invalidar resultados anteriores y conservar su versión."""
+"""La revisión actual invalida dictámenes anteriores, sin cambiar el esquema ASR."""
 from app.config.release import ENGINE_REVISION
 from app.services.context_audio_recovery import SCHEMA
 from app.services import batch_runtime_state
 
 
 def test_new_release_and_recovery_schema_invalidate_old_results():
-    assert ENGINE_REVISION == "3.6.19-r73-nucleo-hechos-20261211-desarrollo"
+    assert ENGINE_REVISION == "3.6.19-r74-estabilizacion-integral-20261212-desarrollo"
     assert SCHEMA == 2
 
 

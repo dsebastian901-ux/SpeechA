@@ -34,6 +34,14 @@ def local_model_identity(name):
     if selected.name==str(name):candidates += [DATA_DIR/'models'/str(name),Path(__file__).resolve().parents[1]/'resources/models'/str(name)]
     for folder in candidates:
         if folder.is_dir():
-            return tuple((file,(folder/file).stat().st_size,(folder/file).stat().st_mtime_ns)
-                         for file in ['model.bin','config.json','tokenizer.json','mrs_model_manifest.json']if(folder/file).is_file())
+            from app.services.local_io import file_change_token
+            rows=[]
+            for file in ['model.bin','config.json','tokenizer.json','mrs_model_manifest.json',
+                         'vocabulary.json','preprocessor_config.json']:
+                path=folder/file
+                if not path.is_file():continue
+                stat=path.lstat();change=file_change_token(path,stat)
+                if change is None:return None  # Full verification on each use.
+                rows.append((file,stat.st_size,stat.st_mtime_ns,change,stat.st_ino))
+            return (str(folder.resolve()),)+tuple(rows)
     return None

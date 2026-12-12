@@ -57,6 +57,7 @@ def contact_dialogue_evidence(text, segments=()):
             if re.search(r'\bno (?:soy|es|somos)\b',m['answer']):continue
             if re.search(r'\bno\s*$',source[max(0,m.start()-25):m.start()]):continue
             result['third_party_relationships'].append(_record(source,m,text,segments,'CONOCIMIENTO_AFIRMATIVO_EN_DIALOGO'))
+    result['third_party_relationships'].extend(short_connection_answers(text,segments))
     for unit in sentence_evidence(text,segments):
         if unit['speaker_role']in{'GESTOR','TITULAR'}:continue
         value=normalize(unit['text'])
@@ -96,6 +97,40 @@ def contact_dialogue_evidence(text, segments=()):
             'method':'PIDE_RECADO_TRAS_CONFIRMAR_CONTACTO_CON_EL_AUSENTE',
             'speaker_role':relay['speaker_role'],'start':None,'end':None,'human_verified':False})
     return result
+
+
+from app.services.conversation_facts import shared_evidence
+
+
+@shared_evidence
+def short_connection_answers(text,segments=()):
+    """Resolve a short followup to a relationship question, not a lone yes.
+
+    «Parentesco con el titular? Ninguno. Conocido? Sí» establishes a known
+    intermediary, not an unknown debtor or holder. It supplies no acoustic
+    identity, kinship, message acceptance or financial permission.
+    """
+    from app.services.payment_lifecycle import frames
+    source=normalize(text);found=[]
+    if not re.search(r'\b(?:conocid[oa]|amig[oa]|vecin[oa])\s*[?.]',source):return found
+    rows=frames(text,segments)
+    for i,question in enumerate(rows[:-1]):
+        q=question['text'].lstrip('¿ ').rstrip('? .')
+        if not re.fullmatch(r'(?:(?:es (?:usted )?|usted es )(?:su )?)?(?:conocid[oa]|amig[oa]|vecin[oa])',q):continue
+        previous=[r for r in rows[max(0,i-2):i]if '?'in r['text']or r['text'].startswith('¿')]
+        if not previous or not re.search(r'\b(?:parentesco|parentezco|que es (?:usted|de usted)|familiar)\b',previous[-1]['text']):continue
+        if question['role']in{'TITULAR','TERCERO','INTERLOCUTOR'}:continue
+        before=source[:question['start']]
+        if re.search(r'\b(?:soy yo|ella habla|el habla|soy (?:el|la) titular)\b',before):continue
+        if QUOTED.search(before[-90:]):continue
+        reply=rows[i+1];answer=reply['text'].rstrip(' .!')
+        if reply['role']in{'GESTOR','TITULAR'}or not re.fullmatch(r'(?:si|asi es|correcto|claro(?: que si)?)',answer):continue
+        if re.search(r'\b(?:se lo comunico|ya se lo paso|le paso al titular|ahora habla (?:el|la) titular)\b',source[reply['end']:]):continue
+        found.append({'text':previous[-1]['text']+' '+question['text']+' '+reply['text'],
+            'phrase':q,'speaker_role':reply['role'],'position':reply['start'],
+            'start':None,'end':None,'method':'VINCULO_CONOCIDO_EN_RESPUESTA_ABREVIADA',
+            'human_verified':False,'acoustic_voice_identified':False})
+    return found
 
 
 def expanded_unknown_response(text,segments=()):

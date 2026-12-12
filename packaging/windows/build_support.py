@@ -46,9 +46,10 @@ def check_models(root):
         if manifest.is_file():
             from app.services.local_model_catalog import imported_model_info
             metadata=imported_model_info(path,verify=True)
-            allowed={'schema','model_name','architecture','files_sha256','installed_at','source'}
+            allowed={'schema','model_name','architecture','files_sha256','installed_at','source','network_used'}
             if (set(metadata)-allowed or metadata.get('source')!='LOCAL_FOLDER'
-                    or metadata.get('architecture')!=architecture):
+                    or metadata.get('architecture')!=architecture
+                    or ('network_used' in metadata and metadata['network_used'] is not False)):
                 raise ValueError('El manifiesto contiene metadatos ajenos al modelo; no se empaqueta.')
             from datetime import datetime
             datetime.fromisoformat(metadata.get('installed_at',''))

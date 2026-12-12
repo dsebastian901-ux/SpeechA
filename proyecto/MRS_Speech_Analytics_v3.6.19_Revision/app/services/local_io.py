@@ -4,6 +4,7 @@ import ntpath
 import tempfile
 from pathlib import Path
 import hashlib
+from functools import lru_cache
 
 
 def extended_windows_path(value):
@@ -54,3 +55,47 @@ def file_sha256(path):
         for block in iter(lambda: stream.read(1024*1024), b''):
             checksum.update(block)
     return checksum.hexdigest()
+
+
+@lru_cache(maxsize=1)
+def _windows_file_version_api():
+    import ctypes
+    from ctypes import wintypes
+    class BasicInfo(ctypes.Structure):
+        _fields_ = [('creation',ctypes.c_longlong),('access',ctypes.c_longlong),
+                    ('write',ctypes.c_longlong),('change',ctypes.c_longlong),
+                    ('attributes',wintypes.DWORD)]
+    kernel = ctypes.WinDLL('kernel32',use_last_error=True)
+    kernel.CreateFileW.argtypes=[wintypes.LPCWSTR,wintypes.DWORD,wintypes.DWORD,
+        ctypes.c_void_p,wintypes.DWORD,wintypes.DWORD,wintypes.HANDLE]
+    kernel.CreateFileW.restype=wintypes.HANDLE
+    kernel.GetFileInformationByHandleEx.argtypes=[wintypes.HANDLE,ctypes.c_int,ctypes.c_void_p,wintypes.DWORD]
+    kernel.GetFileInformationByHandleEx.restype=wintypes.BOOL
+    kernel.CloseHandle.argtypes=[wintypes.HANDLE]
+    kernel.CloseHandle.restype=wintypes.BOOL
+    return kernel,BasicInfo
+
+
+def file_change_token(path, stat):
+    """Change version, not Windows creation time; unavailable means no reuse.
+
+    Python 3.10 st_ctime on Windows is creation time and cannot detect an
+    in-place edit with restored mtime. FILE_BASIC_INFO.ChangeTime can. Failure
+    deliberately disables this optimization; it never validates bytes.
+    """
+    if os.name != 'nt':
+        return stat.st_ctime_ns
+    import ctypes
+    try:
+        kernel,BasicInfo=_windows_file_version_api()
+        handle=kernel.CreateFileW(native_path(path),0x80,7,None,3,0,None)
+        if handle in (None,ctypes.c_void_p(-1).value):return None
+        try:
+            info=BasicInfo()
+            if not kernel.GetFileInformationByHandleEx(handle,0,ctypes.byref(info),ctypes.sizeof(info)):
+                return None
+            return info.change
+        finally:
+            kernel.CloseHandle(handle)
+    except (OSError,AttributeError):
+        return None
