@@ -30,6 +30,34 @@ def test_real_batch_reader_restores_canonical_metadata_without_losing_conflicts(
     assert checkpoint.read_bytes()==original
 
 
+def test_empty_local_medium_folder_is_not_a_model(tmp_path,monkeypatch):
+    from app.services import offline_model_service as O
+    monkeypatch.setattr(O,'DATA_DIR',tmp_path)
+    (tmp_path/'models/medium').mkdir(parents=True)
+    assert O.local_model_identity('medium') is None
+    assert not WhisperService().has_local_medium_review
+
+
+@pytest.mark.parametrize('change,success',[(0,True),(-1,True),(12,False)])
+def test_unusable_windows_change_time_disables_reuse_and_closes_handle(monkeypatch,change,success):
+    import ctypes
+    from types import SimpleNamespace
+    from app.services import local_io as L
+    class Basic(ctypes.Structure):
+        _fields_=[('change',ctypes.c_longlong)]
+    closed=[]
+    def info(handle,kind,pointer,size):
+        ctypes.cast(pointer,ctypes.POINTER(Basic)).contents.change=change
+        return success
+    api=SimpleNamespace(CreateFileW=lambda *a:1,GetFileInformationByHandleEx=info,
+        CloseHandle=lambda h:closed.append(h))
+    monkeypatch.setattr(L,'os',SimpleNamespace(name='nt'))
+    monkeypatch.setattr(L,'native_path',lambda p:str(p))
+    monkeypatch.setattr(L,'_windows_file_version_api',lambda:(api,Basic))
+    assert L.file_change_token('model.bin',None) is None
+    assert closed==[1]
+
+
 def test_medium_reuse_rechecks_changed_files_without_rehashing_unchanged_weights(tmp_path, monkeypatch):
     import faster_whisper
     from app.services import offline_model_service as O, local_model_catalog as M

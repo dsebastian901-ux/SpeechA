@@ -43,5 +43,5 @@ def local_model_identity(name):
                 stat=path.lstat();change=file_change_token(path,stat)
                 if change is None:return None  # Full verification on each use.
                 rows.append((file,stat.st_size,stat.st_mtime_ns,change,stat.st_ino))
-            return (str(folder.resolve()),)+tuple(rows)
+            return (str(folder.resolve()),)+tuple(rows) if rows else None
     return None

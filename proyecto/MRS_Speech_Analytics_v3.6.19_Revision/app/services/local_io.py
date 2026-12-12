@@ -94,7 +94,7 @@ def file_change_token(path, stat):
             info=BasicInfo()
             if not kernel.GetFileInformationByHandleEx(handle,0,ctypes.byref(info),ctypes.sizeof(info)):
                 return None
-            return info.change
+            return info.change if info.change>0 else None
         finally:
             kernel.CloseHandle(handle)
     except (OSError,AttributeError):

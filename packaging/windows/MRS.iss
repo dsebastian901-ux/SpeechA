@@ -16,14 +16,15 @@ AppId={{41617303-D6F0-47C6-A2B8-719A81C55499}_CANDIDATE_R72
 AppName=MRS Speech Analytics - Candidato de validacion r72
 DefaultDirName={localappdata}\Programs\MRS Speech Analytics Validacion r72
 OutputBaseFilename=MRS-Speech-Analytics-Candidato-r72-Setup
+VersionInfoVersion=3.6.19.72
 #else
 AppId={{41617303-D6F0-47C6-A2B8-719A81C55499}
 AppName=MRS Speech Analytics
 DefaultDirName={localappdata}\Programs\MRS Speech Analytics
-OutputBaseFilename=MRS-Speech-Analytics-Setup-{#ReleaseVersion}
+OutputBaseFilename=MRS-Speech-Analytics-r74-Setup
+VersionInfoVersion=3.6.19.74
 #endif
 AppVersion={#ReleaseVersion}
-VersionInfoVersion=3.6.19.72
 DefaultGroupName={#ShortcutName}
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
