@@ -82,6 +82,26 @@ def test_medium_reuse_rechecks_changed_files_without_rehashing_unchanged_weights
     assert len(loads)==1 and len(hashes_read)>first_hash_count
 
 
+def test_windows_unchanged_native_change_time_cannot_hide_modified_bytes(tmp_path,monkeypatch):
+    import ctypes
+    from types import SimpleNamespace
+    from app.services import local_io as L
+    class Basic(ctypes.Structure):
+        _fields_=[('change',ctypes.c_longlong)]
+    def info(handle,kind,pointer,size):
+        ctypes.cast(pointer,ctypes.POINTER(Basic)).contents.change=12
+        return True
+    api=SimpleNamespace(CreateFileW=lambda *a:1,GetFileInformationByHandleEx=info,
+        CloseHandle=lambda h:None)
+    monkeypatch.setattr(L,'os',SimpleNamespace(name='nt'))
+    monkeypatch.setattr(L,'native_path',lambda p:str(p))
+    monkeypatch.setattr(L,'_windows_file_version_api',lambda:(api,Basic))
+    path=tmp_path/'model.bin';path.write_bytes(b'original')
+    before=L.file_change_token(path,None)
+    path.write_bytes(b'modified')
+    assert L.file_change_token(path,None)!=before
+
+
 @pytest.mark.skipif(sys.platform!='win32',reason='Native Windows ChangeTime required, not a Linux ctime substitute.')
 def test_windows_change_time_detects_in_place_edit_with_restored_write_time(tmp_path):
     from app.services.local_io import file_change_token

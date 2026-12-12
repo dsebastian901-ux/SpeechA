@@ -79,9 +79,11 @@ def _windows_file_version_api():
 def file_change_token(path, stat):
     """Change version, not Windows creation time; unavailable means no reuse.
 
-    Python 3.10 st_ctime on Windows is creation time and cannot detect an
-    in-place edit with restored mtime. FILE_BASIC_INFO.ChangeTime can. Failure
-    deliberately disables this optimization; it never validates bytes.
+    Python 3.10 st_ctime on Windows is creation time. Native ChangeTime also
+    proved unchanged after a restored mtime on the Windows regression runner.
+    Include a streamed content digest there: timestamps alone cannot authorize
+    reuse of verified model bytes. Failure disables the optimization. Linux
+    uses its inode change time; this function never replaces manifest checks.
     """
     if os.name != 'nt':
         return stat.st_ctime_ns
@@ -94,7 +96,7 @@ def file_change_token(path, stat):
             info=BasicInfo()
             if not kernel.GetFileInformationByHandleEx(handle,0,ctypes.byref(info),ctypes.sizeof(info)):
                 return None
-            return info.change if info.change>0 else None
+            return (info.change, file_sha256(path)) if info.change>0 else None
         finally:
             kernel.CloseHandle(handle)
     except (OSError,AttributeError):
