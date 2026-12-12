@@ -11,7 +11,7 @@ def coalesce_metadata(payload):
         canonical = item.get('analytics_metadata')
         analysis = item.get('analytics')
         if (isinstance(canonical, dict) and isinstance(analysis, dict)
-                and analysis.get('metadata') == canonical):
+                and ('metadata' not in analysis or analysis.get('metadata') == canonical)):
             analysis['metadata'] = canonical
     return payload
 
