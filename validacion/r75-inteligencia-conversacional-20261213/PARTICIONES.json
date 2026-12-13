@@ -1,0 +1,55 @@
+{
+  "records_with_text": 1659,
+  "groups": 1641,
+  "known_r74_groups_excluded": 689,
+  "unseen_reserved_groups": 177,
+  "reserved_sample": [
+    {
+      "case": "R75-T01",
+      "source_group": "90ec05b1a3b5eed7b01c39cfb23c54be1071eb73519e9342ef541d17bd0c33e8",
+      "text_sha256": "ff300ce70aa30d277d15504c03db06349f0db8b9b506ba437923b9e10b56ea30"
+    },
+    {
+      "case": "R75-T02",
+      "source_group": "432e05bb2d2fa8fce70ef2b2797ff9ad94472a6f49453e0e5ff6f0010e267e56",
+      "text_sha256": "cfccc40c88f685cba006ddec59b7ec3a136f27eb605eb19f098f3724384be271"
+    },
+    {
+      "case": "R75-T03",
+      "source_group": "181c87dd41cd6d060bdc93aeb39a82b0af274b4ca98cc2ba60dc933a4803e841",
+      "text_sha256": "cd2c659e3a94148c3aa36e73fd2deaa1c995b7b81f8e756cdd721d1ff95ebf0a"
+    },
+    {
+      "case": "R75-T04",
+      "source_group": "c9ffc033cde82ddc52e30741c6409a73136ad15a3f6efcc96617619f97c20cb4",
+      "text_sha256": "50a848b2c46a44249cd50e9ebe763412536746f429496afbb306fca6cf76ce55"
+    },
+    {
+      "case": "R75-T05",
+      "source_group": "b2d707ad9f71ed850104f9042fbdbb17b048f90aad7038dc151c48d0e2581d23",
+      "text_sha256": "a2e4827f82f28aa0952be3eb4069439d7d34971f7030347a082f4a6d76e7f71e"
+    },
+    {
+      "case": "R75-T06",
+      "source_group": "3d7fba4c15588ad4a54ced87291d37e8bb757c9ea3d7fa8be9738a4442715207",
+      "text_sha256": "02e41221fca96b07375450f1bb7e3bd1e7d846ae8d2be531f8a66d9363dd9ded"
+    },
+    {
+      "case": "R75-T07",
+      "source_group": "d8a9f3f785ce0c518e3423f4d5f8728134f2e3590050971ddbdecc0ce7232e29",
+      "text_sha256": "e240a1020fb118d30189cc6ff8cc25192b4d60c699ad3c46536b1916284ed293"
+    },
+    {
+      "case": "R75-T08",
+      "source_group": "4cc7d5b3d58558f603be2b5f3280ad47033cac0c12069fbbc6951878a1a616ef",
+      "text_sha256": "cd23dbafdf12c9b1cac4b9aa70f23871c1103633c9c8cff7e91ae31a4a5997a7"
+    }
+  ],
+  "method": "Group stable source filename identifiers, exact text and >=.85 five-word shingle Jaccard BEFORE hash split; exclude every known r74 group; sample full conversations by text-length quantile; old engine verdicts not used.",
+  "identity_limit": "Source filenames are proxies for call identity, not verified audio hashes; extreme renamed ASR variants can escape grouping",
+  "partition_counts": {
+    "DEVELOPMENT": 1004,
+    "VALIDATION": 326,
+    "RESERVED_TEST": 329
+  }
+}

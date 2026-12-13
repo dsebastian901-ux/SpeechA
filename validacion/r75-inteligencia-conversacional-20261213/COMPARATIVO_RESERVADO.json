@@ -1,0 +1,317 @@
+{
+  "rows": [
+    {
+      "case": "R75-T01",
+      "expected": {
+        "case": "R75-T01",
+        "role": "HOLDER",
+        "status": "CONVENIO",
+        "quality": null,
+        "required_facts": [
+          "FIRM_PAYMENT_RESPONSE",
+          "DATE_TOMORROW",
+          "AMOUNT_RECAP",
+          "RECEIPT_CONTACT_ALREADY_HELD"
+        ],
+        "uncertainties": [
+          "ASR_AMOUNT_VS_ACCOUNT_CONFLICT",
+          "INCOMPLETE_RECEIPT_CLOSURE"
+        ]
+      },
+      "r74": {
+        "role": "CONTACTO NO DETERMINADO",
+        "status": "",
+        "quality": "REVISAR",
+        "score": 80.0,
+        "remaining": [
+          "UNIDENTIFIED_CONTACT",
+          "UNCERTAIN_DISCLOSURE",
+          "STATUS_NOT_CONFIRMED",
+          "STATUS_INVALID"
+        ],
+        "seconds": 0.3642979149999519
+      },
+      "r75": {
+        "state": "NOT_EVALUATED_LANGUAGE_WEIGHTS_UNAVAILABLE",
+        "role": null,
+        "status": null,
+        "quality": null,
+        "seconds": null
+      },
+      "r74_status_matches": false
+    },
+    {
+      "case": "R75-T02",
+      "expected": {
+        "case": "R75-T02",
+        "role": "FAMILY",
+        "status": "MENSAJE CON FAMILIAR",
+        "quality": "FALLA_GRAVE",
+        "required_facts": [
+          "BROTHER_SELF_IDENTIFICATION",
+          "MESSAGE_ACCEPTED",
+          "DETAILED_ARREARS_DISCLOSED_BY_AGENT"
+        ],
+        "uncertainties": [
+          "CALLBACK_ASR_DIGIT_AMBIGUITY"
+        ]
+      },
+      "r74": {
+        "role": "TERCERO",
+        "status": "MENSAJE CON TERCERO",
+        "quality": "REVISAR",
+        "score": 80.0,
+        "remaining": [
+          "UNCERTAIN_DISCLOSURE",
+          "STATUS_INVALID"
+        ],
+        "seconds": 0.34478535500011276
+      },
+      "r75": {
+        "state": "NOT_EVALUATED_LANGUAGE_WEIGHTS_UNAVAILABLE",
+        "role": null,
+        "status": null,
+        "quality": null,
+        "seconds": null
+      },
+      "r74_status_matches": false
+    },
+    {
+      "case": "R75-T03",
+      "expected": {
+        "case": "R75-T03",
+        "role": "FAMILY",
+        "status": null,
+        "quality": null,
+        "required_facts": [
+          "HOLDER_ABSENT",
+          "CHILD_IDENTIFICATION",
+          "MESSAGE_ACCEPTED",
+          "CANNOT_WRITE_CONTACT"
+        ],
+        "uncertainties": [
+          "CONTACT_NOT_DELIVERED",
+          "FINANCIAL_WARNING_ATTRIBUTION"
+        ]
+      },
+      "r74": {
+        "role": "TERCERO / FAMILIAR",
+        "status": "MENSAJE CON FAMILIAR",
+        "quality": "REVISAR",
+        "score": 85.0,
+        "remaining": [
+          "UNCERTAIN_DISCLOSURE"
+        ],
+        "seconds": 0.3071276800001215
+      },
+      "r75": {
+        "state": "NOT_EVALUATED_LANGUAGE_WEIGHTS_UNAVAILABLE",
+        "role": null,
+        "status": null,
+        "quality": null,
+        "seconds": null
+      },
+      "r74_status_matches": null
+    },
+    {
+      "case": "R75-T04",
+      "expected": {
+        "case": "R75-T04",
+        "role": "HOLDER",
+        "status": "NO DEFINE FECHA DE PAGO",
+        "quality": null,
+        "required_facts": [
+          "EXPLICIT_HOLDER_ID",
+          "UNEMPLOYMENT",
+          "BANK_FEE_OBJECTION",
+          "INSULT_BY_HOLDER",
+          "NO_FIRM_PAYMENT_CONFIRMATION"
+        ],
+        "uncertainties": [
+          "REFUSAL_TO_CONFIRM_IS_NOT_AUTOMATIC_GLOBAL_REFUSAL_TO_PAY"
+        ]
+      },
+      "r74": {
+        "role": "TITULAR",
+        "status": "",
+        "quality": "REVISAR",
+        "score": 85.0,
+        "remaining": [
+          "NO_COLLECTION_ATTEMPT",
+          "STATUS_NOT_CONFIRMED",
+          "STATUS_INVALID",
+          "NEGOTIATION_INVALID_OR_UNCERTAIN"
+        ],
+        "seconds": 0.2894951220000621
+      },
+      "r75": {
+        "state": "NOT_EVALUATED_LANGUAGE_WEIGHTS_UNAVAILABLE",
+        "role": null,
+        "status": null,
+        "quality": null,
+        "seconds": null
+      },
+      "r74_status_matches": false
+    },
+    {
+      "case": "R75-T05",
+      "expected": {
+        "case": "R75-T05",
+        "role": "HOLDER",
+        "status": "CONVENIO",
+        "quality": null,
+        "required_facts": [
+          "OWN_ACCOUNT_AFTER_NOMINAL_REQUEST",
+          "FIRM_ACCEPTANCE_OF_CORRECTED_MINIMUM",
+          "DATE_TOMORROW",
+          "MULTIPLE_PAYMENT_LOCATIONS",
+          "RECEIPT_REQUEST"
+        ],
+        "uncertainties": [
+          "ASR_NOISE_AT_CLOSE"
+        ]
+      },
+      "r74": {
+        "role": "CONTACTO NO DETERMINADO",
+        "status": "",
+        "quality": "REVISAR",
+        "score": 100.0,
+        "remaining": [
+          "UNIDENTIFIED_CONTACT",
+          "UNCERTAIN_DISCLOSURE",
+          "STATUS_NOT_CONFIRMED",
+          "STATUS_INVALID"
+        ],
+        "seconds": 0.33738696599994
+      },
+      "r75": {
+        "state": "NOT_EVALUATED_LANGUAGE_WEIGHTS_UNAVAILABLE",
+        "role": null,
+        "status": null,
+        "quality": null,
+        "seconds": null
+      },
+      "r74_status_matches": false
+    },
+    {
+      "case": "R75-T06",
+      "expected": {
+        "case": "R75-T06",
+        "role": "HOLDER",
+        "status": "CONVENIO",
+        "quality": null,
+        "required_facts": [
+          "OWN_PAYMENT_AFTER_NOMINAL_REQUEST",
+          "FIRM_MINIMUM_ACCEPTED_TOMORROW",
+          "PAY_TODAY_QUESTION_DOES_NOT_REVOKE",
+          "RECEIPT_REQUEST",
+          "REGULARIZATION_NOT_LIQUIDATION"
+        ],
+        "uncertainties": []
+      },
+      "r74": {
+        "role": "CONTACTO NO DETERMINADO",
+        "status": "",
+        "quality": "REVISAR",
+        "score": 100.0,
+        "remaining": [
+          "UNIDENTIFIED_CONTACT",
+          "UNCERTAIN_DISCLOSURE",
+          "CARD_REFERENCE",
+          "STATUS_NOT_CONFIRMED",
+          "STATUS_INVALID"
+        ],
+        "seconds": 0.32394984100028523
+      },
+      "r75": {
+        "state": "NOT_EVALUATED_LANGUAGE_WEIGHTS_UNAVAILABLE",
+        "role": null,
+        "status": null,
+        "quality": null,
+        "seconds": null
+      },
+      "r74_status_matches": false
+    },
+    {
+      "case": "R75-T07",
+      "expected": {
+        "case": "R75-T07",
+        "role": "HOLDER",
+        "status": "NO DEFINE FECHA DE PAGO",
+        "quality": null,
+        "required_facts": [
+          "OWN_ACCOUNT",
+          "FEE_DISPUTE",
+          "CANCELLATION_PROCESS_EXPLANATION",
+          "CONDITIONAL_PAYMENT_TIMING",
+          "RECEIPT_REQUEST"
+        ],
+        "uncertainties": [
+          "FINANCIAL_OFFER_VS_CANCELLATION_GUIDANCE_NEEDS_POLICY_CHECK"
+        ]
+      },
+      "r74": {
+        "role": "TITULAR",
+        "status": "NO DEFINE FECHA DE PAGO",
+        "quality": "REVISAR",
+        "score": 100.0,
+        "remaining": [
+          "PAYMENT_DESTINATION"
+        ],
+        "seconds": 0.3447269109997251
+      },
+      "r75": {
+        "state": "NOT_EVALUATED_LANGUAGE_WEIGHTS_UNAVAILABLE",
+        "role": null,
+        "status": null,
+        "quality": null,
+        "seconds": null
+      },
+      "r74_status_matches": true
+    },
+    {
+      "case": "R75-T08",
+      "expected": {
+        "case": "R75-T08",
+        "role": "HOLDER",
+        "status": "NO DEFINE FECHA DE PAGO",
+        "quality": null,
+        "required_facts": [
+          "EXPLICIT_HOLDER_ID",
+          "PAST_PAYMENT_AMOUNT_REPORTED",
+          "PRIOR_AGREEMENT_REPORTED_NOT_NEW_ACCEPTANCE",
+          "CURRENT_PROPOSAL_REJECTED",
+          "COUNTERPROPOSAL_REJECTED_BY_AGENT",
+          "WILLINGNESS_TO_PAY_NOT_GLOBAL_REFUSAL"
+        ],
+        "uncertainties": [
+          "TRUNCATED_END",
+          "NO_PROOF_REQUEST_VISIBLE"
+        ]
+      },
+      "r74": {
+        "role": "TITULAR",
+        "status": "NO DEFINE FECHA DE PAGO",
+        "quality": "REVISAR",
+        "score": 100.0,
+        "remaining": [
+          "NEGOTIATION_INVALID_OR_UNCERTAIN"
+        ],
+        "seconds": 0.3646848109997336
+      },
+      "r75": {
+        "state": "NOT_EVALUATED_LANGUAGE_WEIGHTS_UNAVAILABLE",
+        "role": null,
+        "status": null,
+        "quality": null,
+        "seconds": null
+      },
+      "r74_status_matches": true
+    }
+  ],
+  "frozen_expected_sha256": "f208580978b4ee73056f8d63d34257aac2e345a064fcd5806127ffdbfe811449",
+  "real_language_inferences": 0,
+  "original_unchanged": true,
+  "r75_precision": null,
+  "r75_false_approval_rate": null
+}

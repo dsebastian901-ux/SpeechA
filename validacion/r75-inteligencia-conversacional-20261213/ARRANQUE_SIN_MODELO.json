@@ -1,0 +1,6 @@
+{
+  "scope": "Actual developer CLI negative test, not neural inference",
+  "missing_weights_rejected_before_output_or_processing": true,
+  "returncode": 1,
+  "operational_output_created": false
+}

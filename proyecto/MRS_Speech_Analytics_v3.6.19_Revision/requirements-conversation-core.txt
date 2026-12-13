@@ -1,0 +1,5 @@
+# Explicit experimental installation only. No runtime model downloads.
+llama-cpp-python==0.3.16
+jsonschema==4.23.0
+# Optional local mono diarization, evaluated independently from semantic roles.
+sherpa-onnx==2.0.1

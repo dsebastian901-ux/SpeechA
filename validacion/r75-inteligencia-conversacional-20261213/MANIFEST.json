@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "branch": "codex/r75-inteligencia-conversacional",
+  "base_r74_commit": "69b68d84b5e4a591436ddd12ca33b0bf9f61e660",
+  "r74_tracked_source_unchanged": true,
+  "new_core_source_sha256": {
+    "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/__init__.py": "c3230623fbe4c199183d787ddb078b6012ecdedcd4abae905d8b6e5c49bcef42",
+    "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/acoustics.py": "384eed4ae0d99c6953df2906fa660e53e993bfb075a70fb7aff9f4146017d5df",
+    "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/compliance.py": "92661f9142b5871d2220c5721a066eb3209c36b28c5ef227c81dce0dfebf75fa",
+    "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/contract.py": "67018a7cf6b525c0e7ae2f3119f112a855488cbac46a45221d7a37ecf222ab48",
+    "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/datasets.py": "8ede287f273816a7b1b1da5c1fc60f005df279e2e5f472c0ddb6527681bee6a4",
+    "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/financial_policy.py": "ef81fe723f9a16f957fc5c820b9b7cc58a61ed50dd3a1586d80963d408731024",
+    "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/local_language.py": "db854e7ab85e3ab20151783b9ad64234cb18fc777d7ce37c0348eeb17e462ff6",
+    "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/resolution.py": "a932544f0bc0766183544359f54b0ab02f1f15d80b10033d64254bbead45f17a",
+    "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/service.py": "8dc2fbbe40be4d3396abd07fca2ccf18f5ad04b15af45f52869f4619074db538",
+    "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/requirements-conversation-core.txt": "447d77a93c5bcfbb724a096435d6a288b64b198dbe9e85138edef752b642a84a",
+    "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_r75_conversation_core.py": "d7d3c296204cc3345669743f7fb538171867118a11407ba745d478b594ff6c9f",
+    "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tools/run_conversation_core.py": "ef6715f97f2cff4f50b8f4b20e51592cbd50549b4a6534bd1ecc1c5c63494de0"
+  },
+  "new_core_snapshot_sha256": "4e78e90491cf6745883cd47e151385eadd69f1e1ea6996615b103fbd4c65faf2",
+  "state": "IMPLEMENTED_EXPERIMENTAL_COMPONENTS_SEMANTIC_MODEL_EVALUATION_BLOCKED",
+  "complete_operational_engine_accepted": false,
+  "production_activation": false,
+  "selected_language_model": null,
+  "full_linux_regression_passed": true,
+  "native_r75_windows_tested": false,
+  "independent_language_model_inference_executed": false,
+  "independent_acoustic_role_accuracy_measured": false,
+  "installer_generated": false,
+  "model_weights_added_to_repository": false,
+  "customer_data_added_to_repository": false,
+  "network_change_draft_saved": true,
+  "network_change_applied": false,
+  "network_change_requires_publish": true,
+  "physical_profiles": [
+    {
+      "cpu": "Intel Core i5-6500T",
+      "ram_gb": 8,
+      "os": "Windows10",
+      "measured": false
+    },
+    {
+      "cpu": "Intel Core Ultra7",
+      "ram_gb": 32,
+      "os": "Windows11",
+      "measured": false
+    }
+  ],
+  "target_calls": 500,
+  "target_seconds": 28800,
+  "budget_seconds_per_call": 57.6,
+  "target_proven": false,
+  "limitations": [
+    "No real Qwen/Gemma/Llama inference or selection: model host is blocked until saved domain change is applied/published",
+    "Typed financial adapter currently covers single accepted amount/date; multipart financial policy admission not validated",
+    "Semantic coverage/accuracy including threats, ARCO and multilingual slang not established",
+    "Free-form management note coherence not yet implemented; only independent outcome/Excel-status comparison",
+    "General favorable admission of semantic facts across all MRS checks is not operationally validated",
+    "Historical recovery readings are preserved by r74 baseline; new semantic evidence bank does not independently admit alternate ASR readings yet",
+    "No independent full-call human speaker labels; all three diarizers failed known single-voice G03 excerpt",
+    "No end-to-end language-model audio benchmark, sustained500-call run, Windows physical or installer validation"
+  ],
+  "validation_files_sha256": {
+    "AJUSTE_FORMATO_POST_PRUEBAS.json": "4cf55a9d355bd4f8a9a55a79b58fd2f01c90fb677a7da37c8e418fb1f6d96ca3",
+    "ARRANQUE_SIN_MODELO.json": "240e9ef4ad8b79dcf1b523fc38e81afa5f36599bfef5e1d2699d09020130a1f9",
+    "CODIGO_SHA256.json": "d7b082b0ea0918ae891d860a7b91a4dfa5461c6e45d131e75216fd6d99d631ed",
+    "COMPARATIVO_RESERVADO.json": "07604edc6ea84360a028e1c504618a9cbbbd002b77f99c468bd5a7b9ad41a07e",
+    "DIARIZACION_REAL.json": "3be957fd7f5ffeadfd8d91cab1e1d60f8702d6e92e3da36deb4ff0017bab61a2",
+    "EXPECTATIVAS_FIJADAS.json": "f208580978b4ee73056f8d63d34257aac2e345a064fcd5806127ffdbfe811449",
+    "MODELOS.json": "9ad0126779991dff1e0040daef0d5f8ef829ceabba16a7b8b261e8794aa0f603",
+    "PARTICIONES.json": "534387de1401d474290cd594136e4aadc8ddc385a41c093f499aff2423fd9ce7",
+    "PRUEBAS.json": "c7c76ce447a96f667b56bf9437a4eb59bd308dc844b81dc0a7eeb52c50f27444",
+    "README.md": "6177eaaa03268c6ef7f6e85b3882a814f6946c7fc42f10c2f5ad102d0166e802",
+    "RECONOCIMIENTO_REAL.json": "6f895cb6a6595cde2eabbf495cde03b8c26dc7a4a8217231c5a6e2e3d10d8eae"
+  }
+}

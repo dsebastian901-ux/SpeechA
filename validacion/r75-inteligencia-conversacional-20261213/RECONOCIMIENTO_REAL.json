@@ -1,0 +1,38 @@
+{
+  "rows": [
+    {
+      "case": "REAL_MONO_1",
+      "duration_seconds": 95.7,
+      "segments": 34,
+      "words": 235,
+      "aligned_words": 235,
+      "stage_seconds": {
+        "whisper_load": 2.022691266000038,
+        "transcription": 24.705704175000392,
+        "loads": 1,
+        "word_timing": "WHISPER_ESTIMATED_NOT_HUMAN_ALIGNMENT",
+        "local_only": true
+      },
+      "source_audio_unchanged": true
+    },
+    {
+      "case": "REAL_MONO_2",
+      "duration_seconds": 101.0,
+      "segments": 19,
+      "words": 229,
+      "aligned_words": 229,
+      "stage_seconds": {
+        "whisper_load": 3.699997250805609e-07,
+        "transcription": 19.84835588099986,
+        "loads": 1,
+        "word_timing": "WHISPER_ESTIMATED_NOT_HUMAN_ALIGNMENT",
+        "local_only": true
+      },
+      "source_audio_unchanged": true
+    }
+  ],
+  "peak_rss_kib_linux": 914624,
+  "network_attempts": 0,
+  "role_or_semantic_precision_measured": false,
+  "comparison_to_r74_speedup_claimed": false
+}

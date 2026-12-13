@@ -1,0 +1,23 @@
+[
+  {
+    "file": "app/conversation_core/__init__.py",
+    "tested_sha256": "08812c26e0450dafac32b2dc2759e4f8d60ed70002518bfcf317b96886145d7c",
+    "final_sha256": "c3230623fbe4c199183d787ddb078b6012ecdedcd4abae905d8b6e5c49bcef42",
+    "change": "ONLY_REMOVE_EXTRA_EMPTY_LINES_AT_EOF",
+    "ast_identical": true
+  },
+  {
+    "file": "app/conversation_core/local_language.py",
+    "tested_sha256": "98cd1b4cdedb68bf3c978dbd9c175dd638b1acc549344804d8082b0d9e4804c4",
+    "final_sha256": "db854e7ab85e3ab20151783b9ad64234cb18fc777d7ce37c0348eeb17e462ff6",
+    "change": "ONLY_REMOVE_EXTRA_EMPTY_LINES_AT_EOF",
+    "ast_identical": true
+  },
+  {
+    "file": "app/conversation_core/service.py",
+    "tested_sha256": "8fa5ffd9d1c94fd3e863290824b427bec476122f3771aeb2c111f5fd9d7155ca",
+    "final_sha256": "8dc2fbbe40be4d3396abd07fca2ccf18f5ad04b15af45f52869f4619074db538",
+    "change": "ONLY_REMOVE_EXTRA_EMPTY_LINES_AT_EOF",
+    "ast_identical": true
+  }
+]

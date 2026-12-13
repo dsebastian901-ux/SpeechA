@@ -1,0 +1,77 @@
+{
+  "runtimes": {
+    "language_runtime": {
+      "name": "llama-cpp-python",
+      "version": "0.3.16",
+      "locally_built": true,
+      "cpu_only": true,
+      "GGML_NATIVE": false,
+      "GGML_OPENMP": false,
+      "AVX512": false,
+      "grammar_compiled_with_real_runtime": true,
+      "language_weight_inferences": 0,
+      "package_license": "MIT"
+    },
+    "validation_runtime": {
+      "name": "jsonschema",
+      "version": "4.23.0",
+      "package_license": "MIT"
+    },
+    "diarization_runtime": {
+      "name": "sherpa-onnx",
+      "version": "2.0.1",
+      "package_license": "Apache-2.0",
+      "weight_redistribution_approved": false
+    },
+    "model_selection": null,
+    "reason": "No complete local language weights. Hugging Face CONNECT403; temporary network permission did not alter the environment allowlist. Draft domains saved, application/publish pending.",
+    "local_gguf_inventory": {
+      "containers": 17,
+      "zero_tensor_vocabularies": 17,
+      "usable_language_weight_models": 0,
+      "vocabulary_is_not_inference_weights": true
+    }
+  },
+  "language_candidates": [
+    {
+      "family": "Qwen",
+      "candidate": "Qwen2.5-0.5B-Instruct",
+      "source": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+      "quantization_to_evaluate": "GGUF quantized",
+      "local_inference_executed": false,
+      "precision": null,
+      "speed": null,
+      "peak_memory": null,
+      "artifact_license_verified": false,
+      "distribution_approved": false,
+      "state": "NOT_EVALUATED_NETWORK_ACCESS_REQUIRED"
+    },
+    {
+      "family": "Gemma",
+      "candidate": "gemma-3-270m-it",
+      "source": "https://huggingface.co/google/gemma-3-270m-it",
+      "quantization_to_evaluate": "GGUF quantized",
+      "local_inference_executed": false,
+      "precision": null,
+      "speed": null,
+      "peak_memory": null,
+      "artifact_license_verified": false,
+      "distribution_approved": false,
+      "state": "NOT_EVALUATED_NETWORK_ACCESS_REQUIRED"
+    },
+    {
+      "family": "Llama",
+      "candidate": "Llama-3.2-1B-Instruct",
+      "source": "https://huggingface.co/meta-llama/Llama-3.2-1B-Instruct",
+      "quantization_to_evaluate": "GGUF quantized",
+      "local_inference_executed": false,
+      "precision": null,
+      "speed": null,
+      "peak_memory": null,
+      "artifact_license_verified": false,
+      "distribution_approved": false,
+      "state": "NOT_EVALUATED_NETWORK_ACCESS_REQUIRED"
+    }
+  ],
+  "selected_language_model": null
+}

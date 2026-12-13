@@ -1,0 +1,329 @@
+[
+  {
+    "model": "campplus",
+    "hashes": {
+      "model.onnx": "220ad67ca923bef2fa91f2390c786097bf305bceb5e261d4af67b38e938e1079",
+      "campplus.onnx": "f682b514c05d947ee3fa91cd6ec6c5c7543479a128373fa29b1faedccd21fd11"
+    },
+    "rows": [
+      {
+        "case": "CONTROLLED_PUBLIC_2_VOICES",
+        "duration_seconds": 18.4263125,
+        "wall_seconds": 2.531784775000233,
+        "stage_seconds": {
+          "diarization_load": 0.5317053980002129,
+          "decode": 0.020847135000167327,
+          "diarization": 1.386818682000012
+        },
+        "clusters": 2,
+        "role_identification_verified": false,
+        "expected_cluster_count": 2,
+        "count_match": true,
+        "source_unchanged": true
+      },
+      {
+        "case": "REAL_MONO_1",
+        "duration_seconds": 95.7,
+        "wall_seconds": 9.759876755999812,
+        "stage_seconds": {
+          "diarization_load": 7.009998626017477e-07,
+          "decode": 0.13119123099977514,
+          "diarization": 9.62733857000012
+        },
+        "clusters": 7,
+        "role_identification_verified": false,
+        "expected_cluster_count": null,
+        "count_match": null,
+        "source_unchanged": true
+      },
+      {
+        "case": "REAL_MONO_2",
+        "duration_seconds": 101.0,
+        "wall_seconds": 9.257441346999713,
+        "stage_seconds": {
+          "diarization_load": 5.510000846697949e-07,
+          "decode": 0.05862562299989804,
+          "diarization": 9.197302333999687
+        },
+        "clusters": 7,
+        "role_identification_verified": false,
+        "expected_cluster_count": null,
+        "count_match": null,
+        "source_unchanged": true
+      },
+      {
+        "case": "G01",
+        "duration_seconds": 3.768125,
+        "wall_seconds": 0.052911168999798974,
+        "stage_seconds": {
+          "diarization_load": 5.199999577598646e-07,
+          "decode": 0.012192939999749797,
+          "diarization": 0.040253292999750556
+        },
+        "clusters": 1,
+        "role_identification_verified": false,
+        "expected_cluster_count": 1,
+        "count_match": true,
+        "source_unchanged": true
+      },
+      {
+        "case": "G02",
+        "duration_seconds": 4.0,
+        "wall_seconds": 0.04195880700035559,
+        "stage_seconds": {
+          "diarization_load": 4.399998942972161e-07,
+          "decode": 0.014758450000044832,
+          "diarization": 0.02671332899990375
+        },
+        "clusters": 2,
+        "role_identification_verified": false,
+        "expected_cluster_count": null,
+        "count_match": null,
+        "source_unchanged": true,
+        "expected_multiple_voices": true,
+        "multiple_voice_match": true
+      },
+      {
+        "case": "G03",
+        "duration_seconds": 4.0,
+        "wall_seconds": 0.040865865999876405,
+        "stage_seconds": {
+          "diarization_load": 4.110002009838354e-07,
+          "decode": 0.01230729799999608,
+          "diarization": 0.028083738000077574
+        },
+        "clusters": 2,
+        "role_identification_verified": false,
+        "expected_cluster_count": 1,
+        "count_match": false,
+        "source_unchanged": true
+      }
+    ],
+    "network_attempts": 0,
+    "peak_rss_kib_linux": 265888,
+    "human_full_call_rttm": false,
+    "threads": 2,
+    "selected_for_production": false,
+    "measured_scope": "Actual fresh local ONNX inference through r75 Diarizer; not language-model inference",
+    "license_status": "Existing local test weights; complete redistribution licensing not verified",
+    "accuracy_limit": "Controlled public splice and three user-labelled historical excerpts; no full-call human RTTM or independent Spanish role accuracy"
+  },
+  {
+    "model": "wespeaker",
+    "hashes": {
+      "model.onnx": "220ad67ca923bef2fa91f2390c786097bf305bceb5e261d4af67b38e938e1079",
+      "wespeaker.onnx": "5ef208a9da1453335308a6b6f4e6dfbd7e183a38b604de0a57664f45d257fe94"
+    },
+    "rows": [
+      {
+        "case": "CONTROLLED_PUBLIC_2_VOICES",
+        "duration_seconds": 18.4263125,
+        "wall_seconds": 2.5707656929998848,
+        "stage_seconds": {
+          "diarization_load": 0.12194372899966766,
+          "decode": 0.015262312999766436,
+          "diarization": 2.159738245999961
+        },
+        "clusters": 1,
+        "role_identification_verified": false,
+        "expected_cluster_count": 2,
+        "count_match": false,
+        "source_unchanged": true
+      },
+      {
+        "case": "REAL_MONO_1",
+        "duration_seconds": 95.7,
+        "wall_seconds": 18.825365953000073,
+        "stage_seconds": {
+          "diarization_load": 4.309999894758221e-07,
+          "decode": 0.0924468540001726,
+          "diarization": 18.731692421999924
+        },
+        "clusters": 2,
+        "role_identification_verified": false,
+        "expected_cluster_count": null,
+        "count_match": null,
+        "source_unchanged": true
+      },
+      {
+        "case": "REAL_MONO_2",
+        "duration_seconds": 101.0,
+        "wall_seconds": 18.35676348199968,
+        "stage_seconds": {
+          "diarization_load": 4.3000000005122274e-07,
+          "decode": 0.03831026899979406,
+          "diarization": 18.316947853999864
+        },
+        "clusters": 4,
+        "role_identification_verified": false,
+        "expected_cluster_count": null,
+        "count_match": null,
+        "source_unchanged": true
+      },
+      {
+        "case": "G01",
+        "duration_seconds": 3.768125,
+        "wall_seconds": 0.048257423999984894,
+        "stage_seconds": {
+          "diarization_load": 4.4999978854320943e-07,
+          "decode": 0.012953444999766361,
+          "diarization": 0.03484274800030107
+        },
+        "clusters": 1,
+        "role_identification_verified": false,
+        "expected_cluster_count": 1,
+        "count_match": true,
+        "source_unchanged": true
+      },
+      {
+        "case": "G02",
+        "duration_seconds": 4.0,
+        "wall_seconds": 0.03981044900001507,
+        "stage_seconds": {
+          "diarization_load": 7.210001058410853e-07,
+          "decode": 0.012598946000252909,
+          "diarization": 0.026700749000156065
+        },
+        "clusters": 2,
+        "role_identification_verified": false,
+        "expected_cluster_count": null,
+        "count_match": null,
+        "source_unchanged": true,
+        "expected_multiple_voices": true,
+        "multiple_voice_match": true
+      },
+      {
+        "case": "G03",
+        "duration_seconds": 4.0,
+        "wall_seconds": 0.03873629300005632,
+        "stage_seconds": {
+          "diarization_load": 3.3100013752118684e-07,
+          "decode": 0.011631698999735818,
+          "diarization": 0.02669266700013395
+        },
+        "clusters": 2,
+        "role_identification_verified": false,
+        "expected_cluster_count": 1,
+        "count_match": false,
+        "source_unchanged": true
+      }
+    ],
+    "network_attempts": 0,
+    "peak_rss_kib_linux": 265552,
+    "human_full_call_rttm": false,
+    "threads": 2,
+    "selected_for_production": false,
+    "measured_scope": "Actual fresh local ONNX inference through r75 Diarizer; not language-model inference",
+    "license_status": "Existing local test weights; complete redistribution licensing not verified",
+    "accuracy_limit": "Controlled public splice and three user-labelled historical excerpts; no full-call human RTTM or independent Spanish role accuracy"
+  },
+  {
+    "model": "eres2net",
+    "hashes": {
+      "model.onnx": "220ad67ca923bef2fa91f2390c786097bf305bceb5e261d4af67b38e938e1079",
+      "eres2net.onnx": "1a331345f04805badbb495c775a6ddffcdd1a732567d5ec8b3d5749e3c7a5e4b"
+    },
+    "rows": [
+      {
+        "case": "CONTROLLED_PUBLIC_2_VOICES",
+        "duration_seconds": 18.4263125,
+        "wall_seconds": 3.025760680000076,
+        "stage_seconds": {
+          "diarization_load": 0.25548508199972275,
+          "decode": 0.015972202000284597,
+          "diarization": 2.4927848050001558
+        },
+        "clusters": 2,
+        "role_identification_verified": false,
+        "expected_cluster_count": 2,
+        "count_match": true,
+        "source_unchanged": true
+      },
+      {
+        "case": "REAL_MONO_1",
+        "duration_seconds": 95.7,
+        "wall_seconds": 19.374037628000224,
+        "stage_seconds": {
+          "diarization_load": 4.1000021155923605e-07,
+          "decode": 0.12626019899971652,
+          "diarization": 19.24639388000014
+        },
+        "clusters": 10,
+        "role_identification_verified": false,
+        "expected_cluster_count": null,
+        "count_match": null,
+        "source_unchanged": true
+      },
+      {
+        "case": "REAL_MONO_2",
+        "duration_seconds": 101.0,
+        "wall_seconds": 18.113575264000247,
+        "stage_seconds": {
+          "diarization_load": 4.1000021155923605e-07,
+          "decode": 0.047493543999735266,
+          "diarization": 18.064817156000117
+        },
+        "clusters": 15,
+        "role_identification_verified": false,
+        "expected_cluster_count": null,
+        "count_match": null,
+        "source_unchanged": true
+      },
+      {
+        "case": "G01",
+        "duration_seconds": 3.768125,
+        "wall_seconds": 0.06784311499995965,
+        "stage_seconds": {
+          "diarization_load": 2.8099975679651834e-07,
+          "decode": 0.016500667999935104,
+          "diarization": 0.05082262200039622
+        },
+        "clusters": 1,
+        "role_identification_verified": false,
+        "expected_cluster_count": 1,
+        "count_match": true,
+        "source_unchanged": true
+      },
+      {
+        "case": "G02",
+        "duration_seconds": 4.0,
+        "wall_seconds": 0.04880680299993401,
+        "stage_seconds": {
+          "diarization_load": 4.5100023271515965e-07,
+          "decode": 0.014211155999873881,
+          "diarization": 0.03396836199999598
+        },
+        "clusters": 2,
+        "role_identification_verified": false,
+        "expected_cluster_count": null,
+        "count_match": null,
+        "source_unchanged": true,
+        "expected_multiple_voices": true,
+        "multiple_voice_match": true
+      },
+      {
+        "case": "G03",
+        "duration_seconds": 4.0,
+        "wall_seconds": 0.05910029799997574,
+        "stage_seconds": {
+          "diarization_load": 4.1000021155923605e-07,
+          "decode": 0.016270027999780723,
+          "diarization": 0.04219052600001305
+        },
+        "clusters": 2,
+        "role_identification_verified": false,
+        "expected_cluster_count": 1,
+        "count_match": false,
+        "source_unchanged": true
+      }
+    ],
+    "network_attempts": 0,
+    "peak_rss_kib_linux": 438000,
+    "human_full_call_rttm": false,
+    "threads": 2,
+    "selected_for_production": false,
+    "measured_scope": "Actual fresh local ONNX inference through r75 Diarizer; not language-model inference",
+    "license_status": "Existing local test weights; complete redistribution licensing not verified",
+    "accuracy_limit": "Controlled public splice and three user-labelled historical excerpts; no full-call human RTTM or independent Spanish role accuracy"
+  }
+]

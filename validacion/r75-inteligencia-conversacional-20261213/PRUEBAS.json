@@ -1,0 +1,52 @@
+{
+  "groups": [
+    {
+      "group": 0,
+      "returncode": 0,
+      "tests": 110,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 8,
+      "junit_sha256": "8cd9edc04cac56110bda045876859611009c8b0891d98487c9daa06cbdd4df57"
+    },
+    {
+      "group": 1,
+      "returncode": 0,
+      "tests": 1216,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2,
+      "junit_sha256": "4dab841a5522dca678e842893899814714a43558aa7314040814b7691d267f96"
+    },
+    {
+      "group": 2,
+      "returncode": 0,
+      "tests": 1288,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "junit_sha256": "5b52cea5129ab5980678c144d104622ca741b6bdfa55d1053317f456cd784530"
+    },
+    {
+      "group": 3,
+      "returncode": 0,
+      "tests": 1405,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit_sha256": "d4e50cde2fbc88abc71f03a5ad56aa69b974baceaa9ecce90c42ffe27c246e37"
+    }
+  ],
+  "tests": 4019,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 11,
+  "source_unchanged": true,
+  "expected_collected_nodes": 4019,
+  "wall_seconds": 237.94077793499946,
+  "passed": 4008,
+  "scope": "Full Linux source regression, optional r75 dependencies installed; GUI virtual display; not native Windows, not LLM precision",
+  "post_test_changes": "Only three EOF blank-line removals; original and final digests plus AST equivalence in AJUSTE_FORMATO_POST_PRUEBAS.json",
+  "new_core_fixture_tests": 29,
+  "language_model_precision_measured": false
+}
