@@ -4,6 +4,7 @@ from dataclasses import replace
 from pathlib import Path
 import argparse,json
 from hechos import require,sha,units,validate
+from citas import claims as locate_claims
 from priorizar import Detector,decode
 from memoria import reconstruct,slots,_AMOUNT,_DATE
 from app.conversation_core.acoustics import WhisperRecognizer,transcription_quality
@@ -200,26 +201,28 @@ def notes(note,text,decision,trace):
     # Only exact assertions are attestable here. Literal occurrence cannot certify truth.
     if not isinstance(note,str) or not note.strip():return dict(state='SIN_NOTA',claims=[])
     claims=[]
-    for s in units(note):
-        q=note[s['lo']:s['hi']]
-        pos=text.find(q)
-        hit=pos>=0 and text.count(q)==1
+    for q,links in locate_claims(note,text,trace.get('events',[])):
+        hit=len(links)==1
+        match=links[0] if hit else {}
         claimed=next((name for name,status in STATUS.items() if normalize(status)==normalize(q.strip('. '))),None)
         mem=trace['memory']
         related=[]
         if claimed and mem['active'] is not None:
             related=mem['plans'][mem['active']]['history']
-        verdict='CITA_LOCALIZADA' if hit else 'SIN_SUSTENTO_LITERAL'
+        verdict='CITA_AMBIGUA' if links else 'SIN_SUSTENTO_LITERAL'
+        if hit:
+            verdict='CITA_LOCALIZADA' if match['source']==q else 'CITA_NORMALIZADA'
         if related and claimed:
             if decision['intent']==claimed:verdict='COINCIDENCIA_PROPUESTA'
             elif {claimed,decision['intent']}=={'FIRME','RECHAZO'}:verdict='CONFLICTO_PROPUESTO'
             else:verdict='INCIERTA'
-        claims.append(dict(quote=q,start=pos if hit else None,end=pos+len(q) if hit else None,
+        claims.append(dict(quote=q,start=match.get('start'),end=match.get('end'),
+                           matches=links,
                            result=verdict,events=related))
     return dict(state='REQUIERE_VALIDACION',claims=claims,authority=False)
 
 
-def run(t,context,model=None,note=None):
+def run(t,context,model=None,note=None,*,paired=False):
     base,meta=norm(t,context)
     facts=meta['conversation_facts']['facts']
     spans=units(t.text)
@@ -232,8 +235,11 @@ def run(t,context,model=None,note=None):
     evidence=[e['index'] for e in trace['memory']['events'] if e['state'] not in
               ('OBSERVADO','OTRO_ASUNTO','PREGUNTA','SIN_ANTECEDENTE','REFERENCIA_DUDOSA')
               or e['action'] in ('RECADO_ACEPTADO','RECADO_RECHAZADO','DESCONOCIMIENTO')]
-    return dict(result=outcome,evidence=evidence,trace=trace,notes=notes(note,t.text,outcome,trace),
+    output=dict(result=outcome,evidence=evidence,trace=trace,notes=notes(note,t.text,outcome,trace),
                 acoustic=transcription_quality(t.segments or []))
+    if paired:
+        output['r74']=dict(result=base,evidence=evidence_indices(t.text,spans,facts))
+    return output
 
 
 if __name__=='__main__':
@@ -245,6 +251,7 @@ if __name__=='__main__':
     p.add_argument('output',type=Path)
     p.add_argument('--whisper',type=Path)
     p.add_argument('--context',type=Path)
+    p.add_argument('--paired',action='store_true')
     p.add_argument('--note',type=Path)
     args=p.parse_args()
     if args.whisper:
@@ -253,6 +260,6 @@ if __name__=='__main__':
         t=TranscriptionModel.from_dict(json.loads(args.input.read_text(encoding='utf-8-sig')))
         acoustic={'mode':'ASR_PREVIO'}
     c=json.loads(args.context.read_text(encoding='utf-8-sig')) if args.context else {}
-    data=run(t,c,Detector(args.models,args.version),args.note.read_text(encoding='utf-8-sig') if args.note else None)
+    data=run(t,c,Detector(args.models,args.version),args.note.read_text(encoding='utf-8-sig') if args.note else None,paired=args.paired)
     with args.output.open('x',encoding='utf8') as f:
         json.dump(dict(data,recognition=acoustic),f,ensure_ascii=False,default=str)

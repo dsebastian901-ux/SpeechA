@@ -1,0 +1,51 @@
+{
+  "citas": {
+    "literal": {
+      "consultas": 16089,
+      "antes": 14881,
+      "ahora": 14649,
+      "ambiguas": 1440,
+      "erroneas": 0
+    },
+    "mayusculas": {
+      "consultas": 16089,
+      "antes": 202,
+      "ahora": 14649,
+      "ambiguas": 1440,
+      "erroneas": 0
+    },
+    "integracion": {
+      "llamadas": 5,
+      "segundos_con_control_r74": 3.541
+    }
+  },
+  "lote": [
+    {
+      "mode": "text",
+      "arm": "r74",
+      "counts": {
+        "calls": 20,
+        "firm": 0,
+        "review": 18
+      },
+      "seconds": 4.8393,
+      "peak_mib": 53.8125,
+      "model": null
+    },
+    {
+      "mode": "text",
+      "arm": "paired",
+      "counts": {
+        "calls": 20,
+        "firm": 0,
+        "review": 18,
+        "status_difference": 15,
+        "notes": 0
+      },
+      "seconds": 11.5438,
+      "peak_mib": 547.640625,
+      "model": "d633d5a65b5b872f7b88cba07b7eccf7a3a78a9c13334415127ff6f186e1b62b"
+    }
+  ],
+  "r74_identicos": 20
+}
