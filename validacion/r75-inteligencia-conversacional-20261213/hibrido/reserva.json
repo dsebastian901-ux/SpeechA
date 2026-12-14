@@ -1,0 +1,14 @@
+{
+  "H01": ["REPORTADO", [5, 6, 12], null],
+  "H02": ["RECHAZO", [7, 9, 10, 20], null],
+  "H03": ["INCIERTO", [9, 16], null],
+  "H04": ["RECADO", [19, 20], "MENSAJE CON FAMILIAR"],
+  "H05": ["DESCONOCE", [1, 5, 11], "NO CONOCEN A DEUDOR"],
+  "H06": ["RECADO", [15, 19, 24], "MENSAJE CON TERCERO"],
+  "H07": ["FIRME", [28, 29, 56, 65, 76], "CONVENIO"],
+  "H08": ["FIRME", [23, 24, 25, 48], "CONVENIO"],
+  "H09": ["INCIERTO", [17], null],
+  "H10": ["TENTATIVO", [8], null],
+  "H11": ["INCIERTO", [37, 40], null],
+  "H12": ["RECADO", [13, 14, 20], "MENSAJE CON FAMILIAR"]
+}
