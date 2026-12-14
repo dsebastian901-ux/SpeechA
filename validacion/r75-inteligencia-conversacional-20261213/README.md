@@ -1,4 +1,6 @@
-# r75: núcleo experimental; semántica real pendiente de evaluación
+# r75 · Núcleo experimental con evaluación local generativa e híbrida
+
+[Resultados de la arquitectura híbrida ONNX](hibrido/README.md). El nuevo ejecutor funciona en sombra y mantiene r74 en producción. El registro inicial que sigue documenta etapas anteriores.
 
 [Comparación de Qwen 1.5B, 3B y SmolLM2 en muestra común](comparacion/README.md) — se recomienda validar un enfoque híbrido. Producción sigue en r74.
 [Piloto con ocho transcripciones reales de desarrollo](PILOTO_REAL.md) — cero interpretaciones admisibles. El comparativo reservado permanece pendiente.

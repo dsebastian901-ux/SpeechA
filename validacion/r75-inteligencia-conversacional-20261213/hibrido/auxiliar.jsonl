@@ -1,0 +1,12 @@
+{"engine": "mini", "aux": "q15-4096", "require_retrieval_agreement": false, "consulted": 5, "archived_aux_seconds": 62.612, "correct": 3, "supported": 1, "false_commitments": 5}
+{"engine": "mini", "aux": "q15-4096", "require_retrieval_agreement": true, "consulted": 5, "archived_aux_seconds": 62.612, "correct": 1, "supported": 1, "false_commitments": 2}
+{"engine": "mini", "aux": "q3-16384", "require_retrieval_agreement": false, "consulted": 5, "archived_aux_seconds": 125.645, "correct": 3, "supported": 2, "false_commitments": 3}
+{"engine": "mini", "aux": "q3-16384", "require_retrieval_agreement": true, "consulted": 5, "archived_aux_seconds": 125.645, "correct": 1, "supported": 1, "false_commitments": 2}
+{"engine": "mini", "aux": "smol-4096", "require_retrieval_agreement": false, "consulted": 5, "archived_aux_seconds": 103.972, "correct": 1, "supported": 1, "false_commitments": 3}
+{"engine": "mini", "aux": "smol-4096", "require_retrieval_agreement": true, "consulted": 5, "archived_aux_seconds": 103.972, "correct": 1, "supported": 1, "false_commitments": 2}
+{"engine": "xlmr", "aux": "q15-4096", "require_retrieval_agreement": false, "consulted": 6, "archived_aux_seconds": 75.138, "correct": 2, "supported": 1, "false_commitments": 5}
+{"engine": "xlmr", "aux": "q15-4096", "require_retrieval_agreement": true, "consulted": 6, "archived_aux_seconds": 75.138, "correct": 1, "supported": 1, "false_commitments": 1}
+{"engine": "xlmr", "aux": "q3-16384", "require_retrieval_agreement": false, "consulted": 6, "archived_aux_seconds": 152.99, "correct": 3, "supported": 3, "false_commitments": 2}
+{"engine": "xlmr", "aux": "q3-16384", "require_retrieval_agreement": true, "consulted": 6, "archived_aux_seconds": 152.99, "correct": 1, "supported": 1, "false_commitments": 1}
+{"engine": "xlmr", "aux": "smol-4096", "require_retrieval_agreement": false, "consulted": 6, "archived_aux_seconds": 124.444, "correct": 1, "supported": 1, "false_commitments": 2}
+{"engine": "xlmr", "aux": "smol-4096", "require_retrieval_agreement": true, "consulted": 6, "archived_aux_seconds": 124.444, "correct": 1, "supported": 1, "false_commitments": 1}

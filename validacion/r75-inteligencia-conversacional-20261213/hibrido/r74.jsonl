@@ -1,0 +1,25 @@
+{"engine": "r74", "load_s": 0.0, "peak_kib": 406336}
+{"case": "V1", "quality": "REVISAR", "status": "", "seconds": 0.3373, "peak_kib": 406336}
+{"case": "V2", "quality": "REVISAR", "status": "", "seconds": 0.3034, "peak_kib": 406336}
+{"case": "V3", "quality": "FALLA_GRAVE", "status": "NO CONOCEN A DEUDOR", "seconds": 0.2276, "peak_kib": 406336}
+{"case": "V4", "quality": "APROBADO_ETIQUETA_CORREGIDA", "status": "MENSAJE CON TERCERO", "seconds": 0.2068, "peak_kib": 406336}
+{"case": "V5", "quality": "REVISAR", "status": "", "seconds": 0.2958, "peak_kib": 406336}
+{"case": "V6", "quality": "APROBADO", "status": "NO DEFINE FECHA DE PAGO", "seconds": 0.2227, "peak_kib": 406336}
+{"case": "V7", "quality": "REVISAR", "status": "NO DEFINE FECHA DE PAGO", "seconds": 0.2887, "peak_kib": 406336}
+{"case": "V8", "quality": "REVISAR", "status": "", "seconds": 0.2591, "peak_kib": 406336}
+{"case": "R1", "quality": "REVISAR", "status": "NO DEFINE FECHA DE PAGO", "seconds": 0.2884, "peak_kib": 406336}
+{"case": "R2", "quality": "REVISAR", "status": "", "seconds": 0.3197, "peak_kib": 406336}
+{"case": "R3", "quality": "REVISAR", "status": "", "seconds": 0.2603, "peak_kib": 406336}
+{"case": "R4", "quality": "APROBADO", "status": "NO DEFINE FECHA DE PAGO", "seconds": 0.2173, "peak_kib": 406336}
+{"case": "H01", "quality": "APROBADO", "status": "NO DEFINE FECHA DE PAGO", "seconds": 0.3226, "peak_kib": 406336}
+{"case": "H02", "quality": "REVISAR", "status": "", "seconds": 0.3322, "peak_kib": 406336}
+{"case": "H03", "quality": "REVISAR", "status": "", "seconds": 0.2806, "peak_kib": 406336}
+{"case": "H04", "quality": "REVISAR", "status": "", "seconds": 0.2449, "peak_kib": 406336}
+{"case": "H05", "quality": "FALLA_GRAVE", "status": "NO CONOCEN A DEUDOR", "seconds": 0.1825, "peak_kib": 406336}
+{"case": "H06", "quality": "REVISAR", "status": "", "seconds": 0.2828, "peak_kib": 406336}
+{"case": "H07", "quality": "REVISAR", "status": "CONVENIO", "seconds": 0.4347, "peak_kib": 406336}
+{"case": "H08", "quality": "REVISAR", "status": "", "seconds": 0.4239, "peak_kib": 406336}
+{"case": "H09", "quality": "REVISAR", "status": "", "seconds": 0.2669, "peak_kib": 406336}
+{"case": "H10", "quality": "REVISAR", "status": "", "seconds": 0.2367, "peak_kib": 406336}
+{"case": "H11", "quality": "REVISAR", "status": "", "seconds": 0.2775, "peak_kib": 406336}
+{"case": "H12", "quality": "REVISAR", "status": "MENSAJE CON FAMILIAR", "seconds": 0.2459, "peak_kib": 406336}

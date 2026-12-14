@@ -1,0 +1,35 @@
+{
+  "n": 53,
+  "start_s": 7.498,
+  "total_s": 133.367,
+  "mean_s": 2.375,
+  "median_s": 2.2532,
+  "p95_s": 3.7927,
+  "max_s": 4.1997,
+  "peak_mib": 1551.51,
+  "quality_deltas": 3,
+  "status_deltas": 1,
+  "r74": {
+    "REVISAR": 44,
+    "FALLA_GRAVE": 3,
+    "APROBADO_ETIQUETA_CORREGIDA": 3,
+    "APROBADO": 2,
+    "NO_APROBADO": 1
+  },
+  "candidate": {
+    "REVISAR": 44,
+    "FALLA_GRAVE": 3,
+    "APROBADO": 5,
+    "NO_APROBADO": 1
+  },
+  "r74_status_vs_control": [],
+  "r74_quality_vs_control": [
+    "V4"
+  ],
+  "mini_status_vs_control": [],
+  "mini_quality_vs_control": [
+    "H12"
+  ],
+  "xlmr_status_vs_control": [],
+  "xlmr_quality_vs_control": []
+}

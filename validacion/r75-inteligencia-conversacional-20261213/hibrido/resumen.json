@@ -1,0 +1,204 @@
+{
+  "r74": {
+    "load_s": 0.0,
+    "rss_mib": 396.8,
+    "common": {
+      "n": 12,
+      "mean_s": 0.269,
+      "median_s": 0.274,
+      "max_s": 0.3373,
+      "quality": {
+        "REVISAR": 8,
+        "FALLA_GRAVE": 1,
+        "APROBADO_ETIQUETA_CORREGIDA": 1,
+        "APROBADO": 2
+      },
+      "status_labeled": 0,
+      "status_match": 0,
+      "status_present": 6,
+      "false_convenio": 0,
+      "true_convenio": 0
+    },
+    "unseen": {
+      "n": 12,
+      "mean_s": 0.294,
+      "median_s": 0.279,
+      "max_s": 0.4347,
+      "quality": {
+        "APROBADO": 1,
+        "REVISAR": 10,
+        "FALLA_GRAVE": 1
+      },
+      "status_labeled": 6,
+      "status_match": 3,
+      "status_present": 4,
+      "false_convenio": 0,
+      "true_convenio": 1
+    }
+  },
+  "mini": {
+    "load_s": 5.1396,
+    "rss_mib": 1430.3,
+    "common": {
+      "n": 12,
+      "mean_s": 1.947,
+      "median_s": 1.942,
+      "max_s": 2.3233,
+      "correct": 1,
+      "decisive_correct": 1,
+      "supported": 1,
+      "uncertain": 5,
+      "false_commitments": 2,
+      "true_commitments": 0,
+      "encoder_only": 5,
+      "semantic_s": 1.725,
+      "privacy_review": 1,
+      "quality": {
+        "REVISAR": 8,
+        "FALLA_GRAVE": 1,
+        "APROBADO": 3
+      },
+      "status_labeled": 0,
+      "status_match": 0,
+      "status_present": 6,
+      "false_convenio": 0,
+      "true_convenio": 0
+    },
+    "unseen": {
+      "n": 12,
+      "mean_s": 2.028,
+      "median_s": 2.035,
+      "max_s": 2.417,
+      "correct": 5,
+      "decisive_correct": 2,
+      "supported": 1,
+      "uncertain": 8,
+      "false_commitments": 0,
+      "true_commitments": 0,
+      "encoder_only": 5,
+      "semantic_s": 1.784,
+      "privacy_review": 0,
+      "quality": {
+        "APROBADO": 1,
+        "REVISAR": 9,
+        "FALLA_GRAVE": 2
+      },
+      "status_labeled": 6,
+      "status_match": 3,
+      "status_present": 4,
+      "false_convenio": 0,
+      "true_convenio": 1
+    },
+    "quality_differences": [
+      "V4",
+      "H12"
+    ],
+    "status_differences": []
+  },
+  "xlmr": {
+    "load_s": 4.8893,
+    "rss_mib": 1583.8,
+    "common": {
+      "n": 12,
+      "mean_s": 2.113,
+      "median_s": 2.195,
+      "max_s": 2.457,
+      "correct": 1,
+      "decisive_correct": 1,
+      "supported": 1,
+      "uncertain": 6,
+      "false_commitments": 1,
+      "true_commitments": 0,
+      "encoder_only": 9,
+      "semantic_s": 1.879,
+      "privacy_review": 0,
+      "quality": {
+        "REVISAR": 8,
+        "FALLA_GRAVE": 1,
+        "APROBADO": 3
+      },
+      "status_labeled": 0,
+      "status_match": 0,
+      "status_present": 6,
+      "false_convenio": 0,
+      "true_convenio": 0
+    },
+    "unseen": {
+      "n": 12,
+      "mean_s": 2.255,
+      "median_s": 2.091,
+      "max_s": 3.0093,
+      "correct": 3,
+      "decisive_correct": 2,
+      "supported": 1,
+      "uncertain": 5,
+      "false_commitments": 0,
+      "true_commitments": 0,
+      "encoder_only": 5,
+      "semantic_s": 2.008,
+      "privacy_review": 0,
+      "quality": {
+        "APROBADO": 1,
+        "REVISAR": 10,
+        "FALLA_GRAVE": 1
+      },
+      "status_labeled": 6,
+      "status_match": 3,
+      "status_present": 4,
+      "false_convenio": 0,
+      "true_convenio": 1
+    },
+    "quality_differences": [
+      "V4"
+    ],
+    "status_differences": []
+  },
+  "q15-4096": {
+    "load_s": 4.11,
+    "rss_mib": 1459.2,
+    "common": {
+      "n": 12,
+      "mean_s": 11.622,
+      "median_s": 10.436,
+      "max_s": 18.363,
+      "correct": 3,
+      "decisive_correct": 3,
+      "supported": 0,
+      "uncertain": 2,
+      "false_commitments": 7,
+      "true_commitments": 2
+    }
+  },
+  "q3-16384": {
+    "load_s": 3.945,
+    "rss_mib": 2884.1,
+    "common": {
+      "n": 12,
+      "mean_s": 23.414,
+      "median_s": 21.516,
+      "max_s": 36.281,
+      "correct": 4,
+      "decisive_correct": 4,
+      "supported": 3,
+      "uncertain": 0,
+      "false_commitments": 2,
+      "true_commitments": 2
+    }
+  },
+  "smol-4096": {
+    "load_s": 1.193,
+    "rss_mib": 2070.7,
+    "common": {
+      "n": 12,
+      "mean_s": 19.43,
+      "median_s": 16.956,
+      "max_s": 31.286,
+      "correct": 1,
+      "decisive_correct": 1,
+      "supported": 0,
+      "uncertain": 2,
+      "false_commitments": 1,
+      "true_commitments": 0
+    }
+  }
+}

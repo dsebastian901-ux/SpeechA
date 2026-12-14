@@ -1,0 +1,24 @@
+{"case": "V1", "quality": "REVISAR", "status": ""}
+{"case": "V2", "quality": "REVISAR", "status": ""}
+{"case": "V3", "quality": "FALLA_GRAVE", "status": "NO CONOCEN A DEUDOR"}
+{"case": "V4", "quality": "APROBADO", "status": "MENSAJE CON TERCERO"}
+{"case": "V5", "quality": "REVISAR", "status": ""}
+{"case": "V6", "quality": "APROBADO", "status": "NO DEFINE FECHA DE PAGO"}
+{"case": "V7", "quality": "REVISAR", "status": "NO DEFINE FECHA DE PAGO"}
+{"case": "V8", "quality": "REVISAR", "status": ""}
+{"case": "R1", "quality": "REVISAR", "status": "NO DEFINE FECHA DE PAGO"}
+{"case": "R2", "quality": "REVISAR", "status": ""}
+{"case": "R3", "quality": "REVISAR", "status": ""}
+{"case": "R4", "quality": "APROBADO", "status": "NO DEFINE FECHA DE PAGO"}
+{"case": "H01", "quality": "APROBADO", "status": "NO DEFINE FECHA DE PAGO"}
+{"case": "H02", "quality": "REVISAR", "status": ""}
+{"case": "H03", "quality": "REVISAR", "status": ""}
+{"case": "H04", "quality": "REVISAR", "status": ""}
+{"case": "H05", "quality": "FALLA_GRAVE", "status": "NO CONOCEN A DEUDOR"}
+{"case": "H06", "quality": "REVISAR", "status": ""}
+{"case": "H07", "quality": "REVISAR", "status": "CONVENIO"}
+{"case": "H08", "quality": "REVISAR", "status": ""}
+{"case": "H09", "quality": "REVISAR", "status": ""}
+{"case": "H10", "quality": "REVISAR", "status": ""}
+{"case": "H11", "quality": "REVISAR", "status": ""}
+{"case": "H12", "quality": "REVISAR", "status": "MENSAJE CON FAMILIAR"}
