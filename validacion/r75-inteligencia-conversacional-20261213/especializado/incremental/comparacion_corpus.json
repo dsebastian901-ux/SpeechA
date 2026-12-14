@@ -1,0 +1,110 @@
+{
+  "r74": {
+    "mode": "text",
+    "arm": "r74",
+    "counts": {
+      "calls": 17,
+      "firm": 1,
+      "review": 10
+    },
+    "seconds": 3.2085,
+    "peak_mib": 53.44140625,
+    "model": null,
+    "call": {
+      "status_n": 14,
+      "status": 8,
+      "intent_n": 17,
+      "intent": 12,
+      "role_n": 17,
+      "role": 13,
+      "firm_n": 2,
+      "true_firm": 1,
+      "false_firm": 0,
+      "critical_n": 2,
+      "miss_critical": 2,
+      "approval_on_critical": 0
+    },
+    "head": {},
+    "index": {}
+  },
+  "v3": {
+    "mode": "text",
+    "arm": "paired",
+    "counts": {
+      "calls": 17,
+      "firm": 0,
+      "review": 10,
+      "status_difference": 11,
+      "notes": 0
+    },
+    "seconds": 7.7177,
+    "peak_mib": 547.359375,
+    "model": "d633d5a65b5b872f7b88cba07b7eccf7a3a78a9c13334415127ff6f186e1b62b",
+    "call": {
+      "status_n": 14,
+      "status": 4,
+      "intent_n": 17,
+      "intent": 7,
+      "role_n": 17,
+      "role": 8,
+      "firm_n": 2,
+      "true_firm": 0,
+      "false_firm": 0,
+      "critical_n": 2,
+      "miss_critical": 2,
+      "approval_on_critical": 0
+    },
+    "head": {
+      "n": 25,
+      "actor": 14,
+      "accion": 6,
+      "intencion": 15,
+      "joint": 3
+    },
+    "index": {
+      "n": 25,
+      "localized": 6,
+      "localized_actor": 4
+    }
+  },
+  "candidate": {
+    "mode": "text",
+    "arm": "paired",
+    "counts": {
+      "calls": 17,
+      "firm": 0,
+      "review": 10,
+      "status_difference": 11,
+      "notes": 0
+    },
+    "seconds": 7.1284,
+    "peak_mib": 547.4609375,
+    "model": "8b23c34ad04f10f334af597f51244514f608cb560effb639d9b0dad23809e272",
+    "call": {
+      "status_n": 14,
+      "status": 4,
+      "intent_n": 17,
+      "intent": 8,
+      "role_n": 17,
+      "role": 10,
+      "firm_n": 2,
+      "true_firm": 0,
+      "false_firm": 0,
+      "critical_n": 2,
+      "miss_critical": 2,
+      "approval_on_critical": 0
+    },
+    "head": {
+      "n": 25,
+      "actor": 21,
+      "accion": 19,
+      "intencion": 23,
+      "joint": 18
+    },
+    "index": {
+      "n": 25,
+      "localized": 18,
+      "localized_actor": 17
+    }
+  }
+}

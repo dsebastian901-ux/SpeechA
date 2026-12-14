@@ -1,0 +1,15 @@
+{
+  "files": 32,
+  "raw": 9292,
+  "groups": 7402,
+  "text": 6350,
+  "unique_normalized": 6347,
+  "split": {
+    "PREVIOUS": 496,
+    "OTHER_HISTORY": 2306,
+    "RESERVED_TEST": 657,
+    "VALIDATION": 737,
+    "DEVELOPMENT": 2149,
+    "RELATED": 5
+  }
+}

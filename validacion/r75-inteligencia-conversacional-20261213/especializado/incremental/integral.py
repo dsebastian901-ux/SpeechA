@@ -5,6 +5,7 @@ from pathlib import Path
 import argparse,json
 from hechos import require,sha,units,validate
 from citas import claims as locate_claims
+from indice_hechos import evidence_index
 from priorizar import Detector,decode
 from memoria import reconstruct,slots,_AMOUNT,_DATE
 from app.conversation_core.acoustics import WhisperRecognizer,transcription_quality
@@ -235,7 +236,7 @@ def run(t,context,model=None,note=None,*,paired=False):
     evidence=[e['index'] for e in trace['memory']['events'] if e['state'] not in
               ('OBSERVADO','OTRO_ASUNTO','PREGUNTA','SIN_ANTECEDENTE','REFERENCIA_DUDOSA')
               or e['action'] in ('RECADO_ACEPTADO','RECADO_RECHAZADO','DESCONOCIMIENTO')]
-    output=dict(result=outcome,evidence=evidence,trace=trace,notes=notes(note,t.text,outcome,trace),
+    output=dict(result=outcome,evidence=evidence,trace=trace,index=evidence_index(trace,t.text),notes=notes(note,t.text,outcome,trace),
                 acoustic=transcription_quality(t.segments or []))
     if paired:
         output['r74']=dict(result=base,evidence=evidence_indices(t.text,spans,facts))
