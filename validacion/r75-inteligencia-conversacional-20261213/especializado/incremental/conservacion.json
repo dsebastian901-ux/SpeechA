@@ -1,0 +1,74 @@
+{
+  "previous": "0ef1475b6e2288aa20867d0f21a77775121b2f002ab5d0ba00dc0ac753c63697",
+  "candidate": "37937c481143843de725a00a2e22345327479f6020652bdef429283f9c4beb71",
+  "suites": {
+    "sondas": {
+      "n": 20,
+      "action": [
+        18,
+        19
+      ],
+      "exact": [
+        18,
+        19
+      ],
+      "losses": [],
+      "gains": [
+        [
+          1,
+          "accion"
+        ]
+      ]
+    },
+    "semillas": {
+      "n": 114,
+      "action": [
+        114,
+        114
+      ],
+      "exact": [
+        114,
+        113
+      ],
+      "losses": [
+        [
+          99,
+          "condicion"
+        ]
+      ],
+      "gains": []
+    },
+    "dialogos": {
+      "n": 40,
+      "action": [
+        40,
+        40
+      ],
+      "exact": [
+        40,
+        40
+      ],
+      "losses": [],
+      "gains": []
+    },
+    "distancia": {
+      "n": 2,
+      "action": [
+        0,
+        1
+      ],
+      "exact": [
+        0,
+        1
+      ],
+      "losses": [],
+      "gains": [
+        [
+          1,
+          "accion"
+        ]
+      ]
+    }
+  },
+  "eligible": false
+}

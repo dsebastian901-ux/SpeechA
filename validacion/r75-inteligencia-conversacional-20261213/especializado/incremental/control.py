@@ -19,7 +19,8 @@ def verify(folder):
 def compare(base,parent,child):
     previous=verify(parent)
     candidate=verify(child)
-    require(json.loads((child/'version.json').read_text())['previous']==previous,'Padre incorrecto')
+    ancestor=json.loads((child/'version.json').read_text())['previous']
+    require(ancestor==previous,'Padre incorrecto')
     models=[Detector(base,path) for path in (parent,child)]
     tests=[('sondas',[(q+' '+a,-1,{'accion':y}) for q,a,y in CASES])]
     for suite in ['semillas','dialogos']:
@@ -32,6 +33,10 @@ def compare(base,parent,child):
         ('Soy el titular y ambos abonos siguen sujetos al depósito de mi sueldo.', 'TENTATIVA')]]))
     old,new=[json.loads((p/'registro.json').read_text()) for p in (parent,child)]
     require(old.keys()<=new.keys(),'Pérdida de registros')
+    added=[r for name in ['ampliacion','refuerzo'] for r in rows(HERE/(name+'.jsonl'))
+           if r['fields'] and 'seed:'+r['text_sha256'] in old]
+    if added:
+        tests.append(('ampliacion',[(r['text'],r['evidence']['index'],r['fields']) for r in added]))
     human=[key for key in new if not key.startswith('seed:')]
     if human:
         texts=registry(child.parent.parent)

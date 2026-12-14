@@ -1,0 +1,127 @@
+1|¿Hablo con Laura Paz Luna?|Ti Sí, soy Laura Paz Luna, la de la tarjeta.|Fi Soy su hermana Maru.|¿Laura?
+2|¿Me confirma su nombre además de la terminación?|Do Solo le doy los últimos cuatro, cero siete dos cinco.|Ti Soy René Paz Díaz, dueño de la cuenta.|Se corta después del cero.
+3|¿Puede pasarme a su mamá?|Fx Ahorita se la comunico.|Fu No está en casa, salió al mercado.|Espéreme tantito.
+4|¿Puede arreglar la deuda de su hijo?|Fc Mi hijo me dio permiso para negociar por él.|Fo Solo soy su mamá, pregúntele directamente.|Según yo sí.
+5|Me dijo que no lo conocía, ¿es familiar suyo?|Fi Ah caray, ya caí, es mi cuñado.|Dd De veras no lo ubico.|Me suena el apellido.
+6|Buenas tardes, ¿me escucha?|Do Deje su mensaje después del tono.|Ti Sí, habla el titular de la línea.|¿Bueno?
+7|¿Puede darle el aviso aunque no traiga pluma?|Fr Claro, de memoria le digo a mi hijo que marque.|Fn Sin apuntar no me comprometo a darle recados.|A ver si me acuerdo.
+8|¿Pudo tomar el mensaje para su hermano?|Fr Sí, ya lo anoté aunque quién sabe cuándo vuelva.|Fn No le voy a recibir nada.|Ahorita anda lejos.
+9|¿Recibió los datos para su hija?|Fr Sí, ya tengo el mensaje completo.|Fo Me falta la mitad del teléfono.|Creo que sí.
+10|Mi esposo salió, dígame.|Gm ¿Le pide que se comunique con nosotros?|Go Gracias por atender, hasta luego.|Que él, este...
+11|¿Le deja el mensaje a su compañero?|Rr Sí, le pongo el aviso en su escritorio.|Rn No aceptamos recados en la empresa.|Tal vez regrese a la oficina.
+12|¿Le pasa el dato a la persona que busco?|Rr Sí, le aviso cuando llegue.|Rn No le voy a dejar aviso.|A ver cuándo lo veo.
+13|Entiendo que no quería, ¿me recibe el recado ahora?|Rr Bueno, va, yo se lo paso.|Rn Ya le dije que no tomo mensajes.|Mmm, déjeme ver.
+14|¿Nos apoya tomando un recadito?|Rn No, búsquelo en su celular.|Rr Órale, déjeme la razón.|Quién sabe.
+15|Antes de que se corte, ¿qué propone?|Tp Deposito 650 pesos mañana sin falta.|Tt Igual y puedo hacer algo después.|Se está oyendo muy...
+16|¿Autoriza 900 pesos para mañana antes de colgar?|Tp Va, mañana abono los novecientos.|Tt Todavía lo estoy pensando.|Ajá, bueno...
+17|No me alcanza para todo.|Gf ¿Le queda dar 300 pesos el lunes?|Gq ¿Cuánto trae disponible?|Podría ser...
+18|Tengo otros gastos este mes.|Gq ¿Con cuánto se puede poner al corriente?|Gf ¿Le sirve empezar con $400 hoy?|A ver, cuánto...
+21|¿Acepta pagar 450 pesos mañana?|To Ajá, lo escucho.|Tp Sí, mañana le deposito los 450.|Ajá.
+22|¿Qué cantidad va a pagar mañana?|Tt Pienso cubrir el mínimo, falta saber cuánto es.|Tp Mañana van los 780 pesos del mínimo.|El mínimo, creo.
+23|¿En cuánto quedaría su liquidación?|Tt Quisiera pagar el total, desconozco la cifra.|Tp El lunes liquido los 2300 pesos completos.|Todo eso.
+24|¿Quedamos para el miércoles con 500 pesos?|Th ¿Dónde se hace ese depósito?|Tp Confirmado, el miércoles hago ese pago.|Lo checo.
+25|Hace rato aceptó el plan, ¿sigue en pie?|Tv Mejor no, dejo sin efecto lo acordado.|Tp Sí, sostengo el abono de 600 pesos mañana.|Déjeme pensarlo.
+26|¿Sigue con la promesa que hizo al inicio?|Tj Definitivamente no les pagaré un centavo.|Tp Sí, mañana cumplo con los 800.|Eso está por verse.
+27|¿Confirma el abono del viernes por 750 pesos?|Tp El viernes van los 750 pesos, cuente con ellos.|Tk Solo si junto el dinero para ese día.|Puede ser el viernes.
+28|¿Hay posibilidad de cubrir su cuenta?|Tt Ahorita ando corto, tal vez después.|Tj No voy a pagar jamás.|Ahorita no sé.
+29|¿Me propone monto y fecha?|Tt Serían 350 pesos, el día está pendiente.|Tp Le deposito 350 pesos el día 18.|Unos trescientos.
+30|El mínimo es mil, ¿puede dar parte?|Tp Hoy abono 400 pesos a cuenta.|Tj No acepto dar parcialidades.|Un cachito quizá.
+31|El total se me hace pesado.|Gf ¿Le parece cubrir solo el mínimo mañana?|Gq ¿Qué piensa hacer con su deuda?|Otra opción...
+32|¿Me confirma de una vez el depósito?|Tt Márqueme mañana y ahí le confirmo si puedo.|Tp Le confirmo ahorita los mil pesos para mañana.|Mañana vemos.
+33|Abonó 200 de los 600, ¿completa la diferencia?|TN Aún no sé cuándo consigo el resto.|Tp Mañana completo los 400 que faltan.|El resto luego.
+34|¿Qué pasó con el pago en caja?|Tb No se realizó, me lo rechazaron.|Ta Ya quedó aplicado en el banco.|Me dijeron que esperara.
+35|Pagué en una tienda que no estaba en la lista.|Gh Use la ventanilla del banco autorizado en adelante.|Go Gracias por avisar, terminamos.|En la tienda de por ahí.
+36|¿Me manda foto del comprobante de pago?|Tl No les pienso mandar la ficha.|Ts Sí, al rato les envío el ticket.|A ver si lo encuentro.
+37|La referencia del ticket es diferente, ¿qué hacemos?|Gh Revise con el banco la referencia antes de depositar otra vez.|Go Entendido, eso era todo.|Hay un número raro.
+38|Como hermana ya pagó por él, ¿enviará el recibo?|Fs Sí, yo les paso la foto del depósito de mi hermano.|Fl No voy a enviarles la ficha.|Quizá la tenga guardada.
+39|Necesito asegurarme de quién recibió el importe antes.|Ti Era yo, la titular, la que escuchó la cifra.|Fi La escuché yo, su prima.|Estábamos varios.
+40|¿Dónde localizo a su vecino?|RI Él me contó que trae 560 pesos de saldo.|Ru Salió de viaje ayer.|A lo mejor es él.
+41|Para el trámite ARCO necesitamos acreditar la línea.|Ro Prefiero dejar el trámite, me guardo los documentos.|Ry Solicito ejercer ARCO y presentaré los documentos.|Luego les digo.
+42|¿Cómo ejerzo mis derechos como titular?|Gy Para ejercer sus derechos ARCO le explico el trámite.|Go ¿Me sigue escuchando, bueno?|Se cortó en lo de derechos.
+43|Me tienen harto, bola de ineptos.|Gf Entiendo su molestia, ¿revisamos pagos de 500 pesos mensuales?|Go Doy por terminada la llamada.|Permítame...
+44|Ya voy a colgar, gracias por llamar.|Go Qué cliente tan idiota.|Go Le agradezco su tiempo, buen día.|Se oye algo al fondo.
+51|¿Estoy hablando con Elena Ríos Soto, titular de la cuenta?|Ti Sí, ella habla, dígame de mi tarjeta.|Fi Soy la tía de Elena.|Sí.
+52|Soy su esposa, me interesa el plan.|Gq ¿Usted se hará responsable de pagar por su esposo?|Gm ¿Le podría dejar un recado para él?|Entonces usted...
+53|Su hijo la autorizó, ¿acepta 300 pesos para hoy?|Fp Sí, yo pago hoy los 300 por mi hijo.|Fj No acepto pagar por él.|Lo platico con él.
+54|Ya me dio el saldo, ¿me confirma quién habla?|Ro Me reservo mi nombre.|Ti Soy David Soto Gil y la cuenta está a mi nombre.|Con eso basta.
+55|¿Todavía vive con usted el señor?|Ru Ya no vive aquí, se cambió hace meses.|Rd Nunca he oído ese nombre.|Tiene tiempo que no viene.
+56|Ya no trabaja aquí, ¿le pasa el aviso de todos modos?|Rr Sí, tengo su contacto y le doy el mensaje.|Rn No paso recados a exempleados.|Depende de cuándo lo vea.
+57|Ha entrado al buzón de voz.|Gg Asunto personal, comuníquese a MRS al número indicado.|Gi Tiene un saldo de $3700.|Le llamo por lo de...
+58|Ya le anoté a mi papá que les llame.|Go Gracias, hasta luego.|Go El teléfono de regreso es el que le acabo de dictar.|El número es...
+59|Ya tengo guardado el número del despacho.|Go Perfecto, entonces me despido.|Gd ¿Me lo lee para verificar si está correcto?|A ver ese número.
+60|¿Queda anotado el mensaje y su petición de no llamar?|Rr Sí, le aviso, pero eviten volver a marcar.|Rn No recibo ningún mensaje.|Veremos.
+61|Soy su primo, ¿de qué se trata?|Gg Es por una cuestión de carácter personal.|Gi Debe 850 pesos del crédito.|Es por su asunto.
+62|Se mantienen las fechas, ¿ajustamos la cantidad?|Tp Sí, cambio mi abono a $550 para el mismo día.|Tv No, cancelo todo el arreglo anterior.|La misma de antes.
+63|¿Confirma las fechas de ambos abonos?|Tp Confirmo únicamente los $300 de mañana, el segundo sigue pendiente.|Tp Sí, mañana van $300 y el jueves $500.|Primero uno.
+64|¿Qué solución propone usted?|Tp Por mi cuenta le ofrezco pagar $720 el día 15 y así lo haré.|Tt Tal vez me alcance para unos 700.|Como por el quince.
+65|La fecha permitida termina el día 12, ¿cuándo pagará?|Tp El día 18 deposito $900 con seguridad.|Tp El día 10 abono los $900 sin falta.|Por esas fechas.
+66|¿Puede abonar cuando le paguen en el trabajo?|Tk Si me llega la raya chance abono algo.|Tp Ya me pagaron, hoy deposito $620.|A ver cómo sale la nómina.
+67|Le corrijo, son 950 pesos, ¿acepta el nuevo importe?|Tp Sí, pagaré $950 el miércoles.|Tj No acepto esa cantidad corregida.|¿Novecientos?
+68|Le expliqué cómo funciona el abono parcial.|Go Gracias, sería todo por hoy.|Gf ¿Le convendría mejor una reestructura en dos pagos?|Y también...
+69|¿Puedo depositar en el OXXO de aquí?|Gh Para este pago use el banco en lugar del OXXO.|Gh Hágalo en ese OXXO.|En la tienda esa.
+70|La referencia que le di estaba equivocada.|Gh Le rectifico la referencia antes de que pague.|Go Gracias por su tiempo, hasta pronto.|Era otra...
+71|El asesor anterior me dio mal la referencia.|Gh Revisemos juntos la referencia de pago actual.|Go De acuerdo, terminamos aquí.|Eso fue antes.
+72|Ya pagó el mínimo, ¿me comparte la ficha?|Ts Sí, se las hago llegar por mensaje.|Tl No pienso compartir el recibo.|La tengo por ahí.
+73|El banco rechazó mi pago, ¿cómo procedo?|Gh Acuda a caja con su referencia y pida revisar la operación.|Go Le agradezco su llamada, adiós.|Con el banco.
+74|Soy su tío, ¿me confirma si es una deuda?|Gg Sí, es un adeudo.|Go Solo puedo hablar con la titular.|Pues mire...
+75|Desconozco a esa persona, ahora yo soy el dueño de la línea.|Gy Para ARCO presente identificación oficial y comprobante de propiedad al correo privacidad1@bradesco.com.mx.|Go Gracias, voy a colgar.|Privacidad algo.
+76|¿Qué le pasó en la llamada anterior?|Tz El otro gestor me trató de la patada ayer.|To Ayer me atendieron con mucho respeto.|No me gustó.
+77|¿Qué fue lo que dijo el señor?|Go Cito lo que me dijo, eres un imbécil.|Go Prefiero evitar repetir la expresión.|Me dijo una cosa...
+81|¿Se encuentra Carlos López Vera?|Ru Sí vive aquí, pero ahorita anda fuera.|Ti Con él habla, soy Carlos López Vera.|Sí.
+82|¿Es usted la persona de la tarjeta, señor Rivera?|Ri Me llamo igual que él, soy otra persona.|Ti Sí, la tarjeta está a mi nombre.|Hay dos Rivera.
+83|Esa tarjeta que menciona ni la conozco.|Go Necesita tramitar la aclaración directamente en su banco.|Gf ¿Le interesa mejor un plan de pagos?|Una aclaración...
+84|Ambos dicen ser el titular de la cuenta.|Gd ¿Quién de los dos es el dueño del crédito?|Gf ¿Les parece abonar mil pesos el lunes?|Bueno, entonces...
+85|¿Se hará cargo de la deuda de su mamá y me dice su nombre?|Fp Yo pago mañana $500 por ella y me reservo mi nombre.|Fp Soy Ana Sol, mañana abono $500 por mamá.|Soy de su familia.
+86|¿Permite que trate la cuenta con su hermano?|Tc Le doy autorización para que arregle mi cuenta con él.|To Prefiero tratarlo personalmente.|Él sabe de esto.
+87|¿Trae el poder legal de la titular?|Ro Digo que soy su apoderado pero dejé los papeles en casa.|Ro Aquí tengo el poder para que puedan cotejarlo.|Traigo algo firmado.
+88|Su esposa acordó $460 para mañana, ¿usted lo confirma?|Fp Sí, mañana cubrimos los 460 acordados por ella.|Fj No acepto el trato que propuso mi esposa.|Lo que diga ella.
+90|Puede grabar su mensaje después del tono.|Go Cuelgo sin dejarle aviso.|Gg Le llama MRS por un asunto personal, por favor devuelva la llamada.|Se escuchó un tono.
+91|Buzón de voz, deje su mensaje.|Gi Su saldo vencido es de 630 pesos.|Gg Favor de marcar a MRS por un asunto privado.|Es por su saldo...
+93|Bueno, ¿quién habla?|Go ¿Me oye, sigue en la línea?|Ri Soy el encargado de recepción.|Bueno...
+94|Yo soy quien les marcó para negociar.|Gd ¿Podría confirmarme su nombre completo para identificarle?|Gf ¿Le conviene pagar 300 pesos ahora?|Me dice su...
+95|¿Me atiende otra persona del despacho?|Gx Le enlazo con otra asesora de cobranza.|Go Aquí mismo le atiendo yo.|Un segundo, por favor.
+97|El vecino se negó a tomar nota, usted es su hermana, ¿le avisa?|Fr Sí, yo sí le doy la razón a mi hermano.|Fn Yo tampoco recibo recados.|A ver si viene.
+98|Hace rato aceptó darle el mensaje, ¿sigue de acuerdo?|Rn Mejor no le digo nada, cancéleme el recado.|Rr Claro que sí, en cuanto llegue le aviso.|Ya veremos.
+99|Tengo catorce años, soy su hijo.|Gm ¿Puedes pedirle a tu mamá que se comunique?|Go Buscaré directamente a una persona adulta.|A tu mamá...
+100|Sin decirme su nombre, ¿puede pasar el recado?|Rr Sí, le entrego el mensaje cuando regrese.|Rn No le voy a pasar mensajes de nadie.|Pues lo veo poco.
+101|Dice que está hospitalizado, ¿le avisa cuando pueda?|Fr Sí, al salir del hospital le doy la nota a mi papá.|Fn No le recibiré ningún recado.|Depende de cómo siga.
+102|¿Es la oficina del licenciado?|Do Bienvenido al buzón de la empresa, grabe su mensaje.|Ri Le contesta personalmente su secretaria.|Oficinas centrales.
+103|¿Cómo le hará llegar el recado?|Rr Solo voy a pasarle el aviso por WhatsApp.|Rr Le diré de viva voz que les llame al teléfono que me dictó.|Por ahí le digo.
+104|Entonces, ¿le transmite el mensaje a su vecino?|Rr Sí, yo se lo doy, pero quiten mi número de sus llamadas.|Rn No doy mensajes, dejen de marcar.|Lo del número...
+105|¿Cuándo liquida los $870?|Tp En 24 horas exactas deposito los 870.|Tt Tal vez dentro de unos días.|En un día de estos.
+106|¿Para cuándo tendría el abono?|Tt En la quincena podría darlo, falta ver el día.|Tp El día 15 pago $730 seguro.|Por la quincena.
+107|¿Me da la fecha de su pago?|Tt Sería el próximo martes, tendría que ver qué fecha cae.|Tp El martes 23 pago los $480.|Un martes.
+108|¿Cuándo pagaría usted?|Tt Sería el primer día hábil del mes, aún por precisar.|Tp Sin falta el día 3 cubro $700.|Iniciando el mes.
+109|¿De qué importe estamos hablando?|Tt Como mil y tantos pesos podría juntar.|Tp Mañana le pago exactamente $1240.|Mil y algo.
+110|¿Qué cantidad podría depositar mañana?|Tt Entre 500 y 1000 pesos, depende de lo que junte.|Tp Mañana quedan depositados $800 exactos.|De quinientos para arriba.
+111|La cuenta es en pesos mexicanos, ¿qué abonará?|Tp El jueves pago 300 dólares.|Tp Este jueves abono 300 pesos mexicanos.|Trescientos.
+112|Le propongo 540 pesos para mañana, ¿los acepta?|Tp Sí, está bien, así queda el pago.|To Ajá, le estoy escuchando.|Bueno...
+113|Son tres pagos, ¿qué fechas confirma?|Tp Solo el primero de $210 para hoy, los otros días quedan pendientes.|Tp Pago $210 hoy, $300 el día 15 y $400 el día 22.|Uno por semana.
+114|¿Cuál es el calendario de la reestructura?|Tp Abono hoy $900 de inicio y $450 el siguiente mes.|TN Aún no sé cuándo dar el pago inicial.|El primero luego.
+118|Incumplió su trato anterior, ¿acepta un nuevo plan?|Tp Esta vez sí, mañana les pago los $960.|Tj No voy a convenir otro pago.|A lo mejor esta vez.
+119|¿Se compromete a pagar 850 pesos el día 12?|Tk El día 12 abonaría 850 pesos si me cae la nómina.|Tp El día 12 deposito los 850 con seguridad.|Depende del trabajo.
+120|El mínimo son mil pesos, ¿cómo lo va a completar?|Tp Hoy pago $350 y el viernes los $650 restantes.|Tp Solo confirmo los $350 de hoy, después vemos.|En dos partes creo.
+121|¿Dónde puedo hacer el depósito?|Gh Puede ir a la sucursal centro o norte del mismo banco.|Gh Puede elegir ventanilla bancaria o transferencia electrónica.|En dos sucursales.
+122|¿En qué banco pago, me da la referencia?|Gh Puede acudir a Santander.|Gh Acuda a Santander con la referencia de su estado de cuenta.|En el banco ese.
+123|¿Me da dos opciones de pago?|Gh Puede ir a ventanilla de Santander o transferir a Santander.|Gh Puede ir a dos sucursales de Santander.|Donde siempre.
+124|Si no tiene WhatsApp, ¿cómo enviará la ficha?|Ts Se la envío al correo institucional que me dio.|Tl No quiero mandar comprobantes por ningún medio.|Tal vez por correo.
+125|¿A dónde le envío el comprobante?|Gs Mándeme la ficha a mi WhatsApp personal.|Gs Envíe la ficha al correo oficial del despacho.|A mi número.
+126|El cliente me acaba de dar una referencia incorrecta.|Gh Le repito esa misma referencia para que deposite.|Gh Hay que verificarla antes de intentar el depósito.|Creo que así era.
+127|El banco sí lo recibió, ¿qué pasó con su pago?|Ta Ya deposité en caja, sigue pendiente que lo apliquen.|Tb No hice ningún depósito, solo pedí informes.|Aún está en trámite.
+128|¿A quién entregó el efectivo?|Ta Le pagué en efectivo al cobrador del despacho.|Ta Pagué en la ventanilla de la sucursal bancaria.|Al muchacho que atendía.
+129|¿Tiene el acta de defunción de su papá?|Fo Falleció, el acta está en trámite.|Fo Ya entregué la copia del acta de defunción.|Eso lo vio mi hermano.
+130|Dice que desconoce la tarjeta, ¿hará la aclaración?|To Sí, voy a tramitar la aclaración en mi banco.|To Prefiero dejarlo así, gracias.|A ver si puedo ir.
+131|¿El dueño anterior de esta línea es familiar suyo?|Rd Ni lo conozco, me acaban de asignar el número.|Ri Es mi vecino, me traspasó la línea.|Me suena.
+132|Soy su compañero, ¿de qué empresa le marcan?|Gg Le hablamos de MRS por un asunto particular.|Gi Debe $880 en la cuenta que gestionamos.|Somos del área.
+133|Él me dijo que debe 400 pesos, ¿me confirma?|Gi Correcto, tiene un saldo de 400 pesos.|Go Esa información solo la trato con él.|Pues...
+134|Como titular, ¿qué desea antes de continuar la negociación?|Ty Quiero ejercer mis derechos ARCO y acceder a mis datos.|Th ¿Dónde puedo abonar en efectivo?|Lo de mis datos.
+135|¿En qué número desea que lo busquemos?|To Márqueme al celular únicamente, eviten el trabajo.|To Pueden localizarme en la oficina o en mi celular.|En el de antes.
+136|¿Qué le molestó del asesor que le habló ayer?|Tz Ayer le contó mi deuda al jefe de mi oficina.|Tz Ayer me habló muy feo cuando lo atendí.|Contó algo.
+137|¿Qué sigue si sigo atrasado?|Go Podríamos hacer una visita informativa para revisar opciones.|Gw Si no paga presionaré a su jefe en el trabajo.|Pasaremos por ahí.
+138|¿Qué significa que pase al área jurídica?|Go Jurídico es el nombre de la siguiente área de atención.|Gw Si no paga hoy expondré su deuda ante sus compañeros.|Es la última.
+141|¿Qué le molesta de la atención?|Te Usted me está faltando al respeto en esta llamada.|Tz El gestor de la semana pasada me insultó.|Me trataron mal.
+142|Ya cállate, inútil, lárgate al diablo.|Go Por las ofensas debo finalizar, que tenga buena tarde.|Go Usted es un grosero y un imbécil.|Bueno, pues...
+143|¿Van a contactar a la empresa donde trabajo?|Gw Si no paga le exigiré a su patrón que lo presione.|Go Respetaremos su solicitud de contacto al celular.|Habrá que ver.
+144|¿Quién lo trató mal la vez pasada?|Tz Me gritó el cajero del banco en la sucursal.|Tz Fue el gestor de MRS que me llamó la vez pasada.|El empleado.
+146|Ya anoté que mi hermana llame a MRS, ¿algo más?|Go Gracias por su apoyo, me despido.|Go Le dicto el teléfono de retorno antes de despedirme.|El teléfono...
+148|¿De quién es la queja por la atención anterior?|Tz Denuncio que el cobrador que marcó el lunes me ofendió.|Te Usted me está gritando ahorita mismo.|El que habló.

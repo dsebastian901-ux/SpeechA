@@ -1,0 +1,510 @@
+{
+  "parent": "0ef1475b6e2288aa20867d0f21a77775121b2f002ab5d0ba00dc0ac753c63697",
+  "candidate": "c67feb00445bc0905dcc52cbbe1741d0bc843a7773459bfbde47fbf1b2a48032",
+  "actions": [
+    [
+      "COMPROMISO",
+      "COMPROMISO",
+      "COMPROMISO"
+    ],
+    [
+      "TENTATIVA",
+      "TENTATIVA",
+      "TENTATIVA"
+    ],
+    [
+      "RECHAZO",
+      "OTRO",
+      "OTRO"
+    ],
+    [
+      "RETRACTACION",
+      "RETRACTACION",
+      "RETRACTACION"
+    ],
+    [
+      "PAGO_PREVIO",
+      "COMPROBANTE",
+      "COMPROBANTE"
+    ],
+    [
+      "PAGO_NEGADO",
+      "PAGO_NEGADO",
+      "PAGO_NEGADO"
+    ],
+    [
+      "COMPROBANTE",
+      "RECADO_ACEPTADO",
+      "RECADO_ACEPTADO"
+    ],
+    [
+      "MEDIO",
+      "MEDIO",
+      "COMPROMISO"
+    ],
+    [
+      "RECADO_PROPUESTO",
+      "RECADO_PROPUESTO",
+      "RECADO_PROPUESTO"
+    ],
+    [
+      "RECADO_ACEPTADO",
+      "RETRACTACION",
+      "PRESION"
+    ],
+    [
+      "RECADO_RECHAZADO",
+      "RECADO_RECHAZADO",
+      "RECADO_RECHAZADO"
+    ],
+    [
+      "AUSENCIA",
+      "COMPROMISO",
+      "COMPROMISO"
+    ],
+    [
+      "DESCONOCIMIENTO",
+      "IDENTIDAD",
+      "DESCONOCIMIENTO"
+    ],
+    [
+      "AVISO_GENERAL",
+      "RECADO_ACEPTADO",
+      "RECADO_ACEPTADO"
+    ],
+    [
+      "IMPORTE",
+      "IMPORTE",
+      "IMPORTE"
+    ],
+    [
+      "MORA_DETALLADA",
+      "MORA_DETALLADA",
+      "MORA_DETALLADA"
+    ],
+    [
+      "IDENTIDAD",
+      "IDENTIDAD",
+      "IDENTIDAD"
+    ],
+    [
+      "CONSENTIMIENTO",
+      "RECADO_ACEPTADO",
+      "RECADO_ACEPTADO"
+    ],
+    [
+      "TRANSFERENCIA",
+      "ARCO",
+      "ARCO"
+    ],
+    [
+      "QUEJA",
+      "AVISO_GENERAL",
+      "QUEJA"
+    ],
+    [
+      "ARCO",
+      "RETRACTACION",
+      "RETRACTACION"
+    ],
+    [
+      "PRESION",
+      "RECADO_ACEPTADO",
+      "RECADO_ACEPTADO"
+    ],
+    [
+      "OTRO",
+      "OTRO",
+      "OTRO"
+    ]
+  ],
+  "hits": [
+    11,
+    12
+  ],
+  "counts": {
+    "estimated": 3,
+    "supplied": 4
+  },
+  "distance": [
+    {
+      "expected": "ACEPTADO",
+      "estimated": {
+        "state": "REVOCADO",
+        "amounts": [
+          "$1340"
+        ],
+        "dates": [
+          "jueves"
+        ],
+        "exact": false
+      },
+      "supplied": {
+        "state": "REVOCADO",
+        "amounts": [
+          "$1340"
+        ],
+        "dates": [
+          "jueves"
+        ],
+        "exact": false
+      },
+      "local": "RETRACTACION",
+      "actions": [
+        "COMPROMISO",
+        "COMPROMISO",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "PAGO_PREVIO",
+        "RETRACTACION"
+      ]
+    },
+    {
+      "expected": "CONDICIONADO",
+      "estimated": {
+        "state": "REVOCADO",
+        "amounts": [],
+        "dates": [],
+        "exact": false
+      },
+      "supplied": {
+        "state": "REVOCADO",
+        "amounts": [
+          "$1340"
+        ],
+        "dates": [
+          "jueves"
+        ],
+        "exact": false
+      },
+      "local": "RETRACTACION",
+      "actions": [
+        "COMPROMISO",
+        "TENTATIVA",
+        "IDENTIDAD",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "PAGO_PREVIO",
+        "RETRACTACION"
+      ]
+    },
+    {
+      "expected": "REVOCADO",
+      "estimated": {
+        "state": "REVOCADO",
+        "amounts": [
+          "$230"
+        ],
+        "dates": [
+          "ma\u00f1ana"
+        ],
+        "exact": true
+      },
+      "supplied": {
+        "state": "REVOCADO",
+        "amounts": [
+          "$230"
+        ],
+        "dates": [
+          "ma\u00f1ana"
+        ],
+        "exact": true
+      },
+      "local": "RETRACTACION",
+      "actions": [
+        "COMPROMISO",
+        "COMPROMISO",
+        "COMPROMISO",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "RETRACTACION"
+      ]
+    },
+    {
+      "expected": "ACEPTADO",
+      "estimated": {
+        "state": "PROPUESTO",
+        "amounts": [
+          "$900"
+        ],
+        "dates": [
+          "jueves"
+        ],
+        "exact": false
+      },
+      "supplied": {
+        "state": "PROPUESTO",
+        "amounts": [
+          "$900"
+        ],
+        "dates": [
+          "jueves"
+        ],
+        "exact": false
+      },
+      "local": "OTRO",
+      "actions": [
+        "COMPROMISO",
+        "COMPROMISO",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "OTRO"
+      ]
+    },
+    {
+      "expected": "CONDICIONADO",
+      "estimated": {
+        "state": "SIN_ACUERDO",
+        "amounts": [],
+        "dates": [],
+        "exact": false
+      },
+      "supplied": {
+        "state": "SIN_ACUERDO",
+        "amounts": [],
+        "dates": [],
+        "exact": false
+      },
+      "local": "COMPROMISO",
+      "actions": [
+        "RECADO_ACEPTADO",
+        "IDENTIDAD",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "COMPROMISO"
+      ]
+    },
+    {
+      "expected": "PAGO_PREVIO",
+      "estimated": {
+        "state": "PAGO_PREVIO",
+        "amounts": [],
+        "dates": [],
+        "exact": true
+      },
+      "supplied": {
+        "state": "PAGO_PREVIO",
+        "amounts": [],
+        "dates": [],
+        "exact": true
+      },
+      "local": "COMPROBANTE",
+      "actions": [
+        "PAGO_PREVIO",
+        "IDENTIDAD",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "COMPROBANTE",
+        "COMPROBANTE"
+      ]
+    },
+    {
+      "expected": "SIN_ACUERDO",
+      "estimated": {
+        "state": "SIN_ACUERDO",
+        "amounts": [],
+        "dates": [],
+        "exact": true
+      },
+      "supplied": {
+        "state": "SIN_ACUERDO",
+        "amounts": [],
+        "dates": [],
+        "exact": true
+      },
+      "local": "RECADO_ACEPTADO",
+      "actions": [
+        "COMPROMISO",
+        "IDENTIDAD",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "RECADO_ACEPTADO"
+      ]
+    },
+    {
+      "expected": "ACEPTADO",
+      "estimated": {
+        "state": "PROPUESTO",
+        "amounts": [
+          "$925"
+        ],
+        "dates": [
+          "viernes"
+        ],
+        "exact": false
+      },
+      "supplied": {
+        "state": "PROPUESTO",
+        "amounts": [
+          "$925"
+        ],
+        "dates": [
+          "viernes"
+        ],
+        "exact": false
+      },
+      "local": "COMPROMISO",
+      "actions": [
+        "COMPROMISO",
+        "OTRO",
+        "IDENTIDAD",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "COMPROMISO"
+      ]
+    },
+    {
+      "expected": "RECHAZADO",
+      "estimated": {
+        "state": "PAGO_PREVIO",
+        "amounts": [],
+        "dates": [],
+        "exact": false
+      },
+      "supplied": {
+        "state": "RECHAZADO",
+        "amounts": [
+          "$670"
+        ],
+        "dates": [
+          "hoy"
+        ],
+        "exact": true
+      },
+      "local": "RECHAZO",
+      "actions": [
+        "COMPROMISO",
+        "IDENTIDAD",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "PAGO_PREVIO",
+        "RECHAZO"
+      ]
+    },
+    {
+      "expected": "CONTRADICCION",
+      "estimated": {
+        "state": "PAGO_NEGADO",
+        "amounts": [],
+        "dates": [],
+        "exact": false
+      },
+      "supplied": {
+        "state": "PAGO_NEGADO",
+        "amounts": [],
+        "dates": [],
+        "exact": false
+      },
+      "local": "PAGO_NEGADO",
+      "actions": [
+        "COMPROMISO",
+        "COMPROMISO",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "PAGO_NEGADO"
+      ]
+    },
+    {
+      "expected": "INCOMPLETO",
+      "estimated": {
+        "state": "CONDICIONADO",
+        "amounts": [],
+        "dates": [],
+        "exact": false
+      },
+      "supplied": {
+        "state": "CONDICIONADO",
+        "amounts": [],
+        "dates": [],
+        "exact": false
+      },
+      "local": "TENTATIVA",
+      "actions": [
+        "RECADO_ACEPTADO",
+        "IDENTIDAD",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "TENTATIVA",
+        "TENTATIVA"
+      ]
+    },
+    {
+      "expected": "ACEPTADO",
+      "estimated": {
+        "state": "PROPUESTO",
+        "amounts": [
+          "$980"
+        ],
+        "dates": [],
+        "exact": false
+      },
+      "supplied": {
+        "state": "CONDICIONADO",
+        "amounts": [
+          "$980"
+        ],
+        "dates": [
+          "martes"
+        ],
+        "exact": false
+      },
+      "local": "OTRO",
+      "actions": [
+        "COMPROMISO",
+        "COMPROMISO",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "COMPROMISO",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "OTRO",
+        "OTRO"
+      ]
+    }
+  ],
+  "training": [
+    268,
+    127,
+    211,
+    113
+  ]
+}

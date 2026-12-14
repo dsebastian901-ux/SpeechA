@@ -76,6 +76,9 @@ def fit(folder,models,base,cache,previous=None,review=None,private=None,seed_ran
         meta=json.loads((previous/'version.json').read_text())
         # Original v1/v2 used the same feature transform, prior to optional registration.
         legacy=meta['contract']=='1f40aba2bc0144239bf415f7d1644d5e1abeee9a37e72c92d9b4a32f02aa2966'
+        legacy |= meta['contract']=='0596bae344e468596ac7ec4bc3782406058ad13e904fd0a4e94e843a117216fc'
+        legacy |= meta['contract']=='971febf16b0ceccb0126034a37526754be270f80c48ed972388f7fc0ea23febb'
+        legacy |= meta['contract']=='2b4f06877ec02005a2a0841bfb24d60a8e697a0866d77c471ba80c9a33027c96'
         require((contract==meta['contract'] or legacy) and meta['encoder']==features.version
                 and meta['schema']==digest(FIELDS),'Esquema o modelo incompatible')
         for f in ('estado.npz','registro.json'):
@@ -85,7 +88,17 @@ def fit(folder,models,base,cache,previous=None,review=None,private=None,seed_ran
         ledger=json.loads((previous/'registro.json').read_text())
     if seed_range is not None:
         from corpus import generate
-        if seed_range==(114,None):
+        if seed_range==(408,None):
+            from ampliar import reinforcement
+            seeds=list(reinforcement())
+            require(previous and seeds==list(rows(HERE/'refuerzo.jsonl')),'Falta refuerzo')
+            incoming=[('seed:'+r['text_sha256'],r['text'],r) for r in seeds]
+        elif seed_range==(154,None):
+            from ampliar import generate as expand
+            seeds=list(expand())
+            require(previous and seeds==list(rows(HERE/'ampliacion.jsonl')),'Corpus no reproducible')
+            incoming=[('seed:'+r['text_sha256'],r['text'],r) for r in seeds if r['fields']]
+        elif seed_range==(114,None):
             from dialogos import generate as dialogs
             seeds=list(dialogs())
             require(previous and seeds==list(rows(HERE/'dialogos.jsonl')),'Diálogos modificados o falta padre')
@@ -94,7 +107,7 @@ def fit(folder,models,base,cache,previous=None,review=None,private=None,seed_ran
             seeds=list(generate())
             require(seeds==list(rows(HERE/'semillas.jsonl')),'Semillas modificadas')
             incoming=[('seed:'+r['text_sha256'],r['text'],r) for r in seeds[slice(*seed_range)]]
-        weight=1.
+        weight=.15 if seed_range==(154,None) else 1.
     else:
         require(previous and review and private,'Falta versión padre, revisión o fuentes')
         batch=json.loads(review.read_text(encoding='utf8'))
@@ -123,6 +136,10 @@ def fit(folder,models,base,cache,previous=None,review=None,private=None,seed_ran
                            origin='synthetic' if seed_range else 'human_text_attested',
                            reviewer=None if seed_range else batch['reviewer'])
     require(added+changed>0,'Sin hechos nuevos o corregidos. No se entrena.')
+    return export(net,folder,previous,contract,features.version,gram,rhs,ledger,added,changed,skipped)
+
+
+def export(net,folder,previous,contract,encoder,gram,rhs,ledger,added,changed,skipped):
     weights=np.linalg.solve(gram,rhs)
     require(np.isfinite(weights).all(),'Modelo no finito')
     net.readout.copy_(torch.tensor(weights,dtype=torch.float32))
@@ -142,7 +159,7 @@ def fit(folder,models,base,cache,previous=None,review=None,private=None,seed_ran
     for n in [1,7]:
         test=runtime.run(None,{'x':np.zeros((n,384),dtype='float32')})[0]
         require(test.shape==(n,SIZE) and np.isfinite(test).all(),'Salida no válida')
-    summary=dict(contract=contract,encoder=features.version,schema=digest(FIELDS),
+    summary=dict(contract=contract,encoder=encoder,schema=digest(FIELDS),
                  previous=sha_file(previous/'version.json') if previous else None,
                  added=added,corrected=changed,skipped=skipped,total=len(ledger),int8_ops=count,
                  synthetic=sum(v['origin']=='synthetic' for v in ledger.values()),
@@ -162,9 +179,9 @@ if __name__=='__main__':
     parser.add_argument('--cache',type=Path)
     g=parser.add_mutually_exclusive_group(required=True)
     g.add_argument('--review',type=Path)
-    g.add_argument('--seed',choices=['initial','context','dialogs'])
+    g.add_argument('--seed',choices=['initial','context','dialogs','mrs','refuerzo'])
     a=parser.parse_args()
-    ranges={'initial':(0,102),'context':(102,None),'dialogs':(114,None)}
+    ranges={'initial':(0,102),'context':(102,None),'dialogs':(114,None),'mrs':(154,None),'refuerzo':(408,None)}
     if a.seed=='context':
         require(a.previous,'Falta la primera versión')
     print(json.dumps(fit(a.output,a.models,a.base,a.cache,a.previous,a.review,a.private,ranges.get(a.seed)),indent=2))

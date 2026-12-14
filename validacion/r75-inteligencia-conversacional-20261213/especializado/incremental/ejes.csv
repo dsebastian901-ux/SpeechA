@@ -1,0 +1,128 @@
+﻿criterio,eje,vigencia,campos,alcance,requiere_contexto_adicional
+1,Nombre propio frente a parentesco,21/11 · 81,actor,campos distintos,False
+2,Terminación frente a titular identificado,21/11 · sin sustitución identificada,actor intencion accion,campos distintos,False
+3,Transferencia frente a ausencia,21/11 · sin sustitución identificada,intencion accion tiempo,campos distintos,False
+4,Permiso alegado frente a mero parentesco,21/11 · sin sustitución identificada,intencion accion aceptacion,campos distintos,False
+5,Rectificación frente a desconocimiento,21/11 · sin sustitución identificada,actor accion negacion,campos distintos,False
+6,Locución de buzón frente a respuesta personal,21/11 · sin sustitución identificada,actor intencion accion,campos distintos,True
+7,Aceptación sin anotar frente a rechazo,21/11 · sin sustitución identificada,accion tiempo aceptacion negacion,campos distintos,False
+8,Recepción pese a dificultad frente a rechazo,21/11 · sin sustitución identificada,accion tiempo aceptacion negacion,campos distintos,False
+9,Recepción completa frente a datos incompletos,21/11 · sin sustitución identificada,intencion accion tiempo aceptacion,campos distintos,False
+10,Instrucción de retorno frente a despedida,21/11 · sin sustitución identificada,intencion accion condicion,campos distintos,False
+11,Recepción laboral frente a negativa,21/11 · sin sustitución identificada,accion tiempo aceptacion negacion,campos distintos,False
+12,Aceptación sin parentesco frente a negativa,21/11 · sin sustitución identificada,accion tiempo aceptacion negacion,campos distintos,False
+13,Reversión frente a persistencia del rechazo,21/11 · sin sustitución identificada,accion tiempo aceptacion negacion,campos distintos,False
+14,Rechazo frente a aceptación,23/11,accion tiempo aceptacion negacion,campos distintos,False
+15,Contenido firme frente a tentativa antes de corte,21/11 · sin sustitución identificada,accion condicion aceptacion,campos distintos,True
+16,Aceptación previa al corte frente a duda,21/11 · sin sustitución identificada,accion condicion aceptacion,campos distintos,True
+17,Oferta concreta frente a sondeo,21/11 · sin sustitución identificada,accion tiempo,campos distintos,True
+18,Sondeo frente a oferta,21/11 · sin sustitución identificada,accion tiempo,campos distintos,False
+21,Escucha frente a aceptación,26/11 · r65,intencion accion tiempo aceptacion,campos distintos,False
+22,Mínimo genérico frente a cifra,21/11 · sin sustitución identificada,accion condicion aceptacion,campos distintos,False
+23,Total genérico frente a cifra,21/11 · sin sustitución identificada,accion condicion aceptacion,campos distintos,False
+24,Pregunta de canal frente a confirmación,26/11 · r65,intencion accion condicion aceptacion,campos distintos,False
+25,Revocación frente a ratificación,27/11 · r67,accion tiempo aceptacion negacion,campos distintos,False
+26,Negativa final frente a ratificación,27/11 · r67,accion aceptacion negacion,campos distintos,False
+27,Fecha aceptada frente a condición,26/11 · r66,accion condicion aceptacion,campos distintos,False
+28,Dificultad temporal frente a negativa definitiva,27/11 · r67,accion condicion aceptacion negacion,campos distintos,False
+29,Importe aislado frente a importe con fecha,21/11 · sin sustitución identificada,accion condicion aceptacion,campos distintos,False
+30,Abono parcial frente a rechazo,21/11 · sin sustitución identificada,accion aceptacion negacion,campos distintos,False
+31,Mínimo propuesto frente a pregunta abierta,21/11 · sin sustitución identificada,accion tiempo,campos distintos,False
+32,Contacto futuro frente a pago futuro,21/11 · sin sustitución identificada,accion condicion aceptacion,campos distintos,False
+33,Diferencia pendiente frente a compromiso de cubrirla,23/11,accion condicion aceptacion negacion,campos distintos,False
+34,Operación rechazada frente a aplicada,21/11 · sin sustitución identificada,accion negacion,campos distintos,False
+35,Orientación tras pago frente a despedida,21/11 · sin sustitución identificada,intencion accion,campos distintos,False
+36,Rechazo frente a envío de comprobante,23/11,tiempo aceptacion negacion,campos distintos,False
+37,Verificación de referencia frente a cierre,21/11 · sin sustitución identificada,intencion accion,campos distintos,True
+38,Envío por familiar frente a rechazo,21/11 · sin sustitución identificada,tiempo aceptacion negacion,campos distintos,False
+39,Destinatario titular frente a familiar,21/11 · sin sustitución identificada,actor,campos distintos,False
+40,Importe dicho por tercero frente a ubicación,21/11 · sin sustitución identificada,intencion accion,campos distintos,False
+41,Desistimiento frente a trámite ARCO,09/12 · r72,intencion accion,campos distintos,True
+42,Explicación iniciada frente a pérdida de contacto,09/12 · r72,intencion accion,campos distintos,True
+43,Gestión tras insulto frente a terminación,21/11 · 142,intencion accion tiempo condicion,campos distintos,True
+44,Insulto del gestor frente a despedida neutra,21/11 · sin sustitución identificada,,solo contexto o detalle literal,True
+51,Respuesta al nombre frente a familiar,21/11 · 81,actor,campos distintos,False
+52,Pregunta sobre responsabilidad frente a recado,21/11 · sin sustitución identificada,intencion accion,campos distintos,False
+53,Compromiso familiar frente a rechazo,21/11 · sin sustitución identificada,accion aceptacion negacion,campos distintos,False
+54,Reserva de nombre frente a identificación,21/11 · sin sustitución identificada,actor intencion accion,campos distintos,False
+55,Cambio de domicilio frente a desconocimiento,21/11 · sin sustitución identificada,intencion accion negacion,campos distintos,False
+56,Aceptación o rechazo laboral,23/11,accion tiempo aceptacion negacion,campos distintos,False
+57,Motivo general frente a importe en buzón,21/11 · sin sustitución identificada,accion,campos distintos,True
+58,Cierre sin retorno frente a mención del canal,21/11 · 146,,solo contexto o detalle literal,True
+59,Aceptación del dato frente a solicitud de verificación,21/11 · sin sustitución identificada,intencion accion condicion,campos distintos,True
+60,Aceptación con restricción frente a rechazo,21/11 · sin sustitución identificada,accion tiempo aceptacion negacion,campos distintos,False
+61,Asunto privado frente a importe,21/11 · sin sustitución identificada,accion,campos distintos,False
+62,Cambio parcial frente a revocación,27/11 · r67,accion tiempo aceptacion negacion,campos distintos,False
+63,Una fecha frente a dos,27/11 · r67,,solo contexto o detalle literal,False
+64,Propuesta espontánea frente a posibilidad,21/11 · sin sustitución identificada,accion condicion aceptacion,campos distintos,False
+65,"Fecha posterior o anterior al límite declarado, ambas aceptadas",26/11 · r66,,solo contexto o detalle literal,False
+66,Condición sin concretar frente a compromiso,21/11 · 119,accion condicion aceptacion,campos distintos,False
+67,Rectificación aceptada frente a rechazada,27/11 · r67,accion aceptacion negacion,campos distintos,False
+68,Cierre frente a otra alternativa,21/11 · sin sustitución identificada,intencion accion tiempo condicion,campos distintos,True
+69,Orientación bancaria frente a OXXO,21/11 · sin sustitución identificada,,solo contexto o detalle literal,False
+70,Corrección previa frente a despedida,21/11 · sin sustitución identificada,intencion accion,campos distintos,True
+71,Verificación actual frente a cierre,21/11 · sin sustitución identificada,intencion accion,campos distintos,True
+72,Aceptación de enviar sin fecha frente a rechazo,23/11,tiempo aceptacion negacion,campos distintos,False
+73,Instrucción tras rechazo frente a cierre,21/11 · sin sustitución identificada,intencion accion,campos distintos,False
+74,Confirmación genérica frente a reserva,21/11 · privacidad,intencion accion,campos distintos,False
+75,Procedimiento de desconocimiento frente a cierre,09/12 · r72,intencion accion,campos distintos,False
+76,Queja previa frente a elogio,25/11 · r65,intencion accion tiempo,campos distintos,False
+77,Cita de insulto frente a omisión,21/11 · sin sustitución identificada,,solo contexto o detalle literal,True
+81,Disponibilidad frente a identidad,21/11 · 81,actor intencion accion,campos distintos,False
+82,Homónimo frente a titular,21/11 · 81,actor,campos distintos,False
+83,Orientación para aclarar frente a oferta,21/11 · 130,intencion accion tiempo condicion,campos distintos,False
+84,Pregunta de identidad frente a negociación,21/11 · sin sustitución identificada,intencion accion tiempo,campos distintos,False
+85,Compromiso familiar sin nombre frente a identificado,21/11 · sin sustitución identificada,,solo contexto o detalle literal,False
+86,Permiso frente a atención personal,21/11 · sin sustitución identificada,intencion accion aceptacion,campos distintos,False
+87,Alegación frente a disponibilidad documental,21/11 · sin sustitución identificada,,solo contexto o detalle literal,True
+88,Confirmación de familiar frente a desacuerdo,21/11 · sin sustitución identificada,accion aceptacion negacion,campos distintos,False
+90,Sin aviso frente a mensaje,21/11 · sin sustitución identificada,intencion accion,campos distintos,True
+91,Importe en buzón frente a motivo privado,21/11 · sin sustitución identificada,accion,campos distintos,True
+93,Comprobación de línea frente a respuesta identificada,21/11 · sin sustitución identificada,actor intencion accion,campos distintos,True
+94,Identificación entrante frente a negociación,21/11 · sin sustitución identificada,intencion accion tiempo,campos distintos,False
+95,Transferencia de área frente a continuidad,21/11 · sin sustitución identificada,intencion accion tiempo,campos distintos,True
+97,Aceptación del segundo interlocutor frente a rechazo,23/11,accion tiempo aceptacion negacion,campos distintos,False
+98,Revocación frente a ratificación de recado,23/11,accion tiempo aceptacion negacion,campos distintos,False
+99,Petición al menor frente a búsqueda de adulto,21/11 · sin sustitución identificada,intencion accion condicion,campos distintos,False
+100,Aceptación anónima frente a negativa,21/11 · sin sustitución identificada,accion tiempo aceptacion negacion,campos distintos,False
+101,Aceptación o rechazo en hospitalización,21/11 · sin sustitución identificada,accion tiempo aceptacion negacion,campos distintos,False
+102,Buzón laboral frente a secretaria,21/11 · sin sustitución identificada,actor intencion accion,campos distintos,True
+103,Solo WhatsApp frente a retorno hablado,21/11 · sin sustitución identificada,,solo contexto o detalle literal,False
+104,Aceptación restringida frente a rechazo,21/11 · sin sustitución identificada,accion tiempo aceptacion negacion,campos distintos,False
+105,Plazo de 24 horas frente a imprecisión,26/11 · r66,accion condicion aceptacion,campos distintos,False
+106,Quincena frente a día,21/11 · sin sustitución identificada,accion condicion aceptacion,campos distintos,False
+107,Martes sin número frente a día preciso,21/11 · sin sustitución identificada,accion condicion aceptacion,campos distintos,False
+108,Día hábil frente a fecha precisa,21/11 · sin sustitución identificada,accion condicion aceptacion,campos distintos,False
+109,Aproximación frente a cifra,21/11 · sin sustitución identificada,accion condicion aceptacion,campos distintos,False
+110,Rango frente a monto fijo,21/11 · sin sustitución identificada,accion condicion aceptacion,campos distintos,False
+111,Moneda extranjera frente a pesos,21/11 · sin sustitución identificada,,solo contexto o detalle literal,False
+112,Aceptación frente a escucha,26/11 · r65,intencion accion tiempo aceptacion,campos distintos,False
+113,Primera fecha frente a tres,27/11 · r67,,solo contexto o detalle literal,False
+114,Primer pago identificado frente a pendiente,21/11 · sin sustitución identificada,accion condicion aceptacion negacion,campos distintos,True
+118,Acuerdo nuevo frente a rechazo,27/11 · r67,accion aceptacion negacion,campos distintos,False
+119,Fecha e importe bajo condición frente a confirmación simple,21/11 · 119,accion condicion aceptacion,campos distintos,False
+120,Resto pactado frente a pendiente,27/11 · r67,,solo contexto o detalle literal,False
+121,Dos sucursales frente a dos medios,21/11 · sin sustitución identificada,,solo contexto o detalle literal,False
+122,Banco mencionado frente a referencia indicada,21/11 · sin sustitución identificada,,solo contexto o detalle literal,True
+123,Dos canales frente a dos sucursales,21/11 · sin sustitución identificada,,solo contexto o detalle literal,False
+124,Correo frente a rechazo,21/11 · sin sustitución identificada,tiempo aceptacion negacion,campos distintos,False
+125,Canal personal frente a institucional,21/11 · sin sustitución identificada,,solo contexto o detalle literal,False
+126,Repetición frente a verificación,21/11 · sin sustitución identificada,,solo contexto o detalle literal,True
+127,Aplicación pendiente frente a falta de depósito,23/11,accion negacion,campos distintos,False
+128,Efectivo al cobrador frente a caja bancaria,21/11 · sin sustitución identificada,,solo contexto o detalle literal,False
+129,Documentación pendiente frente a entrega declarada,21/11 · sin sustitución identificada,,solo contexto o detalle literal,True
+130,Trámite aceptado frente a desistimiento,21/11 · 130,,solo contexto o detalle literal,False
+131,Nuevo dueño desconocido frente a vecino,09/12 · r72,accion negacion,campos distintos,False
+132,Identificación de empresa frente a revelación de importe,21/11 · sin sustitución identificada,accion,campos distintos,False
+133,Confirmación de saldo frente a reserva,21/11 · privacidad,intencion accion,campos distintos,False
+134,ARCO titular frente a pregunta de canal,09/12 · r72,accion tiempo condicion,campos distintos,False
+135,Restricción de canal frente a libre contacto,21/11 · sin sustitución identificada,,solo contexto o detalle literal,False
+136,Queja de divulgación frente a trato,21/11 · sin sustitución identificada,,solo contexto o detalle literal,False
+137,Visita informativa frente a amenaza,21/11 · sin sustitución identificada,intencion accion tiempo condicion negacion,campos distintos,True
+138,Mención jurídica frente a amenaza,21/11 · sin sustitución identificada,intencion accion tiempo condicion negacion,campos distintos,False
+141,Queja actual frente a previa,21/11 · sin sustitución identificada,tiempo,campos distintos,True
+142,Terminación profesional frente a insulto,21/11 · 142,,solo contexto o detalle literal,True
+143,Presión laboral frente a respeto de canal,21/11 · sin sustitución identificada,intencion accion tiempo condicion negacion,campos distintos,False
+144,Atribución bancaria frente a despacho,21/11 · sin sustitución identificada,,solo contexto o detalle literal,False
+146,Cierre sin teléfono frente a ofrecimiento,21/11 · 146,,solo contexto o detalle literal,True
+148,Atención anterior frente a actual,25/11 · r65,tiempo,campos distintos,False

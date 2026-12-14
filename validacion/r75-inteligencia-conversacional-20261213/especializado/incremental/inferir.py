@@ -3,7 +3,10 @@ from priorizar import Detector
 from hechos import Path,sys,json,sha,units
 
 
-def timeline(model,text):
+from memoria import reconstruct
+
+
+def timeline(model,text,speakers=None):
     spans=units(text)
     _,labels=model.infer(text)
     events=[]
@@ -12,7 +15,7 @@ def timeline(model,text):
         events.append(dict(index=len(events),fields=fields,evidence=evidence,
             coherent=ok,margin={k:round(v,5) for k,v in gaps.items()}))
     return dict(model=model.model_id,text_sha256=sha(text),origin='MODEL_HYPOTHESIS',
-                classification_authority=False,training_allowed=False,events=events)
+                classification_authority=False,training_allowed=False,events=events,memory=reconstruct(events,speakers))
 
 
 if __name__=='__main__':

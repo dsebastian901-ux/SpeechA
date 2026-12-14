@@ -1,0 +1,161 @@
+﻿ID,Anterior,Vinculados antes,Añadidos,Ambiguos excluidos,Acción en añadidos,Siete campos en añadidos,Generalización por criterio
+1,parcial,3,2,1,2,1,Sin verificar
+2,sin ejemplo directo,0,2,1,1,0,Sin verificar
+3,parcial,2,2,1,1,0,Sin verificar
+4,sin ejemplo directo,0,2,1,2,1,Sin verificar
+5,parcial,3,2,1,1,1,Sin verificar
+6,sin ejemplo directo,0,2,1,2,0,Sin verificar
+7,parcial,2,2,1,1,0,Sin verificar
+8,sin ejemplo directo,0,2,1,2,1,Sin verificar
+9,parcial,3,2,1,1,1,Sin verificar
+10,parcial,3,2,1,2,1,Sin verificar
+11,parcial,3,2,1,1,1,Sin verificar
+12,parcial,6,2,1,2,2,Sin verificar
+13,sin ejemplo directo,0,2,1,2,0,Sin verificar
+14,parcial,3,2,1,0,0,Sin verificar
+15,parcial,3,2,1,1,1,Sin verificar
+16,sin ejemplo directo,0,2,1,2,1,Sin verificar
+17,sin ejemplo directo,0,2,1,2,1,Sin verificar
+18,sin ejemplo directo,0,2,1,0,0,Sin verificar
+19,control externo,0,0,0,0,0,Sin verificar
+20,control externo,0,0,0,0,0,Sin verificar
+21,parcial,3,5,1,4,2,Sin verificar
+22,sin ejemplo directo,0,2,1,2,1,Sin verificar
+23,sin ejemplo directo,0,2,1,1,1,Sin verificar
+24,parcial,3,2,1,2,2,Sin verificar
+25,parcial,5,4,1,4,3,Sin verificar
+26,parcial,5,2,1,2,2,Sin verificar
+27,sin ejemplo directo,0,2,1,1,1,Sin verificar
+28,parcial,3,2,1,2,1,Sin verificar
+29,sin ejemplo directo,0,2,1,1,1,Sin verificar
+30,sin ejemplo directo,0,2,1,2,1,Sin verificar
+31,sin ejemplo directo,0,2,1,1,1,Sin verificar
+32,parcial,2,2,1,2,1,Sin verificar
+33,sin ejemplo directo,0,2,1,2,2,Sin verificar
+34,parcial,5,2,1,2,2,Sin verificar
+35,sin ejemplo directo,0,2,1,2,0,Sin verificar
+36,parcial,6,2,1,2,2,Sin verificar
+37,sin ejemplo directo,0,2,1,1,0,Sin verificar
+38,parcial,3,2,1,2,2,Sin verificar
+39,sin ejemplo directo,0,2,1,2,0,Sin verificar
+40,parcial,3,2,1,1,0,Sin verificar
+41,sin ejemplo directo,0,2,1,2,0,Sin verificar
+42,sin ejemplo directo,0,2,1,2,1,Sin verificar
+43,sin ejemplo directo,0,2,1,2,2,Sin verificar
+44,sin ejemplo directo,0,2,1,2,0,Sin verificar
+45,control externo,0,0,0,0,0,Sin verificar
+46,control externo,0,0,0,0,0,Sin verificar
+47,control externo,0,0,0,0,0,Sin verificar
+48,control externo,0,0,0,0,0,Sin verificar
+49,control externo,0,0,0,0,0,Sin verificar
+50,control externo,0,0,0,0,0,Sin verificar
+51,sin ejemplo directo,0,2,1,2,1,Sin verificar
+52,sin ejemplo directo,0,2,1,2,1,Sin verificar
+53,sin ejemplo directo,0,2,1,2,0,Sin verificar
+54,sin ejemplo directo,0,2,1,1,1,Sin verificar
+55,parcial,3,2,1,2,1,Sin verificar
+56,sin ejemplo directo,0,2,1,1,0,Sin verificar
+57,sin ejemplo directo,0,2,1,2,0,Sin verificar
+58,sin ejemplo directo,0,2,1,1,1,Sin verificar
+59,sin ejemplo directo,0,2,1,0,0,Sin verificar
+60,sin ejemplo directo,0,2,1,2,1,Sin verificar
+61,parcial,5,2,1,2,1,Sin verificar
+62,sin ejemplo directo,0,2,1,2,2,Sin verificar
+63,parcial,2,2,1,2,1,Sin verificar
+64,parcial,3,2,1,2,1,Sin verificar
+65,sin ejemplo directo,0,2,1,2,2,Sin verificar
+66,parcial,3,4,1,4,2,Sin verificar
+67,parcial,2,2,1,2,2,Sin verificar
+68,sin ejemplo directo,0,2,1,1,0,Sin verificar
+69,parcial,3,2,1,1,0,Sin verificar
+70,sin ejemplo directo,0,2,1,2,1,Sin verificar
+71,sin ejemplo directo,0,2,1,2,1,Sin verificar
+72,parcial,9,2,1,2,2,Sin verificar
+73,sin ejemplo directo,0,2,1,1,0,Sin verificar
+74,sin ejemplo directo,0,2,1,0,0,Sin verificar
+75,parcial,3,2,1,2,0,Sin verificar
+76,sin ejemplo directo,0,2,1,1,0,Sin verificar
+77,sin ejemplo directo,0,2,1,2,0,Sin verificar
+78,control externo,0,0,0,0,0,Sin verificar
+79,control externo,0,0,0,0,0,Sin verificar
+80,control externo,0,0,0,0,0,Sin verificar
+81,parcial,6,5,1,5,2,Sin verificar
+82,parcial,2,2,1,2,2,Sin verificar
+83,sin ejemplo directo,0,2,1,1,0,Sin verificar
+84,sin ejemplo directo,0,2,1,2,1,Sin verificar
+85,sin ejemplo directo,0,2,1,0,0,Sin verificar
+86,parcial,3,2,1,1,0,Sin verificar
+87,sin ejemplo directo,0,2,1,0,0,Sin verificar
+88,sin ejemplo directo,0,2,1,2,0,Sin verificar
+89,control externo,0,0,0,0,0,Sin verificar
+90,sin ejemplo directo,0,2,1,1,0,Sin verificar
+91,parcial,3,2,1,2,2,Sin verificar
+92,control externo,0,0,0,0,0,Sin verificar
+93,sin ejemplo directo,0,2,1,1,0,Sin verificar
+94,sin ejemplo directo,0,2,1,2,2,Sin verificar
+95,parcial,3,2,1,0,0,Sin verificar
+96,control externo,0,0,0,0,0,Sin verificar
+97,parcial,2,2,1,2,1,Sin verificar
+98,parcial,2,2,1,2,1,Sin verificar
+99,sin ejemplo directo,0,2,1,0,0,Sin verificar
+100,sin ejemplo directo,0,2,1,2,2,Sin verificar
+101,sin ejemplo directo,0,2,1,2,0,Sin verificar
+102,sin ejemplo directo,0,2,1,1,0,Sin verificar
+103,sin ejemplo directo,0,2,1,2,1,Sin verificar
+104,sin ejemplo directo,0,2,1,2,2,Sin verificar
+105,sin ejemplo directo,0,2,1,2,2,Sin verificar
+106,sin ejemplo directo,0,2,1,2,2,Sin verificar
+107,sin ejemplo directo,0,2,1,2,1,Sin verificar
+108,sin ejemplo directo,0,2,1,2,1,Sin verificar
+109,sin ejemplo directo,0,2,1,1,0,Sin verificar
+110,sin ejemplo directo,0,2,1,2,2,Sin verificar
+111,sin ejemplo directo,0,2,1,2,0,Sin verificar
+112,parcial,5,4,1,4,3,Sin verificar
+113,sin ejemplo directo,0,2,1,2,2,Sin verificar
+114,sin ejemplo directo,0,2,1,2,1,Sin verificar
+115,control externo,0,0,0,0,0,Sin verificar
+116,control externo,0,0,0,0,0,Sin verificar
+117,control externo,0,0,0,0,0,Sin verificar
+118,sin ejemplo directo,0,2,1,2,2,Sin verificar
+119,parcial,2,4,1,3,3,Sin verificar
+120,sin ejemplo directo,0,2,1,2,2,Sin verificar
+121,sin ejemplo directo,0,2,1,2,0,Sin verificar
+122,sin ejemplo directo,0,2,1,2,0,Sin verificar
+123,parcial,2,2,1,2,0,Sin verificar
+124,parcial,2,2,1,2,2,Sin verificar
+125,sin ejemplo directo,0,2,1,2,0,Sin verificar
+126,sin ejemplo directo,0,2,1,0,0,Sin verificar
+127,parcial,2,2,1,2,2,Sin verificar
+128,sin ejemplo directo,0,2,1,1,1,Sin verificar
+129,sin ejemplo directo,0,2,1,0,0,Sin verificar
+130,sin ejemplo directo,0,2,1,2,1,Sin verificar
+131,parcial,3,2,1,1,1,Sin verificar
+132,sin ejemplo directo,0,2,1,2,2,Sin verificar
+133,parcial,5,2,1,1,1,Sin verificar
+134,parcial,2,2,1,1,1,Sin verificar
+135,sin ejemplo directo,0,2,1,0,0,Sin verificar
+136,parcial,2,2,1,2,0,Sin verificar
+137,sin ejemplo directo,0,2,1,2,1,Sin verificar
+138,sin ejemplo directo,0,2,1,2,1,Sin verificar
+139,control externo,0,0,0,0,0,Sin verificar
+140,control externo,0,0,0,0,0,Sin verificar
+141,sin ejemplo directo,0,2,1,2,1,Sin verificar
+142,sin ejemplo directo,0,2,1,2,0,Sin verificar
+143,parcial,3,2,1,1,0,Sin verificar
+144,sin ejemplo directo,0,2,1,1,0,Sin verificar
+145,control externo,0,0,0,0,0,Sin verificar
+146,sin ejemplo directo,0,2,1,1,0,Sin verificar
+147,control externo,0,0,0,0,0,Sin verificar
+148,parcial,3,2,1,2,1,Sin verificar
+149,control externo,0,0,0,0,0,Sin verificar
+150,control externo,0,0,0,0,0,Sin verificar
+151,control externo,0,0,0,0,0,Sin verificar
+152,control externo,0,0,0,0,0,Sin verificar
+153,control externo,0,0,0,0,0,Sin verificar
+154,control externo,0,0,0,0,0,Sin verificar
+155,control externo,0,0,0,0,0,Sin verificar
+156,control externo,0,0,0,0,0,Sin verificar
+157,control externo,0,0,0,0,0,Sin verificar
+158,control externo,0,0,0,0,0,Sin verificar
+159,control externo,0,0,0,0,0,Sin verificar
+160,control externo,0,0,0,0,0,Sin verificar
