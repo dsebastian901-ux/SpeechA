@@ -7,7 +7,7 @@ def evidence(h):
     root=h/'resolucion'
     seen=set()
     data={}
-    for phase,folder in [('primera',root),('segunda',root/'segunda'),('tercera',root/'tercera')]:
+    for phase,folder in [('primera',root),('segunda',root/'segunda'),('tercera',root/'tercera'),('cuarta',root/'cuarta')]:
         labels=(folder/'lecturas.txt').read_text().splitlines()
         counts=Counter()
         reasons=Counter()
@@ -32,6 +32,9 @@ def evidence(h):
                     counts['max_distance']=max(counts['max_distance'],e['index']-j)
             if label.split()[2]=='C':
                 counts['reference_firm']+=1
+                plans=t['memory']['plans']
+                counts['no_amount']+=not any(p['amounts'] for p in plans)
+                counts['one_amount_multiple_dates']+=any(len(p['amounts'])==1 and len(p['dates'])>1 for p in plans)
                 counts['with_acceptance']+=any(e.get('payment_response')=='ACCEPTANCE' for e in t['events'])
                 counts['with_both_terms']+=any(len(p['amounts'])==len(p['dates'])==1 for p in t['memory']['plans'])
                 counts['with_accepted_plan']+=any(p['state']=='ACEPTADO' for p in t['memory']['plans'])

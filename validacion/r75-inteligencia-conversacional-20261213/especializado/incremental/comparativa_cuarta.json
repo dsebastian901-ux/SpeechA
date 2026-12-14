@@ -1,0 +1,158 @@
+{
+  "r74": {
+    "stats": {
+      "role_n": 24,
+      "role": 17,
+      "intent_n": 18,
+      "intent": 9,
+      "status_n": 14,
+      "status": 5,
+      "joint": 8,
+      "firm_n": 4,
+      "firm_correct": 0,
+      "false_firm": 0
+    },
+    "by_intent": {
+      "FIRME": [
+        0,
+        4
+      ],
+      "TENTATIVO": [
+        5,
+        7
+      ],
+      "REPORTADO": [
+        3,
+        4
+      ],
+      "RECADO": [
+        1,
+        2
+      ],
+      "RECHAZO": [
+        0,
+        1
+      ]
+    },
+    "performance": {
+      "mode": "text",
+      "arm": "r74",
+      "counts": {
+        "calls": 24,
+        "firm": 0,
+        "review": 19
+      },
+      "seconds": 4.3871,
+      "peak_mib": 53.6953125,
+      "model": null
+    }
+  },
+  "anterior": {
+    "stats": {
+      "positive_privacy": 1,
+      "negative_privacy": 22,
+      "true_alert": 0,
+      "false_alert": 0,
+      "role_n": 24,
+      "role": 12,
+      "intent_n": 18,
+      "intent": 5,
+      "status_n": 14,
+      "status": 2,
+      "joint": 4,
+      "firm_n": 4,
+      "firm_correct": 0,
+      "false_firm": 0
+    },
+    "by_intent": {
+      "FIRME": [
+        0,
+        4
+      ],
+      "TENTATIVO": [
+        1,
+        7
+      ],
+      "REPORTADO": [
+        3,
+        4
+      ],
+      "RECADO": [
+        1,
+        2
+      ],
+      "RECHAZO": [
+        0,
+        1
+      ]
+    },
+    "performance": {
+      "mode": "text",
+      "arm": "paired",
+      "counts": {
+        "calls": 24,
+        "firm": 0,
+        "review": 19,
+        "status_difference": 17,
+        "notes": 0
+      },
+      "seconds": 10.2267,
+      "peak_mib": 547.6328125,
+      "model": "d7d208159104307cabd0874bb4a664ce2087f81d4c48ccf11bcc898cdfb5b35a"
+    }
+  },
+  "actual": {
+    "stats": {
+      "positive_privacy": 1,
+      "negative_privacy": 22,
+      "true_alert": 0,
+      "false_alert": 0,
+      "role_n": 24,
+      "role": 17,
+      "intent_n": 18,
+      "intent": 10,
+      "status_n": 14,
+      "status": 7,
+      "joint": 10,
+      "firm_n": 4,
+      "firm_correct": 0,
+      "false_firm": 0
+    },
+    "by_intent": {
+      "FIRME": [
+        0,
+        4
+      ],
+      "TENTATIVO": [
+        7,
+        7
+      ],
+      "REPORTADO": [
+        3,
+        4
+      ],
+      "RECADO": [
+        0,
+        2
+      ],
+      "RECHAZO": [
+        0,
+        1
+      ]
+    },
+    "performance": {
+      "mode": "text",
+      "arm": "paired",
+      "counts": {
+        "calls": 24,
+        "firm": 0,
+        "review": 19,
+        "status_difference": 7,
+        "notes": 0
+      },
+      "seconds": 8.8566,
+      "peak_mib": 548.59375,
+      "model": "73d8e0815100771116390577a3fe1459669d487e341123fae65055f709a341ef"
+    }
+  }
+}

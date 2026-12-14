@@ -4,6 +4,8 @@
       "calls": 39,
       "events": 818,
       "reference_firm": 2,
+      "no_amount": 2,
+      "one_amount_multiple_dates": 0,
       "with_acceptance": 2,
       "with_both_terms": 0,
       "with_accepted_plan": 0,
@@ -26,6 +28,8 @@
       "calls": 20,
       "events": 493,
       "reference_firm": 6,
+      "no_amount": 5,
+      "one_amount_multiple_dates": 0,
       "with_acceptance": 0,
       "with_both_terms": 1,
       "with_accepted_plan": 0,
@@ -47,6 +51,8 @@
       "calls": 24,
       "events": 661,
       "reference_firm": 3,
+      "no_amount": 1,
+      "one_amount_multiple_dates": 0,
       "with_acceptance": 1,
       "with_both_terms": 0,
       "with_accepted_plan": 0,
@@ -62,6 +68,30 @@
       "NEGATIVA_O_FALTA_DE_FECHA": 3,
       "CONDICION": 1,
       "PAGO_ANTERIOR": 2
+    }
+  },
+  "cuarta": {
+    "metrics": {
+      "calls": 24,
+      "events": 672,
+      "linked": 4,
+      "nonadjacent": 2,
+      "max_distance": 7,
+      "reference_firm": 4,
+      "no_amount": 2,
+      "one_amount_multiple_dates": 2,
+      "with_acceptance": 2,
+      "with_both_terms": 0,
+      "with_accepted_plan": 0,
+      "accepted_final": 0
+    },
+    "reasons": {
+      "SIN_RESPALDO": 7,
+      "ACEPTACION_INCOMPLETA_O_CONDICIONADA": 2,
+      "NEGOCIACION_SIN_CIERRE": 10,
+      "PAGO_ANTERIOR": 3,
+      "CONDICION": 1,
+      "CONTRADICCION": 1
     }
   }
 }

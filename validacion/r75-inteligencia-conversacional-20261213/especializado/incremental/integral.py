@@ -262,6 +262,8 @@ def resolve(trace,meta,base):
         # Do not bind delivery to a prior voice.
         received=[e for e in received if e['index']>handovers[-1]]
         family=[e for e in family if e['index']>handovers[-1]]
+        relation=[e for e in relation if e['index']>handovers[-1]]
+        knowledge=[e for e in knowledge if e['index']>handovers[-1]]
         requests=[e for e in requests if e['index']>handovers[-1]]
         messages=[e for e in messages if e['index']>handovers[-1]]
     prior=[e for e in payer if action(e)=='PAGO_PREVIO']
@@ -281,7 +283,7 @@ def resolve(trace,meta,base):
         holder=True
     if role=='DESCONOCIDO' and not contact_scope and (previous and prior or decisions and payer):
         holder=True
-    if role=='DESCONOCIDO' and offers and any(e['index']>offers[0]['index'] and
+    if role=='DESCONOCIDO' and not contact_scope and offers and any(e['index']>offers[0]['index'] and
             action(e)=='TENTATIVA' and e['margin']['accion']>.15 for e in payer) and not (family or relation):
         holder=True
     if not contact_scope and role=='DESCONOCIDO' and (prior or payer) and any(
@@ -323,7 +325,8 @@ def resolve(trace,meta,base):
             confirmed=not conflict and not later and not last.get('conditional') and not contact_scope
             complete=scoped and plan['state']=='ACEPTADO' and when in plan['history']
             aligned=any(action(e)=='COMPROMISO' and e['index']==when for e in payer)
-            if confirmed and complete and (base['firm'] or aligned and last.get('response_to') is not None):
+            bound=complete and last.get('response_to') in plan['history']
+            if confirmed and complete and (base['firm'] or aligned and bound):
                 intent='FIRME'
                 reason='ACEPTACION_CON_TERMINOS'
             else:
@@ -372,7 +375,23 @@ def resolve(trace,meta,base):
     indices=sorted({e['index'] for e in support})
     if intent in ('FIRME','RECHAZO','TENTATIVO') and plan:
         indices=sorted(set(indices+plan['history']+plan['conditions']))
-    return dict(role=role,intent=intent,principal='NEGOCIAR' if holder and intent in
+    blockers=[]
+    if intent!='FIRME':
+        if latest!='ACCEPTANCE':
+            blockers.append('ACEPTACION_NO_VIGENTE')
+        if not plan or len(plan['amounts'])!=1:
+            blockers.append('IMPORTE_NO_UNICO')
+        if not plan or len(plan['dates'])!=1:
+            blockers.append('FECHA_NO_UNICA')
+        if plan and plan['conditions']:
+            blockers.append('CONDICIONES_PENDIENTES')
+        if conflict:
+            blockers.append('CONTRADICCION')
+        if role!='TITULAR' or contact_scope:
+            blockers.append('ATRIBUCION_NO_ACREDITADA')
+        if not blockers:
+            blockers.append('VINCULO_NO_ACREDITADO')
+    return dict(role=role,intent=intent,firm_blockers=blockers,principal='NEGOCIAR' if holder and intent in
                 ('FIRME','TENTATIVO','RECHAZO') else 'ACLARAR_PAGO' if intent=='REPORTADO'
                 else 'CONTACTAR' if intent in ('DESCONOCE','RECADO','NORECADO') else 'INCIERTO',
                 evidence=indices,reason=reason,baseline=base['intent'],memory=mem['closing'],

@@ -54,7 +54,7 @@ def attach_terms(events):
         if financial and not terms and (act=='OFERTA' or e['question'] or e.get('payment_response')):
             for match in MONEY.finditer(quoted):
                 raw=match['number']
-                if not raw[0].isdigit() or (money_value(raw) or 0)<100:
+                if (money_value(raw) or 0)<100:
                     continue
                 prefix=normalize(quoted[:match.start()]).split()[-4:]
                 if not set(prefix).intersection({'pago','deposito','monto','cantidad','abono','pagar'}):
@@ -67,6 +67,10 @@ def attach_terms(events):
         temporal=bool(DATE.search(value))
         question=e['question']
         conditional=bool(CONDITION.search(value) or e.get('conditional'))
+        if conditional and not question and actor=='TITULAR' and (open_offer is not None or financial):
+            e['conditional']=True
+            if e.get('payment_response')=='ACCEPTANCE':
+                e['payment_response']='CONDITIONAL'
         if (actor=='GESTOR' and financial and not e.get('payment_response')
                 and (act=='OFERTA' and (temporal or terms or e['margin']['accion']>.075)
                      or question and (terms or temporal))):
@@ -78,9 +82,23 @@ def attach_terms(events):
                                   condicion='PREGUNTA')
             continue
         if question:
+            if (open_offer is not None and actor=='GESTOR' and value.strip('¿?. ' )=='cuando'
+                    and any(x.get('response_to')==open_offer and x.get('payment_response')=='ACCEPTANCE'
+                            for x in events[open_offer+1:i])):
+                pending=open_offer
+                continue
             pending=None
             continue
         if pending is not None and actor not in ('GESTOR','FAMILIAR','TERCERO') and not conditional:
+            date_answer=DATE.fullmatch(value.strip(' .!'))
+            if date_answer and events[pending]['question'] and not e.get('payment_response'):
+                e['date_answer_to']=pending
+                e['response_to']=pending
+                e['binding']='FECHA_PROPUESTA_POR_CLIENTE'
+                # Giving a date is not sufficient evidence of consent.
+                if actor=='TITULAR' and act not in ('RECHAZO','RETRACTACION'):
+                    fields.update(accion='OTRO',intencion='NEGOCIAR',tiempo='FUTURO',
+                                  condicion='NINGUNA',aceptacion='NO_APLICA',negacion='NO')
             # Short replies have authority only for a pending financial question.
             if (FIRM.fullmatch(value.strip(' .!')) and events[pending]['question']
                     and not e.get('payment_response') and not fields['negacion']=='SI'
@@ -189,9 +207,11 @@ def reconstruct(events,speakers=None):
         if not proposal and not client:
             continue
         conditional=client and act=='TENTATIVA' and (e.get('conditional') or e.get('payment_response')=='CONDITIONAL' or e.get('margin',{}).get('accion',1)>.12)
-        accept=client and act=='COMPROMISO' and e['coherent']
+        if client and e.get('conditional') and e.get('payment_response')=='CONDITIONAL':
+            conditional=True
+        accept=client and act=='COMPROMISO' and e['coherent'] and not conditional
         terminate=client and act in ('RECHAZO','RETRACTACION')
-        if not (proposal or conditional or accept or terminate or (dates and current and not current['dates'])):
+        if not (proposal or conditional or accept or terminate or (dates and current and (not current['dates'] or e.get('date_answer_to') is not None))):
             continue
         if pending and not (proposal or amounts or dates or terminate or conditional or e.get('payment_response')):
             r['state']='REFERENCIA_DUDOSA'
@@ -204,6 +224,29 @@ def reconstruct(events,speakers=None):
         if current and current['state'] in _END and not (proposal or amounts):
             r['state']='SIN_ANTECEDENTE'
             continue
+        if (current and current['state'] not in _END and not pending
+                and (proposal or e.get('date_answer_to') in current['history'])
+                and (amounts or dates) and current['state']!='ACEPTADO'):
+            # Merge only complementary terms inside the same open exchange.
+            add_date=bool(current['amounts'] and len(dates)==1 and not amounts and
+                          (not current['dates'] or e.get('date_answer_to') in current['history']))
+            add_amount=bool(not current['amounts'] and len(current['dates'])==1
+                            and len(amounts)==1 and not dates and proposal)
+            if add_date or add_amount:
+                if add_date:
+                    current['dates']=dates
+                else:
+                    current['amounts']=amounts
+                r['links'].append(current['last'])
+                if (add_date and client and current['state']=='INCOMPLETO'
+                        and not current['conditions'] and len(current['amounts'])==1
+                        and any(log[j]['action']=='COMPROMISO' and log[j]['speaker']==voice
+                                for j in current['history'])):
+                    current['state']='ACEPTADO'
+                r.update(state='TERMINOS_COMPLETADOS',plan=current['id'])
+                current['history'].append(i)
+                current['last']=i
+                continue
         if proposal and current and not amounts and not dates and current['state'] not in _END:
             # An unanswered request for confirmation is still about the open terms.
             r['links'].append(current['last'])
@@ -225,7 +268,7 @@ def reconstruct(events,speakers=None):
                     if not amounts:
                         current['amounts']=deepcopy(old['amounts'])
                     # Only inherit dates on an explicit continuation.
-                    if not dates and ('mismo día' in text.casefold() or (not amounts and not proposal)):
+                    if not dates and 'mismo día' in text.casefold():
                         current['dates']=deepcopy(old['dates'])
                     if not (proposal and amounts and dates and old['amounts'] and
                             [a['quote'] for a in amounts]!=[a['quote'] for a in old['amounts']]):
