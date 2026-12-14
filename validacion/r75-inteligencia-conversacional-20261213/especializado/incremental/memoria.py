@@ -16,6 +16,90 @@ def slots(e,pattern):
             for m in pattern.finditer(q['quote'])]
 
 
+def attach_terms(events):
+    """Complete the memory inputs from grounded financial frames, not status labels."""
+    from app.services.payment_lifecycle import PAYMENT, OTHER, PAST, QUOTE, CONDITION, FIRM, DATE
+    from app.services.reported_payment_amounts import MONEY, money_value
+    from app.services.conversation_evidence import normalize
+    open_offer=None
+    pending=None
+    held={}
+    speaker=None
+    for e in events:
+        fields=e['fields']
+        actor=fields['actor']
+        act=fields['accion']
+        i=e['index']
+        quoted=e['evidence']['quote']
+        value=normalize(quoted)
+        e.pop('response_to',None)
+        if e.get('disputed') or QUOTE.search(value):
+            pending=None
+            continue
+        if act=='TRANSFERENCIA' or (act=='IDENTIDAD' and actor in _CLIENT|{'TERCERO'}
+                                   and not e['question'] and e['margin']['actor']>.12):
+            if speaker!=actor or act=='TRANSFERENCIA':
+                if speaker=='TITULAR' and open_offer is not None:
+                    held[speaker]=open_offer
+                speaker=actor if act=='IDENTIDAD' else None
+                open_offer=held.pop(speaker,None)
+                pending=None
+            continue
+        if e['channel'] or OTHER.search(value) or e['prior_match'] or PAST.search(value):
+            pending=None
+            e['secondary']=True
+            continue
+        terms=slots(e,_AMOUNT)
+        financial=bool(PAYMENT.search(value))
+        if financial and not terms and (act=='OFERTA' or e['question'] or e.get('payment_response')):
+            for match in MONEY.finditer(quoted):
+                raw=match['number']
+                if not raw[0].isdigit() or (money_value(raw) or 0)<100:
+                    continue
+                prefix=normalize(quoted[:match.start()]).split()[-4:]
+                if not set(prefix).intersection({'pago','deposito','monto','cantidad','abono','pagar'}):
+                    continue
+                offset=e['evidence']['start']
+                terms.append(dict(event=i,start=offset+match.start('number'),
+                                  end=offset+match.end('number'),quote=raw))
+            if len(terms)==1:
+                e['amount_evidence']=terms
+        temporal=bool(DATE.search(value))
+        question=e['question']
+        conditional=bool(CONDITION.search(value) or e.get('conditional'))
+        if (actor=='GESTOR' and financial and not e.get('payment_response')
+                and (act=='OFERTA' and (temporal or terms or e['margin']['accion']>.075)
+                     or question and (terms or temporal))):
+            if not conditional:
+                pending=i
+                open_offer=i
+                if act!='OFERTA':
+                    fields.update(accion='OFERTA',intencion='NEGOCIAR',aceptacion='NO_APLICA',
+                                  condicion='PREGUNTA')
+            continue
+        if question:
+            pending=None
+            continue
+        if pending is not None and actor not in ('GESTOR','FAMILIAR','TERCERO') and not conditional:
+            # Short replies have authority only for a pending financial question.
+            if (FIRM.fullmatch(value.strip(' .!')) and events[pending]['question']
+                    and not e.get('payment_response') and not fields['negacion']=='SI'
+                    and (slots(events[pending],_DATE) or slots(events[pending],_AMOUNT))):
+                e['payment_response']='ACCEPTANCE'
+                e['elliptical']=True
+        if open_offer is not None and e.get('payment_response') and (not conditional or e['payment_response']=='CONDITIONAL'):
+            e['response_to']=open_offer
+            e['binding']='PROPUESTA_PENDIENTE' if pending is not None else 'RETOMA_POR_OBJETO'
+            if e['payment_response']=='REJECTION':
+                open_offer=None
+            elif (e['payment_response']=='ACCEPTANCE' and actor=='TITULAR' and not conditional and
+                  act not in ('RECHAZO','RETRACTACION','PAGO_PREVIO','TENTATIVA','PAGO_NEGADO')):
+                fields.update(accion='COMPROMISO',intencion='NEGOCIAR',tiempo='FUTURO',
+                              condicion='NINGUNA',aceptacion='SI',negacion='NO')
+        if actor!='GESTOR' or not financial:
+            pending=None
+
+
 def reconstruct(events,speakers=None):
     """Optional aligned role and stable speaker ID per segment, from an external source."""
     if speakers is not None:
@@ -39,7 +123,7 @@ def reconstruct(events,speakers=None):
         text=e['evidence']['quote']
         question='?' in text or '¿' in text
         client=role in _CLIENT
-        amounts=slots(e,_AMOUNT)
+        amounts=e.get('amount_evidence') or slots(e,_AMOUNT)
         dates=slots(e,_DATE)
         r=dict(index=i,actor=role,speaker=voice,action=act,evidence=e['evidence'],
                amounts=amounts,dates=dates,state='OBSERVADO',links=[],coherent=e['coherent'])
@@ -80,6 +164,10 @@ def reconstruct(events,speakers=None):
         if not e['coherent'] or e.get('disputed'):
             r['state']='NO_CORROBORADO'
             continue
+        if e.get('secondary') and act not in ('PAGO_PREVIO','PAGO_NEGADO'):
+            pending='OTRO_ASUNTO'
+            r['state']='OTRO_ASUNTO'
+            continue
         if act=='COMPROBANTE' or (question and act in ('MEDIO','RECADO_PROPUESTO','IDENTIDAD','OTRO')):
             pending=act
             r['state']='OTRO_ASUNTO'
@@ -100,7 +188,7 @@ def reconstruct(events,speakers=None):
             continue
         if not proposal and not client:
             continue
-        conditional=client and act=='TENTATIVA'
+        conditional=client and act=='TENTATIVA' and (e.get('conditional') or e.get('payment_response')=='CONDITIONAL' or e.get('margin',{}).get('accion',1)>.12)
         accept=client and act=='COMPROMISO' and e['coherent']
         terminate=client and act in ('RECHAZO','RETRACTACION')
         if not (proposal or conditional or accept or terminate or (dates and current and not current['dates'])):

@@ -7,7 +7,7 @@ from hechos import require,sha,units,validate
 from citas import claims as locate_claims
 from indice_hechos import evidence_index
 from priorizar import Detector,decode
-from memoria import reconstruct,slots,_AMOUNT,_DATE
+from memoria import attach_terms,reconstruct,slots,_AMOUNT,_DATE
 from app.conversation_core.acoustics import WhisperRecognizer,transcription_quality
 from app.conversation_core.financial_policy import evaluate_plan
 from app.services.analytics_service import AnalyticsService
@@ -211,6 +211,16 @@ def interpret(model,text,facts,features=None,prior=()):
             ev['fields']=dict(f,accion='OTRO',aceptacion='DUDOSA')
         if fields!=ev['fields']:
             revisions.append(dict(index=i,previous=fields,current=ev['fields'],antecedent=ev.get('antecedent')))
+    before=[dict(e['fields']) for e in events]
+    attach_terms(events)
+    for e,old in zip(events,before,strict=True):
+        if e['fields']!=old:
+            try:
+                validate(e['fields'])
+            except ValueError:
+                e['coherent']=False
+            revisions.append(dict(index=e['index'],previous=old,current=e['fields'],
+                                  antecedent=e.get('response_to'),source='MARCO_FINANCIERO'))
     mem=reconstruct(events)
     for e,row in zip(events,mem['events'],strict=True):
         if e.get('response_to') is not None and e['response_to'] not in row['links']:
@@ -238,7 +248,8 @@ def resolve(trace,meta,base):
     payer=[e for e in facts if actor(e)=='TITULAR' and action(e) in PAY
            and not e.get('question') and not e.get('channel')]
     offers=[e for e in facts if actor(e)=='GESTOR' and action(e)=='OFERTA']
-    decisions=[e for e in events if response(e) and not e.get('disputed') and not e.get('channel')]
+    decisions=[e for e in events if response(e) and not e.get('disputed') and not e.get('channel')
+               and not e.get('secondary') and not (e.get('elliptical') and not e['coherent'])]
     messages=[e for e in facts if action(e) in ('RECADO_ACEPTADO','RECADO_RECHAZADO','DESCONOCIMIENTO')
               and actor(e) in ('TERCERO','FAMILIAR') and not e.get('question')]
     received=[e for e in events if 'acceptance' in e['contact']]
@@ -265,14 +276,22 @@ def resolve(trace,meta,base):
                        base['role'] in ('TERCERO','FAMILIAR') and (received or requests or messages))
     holder_identity=any(actor(e)=='TITULAR' and e['margin']['actor']>.12 for e in identity)
     holder=role=='TITULAR' or (holder_identity and bool(decisions or payer) and not contact_scope)
-    previous=base['past'] and bool(reports or prior)
+    previous=bool((base['past'] and (reports or prior)) or (reports and prior))
+    if previous and reports and role=='DESCONOCIDO' and not (family or relation or received or knowledge):
+        holder=True
     if role=='DESCONOCIDO' and not contact_scope and (previous and prior or decisions and payer):
         holder=True
     if role=='DESCONOCIDO' and offers and any(e['index']>offers[0]['index'] and
             action(e)=='TENTATIVA' and e['margin']['accion']>.15 for e in payer) and not (family or relation):
         holder=True
+    if not contact_scope and role=='DESCONOCIDO' and (prior or payer) and any(
+            e['margin']['actor']>.15 and e['margin']['accion']>.15 for e in payer):
+        holder=True
     if contact_scope and not decisions and not previous:
         holder=False
+    if role=='DESCONOCIDO' and not contact_scope and decisions and offers and any(
+            e.get('response_to') is not None and actor(e)=='TITULAR' for e in decisions):
+        holder=True
     if holder:
         role='TITULAR'
     elif family and not relation:
@@ -286,14 +305,16 @@ def resolve(trace,meta,base):
     when=last['index'] if last else -1
     later=[e for e in payer if e['index']>when and action(e) in ('TENTATIVA','RETRACTACION','RECHAZO')
            and e['margin']['accion']>.15]
-    if holder and previous and not (last and any(r['index']<when for r in reports+prior)
+    if previous and not (family or relation or received) and not (last and any(r['index']<when for r in reports+prior)
                                     and latest in ('ACCEPTANCE','REJECTION','CONDITIONAL')
-                                    and (offers or base['firm'])):
+                                    and (last.get('response_to') is not None or base['firm'])):
         intent='REPORTADO'
         support=reports+prior
         reason='PAGO_ANTERIOR'
     elif holder and last and contextual:
         support=[last]
+        if last.get('response_to') is not None:
+            support.append(events[last['response_to']])
         if latest=='REJECTION':
             intent='RECHAZO' if base['intent']=='RECHAZO' or action(last)=='RECHAZO' else 'TENTATIVO'
             reason='NEGATIVA_O_FALTA_DE_FECHA'
@@ -339,6 +360,10 @@ def resolve(trace,meta,base):
             if role not in ('FAMILIAR','TERCERO'):
                 role=actor(accepted[-1]) if accepted else 'TERCERO'
         reason='CONTACTO' if support else reason
+    if intent=='INCIERTO' and not conflict and not previous and holder and offers and not contact_scope:
+        intent='TENTATIVO'
+        reason='PROPUESTA_SIN_ACEPTACION'
+        support=[offers[-1]]
     if conflict and intent in ('REPORTADO','FIRME'):
         intent='INCIERTO'
         reason='CONTRADICCION'

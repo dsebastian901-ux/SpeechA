@@ -10,7 +10,7 @@ def fingerprint(p):
 
 
 def directory(h):
-    return h/'resolucion'/'segunda'
+    return h/'resolucion'/'tercera'
 
 
 def files(h):
@@ -24,7 +24,7 @@ def freeze(h):
     r=directory(h)
     protected={sha(row['text']) for name in ['DEVELOPMENT','VALIDATION','batch','second','third']
                for row in rows(h/(name+'.jsonl'))}
-    for path in [h/'resolucion/test.jsonl',h/'resolucion/check.jsonl']:
+    for path in [h/'resolucion/test.jsonl',h/'resolucion/check.jsonl',h/'resolucion/segunda/test.jsonl']:
         protected.update(sha(row['text']) for row in rows(path))
     data=load(h,'RESERVED_TEST')
     inputs=[]
