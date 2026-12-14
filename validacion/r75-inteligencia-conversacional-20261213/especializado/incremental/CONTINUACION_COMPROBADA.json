@@ -1,0 +1,70 @@
+{
+  "base_commit": "96694adb40fce595411a82ab4f25c951f5ae2d39",
+  "branch": "codex/r75-inteligencia-conversacional",
+  "tests": {
+    "operativas": {
+      "passed": 187,
+      "skipped": 5
+    },
+    "incremental": {
+      "passed": 42
+    }
+  },
+  "initial_dependency_failure": {
+    "test": "test_identical_pcm_configuration_is_cached_and_timed",
+    "cause": "faster_whisper missing",
+    "resolved_by": "project requirements installation",
+    "rerun": "passed"
+  },
+  "normative_engine": {
+    "files_checked": 139,
+    "changed": [],
+    "engine_fingerprint": "7adee949a6d7b85415f027b9bb71fa3173f5d1a0ece1ef38a343ecf2aa145c5b"
+  },
+  "learning": {
+    "real_conversations_added": 0,
+    "real_fragments_added": 0,
+    "training_executed": false,
+    "specialist_replaced": false,
+    "weights_modified": false
+  },
+  "validation": {
+    "new_independent_calls": 0,
+    "real_model_inferences": 0,
+    "audio_inferences": 0,
+    "generalization_demonstrated": false,
+    "superiority_demonstrated": false,
+    "throughput_500_in_8h_demonstrated": false,
+    "installer_generated": false
+  },
+  "continuity_search": {
+    "repository": "dsebastian901-ux/SpeechA",
+    "remote_branch_refs": 77,
+    "searched_all_fetched_history": true,
+    "releases_found": 0,
+    "r75_continuity_assets_found": false,
+    "missing": [
+      "DEVELOPMENT.jsonl (2149 calls)",
+      "VALIDATION.jsonl",
+      "RESERVED_TEST.jsonl",
+      "original private train/dev/test/excluded partitions",
+      "private inspection history including four independent rounds",
+      "specialist MiniLM encoder and frozen sequential projection",
+      "selected specialist state/weights/ledger and preserved privacy parent",
+      "original audio for acoustic throughput validation"
+    ]
+  },
+  "code_sha256": {
+    "aprendizaje_real.py": "8ca197859666282861115a5abda696d5484a4662c77f2d3641a6ddd2e645ade7",
+    "memoria_financiera.py": "4d9b0b9997825f275bf4e3416755355aec173fb9ac1146ba60c64ead8615f2df",
+    "privacidad.py": "25552ae24002f8cea7ae7449f1341cef50832edc05439e4ff532a3bbae15fa6b",
+    "validacion_independiente.py": "101f5e1d792255946e7fc810d038950c2814bfd70f311f9c13b2a4ec30a5623b",
+    "asistencia.py": "c797f42ab7b101a0ce479e7fdb3a41a86d1d1c761c8b499420ec513cea914148",
+    "integral.py": "aa4e7ad550ac6bdb2ed8e8cb4120467c9f8d321a6b2f784b37792a5bda1a8952",
+    "memoria.py": "482edc90af5286fc36b35f81329e4fa3531dd2d4580033f28506564f79fe902b",
+    "test_integral.py": "66cf05f5f9408534ef567562cdb2ea964a5bce45c0c3aa682e3e1e226f88a706",
+    "test_aprendizaje_real.py": "98767ba487cd4e0affb5e2462bf3dcd4bfd88cbc710fa48b5cff7498fe69ee8f",
+    "test_finanzas_privacidad.py": "3da6bbb3e9149567d633bf3aca03b1f4d54ca156756f32de69f2139ebc12fdb2",
+    "test_validacion_independiente.py": "bf05b0e9ba85c7965f6103fe8bc6ba3529086f20e0cd598fa13ece6f5fad0231"
+  }
+}

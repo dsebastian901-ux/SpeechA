@@ -18,7 +18,7 @@ class Integrated(unittest.TestCase):
         model=SimpleNamespace(model_id='fixture',features=lambda t:(np.zeros((len(seq),384)),units(t)),
                               runtime=SimpleNamespace(run=lambda *args:[None]))
         fact=dict(position=text.index(YES[1]),kind='PAYMENT_DECISION',object='PAYMENT',
-                  intention='ACCEPTANCE',conditional=False,negated=False,contradictions=[])
+                  intention='ACCEPTANCE',conditional=False,negated=False,contradictions=[],speaker_role='TITULAR')
         raw=[(label(code),{},True) for code,_ in seq]
         raw[-2]=(label('To'),{},True)
         with patch('integral.decode',return_value=raw) as dec:

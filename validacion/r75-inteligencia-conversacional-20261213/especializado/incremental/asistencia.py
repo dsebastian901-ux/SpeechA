@@ -2,7 +2,7 @@
 from html import escape
 from hechos import rows,Path,sys,json,require
 from lote_integral import batch
-from app.services.conversation_evidence import sensitive_financial_matches
+from privacidad import disclosures
 from time import perf_counter
 
 
@@ -11,24 +11,9 @@ def inspect(out):
     semantic=out['result']
     require(semantic['promotion'] is False and out['index']['authority'] is False,'Resultado no auxiliar')
     events=out['trace'].get('privacy_events',out['trace']['events'])
-    third=primary['role'] in ('TERCERO','FAMILIAR')
-    anchor=None
-    flags=[]
-    for e in events:
-        f=e['fields']
-        if e.get('disputed') or not e['coherent']:
-            continue
-        if f['accion']=='TRANSFERENCIA' or (f['accion']=='IDENTIDAD' and f['actor']=='TITULAR'):
-            third=False
-            anchor=None
-        if (f['accion'] in ('IDENTIDAD','AUSENCIA','RECADO_ACEPTADO','DESCONOCIMIENTO')
-                and f['actor'] in ('TERCERO','FAMILIAR')) or f['accion']=='RECADO_PROPUESTO':
-            anchor=e['index']
-        if (f['accion']=='MORA_DETALLADA' and f['actor']=='GESTOR'
-                and (third or anchor is not None) and primary['role']!='TITULAR'
-                and list(sensitive_financial_matches(e['evidence']['quote']))):
-            flags.append(dict(event=e['index'],contact=anchor,role_from_mrs=third))
-    return dict(result=primary,possible_disclosures=flags,authority=False)
+    privacy=disclosures(events,primary['role'])
+    return dict(result=primary,possible_disclosures=privacy['possible_disclosures'],
+                privacy_events=privacy['events'],authority=False)
 
 
 def report(out):
@@ -61,7 +46,7 @@ Los enlaces de r75 muestran hipótesis para comprobar en contexto. Confirme la v
                 f.write('<p><mark>Comprobar posible divulgación</mark> ')
                 if flag['contact'] is not None:
                     f.write(link(flag['contact'],'Interlocutor'))
-                f.write(link(flag['event'],'Mora')+'</p>')
+                f.write(link(flag['event'],'Información protegida')+'</p>')
             for action,entries in sorted(data['index']['by_action'].items()):
                 f.write('<p>'+escape(action.replace('_',' '))+' · ')
                 for entry in entries:

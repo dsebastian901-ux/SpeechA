@@ -175,7 +175,7 @@ def interpret(model,text,facts,features=None,prior=()):
             if speaker=='TITULAR':
                 suspended.pop(speaker,None)
         elif anchor is not None and not question and not channel and f['actor']!='GESTOR':
-            history=reconstruct(events[:-1])
+            history=reconstruct(events[:-1],include_financial=False)
             if history['negotiating'] is None:
                 anchor=None
             else:
@@ -457,6 +457,8 @@ def run(t,context,model=None,note=None,*,paired=False):
     trace=interpret(model,t.text,facts,features,prior)
     if getattr(model,'privacy',None):
         trace['privacy_events']=interpret(model.privacy,t.text,facts,features)['events']
+    from privacidad import disclosures
+    trace['privacy']=disclosures(trace.get('privacy_events',trace['events']),base['role'])
     outcome=decision(trace,meta,context,t.duration_seconds,base)
     outcome['principal']=trace['resolution']['principal']
     outcome.update(score=base['score'],mrs_status=base['status'],

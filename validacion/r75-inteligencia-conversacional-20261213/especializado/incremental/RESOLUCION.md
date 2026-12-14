@@ -37,3 +37,7 @@ python evidencia_resolucion.py H
 ```
 
 Comparar con comparativa_cuarta.json y evidencia_resolucion.json. El primero comprueba huellas, identidad de entradas y control r74, citas y enlaces. El segundo verifica unicidad entre rondas y alineación con privacidad. Las referencias, modelos y trazas privadas se mantienen fuera de Git. Para una nueva evaluación, usar otro directorio, excluir las cuatro muestras y congelar antes de inferir. No reutilizar estas 107 conversaciones como inéditas.
+
+## Continuación desde 96694ad
+
+Se conserva íntegra la evidencia anterior. [CONTINUACION_REAL.md](CONTINUACION_REAL.md) documenta la representación financiera estructurada adicional, el rastreo direccional de privacidad, la admisión de conversaciones completas y la congelación de otra reserva. [CONTINUACION_COMPROBADA.json](CONTINUACION_COMPROBADA.json) registra 42 pruebas focalizadas y 187 operativas correctas, cinco omitidas y los 139 archivos normativos sin cambios. Estas comprobaciones no son evidencia de aprendizaje ni generalización reales. No se localizaron en el repositorio, su historial o sus artefactos accesibles los activos privados requeridos para continuar el entrenamiento; se pidió su enlace exacto. No se sustituyó el modelo ni se generó instalador.

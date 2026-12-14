@@ -118,7 +118,7 @@ def attach_terms(events):
             pending=None
 
 
-def reconstruct(events,speakers=None):
+def reconstruct(events,speakers=None,*,include_financial=True):
     """Optional aligned role and stable speaker ID per segment, from an external source."""
     if speakers is not None:
         require(len(speakers)==len(events),'Desalineación de interlocutores')
@@ -303,7 +303,9 @@ def reconstruct(events,speakers=None):
     state=focus['state'] if focus else (log[payments[-1]]['state'] if payments else 'SIN_ACUERDO')
     if conflicts:
         state='CONTRADICCION'
+    from memoria_financiera import financial_memory
     return dict(events=log,plans=plans,payments=payments,contradictions=conflicts,
+                financial=financial_memory(events,speakers) if include_financial else None,
                 closing=state,active=focus['id'] if focus else None,
                 negotiating=current['id'] if current else None,
                 attribution='provided' if speakers is not None else 'estimated_role',
