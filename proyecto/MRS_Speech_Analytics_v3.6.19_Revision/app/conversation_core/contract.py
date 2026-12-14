@@ -46,7 +46,7 @@ def digest(value):
         separators=(',', ':'), allow_nan=False).encode()).hexdigest()
 
 
-def parse_response(raw):
+def parse_structured_response(raw,schema):
     def pairs(values):
         result = {}
         for key, value in values:
@@ -57,8 +57,12 @@ def parse_response(raw):
     value = json.loads(raw, object_pairs_hook=pairs,
         parse_constant=lambda v: (_ for _ in ()).throw(ValueError('Nonfinite JSON')))
     import jsonschema
-    jsonschema.Draft202012Validator(SCHEMA).validate(value)
+    jsonschema.Draft202012Validator(schema).validate(value)
     return value
+
+
+def parse_response(raw):
+    return parse_structured_response(raw,SCHEMA)
 
 
 @dataclass(frozen=True)
@@ -112,33 +116,32 @@ class Source:
         return digest({'text':self.text,'spans':self.spans,'duration':self.duration})
 
 
-def ground(value, source):
-    """Validate all evidence and graph edges before any consumer sees facts.
+def bind_evidence(source,evidence):
+    """Bind literal citations to their own source, not an inferred summary."""
+    spans={s['id']:s for s in source.spans}
+    bound=[]
+    for e in evidence:
+        s=spans.get(e['span'])
+        if s is None:raise ValueError('Unknown source span')
+        text=source.text[s['lo']:s['hi']];at=text.find(e['quote'])
+        if at<0 or text.find(e['quote'],at+1)>=0:raise ValueError('Unbound or ambiguous evidence')
+        if (at and text[at-1].isalnum()and e['quote'][0].isalnum()
+                or at+len(e['quote'])<len(text)and text[at+len(e['quote'])].isalnum()and e['quote'][-1].isalnum()):
+            raise ValueError('Evidence starts or ends within a word/number')
+        lo,hi=s['lo']+at,s['lo']+at+len(e['quote'])
+        words=[w for w in s['words']if w['lo']<hi and lo<w['hi']]
+        complete=bool(words)and all(not source.text[i].isalnum()or any(w['lo']<=i<w['hi']for w in words)for i in range(lo,hi))
+        bound.append({'lo':lo,'hi':hi,'start':min(w['start']for w in words)if complete else s['start'],
+            'end':max(w['end']for w in words)if complete else s['end'],
+            'timing':'ASR_WORDS_NOT_HUMAN_ALIGNMENT'if complete else s['timing']})
+    return bound
 
-    Grounding proves provenance, NOT semantic correctness or acoustic identity.
-    Incorrect, ambiguous or fabricated values fail closed, never get repaired
-    with an Excel label or a guessed digit/date.
-    """
+
+def ground(value, source):
+    """Validate provenance and graph edges, not semantic or acoustic truth."""
     import jsonschema
     jsonschema.Draft202012Validator(SCHEMA).validate(value)
-    spans={s['id']:s for s in source.spans}
-    def bind(evidence):
-        bound=[]
-        for e in evidence:
-            s=spans.get(e['span'])
-            if s is None:raise ValueError('Unknown source span')
-            text=source.text[s['lo']:s['hi']];at=text.find(e['quote'])
-            if at<0 or text.find(e['quote'],at+1)>=0:raise ValueError('Unbound or ambiguous evidence')
-            if (at and text[at-1].isalnum()and e['quote'][0].isalnum()
-                    or at+len(e['quote'])<len(text)and text[at+len(e['quote'])].isalnum()and e['quote'][-1].isalnum()):
-                raise ValueError('Evidence starts or ends within a word/number')
-            lo,hi=s['lo']+at,s['lo']+at+len(e['quote'])
-            words=[w for w in s['words']if w['lo']<hi and lo<w['hi']]
-            complete=bool(words)and all(not source.text[i].isalnum()or any(w['lo']<=i<w['hi']for w in words)for i in range(lo,hi))
-            bound.append({'lo':lo,'hi':hi,'start':min(w['start']for w in words)if complete else s['start'],
-                'end':max(w['end']for w in words)if complete else s['end'],
-                'timing':'ASR_WORDS_NOT_HUMAN_ALIGNMENT'if complete else s['timing']})
-        return bound
+    bind=lambda evidence:bind_evidence(source,evidence)
     people={}
     for p in value['participants']:
         if not p['id'] or p['id'] in people:raise ValueError('Duplicate participant')

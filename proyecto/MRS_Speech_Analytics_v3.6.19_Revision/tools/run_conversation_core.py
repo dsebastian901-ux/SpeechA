@@ -26,6 +26,7 @@ def main():
     parser.add_argument('--context',type=int,default=8192)
     parser.add_argument('--output-tokens',type=int,default=2048)
     parser.add_argument('--compare-mrs',action='store_true')
+    parser.add_argument('--note-field',default='nota_gestion',help='Explicit management-note field; never used to interpret the call.')
     args=parser.parse_args()
     if args.audio and not args.whisper_model:parser.error('--audio requires an explicit complete local --whisper-model')
     spec=json.loads(args.local_model_manifest.read_text(encoding='utf-8'))
@@ -57,7 +58,9 @@ def main():
             recognition=None
             if recognizer:t,recognition=recognizer.transcribe(item['audio'])
             else:t=transcription_with_saved_reviews(item)
-            output=core.analyze(t,context=item.get('relation')or{},compliance=MRSCompliance()if args.compare_mrs else None)
+            context=item.get('relation')or{}
+            output=core.analyze(t,context=context,compliance=MRSCompliance()if args.compare_mrs else None,
+                management_note=context.get(args.note_field))
             if recognition:output['recognition']=recognition
             row={'case':alias,'state':output['state'],'outcome':output['conversation_outcome']['status'],
                 'seconds':output['stage_seconds']['total'],'error_type':''}

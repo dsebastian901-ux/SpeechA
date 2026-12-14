@@ -7,7 +7,7 @@ import hashlib
 import json
 import struct
 
-from .contract import SCHEMA, VERSION, parse_response, digest
+from .contract import SCHEMA, VERSION, parse_structured_response, digest
 
 PROMPT_VERSION = 'r75-complete-conversation-1'
 SYSTEM = '''Analiza la conversación completa de cobranza en español mexicano.
@@ -83,9 +83,14 @@ class LocalLanguageModel:
     def interpret(self,source,*,acoustic=None):
         # No account spreadsheet, previous verdict or filename enters the prompt.
         acoustic=acoustic or{}
-        payload=json.dumps({'output_schema':SCHEMA,'segments':source.payload(),
+        payload={'output_schema':SCHEMA,'segments':source.payload(),
             'acoustic_voice_intervals':acoustic.get('timeline',[]),
-            'voice_ids_do_not_identify_roles':True},ensure_ascii=False)
+            'voice_ids_do_not_identify_roles':True}
+        return self.generate_structured(SYSTEM,payload,SCHEMA,task='CONVERSATION')
+
+    def generate_structured(self,system,payload,schema,*,task):
+        """Separate local tasks share weights, never previous chat messages."""
+        payload=json.dumps(payload,ensure_ascii=False)
         with self._lock:
             load_started=perf_counter()
             if self._model is None:
@@ -100,17 +105,23 @@ class LocalLanguageModel:
                 # mutate the verified model already loaded into this instance.
                 self.loads+=1
             load_seconds=perf_counter()-load_started
-            estimate=len(self._model.tokenize((SYSTEM+payload).encode()))+256
+            estimate=len(self._model.tokenize((system+payload).encode()))+256
             if estimate+self.spec.output_tokens>self.spec.context:
                 raise ValueError('Complete conversation exceeds local context; never silently truncate')
             started=perf_counter()
-            output=self._model.create_chat_completion(messages=[{'role':'system','content':SYSTEM},
+            output=self._model.create_chat_completion(messages=[{'role':'system','content':system},
                 {'role':'user','content':payload}],temperature=0,top_p=1,
-                max_tokens=self.spec.output_tokens,response_format={'type':'json_object','schema':SCHEMA})
+                max_tokens=self.spec.output_tokens,response_format={'type':'json_object','schema':schema})
             seconds=perf_counter()-started
         choice=output['choices'][0]
         if choice.get('finish_reason')!='stop':raise ValueError('Incomplete semantic generation')
-        return parse_response(choice['message']['content']),{'model_id':self.spec.model_id,
+        return parse_structured_response(choice['message']['content'],schema),{'model_id':self.spec.model_id,
             'model_sha256':self.spec.sha256,'load_seconds':load_seconds,
             'semantic_seconds':seconds,'usage':output.get('usage',{}),'loads':self.loads,
+            'task':task,'request_sha256':digest({'system':system,'payload':payload,'schema':schema}),
             'local_only':True,'classification_authority':False}
+
+    def close(self):
+        with self._lock:
+            if self._model is not None:
+                self._model.close();self._model=None
