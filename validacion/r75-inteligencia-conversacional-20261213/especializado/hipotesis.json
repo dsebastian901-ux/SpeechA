@@ -1,0 +1,18 @@
+{
+ "T01":["RECADO",[16,18,23,25,30],"REFERENCE","??0?1??1","MENSAJE CON TERCERO"],
+ "T02":["REPORTADO",[9,15],"HOLDER","??0???1?",null],
+ "T03":["FIRME",[14,36,37,38],"HOLDER","??011??1","CONVENIO"],
+ "T04":["TENTATIVO",[58,65,74,78],"HOLDER","??010??0",null],
+ "T05":["REPORTADO",[18,20,22,24],"HOLDER","??0???1?",null],
+ "T06":["INCIERTO",[26,48,51],"HOLDER","??0?0??0",null],
+ "T07":["RECADO",[14,15,16,17,18,24],"FAMILY","??0?1??1","MENSAJE CON FAMILIAR"],
+ "T08":["RECHAZO",[26,34],"HOLDER","1?010110","NEGATIVA DE PAGO"],
+ "T09":["REPORTADO",[11,27,83],"HOLDER","??0???1?",null],
+ "T10":["RECADO",[16,18,20],"FAMILY","??1?1??1","MENSAJE CON FAMILIAR"],
+ "T11":["RECHAZO",[70],"HOLDER","1?0?01?0","NEGATIVA DE PAGO"],
+ "T12":["INCIERTO",[1,4,5],null,"???????0",null],
+ "T13":["INCIERTO",[7,8],"FAMILY","??1?????",null],
+ "T14":["REPORTADO",[9,15,38],"HOLDER","??0???1?",null],
+ "T15":["FIRME",[11,15,18],"HOLDER","??0?1??1","CONVENIO"],
+ "T16":["INCIERTO",[9,10,14],null,"??0?0??0",null]
+}
