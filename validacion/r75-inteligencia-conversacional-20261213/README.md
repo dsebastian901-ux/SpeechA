@@ -1,5 +1,7 @@
 # r75: núcleo experimental; semántica real pendiente de evaluación
 
+Actualización posterior a 44defeb — [inferencias locales de Qwen sobre controles nuevos](INFERENCIA_QWEN.md). La comparación reservada sigue pendiente.
+
 Rama `codex/r75-inteligencia-conversacional`, desde r74 `69b68d8`.
 **No se acredita todavía un motor nuevo superior a r74. No hay modelo de lenguaje seleccionado ni instalador r75.**
 
