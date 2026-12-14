@@ -1,0 +1,22 @@
+{
+  "development": 2149,
+  "calls_with_new_labels": 45,
+  "new_actions": {
+    "OFERTA": 6,
+    "PAGO_NEGADO": 3,
+    "RECHAZO": 3,
+    "PAGO_PREVIO": 8,
+    "TENTATIVA": 7,
+    "COMPROMISO": 4,
+    "IDENTIDAD": 6,
+    "OTRO": 15,
+    "COMPROBANTE": 2
+  },
+  "test": {
+    "calls": 39,
+    "changes": 12,
+    "spans": 818,
+    "links": 2,
+    "max_distance": 1
+  }
+}

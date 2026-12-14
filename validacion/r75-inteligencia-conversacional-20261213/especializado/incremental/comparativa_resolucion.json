@@ -1,0 +1,170 @@
+{
+  "r74": {
+    "stats": {
+      "role_n": 35,
+      "role": 16,
+      "intent_n": 24,
+      "intent": 15,
+      "status_n": 16,
+      "status": 9,
+      "joint": 13,
+      "firm_n": 2,
+      "firm_correct": 0,
+      "false_firm": 0
+    },
+    "by_intent": {
+      "FIRME": [
+        0,
+        2
+      ],
+      "TENTATIVO": [
+        2,
+        4
+      ],
+      "REPORTADO": [
+        6,
+        8
+      ],
+      "RECADO": [
+        5,
+        7
+      ],
+      "RECHAZO": [
+        0,
+        1
+      ],
+      "DESCONOCE": [
+        2,
+        2
+      ]
+    },
+    "performance": {
+      "mode": "text",
+      "arm": "r74",
+      "counts": {
+        "calls": 39,
+        "firm": 0,
+        "review": 32
+      },
+      "seconds": 7.3281,
+      "peak_mib": 53.25390625,
+      "model": null
+    }
+  },
+  "anterior": {
+    "stats": {
+      "positive_privacy": 7,
+      "negative_privacy": 24,
+      "true_alert": 2,
+      "false_alert": 0,
+      "role_n": 35,
+      "role": 18,
+      "intent_n": 24,
+      "intent": 10,
+      "status_n": 16,
+      "status": 3,
+      "joint": 8,
+      "firm_n": 2,
+      "firm_correct": 0,
+      "false_firm": 0
+    },
+    "by_intent": {
+      "FIRME": [
+        0,
+        2
+      ],
+      "TENTATIVO": [
+        1,
+        4
+      ],
+      "REPORTADO": [
+        5,
+        8
+      ],
+      "RECADO": [
+        3,
+        7
+      ],
+      "RECHAZO": [
+        0,
+        1
+      ],
+      "DESCONOCE": [
+        1,
+        2
+      ]
+    },
+    "performance": {
+      "mode": "text",
+      "arm": "paired",
+      "counts": {
+        "calls": 39,
+        "firm": 0,
+        "review": 32,
+        "status_difference": 19,
+        "notes": 0
+      },
+      "seconds": 13.1983,
+      "peak_mib": 550.2890625,
+      "model": "d7d208159104307cabd0874bb4a664ce2087f81d4c48ccf11bcc898cdfb5b35a"
+    }
+  },
+  "actual": {
+    "stats": {
+      "positive_privacy": 7,
+      "negative_privacy": 24,
+      "true_alert": 2,
+      "false_alert": 0,
+      "role_n": 35,
+      "role": 18,
+      "intent_n": 24,
+      "intent": 11,
+      "status_n": 16,
+      "status": 5,
+      "joint": 11,
+      "firm_n": 2,
+      "firm_correct": 0,
+      "false_firm": 0
+    },
+    "by_intent": {
+      "FIRME": [
+        0,
+        2
+      ],
+      "TENTATIVO": [
+        2,
+        4
+      ],
+      "REPORTADO": [
+        6,
+        8
+      ],
+      "RECADO": [
+        1,
+        7
+      ],
+      "RECHAZO": [
+        0,
+        1
+      ],
+      "DESCONOCE": [
+        2,
+        2
+      ]
+    },
+    "performance": {
+      "mode": "text",
+      "arm": "paired",
+      "counts": {
+        "calls": 39,
+        "firm": 0,
+        "review": 32,
+        "status_difference": 12,
+        "notes": 0
+      },
+      "seconds": 12.8347,
+      "peak_mib": 548.53515625,
+      "model": "73d8e0815100771116390577a3fe1459669d487e341123fae65055f709a341ef"
+    }
+  }
+}

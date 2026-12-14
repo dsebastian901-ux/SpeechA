@@ -28,6 +28,8 @@ def reconstruct(events,speakers=None):
     current=None
     pending=None
     last_payment={}
+    suspended={}
+    decisive=None
     for i,e in enumerate(events):
         require(i==e['index'],'Secuencia incompleta')
         f=e['fields']
@@ -46,18 +48,37 @@ def reconstruct(events,speakers=None):
         if question and act=='TRANSFERENCIA':
             r['state']='PREGUNTA'
             continue
-        change=role not in ('GESTOR','DESCONOCIDO') and owner is not None and voice!=owner
-        if act=='TRANSFERENCIA' or change:
+        # Role guesses on a courtesy or incidental message do not establish a handover.
+        identified=act=='IDENTIDAD' and e['coherent'] and not question
+        switch=role not in ('GESTOR','DESCONOCIDO') and (speakers is not None or identified)
+        if act=='TRANSFERENCIA' or (switch and owner is not None and voice!=owner):
             if current is not None:
+                if current['state']=='ACEPTADO':
+                    decisive=current
                 current['suspended_at']=i
+                if owner is not None:
+                    suspended[owner]=(current,pending)
                 r['links'].append(current['last'])
             current=None
             pending=None
             owner=None
             r['state']='CAMBIO_INTERLOCUTOR'
-        if role not in ('GESTOR','DESCONOCIDO'):
-            owner=voice
         if act=='TRANSFERENCIA':
+            continue
+        if switch:
+            owner=voice
+            if current is None and voice in suspended and (speakers is not None or role=='TITULAR'):
+                current,pending=suspended.pop(voice)
+                current.pop('suspended_at',None)
+                r['links'].append(current['last'])
+                r['state']='RETOMADO'
+        if client and owner is None:
+            owner=voice
+        if client and voice!=owner:
+            r['state']='OTRA_VOZ'
+            continue
+        if not e['coherent'] or e.get('disputed'):
+            r['state']='NO_CORROBORADO'
             continue
         if act=='COMPROBANTE' or (question and act in ('MEDIO','RECADO_PROPUESTO','IDENTIDAD','OTRO')):
             pending=act
@@ -79,12 +100,12 @@ def reconstruct(events,speakers=None):
             continue
         if not proposal and not client:
             continue
-        conditional=client and (f['condicion']=='CONDICIONAL' or act=='TENTATIVA' and f['condicion']!='NINGUNA')
+        conditional=client and act=='TENTATIVA'
         accept=client and act=='COMPROMISO' and e['coherent']
         terminate=client and act in ('RECHAZO','RETRACTACION')
         if not (proposal or conditional or accept or terminate or (dates and current and not current['dates'])):
             continue
-        if pending and not (proposal or amounts or dates or terminate or conditional):
+        if pending and not (proposal or amounts or dates or terminate or conditional or e.get('payment_response')):
             r['state']='REFERENCIA_DUDOSA'
             continue
         if (terminate or accept) and not current and not amounts:
@@ -97,6 +118,9 @@ def reconstruct(events,speakers=None):
             continue
         if proposal or amounts or not current:
             old=current
+            # A later offer cannot silently replace a prior accepted plan.
+            if old and old['state']=='ACEPTADO':
+                decisive=old
             current=dict(id=len(plans),amounts=amounts,dates=dates,conditions=[],actor=owner,
                          last=i,state='PROPUESTO',history=[],previous=None)
             if old:
@@ -108,7 +132,9 @@ def reconstruct(events,speakers=None):
                     # Only inherit dates on an explicit continuation.
                     if not dates and 'mismo día' in text.casefold():
                         current['dates']=deepcopy(old['dates'])
-                    current['conditions']=list(old['conditions'])
+                    if not (proposal and amounts and dates and old['amounts'] and
+                            [a['quote'] for a in amounts]!=[a['quote'] for a in old['amounts']]):
+                        current['conditions']=list(old['conditions'])
             plans.append(current)
         elif current['last']!=i:
             r['links'].append(current['last'])
@@ -131,10 +157,16 @@ def reconstruct(events,speakers=None):
         current['last']=i
         current['history'].append(i)
         r.update(state=current['state'],plan=current['id'])
-    state=current['state'] if current else (log[payments[-1]]['state'] if payments else 'SIN_ACUERDO')
+    if current and current['state'] in _END and decisive and current['actor']==decisive['actor']:
+        decisive=None
+    focus=current
+    if decisive and (current is None or current['state']=='PROPUESTO'):
+        focus=decisive
+    state=focus['state'] if focus else (log[payments[-1]]['state'] if payments else 'SIN_ACUERDO')
     if conflicts:
         state='CONTRADICCION'
     return dict(events=log,plans=plans,payments=payments,contradictions=conflicts,
-                closing=state,active=current['id'] if current else None,
+                closing=state,active=focus['id'] if focus else None,
+                negotiating=current['id'] if current else None,
                 attribution='provided' if speakers is not None else 'estimated_role',
                 origin='MODEL_HYPOTHESIS',training_allowed=False,classification_authority=False)

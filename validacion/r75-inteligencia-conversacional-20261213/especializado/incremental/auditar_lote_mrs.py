@@ -60,6 +60,7 @@ def process(source,out,models,version,whisper=None):
     for r in rows(out/'trazas.jsonl'):
         review=inspect(r['output'])
         decisions.append(dict(llamada=r['row']+1,mrs=review['result'],
+                              resolucion_experimental=r['output']['trace']['resolution'],
                               revisar_divulgacion=review['possible_disclosures'],
                               estado_nota=r['output']['notes']['state']))
     save(out/'resultados_mrs.jsonl',decisions)

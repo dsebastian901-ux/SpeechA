@@ -3,18 +3,24 @@ from actualizar import *
 from lectura_corpus import load
 
 
-def train(folder,models,base,previous,out,delta=False):
+def train(folder,models,base,previous,out,delta=False,resolution=False):
     require(HERE.parents[3] not in (out.resolve(),*out.resolve().parents),'Salida privada')
     data={r['key']:r['text'] for r in load(folder,'DEVELOPMENT')}
     require(all(not set(data).intersection(r['key'] for r in load(folder,p))
                 for p in ['VALIDATION','RESERVED_TEST']),'Fuga de prueba')
-    source=folder/('delta.jsonl' if delta else 'training.jsonl')
+    source=folder/'resolucion/nuevos.jsonl' if resolution else folder/('delta.jsonl' if delta else 'training.jsonl')
     items=list(rows(source))
     net=Relation(base)
     features=Features(models,HERE.parents[1]/'hibrido/manifest.json')
     meta=json.loads((previous/'version.json').read_text())
+    if resolution:
+        parent=json.loads((HERE/'alertas.json').read_text())['third']['assisted']['model']
+    elif delta:
+        parent=json.loads((HERE/'comparacion_corpus.json').read_text())['candidate']['model']
+    else:
+        parent=json.loads((HERE/'congelado.json').read_text())['onnx']
     require(meta['encoder']==features.version and meta['schema']==digest(FIELDS)
-            and meta['hechos.int8.onnx']==(json.loads((HERE/'comparacion_corpus.json').read_text())['candidate']['model'] if delta else json.loads((HERE/'congelado.json').read_text())['onnx']),'Base incompatible')
+            and meta['hechos.int8.onnx']==parent,'Base incompatible')
     for f in ('estado.npz','registro.json','hechos.int8.onnx'):
         require(sha_file(previous/f)==meta[f],'Base modificada')
     with np.load(previous/'estado.npz',allow_pickle=False) as state:
@@ -42,4 +48,5 @@ def train(folder,models,base,previous,out,delta=False):
 
 
 if __name__=='__main__':
-    train(*map(Path,sys.argv[1:6]),delta=sys.argv[6:]==['--delta'])
+    require(sys.argv[6:] in ([],['--delta'],['--resolution']),'Modo desconocido')
+    train(*map(Path,sys.argv[1:6]),delta='--delta' in sys.argv,resolution='--resolution' in sys.argv)

@@ -10,7 +10,7 @@ def inspect(out):
     primary=out['r74']['result']
     semantic=out['result']
     require(semantic['promotion'] is False and out['index']['authority'] is False,'Resultado no auxiliar')
-    events=out['trace']['events']
+    events=out['trace'].get('privacy_events',out['trace']['events'])
     third=primary['role'] in ('TERCERO','FAMILIAR')
     anchor=None
     flags=[]
@@ -51,6 +51,12 @@ Los enlaces de r75 muestran hipótesis para comprobar en contexto. Confirme la v
             f.write(f"<p>{escape(base['quality'])} · {escape(base['role'])}</p>")
             def link(i,title):
                 return f'<a href="#r{n}-{i}">{escape(title)} {i+1}</a> '
+            resolution=data['trace'].get('resolution')
+            if resolution:
+                f.write('<p>Lectura experimental · '+escape(resolution['principal'])+' · '+
+                        escape(resolution['intent'])+' · '+escape(resolution['role'])+'</p>')
+                f.write('<p>'+escape(resolution['reason'])+' · '+
+                        ' '.join(link(i,'Evidencia') for i in resolution['evidence'])+'</p>')
             for flag in review['possible_disclosures']:
                 f.write('<p><mark>Comprobar posible divulgación</mark> ')
                 if flag['contact'] is not None:

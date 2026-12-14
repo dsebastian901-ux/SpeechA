@@ -27,6 +27,13 @@ class Detector:
                 and meta[path.name]==hashlib.sha256(path.read_bytes()).hexdigest(),'Modelo incompatible')
         self.runtime=session(path)
         self.model_id=meta[path.name]
+        self.privacy=None
+        if (version/'privacy').is_dir():
+            from types import SimpleNamespace
+            prior=version/'privacy'/'hechos.int8.onnx'
+            digest_prior=hashlib.sha256(prior.read_bytes()).hexdigest()
+            require(digest_prior==json.loads((HERE/'alertas.json').read_text())['third']['assisted']['model'],'Privacidad incompatible')
+            self.privacy=SimpleNamespace(runtime=session(prior),model_id=digest_prior)
 
     def infer(self,text):
         x,spans=self.features(text)
