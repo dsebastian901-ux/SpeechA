@@ -1,0 +1,17 @@
+{
+  "counts": {
+    "rows": 496,
+    "review_records": 0,
+    "excel": 496,
+    "automatic_status": 181,
+    "automatic_quality": 496,
+    "manual_rules_metadata": 165,
+    "training_proxy": 311
+  },
+  "partitions": {
+    "train": 311,
+    "dev": 86,
+    "excluded": 69,
+    "test": 30
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "primary": "secuencia",
+  "stages": ["media", "secuencia", "contraste"],
+  "blind_test": ["T01","T02","T03","T04","T05","T06","T07","T08","T09","T10","T11","T12","T13","T14","T15","T16"],
+  "sealed": 14,
+  "metrics": ["class","class_and_line","false_firm","role","flags","status","quality","rss","seconds"],
+  "basis": "Position in held-out group hash order. Textual hypotheses frozen before model outputs. Unknown fields omitted from denominators."
+}

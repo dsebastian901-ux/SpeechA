@@ -1,0 +1,92 @@
+{
+  "seed": 7514,
+  "encoder": "63ba3391106ddc2214c31907ff4144b430fa1fa1de68a79d1cee1c4a0c63609c",
+  "weak": 311,
+  "verified": 0,
+  "synthetic": 225,
+  "labels": [
+    "FIRME",
+    "TENTATIVO",
+    "RECHAZO",
+    "REPORTADO",
+    "RECADO",
+    "DESCONOCE",
+    "NORECADO",
+    "INCIERTO"
+  ],
+  "roles": [
+    "HOLDER",
+    "FAMILY",
+    "REFERENCE",
+    "UNKNOWN_THIRD",
+    "UNIDENTIFIED"
+  ],
+  "flags": [
+    "negacion",
+    "contradiccion",
+    "divulgacion",
+    "oferta",
+    "aceptacion",
+    "rechazo",
+    "pago_previo",
+    "cierre"
+  ],
+  "models": [
+    {
+      "name": "media",
+      "sha256": "1fbffa4af7aa5655b4a1805064fa26e2fa85b8e2677c727e10d8c2f022969a66",
+      "fp_bytes": 105937,
+      "int8_bytes": 30642,
+      "quantized_matmuls": 2,
+      "losses": [
+        1.73777,
+        1.44645,
+        1.21643,
+        1.03776,
+        0.91069,
+        0.81424,
+        0.74874,
+        0.68551,
+        0.63346,
+        0.58384
+      ],
+      "train_s": 2.167
+    },
+    {
+      "name": "secuencia",
+      "sha256": "ae20a5e44356ae2004b134d6df480f1bee4c714b398e8555e100fe23b105bffa",
+      "fp_bytes": 158000,
+      "int8_bytes": 48427,
+      "quantized_matmuls": 4,
+      "losses": [
+        0.71445,
+        0.35498,
+        0.27078,
+        0.22077,
+        0.18689,
+        0.16542,
+        0.1441,
+        0.13342,
+        0.11481,
+        0.10372
+      ],
+      "train_s": 2.493
+    },
+    {
+      "name": "contraste",
+      "sha256": "ea78e45e70d1dc28999023a10809b15098715fb395c3f3355f115e7717b38e07",
+      "fp_bytes": 158000,
+      "int8_bytes": 48427,
+      "quantized_matmuls": 4,
+      "losses": [
+        0.58746,
+        0.54451,
+        0.5248,
+        0.49645,
+        0.49442,
+        0.47242
+      ],
+      "train_s": 1.353
+    }
+  ]
+}
