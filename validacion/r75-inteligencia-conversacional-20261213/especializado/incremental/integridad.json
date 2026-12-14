@@ -1,0 +1,14 @@
+{
+  "exact_quotes": 944,
+  "linked_updates": 44,
+  "state_changes": 3,
+  "same_quality": 14,
+  "same_status": 4,
+  "stored_segments": 922,
+  "notes_present": 0,
+  "typed_alerts": 0,
+  "recado_predicted": 7,
+  "recado_correct": 3,
+  "reinterpreted": 4,
+  "different_action_from_pair": 2
+}
