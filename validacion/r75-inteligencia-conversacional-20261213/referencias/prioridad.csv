@@ -1,0 +1,21 @@
+priority,original,stage,decisions,reason
+1,8,1,1,Atribuir el detalle de mora y comprobar quién escucha antes de valorar divulgación.
+2,19,1,2,Identificar a qué responde la afirmación y distinguir al receptor de quien dicta el contacto.
+3,17,1,2,Localizar la última respuesta a la oferta y comprobar si queda una condición o retractación.
+4,1,1,1,Distinguir la transferencia anterior de una eventual promesa por la diferencia.
+5,13,1,2,Separar negación de un pago pasado y aceptación futura. Verificar quién propone la fecha.
+6,6,1,2,Distinguir desconocimiento de la persona y duda sobre el origen de la llamada.
+7,14,1,2,Comprobar si se acepta retransmitir el mensaje o si cambia quien habla.
+8,20,1,2,"Distinguir trámite de privacidad, petición de documento y mera cortesía."
+9,2,2,2,Continuar con la cola ya seleccionada
+10,3,2,2,Continuar con la cola ya seleccionada
+11,4,2,2,Continuar con la cola ya seleccionada
+12,5,2,2,Continuar con la cola ya seleccionada
+13,7,2,2,Continuar con la cola ya seleccionada
+14,9,2,1,Continuar con la cola ya seleccionada
+15,10,2,2,Continuar con la cola ya seleccionada
+16,11,2,2,Continuar con la cola ya seleccionada
+17,12,2,2,Continuar con la cola ya seleccionada
+18,15,2,2,Continuar con la cola ya seleccionada
+19,16,2,2,Continuar con la cola ya seleccionada
+20,18,2,2,Continuar con la cola ya seleccionada

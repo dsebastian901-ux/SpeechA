@@ -1,0 +1,29 @@
+{
+  "documentary": {
+    "assertions": 19,
+    "calls": 14,
+    "timed": 3,
+    "by_lot": {
+      "36": 4,
+      "103": 15
+    }
+  },
+  "real": {
+    "checkpoint_rows": 544,
+    "manual_rule_lists": 165,
+    "different_strings": 77,
+    "auto_status": 181,
+    "auto_quality": 496,
+    "manager_status": 496,
+    "no_text": 48,
+    "with_text": 496,
+    "review_signals": 0,
+    "used_final": 14,
+    "train_groups": 311,
+    "pending": 37,
+    "first_calls": 8,
+    "first_facts": 14,
+    "incompatible": 22,
+    "eligible": 0
+  }
+}

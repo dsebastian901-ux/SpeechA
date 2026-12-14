@@ -1,0 +1,770 @@
+[
+  {
+    "id": "L36-12-SALDO",
+    "lot": 36,
+    "row": 12,
+    "scope": "SALDO",
+    "claim": "Saldo informado corregido por una persona. No consta la cifra.",
+    "origin": "CONFIRMACION_USUARIO_DOCUMENTADA",
+    "reviewer_role_verified": false,
+    "window": null,
+    "sources": [
+      {
+        "commit": "3ac797cc904340ae1955ad40b26b5765df1fbffc",
+        "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_13_DIAGNOSTICO.md",
+        "sha256": "18f0fb55916a3513bbe47c726fb01d3c1d4a63a66eeb61d728ca9080fcad8ebb",
+        "lines": [
+          24,
+          25
+        ],
+        "excerpt": "Sobre las nuevas transcripciones, la llamada 12 pasa de estatus no determinado a NO DEFINE FECHA DE PAGO; sigue REVISAR por saldo discrepante. La 23 pasa de",
+        "url": "https://github.com/dsebastian901-ux/SpeechA/blob/3ac797cc904340ae1955ad40b26b5765df1fbffc/proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_13_DIAGNOSTICO.md#L24-L25"
+      },
+      {
+        "commit": "3ac797cc904340ae1955ad40b26b5765df1fbffc",
+        "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_18_DIAGNOSTICO.md",
+        "sha256": "0ac5a09b7b0ae1437d9e1889ca146c63dea3b01abb23d930d8fc399dcd63d4bf",
+        "lines": [
+          36,
+          39
+        ],
+        "excerpt": "- Las confirmaciones del usuario resuelven las dos discrepancias pendientes   del checkpoint de tres llamadas: saldo informado y segunda parcialidad final.   Resultado: 3 APROBADO, conservando los puntajes 100, 80 y 90. La confirmación   anterior de importe recuperado y la corrección del nombre se conservaron.",
+        "url": "https://github.com/dsebastian901-ux/SpeechA/blob/3ac797cc904340ae1955ad40b26b5765df1fbffc/proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_18_DIAGNOSTICO.md#L36-L39"
+      },
+      {
+        "commit": "3ac797cc904340ae1955ad40b26b5765df1fbffc",
+        "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_19_DIAGNOSTICO.md",
+        "sha256": "a4eec79582da1f3ecd5b7ecd8f270f04d32e398b248f214a53512444d6d116c1",
+        "lines": [
+          38,
+          40
+        ],
+        "excerpt": "- Lote real de 36: 1 APROBADO y 35 REVISAR antes de incorporar la muestra;   4 APROBADO y 32 REVISAR después. Solo cambiaron las llamadas 12, 23 y 32.   Las otras 33 conservaron su clasificación calculada con el mismo motor.",
+        "url": "https://github.com/dsebastian901-ux/SpeechA/blob/3ac797cc904340ae1955ad40b26b5765df1fbffc/proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_19_DIAGNOSTICO.md#L38-L40"
+      }
+    ],
+    "join_key": null,
+    "training_allowed": false,
+    "missing": [
+      "fuente privada vinculada",
+      "vigencia y autoría de revisión",
+      "fragmento correspondiente y campos semánticos verificados"
+    ]
+  },
+  {
+    "id": "L36-23-IMPORTE",
+    "lot": 36,
+    "row": 23,
+    "scope": "IMPORTE",
+    "claim": "Se confirmó el importe oído en la ventana recuperada. No consta el valor.",
+    "origin": "CONFIRMACION_USUARIO_DOCUMENTADA",
+    "reviewer_role_verified": false,
+    "window": null,
+    "sources": [
+      {
+        "commit": "3ac797cc904340ae1955ad40b26b5765df1fbffc",
+        "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_14_DIAGNOSTICO.md",
+        "sha256": "6b0cd2a7705e5b68e2f126195f0635edf6b9c921a7cefec16d327705ccba9103",
+        "lines": [
+          32,
+          37
+        ],
+        "excerpt": " En la llamada 23 del lote de tres, se conservaron el texto omitido y el audio original y se ejecutó la recuperación real. Las dos ventanas produjeron la misma cantidad, coincidente con la confirmación posterior del usuario. El informe pasó de importe del descuento no confirmado a importe identificado con descuento no verificable. El dictamen sigue REVISAR. Las llamadas 12 y 32 no se retranscribieron",
+        "url": "https://github.com/dsebastian901-ux/SpeechA/blob/3ac797cc904340ae1955ad40b26b5765df1fbffc/proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_14_DIAGNOSTICO.md#L32-L37"
+      },
+      {
+        "commit": "3ac797cc904340ae1955ad40b26b5765df1fbffc",
+        "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_16_DIAGNOSTICO.md",
+        "sha256": "48c9d53b2fc27c84bfd729c5b087fd57ce3d0a9d56889e2ce2e2d0da36fcf4c4",
+        "lines": [
+          50,
+          52
+        ],
+        "excerpt": "- Con el lote de tres y las dos confirmaciones explícitas del usuario para la   llamada 23 —importe oído y tarjeta de origen— el resultado es 1 APROBADO y   2 REVISAR. Las llamadas 12 y 32 conservan revisión por saldo y parcialidades.",
+        "url": "https://github.com/dsebastian901-ux/SpeechA/blob/3ac797cc904340ae1955ad40b26b5765df1fbffc/proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_16_DIAGNOSTICO.md#L50-L52"
+      }
+    ],
+    "join_key": null,
+    "training_allowed": false,
+    "missing": [
+      "fuente privada vinculada",
+      "vigencia y autoría de revisión",
+      "fragmento correspondiente y campos semánticos verificados"
+    ]
+  },
+  {
+    "id": "L36-23-TARJETA_ORIGEN",
+    "lot": 36,
+    "row": 23,
+    "scope": "TARJETA_ORIGEN",
+    "claim": "Se confirmó la tarjeta de origen. No certifica la lectura de todos los dígitos.",
+    "origin": "CONFIRMACION_USUARIO_DOCUMENTADA",
+    "reviewer_role_verified": false,
+    "window": null,
+    "sources": [
+      {
+        "commit": "3ac797cc904340ae1955ad40b26b5765df1fbffc",
+        "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_16_DIAGNOSTICO.md",
+        "sha256": "48c9d53b2fc27c84bfd729c5b087fd57ce3d0a9d56889e2ce2e2d0da36fcf4c4",
+        "lines": [
+          50,
+          52
+        ],
+        "excerpt": "- Con el lote de tres y las dos confirmaciones explícitas del usuario para la   llamada 23 —importe oído y tarjeta de origen— el resultado es 1 APROBADO y   2 REVISAR. Las llamadas 12 y 32 conservan revisión por saldo y parcialidades.",
+        "url": "https://github.com/dsebastian901-ux/SpeechA/blob/3ac797cc904340ae1955ad40b26b5765df1fbffc/proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_16_DIAGNOSTICO.md#L50-L52"
+      },
+      {
+        "commit": "3ac797cc904340ae1955ad40b26b5765df1fbffc",
+        "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_17_DIAGNOSTICO.md",
+        "sha256": "e3778dcbab8b2805d3cec4e10e29355605afb57d865c71fb32e1a7e9ad073ce4",
+        "lines": [
+          34,
+          37
+        ],
+        "excerpt": "- Con los tres registros recibidos y las confirmaciones expresas del usuario   ya dadas en la conversación, se generaron checkpoint y reporte desde una ruta   de entrada de 310 caracteres. El reporte resultante quedó en una ruta de 146.   Resultado: 1 APROBADO y 2 REVISAR. La confirmación sobrevivió al reanálisis.",
+        "url": "https://github.com/dsebastian901-ux/SpeechA/blob/3ac797cc904340ae1955ad40b26b5765df1fbffc/proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_17_DIAGNOSTICO.md#L34-L37"
+      }
+    ],
+    "join_key": null,
+    "training_allowed": false,
+    "missing": [
+      "fuente privada vinculada",
+      "vigencia y autoría de revisión",
+      "fragmento correspondiente y campos semánticos verificados"
+    ]
+  },
+  {
+    "id": "L36-32-PARCIALIDAD",
+    "lot": 36,
+    "row": 32,
+    "scope": "PARCIALIDAD",
+    "claim": "Se confirmó la segunda parcialidad del último acuerdo. Sin cifra ni cita.",
+    "origin": "CONFIRMACION_USUARIO_DOCUMENTADA",
+    "reviewer_role_verified": false,
+    "window": null,
+    "sources": [
+      {
+        "commit": "3ac797cc904340ae1955ad40b26b5765df1fbffc",
+        "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_13_DIAGNOSTICO.md",
+        "sha256": "18f0fb55916a3513bbe47c726fb01d3c1d4a63a66eeb61d728ca9080fcad8ebb",
+        "lines": [
+          27,
+          29
+        ],
+        "excerpt": "corrige una aprobación indebida reproducida con el mismo texto nuevo. La 32 conserva CONVENIO como estatus y REVISAR como dictamen por contradicción de la segunda parcialidad. Una etiqueta de convenio no acredita calidad aprobada.",
+        "url": "https://github.com/dsebastian901-ux/SpeechA/blob/3ac797cc904340ae1955ad40b26b5765df1fbffc/proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_13_DIAGNOSTICO.md#L27-L29"
+      },
+      {
+        "commit": "3ac797cc904340ae1955ad40b26b5765df1fbffc",
+        "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_18_DIAGNOSTICO.md",
+        "sha256": "0ac5a09b7b0ae1437d9e1889ca146c63dea3b01abb23d930d8fc399dcd63d4bf",
+        "lines": [
+          36,
+          39
+        ],
+        "excerpt": "- Las confirmaciones del usuario resuelven las dos discrepancias pendientes   del checkpoint de tres llamadas: saldo informado y segunda parcialidad final.   Resultado: 3 APROBADO, conservando los puntajes 100, 80 y 90. La confirmación   anterior de importe recuperado y la corrección del nombre se conservaron.",
+        "url": "https://github.com/dsebastian901-ux/SpeechA/blob/3ac797cc904340ae1955ad40b26b5765df1fbffc/proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_18_DIAGNOSTICO.md#L36-L39"
+      },
+      {
+        "commit": "3ac797cc904340ae1955ad40b26b5765df1fbffc",
+        "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_19_DIAGNOSTICO.md",
+        "sha256": "a4eec79582da1f3ecd5b7ecd8f270f04d32e398b248f214a53512444d6d116c1",
+        "lines": [
+          38,
+          40
+        ],
+        "excerpt": "- Lote real de 36: 1 APROBADO y 35 REVISAR antes de incorporar la muestra;   4 APROBADO y 32 REVISAR después. Solo cambiaron las llamadas 12, 23 y 32.   Las otras 33 conservaron su clasificación calculada con el mismo motor.",
+        "url": "https://github.com/dsebastian901-ux/SpeechA/blob/3ac797cc904340ae1955ad40b26b5765df1fbffc/proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_19_DIAGNOSTICO.md#L38-L40"
+      }
+    ],
+    "join_key": null,
+    "training_allowed": false,
+    "missing": [
+      "fuente privada vinculada",
+      "vigencia y autoría de revisión",
+      "fragmento correspondiente y campos semánticos verificados"
+    ]
+  },
+  {
+    "id": "L103-4-RECADO",
+    "lot": 103,
+    "row": 4,
+    "scope": "RECADO",
+    "claim": "Aceptación del recado confirmada en bloque.",
+    "origin": "CONFIRMACION_USUARIO_DOCUMENTADA",
+    "reviewer_role_verified": false,
+    "window": null,
+    "sources": [
+      {
+        "commit": "3ac797cc904340ae1955ad40b26b5765df1fbffc",
+        "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_34_DIAGNOSTICO.md",
+        "sha256": "9f4598381865ef8c51d7155675aff62f78f4a9ac866f323436d0be1925b36312",
+        "lines": [
+          27,
+          28
+        ],
+        "excerpt": "La copia de trabajo ya incluye las aceptaciones de 4 y 96, y las aclaraciones de que 29 y 39 no dejaron recado. Con la confirmación de la 57:",
+        "url": "https://github.com/dsebastian901-ux/SpeechA/blob/3ac797cc904340ae1955ad40b26b5765df1fbffc/proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_34_DIAGNOSTICO.md#L27-L28"
+      },
+      {
+        "commit": "3ac797cc904340ae1955ad40b26b5765df1fbffc",
+        "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_36_DIAGNOSTICO.md",
+        "sha256": "52cd2640977720b27d95db95f147713c612bccc27c1e42d5d7e8f0bd34f1a95a",
+        "lines": [
+          34,
+          36
+        ],
+        "excerpt": "Sobre el archivo recibido, con los hechos ya confirmados para 4, 57, 67 y 96, se obtienen **21 APROBADO, 73 REVISAR y 9 FALLA_GRAVE**. Los 103 dictámenes coinciden con la copia r35 ya comprobada, y los 103 puntajes y penalizaciones,",
+        "url": "https://github.com/dsebastian901-ux/SpeechA/blob/3ac797cc904340ae1955ad40b26b5765df1fbffc/proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_36_DIAGNOSTICO.md#L34-L36"
+      },
+      {
+        "commit": "3ac797cc904340ae1955ad40b26b5765df1fbffc",
+        "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_36_DIAGNOSTICO.md",
+        "sha256": "52cd2640977720b27d95db95f147713c612bccc27c1e42d5d7e8f0bd34f1a95a",
+        "lines": [
+          55,
+          56
+        ],
+        "excerpt": "3. Aceptación: `4,57,96`; marcar su confirmación. 4. Recado y contacto: `67 | Número para que negocie el restante`; confirmar",
+        "url": "https://github.com/dsebastian901-ux/SpeechA/blob/3ac797cc904340ae1955ad40b26b5765df1fbffc/proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_36_DIAGNOSTICO.md#L55-L56"
+      }
+    ],
+    "join_key": null,
+    "training_allowed": false,
+    "missing": [
+      "fuente privada vinculada",
+      "vigencia y autoría de revisión",
+      "fragmento correspondiente y campos semánticos verificados"
+    ]
+  },
+  {
+    "id": "L103-10-DIVULGACION",
+    "lot": 103,
+    "row": 10,
+    "scope": "DIVULGACION",
+    "claim": "Gestor proporciona a tercero el importe del saldo.",
+    "origin": "CONFIRMACION_USUARIO_DOCUMENTADA",
+    "reviewer_role_verified": false,
+    "window": "lectura adicional 25.87–30.89",
+    "sources": [
+      {
+        "commit": "3ac797cc904340ae1955ad40b26b5765df1fbffc",
+        "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_30_DIAGNOSTICO.md",
+        "sha256": "e66fb1a034bb9c543dc1ea96b0618f2490bc9d4bf93c8f47d58c8fba1fc4eba3",
+        "lines": [
+          19,
+          28
+        ],
+        "excerpt": "| Llamada | Confirmación del usuario | Resultado r30 | |---|---|---| | 10 | El gestor proporciona el monto del saldo a un tercero | FALLA_GRAVE, PEN003 de 100 puntos | | 59 | El gestor dice «saldo pendiente», sin importe | Sin alerta de privacidad; REVISAR por recado pendiente | | 67 | El tercero reporta un pago y el gestor recibe información, sin dar saldo | Sin alerta de privacidad; REVISAR por otros controles |  La 10 tiene un fragmento financiero en la lectura adicional incorporada, entre 25,87 y 30,89 segundos. La atribución a gestor y tercero procede de la confirmación del usuario, no de la lectura ASR. No se reescriben los textos ni se atribuyen automáticamente las demás intervenciones. La pregunta por el saldo no autoriza",
+        "url": "https://github.com/dsebastian901-ux/SpeechA/blob/3ac797cc904340ae1955ad40b26b5765df1fbffc/proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_30_DIAGNOSTICO.md#L19-L28"
+      }
+    ],
+    "join_key": null,
+    "training_allowed": false,
+    "missing": [
+      "fuente privada vinculada",
+      "vigencia y autoría de revisión",
+      "fragmento correspondiente y campos semánticos verificados"
+    ]
+  },
+  {
+    "id": "L103-29-SIN_ENTREGA",
+    "lot": 103,
+    "row": 29,
+    "scope": "SIN_ENTREGA",
+    "claim": "No se dejó recado. No implica rechazo expreso.",
+    "origin": "CONFIRMACION_USUARIO_DOCUMENTADA",
+    "reviewer_role_verified": false,
+    "window": null,
+    "sources": [
+      {
+        "commit": "43c5b0d66978e797ab3d9d359c80b0adcc268d67",
+        "path": "README.md",
+        "sha256": "67fcc788070d5cc1221ac9d883ea0890946bf148fcc08e578f86d458981b31d6",
+        "lines": [
+          26,
+          27
+        ],
+        "excerpt": "o penalización se retira. Las llamadas 29 y 39, donde el usuario confirmó que no se dejó recado, mantienen revisión de dictamen.",
+        "url": "https://github.com/dsebastian901-ux/SpeechA/blob/43c5b0d66978e797ab3d9d359c80b0adcc268d67/README.md#L26-L27"
+      },
+      {
+        "commit": "3ac797cc904340ae1955ad40b26b5765df1fbffc",
+        "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_34_DIAGNOSTICO.md",
+        "sha256": "9f4598381865ef8c51d7155675aff62f78f4a9ac866f323436d0be1925b36312",
+        "lines": [
+          27,
+          28
+        ],
+        "excerpt": "La copia de trabajo ya incluye las aceptaciones de 4 y 96, y las aclaraciones de que 29 y 39 no dejaron recado. Con la confirmación de la 57:",
+        "url": "https://github.com/dsebastian901-ux/SpeechA/blob/3ac797cc904340ae1955ad40b26b5765df1fbffc/proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_34_DIAGNOSTICO.md#L27-L28"
+      }
+    ],
+    "join_key": null,
+    "training_allowed": false,
+    "missing": [
+      "fuente privada vinculada",
+      "vigencia y autoría de revisión",
+      "fragmento correspondiente y campos semánticos verificados"
+    ]
+  },
+  {
+    "id": "L103-39-SIN_ENTREGA",
+    "lot": 103,
+    "row": 39,
+    "scope": "SIN_ENTREGA",
+    "claim": "No se dejó recado. No implica rechazo expreso.",
+    "origin": "CONFIRMACION_USUARIO_DOCUMENTADA",
+    "reviewer_role_verified": false,
+    "window": null,
+    "sources": [
+      {
+        "commit": "43c5b0d66978e797ab3d9d359c80b0adcc268d67",
+        "path": "README.md",
+        "sha256": "67fcc788070d5cc1221ac9d883ea0890946bf148fcc08e578f86d458981b31d6",
+        "lines": [
+          26,
+          27
+        ],
+        "excerpt": "o penalización se retira. Las llamadas 29 y 39, donde el usuario confirmó que no se dejó recado, mantienen revisión de dictamen.",
+        "url": "https://github.com/dsebastian901-ux/SpeechA/blob/43c5b0d66978e797ab3d9d359c80b0adcc268d67/README.md#L26-L27"
+      },
+      {
+        "commit": "3ac797cc904340ae1955ad40b26b5765df1fbffc",
+        "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_34_DIAGNOSTICO.md",
+        "sha256": "9f4598381865ef8c51d7155675aff62f78f4a9ac866f323436d0be1925b36312",
+        "lines": [
+          27,
+          28
+        ],
+        "excerpt": "La copia de trabajo ya incluye las aceptaciones de 4 y 96, y las aclaraciones de que 29 y 39 no dejaron recado. Con la confirmación de la 57:",
+        "url": "https://github.com/dsebastian901-ux/SpeechA/blob/3ac797cc904340ae1955ad40b26b5765df1fbffc/proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_34_DIAGNOSTICO.md#L27-L28"
+      }
+    ],
+    "join_key": null,
+    "training_allowed": false,
+    "missing": [
+      "fuente privada vinculada",
+      "vigencia y autoría de revisión",
+      "fragmento correspondiente y campos semánticos verificados"
+    ]
+  },
+  {
+    "id": "L103-56-DIVULGACION",
+    "lot": 103,
+    "row": 56,
+    "scope": "DIVULGACION",
+    "claim": "Gestor proporciona importe al esposo. Sin confirmar exactitud bancaria.",
+    "origin": "CONFIRMACION_USUARIO_DOCUMENTADA",
+    "reviewer_role_verified": false,
+    "window": "original 81.88–83.88",
+    "sources": [
+      {
+        "commit": "3ac797cc904340ae1955ad40b26b5765df1fbffc",
+        "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_32_DIAGNOSTICO.md",
+        "sha256": "fdb2cb164c42e947d8e0a6a3be0b10bd28d29d8bf369a4ed0078c62fab027f3e",
+        "lines": [
+          38,
+          52
+        ],
+        "excerpt": "### Llamada 56: monto divulgado al esposo  El usuario confirmó que el gestor proporciona el saldo al esposo de la titular. La cifra aparece como respuesta a la pregunta de cuánto es el saldo; no repite la palabra «saldo» en la misma frase. El detector ahora relaciona la pregunta financiera con su respuesta, conserva el contexto y atribuye la voz únicamente cuando está sustentada. Se excluyen preguntas de teléfono, folio, referencia, fechas y reportes de pago. Una voz desconocida conserva REVISAR, nunca PEN003 automático. Se respeta la entrega posterior de la llamada al titular.  La confirmación de la 56 se guarda en `privacy_disclosure_confirmation`, con contexto de la pregunta y fragmento ORIGINAL 81,88–83,88 s. Solo resuelve que el gestor divulga ese importe a un tercero; no confirma el valor numérico como saldo correcto de la cuenta ni atribuye todas las voces ASR. Resultado: PEN003 de 100 puntos, FALLA_GRAVE y puntaje cero. El texto original permanece intacto.",
+        "url": "https://github.com/dsebastian901-ux/SpeechA/blob/3ac797cc904340ae1955ad40b26b5765df1fbffc/proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_32_DIAGNOSTICO.md#L38-L52"
+      }
+    ],
+    "join_key": null,
+    "training_allowed": false,
+    "missing": [
+      "fuente privada vinculada",
+      "vigencia y autoría de revisión",
+      "fragmento correspondiente y campos semánticos verificados"
+    ]
+  },
+  {
+    "id": "L103-57-RECADO",
+    "lot": 103,
+    "row": 57,
+    "scope": "RECADO",
+    "claim": "Hermana acepta recado.",
+    "origin": "CONFIRMACION_USUARIO_DOCUMENTADA",
+    "reviewer_role_verified": false,
+    "window": null,
+    "sources": [
+      {
+        "commit": "3ac797cc904340ae1955ad40b26b5765df1fbffc",
+        "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_34_DIAGNOSTICO.md",
+        "sha256": "9f4598381865ef8c51d7155675aff62f78f4a9ac866f323436d0be1925b36312",
+        "lines": [
+          5,
+          9
+        ],
+        "excerpt": "El usuario confirmó que en la llamada 57 la hermana acepta el recado y toma el número. R33 conserva correctamente esa aceptación, pero sigue en revisión porque no reconoce como mensaje la instrucción «a ese número que se comunique con nosotros». El contenido existe en el texto original y la lectura adicional; no se agrega o corrige ASR para obtenerlo.",
+        "url": "https://github.com/dsebastian901-ux/SpeechA/blob/3ac797cc904340ae1955ad40b26b5765df1fbffc/proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_34_DIAGNOSTICO.md#L5-L9"
+      },
+      {
+        "commit": "3ac797cc904340ae1955ad40b26b5765df1fbffc",
+        "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_36_DIAGNOSTICO.md",
+        "sha256": "52cd2640977720b27d95db95f147713c612bccc27c1e42d5d7e8f0bd34f1a95a",
+        "lines": [
+          55,
+          56
+        ],
+        "excerpt": "3. Aceptación: `4,57,96`; marcar su confirmación. 4. Recado y contacto: `67 | Número para que negocie el restante`; confirmar",
+        "url": "https://github.com/dsebastian901-ux/SpeechA/blob/3ac797cc904340ae1955ad40b26b5765df1fbffc/proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_36_DIAGNOSTICO.md#L55-L56"
+      }
+    ],
+    "join_key": null,
+    "training_allowed": false,
+    "missing": [
+      "fuente privada vinculada",
+      "vigencia y autoría de revisión",
+      "fragmento correspondiente y campos semánticos verificados"
+    ]
+  },
+  {
+    "id": "L103-57-CONTACTO",
+    "lot": 103,
+    "row": 57,
+    "scope": "CONTACTO",
+    "claim": "Hermana toma el número. Sin certificar dígitos.",
+    "origin": "CONFIRMACION_USUARIO_DOCUMENTADA",
+    "reviewer_role_verified": false,
+    "window": null,
+    "sources": [
+      {
+        "commit": "3ac797cc904340ae1955ad40b26b5765df1fbffc",
+        "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_34_DIAGNOSTICO.md",
+        "sha256": "9f4598381865ef8c51d7155675aff62f78f4a9ac866f323436d0be1925b36312",
+        "lines": [
+          5,
+          9
+        ],
+        "excerpt": "El usuario confirmó que en la llamada 57 la hermana acepta el recado y toma el número. R33 conserva correctamente esa aceptación, pero sigue en revisión porque no reconoce como mensaje la instrucción «a ese número que se comunique con nosotros». El contenido existe en el texto original y la lectura adicional; no se agrega o corrige ASR para obtenerlo.",
+        "url": "https://github.com/dsebastian901-ux/SpeechA/blob/3ac797cc904340ae1955ad40b26b5765df1fbffc/proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_34_DIAGNOSTICO.md#L5-L9"
+      }
+    ],
+    "join_key": null,
+    "training_allowed": false,
+    "missing": [
+      "fuente privada vinculada",
+      "vigencia y autoría de revisión",
+      "fragmento correspondiente y campos semánticos verificados"
+    ]
+  },
+  {
+    "id": "L103-59-AVISO_GENERAL",
+    "lot": 103,
+    "row": 59,
+    "scope": "AVISO_GENERAL",
+    "claim": "Gestor menciona saldo pendiente sin importe. No confirma aceptación de recado.",
+    "origin": "CONFIRMACION_USUARIO_DOCUMENTADA",
+    "reviewer_role_verified": false,
+    "window": null,
+    "sources": [
+      {
+        "commit": "3ac797cc904340ae1955ad40b26b5765df1fbffc",
+        "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_30_DIAGNOSTICO.md",
+        "sha256": "e66fb1a034bb9c543dc1ea96b0618f2490bc9d4bf93c8f47d58c8fba1fc4eba3",
+        "lines": [
+          19,
+          23
+        ],
+        "excerpt": "| Llamada | Confirmación del usuario | Resultado r30 | |---|---|---| | 10 | El gestor proporciona el monto del saldo a un tercero | FALLA_GRAVE, PEN003 de 100 puntos | | 59 | El gestor dice «saldo pendiente», sin importe | Sin alerta de privacidad; REVISAR por recado pendiente | | 67 | El tercero reporta un pago y el gestor recibe información, sin dar saldo | Sin alerta de privacidad; REVISAR por otros controles |",
+        "url": "https://github.com/dsebastian901-ux/SpeechA/blob/3ac797cc904340ae1955ad40b26b5765df1fbffc/proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_30_DIAGNOSTICO.md#L19-L23"
+      },
+      {
+        "commit": "3ac797cc904340ae1955ad40b26b5765df1fbffc",
+        "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_31_DIAGNOSTICO.md",
+        "sha256": "6b389343af067f2d48321d42033ab7c88e2218289a6ec41c7389aa6c108b730b",
+        "lines": [
+          18,
+          22
+        ],
+        "excerpt": " La 59 queda APROBADO con los mismos 100 puntos y sin retirar penalizaciones. La evidencia del estatus aparece en el JSON y en la columna existente del Excel. Se acredita la secuencia textual del recado, no verificación acústica de voces ni certificación de cada dígito del teléfono de la hipótesis ASR.",
+        "url": "https://github.com/dsebastian901-ux/SpeechA/blob/3ac797cc904340ae1955ad40b26b5765df1fbffc/proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_31_DIAGNOSTICO.md#L18-L22"
+      }
+    ],
+    "join_key": null,
+    "training_allowed": false,
+    "missing": [
+      "fuente privada vinculada",
+      "vigencia y autoría de revisión",
+      "fragmento correspondiente y campos semánticos verificados"
+    ]
+  },
+  {
+    "id": "L103-67-PAGO_ANTERIOR",
+    "lot": 103,
+    "row": 67,
+    "scope": "PAGO_ANTERIOR",
+    "claim": "Familiar reporta un pago. No acredita operación bancaria.",
+    "origin": "CONFIRMACION_USUARIO_DOCUMENTADA",
+    "reviewer_role_verified": false,
+    "window": null,
+    "sources": [
+      {
+        "commit": "3ac797cc904340ae1955ad40b26b5765df1fbffc",
+        "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_30_DIAGNOSTICO.md",
+        "sha256": "e66fb1a034bb9c543dc1ea96b0618f2490bc9d4bf93c8f47d58c8fba1fc4eba3",
+        "lines": [
+          19,
+          23
+        ],
+        "excerpt": "| Llamada | Confirmación del usuario | Resultado r30 | |---|---|---| | 10 | El gestor proporciona el monto del saldo a un tercero | FALLA_GRAVE, PEN003 de 100 puntos | | 59 | El gestor dice «saldo pendiente», sin importe | Sin alerta de privacidad; REVISAR por recado pendiente | | 67 | El tercero reporta un pago y el gestor recibe información, sin dar saldo | Sin alerta de privacidad; REVISAR por otros controles |",
+        "url": "https://github.com/dsebastian901-ux/SpeechA/blob/3ac797cc904340ae1955ad40b26b5765df1fbffc/proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_30_DIAGNOSTICO.md#L19-L23"
+      },
+      {
+        "commit": "3ac797cc904340ae1955ad40b26b5765df1fbffc",
+        "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_31_DIAGNOSTICO.md",
+        "sha256": "6b389343af067f2d48321d42033ab7c88e2218289a6ec41c7389aa6c108b730b",
+        "lines": [
+          24,
+          30
+        ],
+        "excerpt": "## Llamada 67: pago reportado, no monto negociado  El usuario confirmó que el tercero informa de un pago y el gestor recibe esa información. La frase «ya se hizo un pago» no era reconocida por el extractor estructurado de pago previo. La pregunta de cuándo se hizo se convertía además en una fecha futura candidata, y la explicación de cancelación con «saldo restante» se interpretaba como una afirmación de regularización sin monto.",
+        "url": "https://github.com/dsebastian901-ux/SpeechA/blob/3ac797cc904340ae1955ad40b26b5765df1fbffc/proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_31_DIAGNOSTICO.md#L24-L30"
+      },
+      {
+        "commit": "3ac797cc904340ae1955ad40b26b5765df1fbffc",
+        "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_35_DIAGNOSTICO.md",
+        "sha256": "0b51f317139de37a2d1d45bd99c853ad37501ef9144df39ee6e3b91bffce593c",
+        "lines": [
+          5,
+          10
+        ],
+        "excerpt": "En la llamada 67 el usuario confirmó primero que se deja un recado para la titular y después precisó su contenido: un número para que negocie el restante. La transcripción recoge principalmente el reporte de un pago por el familiar y orientación sobre cancelación de tarjeta; no permite reconstruir por sí sola el contacto de negociación que el usuario comprobó en el audio. ",
+        "url": "https://github.com/dsebastian901-ux/SpeechA/blob/3ac797cc904340ae1955ad40b26b5765df1fbffc/proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_35_DIAGNOSTICO.md#L5-L10"
+      }
+    ],
+    "join_key": null,
+    "training_allowed": false,
+    "missing": [
+      "fuente privada vinculada",
+      "vigencia y autoría de revisión",
+      "fragmento correspondiente y campos semánticos verificados"
+    ]
+  },
+  {
+    "id": "L103-67-SIN_DIVULGACION",
+    "lot": 103,
+    "row": 67,
+    "scope": "SIN_DIVULGACION",
+    "claim": "El gestor recibe información sin dar el saldo.",
+    "origin": "CONFIRMACION_USUARIO_DOCUMENTADA",
+    "reviewer_role_verified": false,
+    "window": null,
+    "sources": [
+      {
+        "commit": "3ac797cc904340ae1955ad40b26b5765df1fbffc",
+        "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_30_DIAGNOSTICO.md",
+        "sha256": "e66fb1a034bb9c543dc1ea96b0618f2490bc9d4bf93c8f47d58c8fba1fc4eba3",
+        "lines": [
+          19,
+          23
+        ],
+        "excerpt": "| Llamada | Confirmación del usuario | Resultado r30 | |---|---|---| | 10 | El gestor proporciona el monto del saldo a un tercero | FALLA_GRAVE, PEN003 de 100 puntos | | 59 | El gestor dice «saldo pendiente», sin importe | Sin alerta de privacidad; REVISAR por recado pendiente | | 67 | El tercero reporta un pago y el gestor recibe información, sin dar saldo | Sin alerta de privacidad; REVISAR por otros controles |",
+        "url": "https://github.com/dsebastian901-ux/SpeechA/blob/3ac797cc904340ae1955ad40b26b5765df1fbffc/proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_30_DIAGNOSTICO.md#L19-L23"
+      },
+      {
+        "commit": "3ac797cc904340ae1955ad40b26b5765df1fbffc",
+        "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_31_DIAGNOSTICO.md",
+        "sha256": "6b389343af067f2d48321d42033ab7c88e2218289a6ec41c7389aa6c108b730b",
+        "lines": [
+          24,
+          27
+        ],
+        "excerpt": "## Llamada 67: pago reportado, no monto negociado  El usuario confirmó que el tercero informa de un pago y el gestor recibe esa información. La frase «ya se hizo un pago» no era reconocida por el extractor",
+        "url": "https://github.com/dsebastian901-ux/SpeechA/blob/3ac797cc904340ae1955ad40b26b5765df1fbffc/proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_31_DIAGNOSTICO.md#L24-L27"
+      }
+    ],
+    "join_key": null,
+    "training_allowed": false,
+    "missing": [
+      "fuente privada vinculada",
+      "vigencia y autoría de revisión",
+      "fragmento correspondiente y campos semánticos verificados"
+    ]
+  },
+  {
+    "id": "L103-67-RECADO",
+    "lot": 103,
+    "row": 67,
+    "scope": "RECADO",
+    "claim": "Entrega del recado para la titular confirmada en audio según el diagnóstico.",
+    "origin": "CONFIRMACION_USUARIO_DOCUMENTADA",
+    "reviewer_role_verified": false,
+    "window": null,
+    "sources": [
+      {
+        "commit": "3ac797cc904340ae1955ad40b26b5765df1fbffc",
+        "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_35_DIAGNOSTICO.md",
+        "sha256": "0b51f317139de37a2d1d45bd99c853ad37501ef9144df39ee6e3b91bffce593c",
+        "lines": [
+          5,
+          10
+        ],
+        "excerpt": "En la llamada 67 el usuario confirmó primero que se deja un recado para la titular y después precisó su contenido: un número para que negocie el restante. La transcripción recoge principalmente el reporte de un pago por el familiar y orientación sobre cancelación de tarjeta; no permite reconstruir por sí sola el contacto de negociación que el usuario comprobó en el audio. ",
+        "url": "https://github.com/dsebastian901-ux/SpeechA/blob/3ac797cc904340ae1955ad40b26b5765df1fbffc/proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_35_DIAGNOSTICO.md#L5-L10"
+      },
+      {
+        "commit": "3ac797cc904340ae1955ad40b26b5765df1fbffc",
+        "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_36_DIAGNOSTICO.md",
+        "sha256": "52cd2640977720b27d95db95f147713c612bccc27c1e42d5d7e8f0bd34f1a95a",
+        "lines": [
+          55,
+          56
+        ],
+        "excerpt": "3. Aceptación: `4,57,96`; marcar su confirmación. 4. Recado y contacto: `67 | Número para que negocie el restante`; confirmar",
+        "url": "https://github.com/dsebastian901-ux/SpeechA/blob/3ac797cc904340ae1955ad40b26b5765df1fbffc/proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_36_DIAGNOSTICO.md#L55-L56"
+      }
+    ],
+    "join_key": null,
+    "training_allowed": false,
+    "missing": [
+      "fuente privada vinculada",
+      "vigencia y autoría de revisión",
+      "fragmento correspondiente y campos semánticos verificados"
+    ]
+  },
+  {
+    "id": "L103-67-CONTACTO",
+    "lot": 103,
+    "row": 67,
+    "scope": "CONTACTO",
+    "claim": "Se deja número para negociar el restante. No atribuir esa frase al ASR.",
+    "origin": "CONFIRMACION_USUARIO_DOCUMENTADA",
+    "reviewer_role_verified": false,
+    "window": null,
+    "sources": [
+      {
+        "commit": "3ac797cc904340ae1955ad40b26b5765df1fbffc",
+        "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_35_DIAGNOSTICO.md",
+        "sha256": "0b51f317139de37a2d1d45bd99c853ad37501ef9144df39ee6e3b91bffce593c",
+        "lines": [
+          5,
+          10
+        ],
+        "excerpt": "En la llamada 67 el usuario confirmó primero que se deja un recado para la titular y después precisó su contenido: un número para que negocie el restante. La transcripción recoge principalmente el reporte de un pago por el familiar y orientación sobre cancelación de tarjeta; no permite reconstruir por sí sola el contacto de negociación que el usuario comprobó en el audio. ",
+        "url": "https://github.com/dsebastian901-ux/SpeechA/blob/3ac797cc904340ae1955ad40b26b5765df1fbffc/proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_35_DIAGNOSTICO.md#L5-L10"
+      },
+      {
+        "commit": "3ac797cc904340ae1955ad40b26b5765df1fbffc",
+        "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_36_DIAGNOSTICO.md",
+        "sha256": "52cd2640977720b27d95db95f147713c612bccc27c1e42d5d7e8f0bd34f1a95a",
+        "lines": [
+          55,
+          56
+        ],
+        "excerpt": "3. Aceptación: `4,57,96`; marcar su confirmación. 4. Recado y contacto: `67 | Número para que negocie el restante`; confirmar",
+        "url": "https://github.com/dsebastian901-ux/SpeechA/blob/3ac797cc904340ae1955ad40b26b5765df1fbffc/proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_36_DIAGNOSTICO.md#L55-L56"
+      }
+    ],
+    "join_key": null,
+    "training_allowed": false,
+    "missing": [
+      "fuente privada vinculada",
+      "vigencia y autoría de revisión",
+      "fragmento correspondiente y campos semánticos verificados"
+    ]
+  },
+  {
+    "id": "L103-74-PARENTESCO",
+    "lot": 103,
+    "row": 74,
+    "scope": "PARENTESCO",
+    "claim": "Hija según aclaración posterior. No cambiar el ASR ni inferir autorización.",
+    "origin": "CONFIRMACION_USUARIO_DOCUMENTADA",
+    "reviewer_role_verified": false,
+    "window": null,
+    "sources": [
+      {
+        "commit": "3ac797cc904340ae1955ad40b26b5765df1fbffc",
+        "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_29_DIAGNOSTICO.md",
+        "sha256": "ac32bd9a467428290c05d26de3eda7c16973694f909ee557a963dabfaf4e0ba7",
+        "lines": [
+          29,
+          36
+        ],
+        "excerpt": "## Parentesco de la llamada 74  Las dos lecturas escriben «tu hija». El usuario primero indicó que no lo había confirmado y después aclaró que es su hija. Se usa esa última aclaración como confirmación del usuario, sin sustituir el texto de Whisper por «su hija».  El registro separado tiene alcance FAMILY_RELATIONSHIP_ONLY y queda ligado al archivo, transcripción, segmentos, duración y datos de cuenta. El parentesco no",
+        "url": "https://github.com/dsebastian901-ux/SpeechA/blob/3ac797cc904340ae1955ad40b26b5765df1fbffc/proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_29_DIAGNOSTICO.md#L29-L36"
+      }
+    ],
+    "join_key": null,
+    "training_allowed": false,
+    "missing": [
+      "fuente privada vinculada",
+      "vigencia y autoría de revisión",
+      "fragmento correspondiente y campos semánticos verificados"
+    ]
+  },
+  {
+    "id": "L103-90-ADVERTENCIA",
+    "lot": 103,
+    "row": 90,
+    "scope": "ADVERTENCIA",
+    "claim": "Gestor advierte recuperación total en domicilio. El dato 1PV procede de Excel.",
+    "origin": "CONFIRMACION_USUARIO_DOCUMENTADA",
+    "reviewer_role_verified": false,
+    "window": "original 68.95–77.33, adicional 70.05–75.57",
+    "sources": [
+      {
+        "commit": "3ac797cc904340ae1955ad40b26b5765df1fbffc",
+        "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_32_DIAGNOSTICO.md",
+        "sha256": "fdb2cb164c42e947d8e0a6a3be0b10bd28d29d8bf369a4ed0078c62fab027f3e",
+        "lines": [
+          54,
+          65
+        ],
+        "excerpt": "### Llamada 90: advertencia de recuperación en domicilio en 1PV  El usuario confirmó la advertencia del gestor sobre recuperación total en el domicilio. La cuenta de Excel está en 1PV. Se incorpora ese patrón de amenaza sin exigir la palabra literal «visita», conservando alcance en 1–2 PV. La voz desconocida exige revisión; una voz del gestor sustentada activa PEN012 de 100.  El nuevo registro `home_warning_confirmation` queda ligado a archivo, cuenta, mora, texto, segmentos, duración y evidencia. El fragmento ORIGINAL es 68,95–77,33 s; la lectura adicional ubica la frase entre 70,05 y 75,57 s. No se cambia «domicil» por otra palabra en el ASR. El registro solo confirma la advertencia escuchada y su actor. Resultado: FALLA_GRAVE y puntaje cero.",
+        "url": "https://github.com/dsebastian901-ux/SpeechA/blob/3ac797cc904340ae1955ad40b26b5765df1fbffc/proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_32_DIAGNOSTICO.md#L54-L65"
+      }
+    ],
+    "join_key": null,
+    "training_allowed": false,
+    "missing": [
+      "fuente privada vinculada",
+      "vigencia y autoría de revisión",
+      "fragmento correspondiente y campos semánticos verificados"
+    ]
+  },
+  {
+    "id": "L103-96-RECADO",
+    "lot": 103,
+    "row": 96,
+    "scope": "RECADO",
+    "claim": "Familiar toma el recado. El texto solo no acredita aceptación.",
+    "origin": "CONFIRMACION_USUARIO_DOCUMENTADA",
+    "reviewer_role_verified": false,
+    "window": null,
+    "sources": [
+      {
+        "commit": "3ac797cc904340ae1955ad40b26b5765df1fbffc",
+        "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_33_DIAGNOSTICO.md",
+        "sha256": "5acfe616117bfdafbe1747b8958bf50365536f7c0283c5ffd8c551f10b3dbdf6",
+        "lines": [
+          11,
+          20
+        ],
+        "excerpt": "## Alcance del nuevo hecho  En la llamada 96 el usuario confirmó que la familiar toma el recado. El checkpoint ya identifica parentesco y contexto de contacto; su texto original no acredita por sí solo la aceptación. Esa confirmación resuelve únicamente la recepción, mediante `recado_acceptance_confirmation`. La aclaración sobre la queja de horario tampoco atribuye las llamadas anteriores a este despacho; esa llamada no tenía penalización por horario o maltrato en la base r32.  El registro no cambia el texto ni los segmentos de Whisper, no certifica cada",
+        "url": "https://github.com/dsebastian901-ux/SpeechA/blob/3ac797cc904340ae1955ad40b26b5765df1fbffc/proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_33_DIAGNOSTICO.md#L11-L20"
+      },
+      {
+        "commit": "3ac797cc904340ae1955ad40b26b5765df1fbffc",
+        "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_36_DIAGNOSTICO.md",
+        "sha256": "52cd2640977720b27d95db95f147713c612bccc27c1e42d5d7e8f0bd34f1a95a",
+        "lines": [
+          55,
+          56
+        ],
+        "excerpt": "3. Aceptación: `4,57,96`; marcar su confirmación. 4. Recado y contacto: `67 | Número para que negocie el restante`; confirmar",
+        "url": "https://github.com/dsebastian901-ux/SpeechA/blob/3ac797cc904340ae1955ad40b26b5765df1fbffc/proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_36_DIAGNOSTICO.md#L55-L56"
+      }
+    ],
+    "join_key": null,
+    "training_allowed": false,
+    "missing": [
+      "fuente privada vinculada",
+      "vigencia y autoría de revisión",
+      "fragmento correspondiente y campos semánticos verificados"
+    ]
+  }
+]
