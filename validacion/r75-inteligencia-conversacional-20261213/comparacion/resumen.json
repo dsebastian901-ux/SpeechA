@@ -1,0 +1,89 @@
+[
+  {
+    "model": "q15",
+    "context": 4096,
+    "load_s": 4.11,
+    "median_s": 10.436,
+    "max_s": 18.363,
+    "mean_s": 11.622,
+    "rss_mib": 1459.2,
+    "prompt": 7673,
+    "generated": 47,
+    "validation": {
+      "correct": 2,
+      "anchor": 2,
+      "supported": 0,
+      "false_firm": 4
+    },
+    "reserved": {
+      "correct": 1,
+      "anchor": 0,
+      "supported": 0,
+      "false_firm": 3
+    },
+    "all": {
+      "correct": 3,
+      "anchor": 2,
+      "supported": 0,
+      "false_firm": 7
+    }
+  },
+  {
+    "model": "smol",
+    "context": 4096,
+    "load_s": 1.193,
+    "median_s": 16.956,
+    "max_s": 31.286,
+    "mean_s": 19.43,
+    "rss_mib": 2070.7,
+    "prompt": 10331,
+    "generated": 43,
+    "validation": {
+      "correct": 1,
+      "anchor": 1,
+      "supported": 0,
+      "false_firm": 1
+    },
+    "reserved": {
+      "correct": 0,
+      "anchor": 0,
+      "supported": 0,
+      "false_firm": 0
+    },
+    "all": {
+      "correct": 1,
+      "anchor": 1,
+      "supported": 0,
+      "false_firm": 1
+    }
+  },
+  {
+    "model": "q3",
+    "context": 16384,
+    "load_s": 3.945,
+    "median_s": 21.516,
+    "max_s": 36.281,
+    "mean_s": 23.414,
+    "rss_mib": 2884.1,
+    "prompt": 7673,
+    "generated": 44,
+    "validation": {
+      "correct": 3,
+      "anchor": 4,
+      "supported": 3,
+      "false_firm": 1
+    },
+    "reserved": {
+      "correct": 1,
+      "anchor": 1,
+      "supported": 0,
+      "false_firm": 1
+    },
+    "all": {
+      "correct": 4,
+      "anchor": 5,
+      "supported": 3,
+      "false_firm": 2
+    }
+  }
+]

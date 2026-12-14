@@ -1,5 +1,6 @@
 # r75: núcleo experimental; semántica real pendiente de evaluación
 
+[Comparación de Qwen 1.5B, 3B y SmolLM2 en muestra común](comparacion/README.md) — se recomienda validar un enfoque híbrido. Producción sigue en r74.
 [Piloto con ocho transcripciones reales de desarrollo](PILOTO_REAL.md) — cero interpretaciones admisibles. El comparativo reservado permanece pendiente.
 Actualización posterior a 44defeb — [inferencias locales de Qwen sobre controles nuevos](INFERENCIA_QWEN.md). La comparación reservada sigue pendiente.
 

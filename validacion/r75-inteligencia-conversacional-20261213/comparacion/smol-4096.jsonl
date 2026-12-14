@@ -1,0 +1,13 @@
+{"model": "smol", "context": 4096, "load_s": 1.193, "load_peak_kib": 1985960}
+{"case": "V1", "label": "RECADO", "index": 0, "correct": false, "anchor": false, "supported": false, "prompt_tokens": 1059, "completion_tokens": 3, "total_tokens": 1062, "seconds": 26.07, "peak_kib": 2119240}
+{"case": "V2", "label": "RECADO", "index": 0, "correct": false, "anchor": false, "supported": false, "prompt_tokens": 1308, "completion_tokens": 3, "total_tokens": 1311, "seconds": 31.286, "peak_kib": 2120392}
+{"case": "V3", "label": "RECADO", "index": 1, "correct": false, "anchor": false, "supported": false, "prompt_tokens": 552, "completion_tokens": 3, "total_tokens": 555, "seconds": 11.272, "peak_kib": 2120392}
+{"case": "V4", "label": "FIRME", "index": 1, "correct": false, "anchor": false, "supported": false, "prompt_tokens": 686, "completion_tokens": 3, "total_tokens": 689, "seconds": 14.415, "peak_kib": 2120392}
+{"case": "V5", "label": "REPORTADO", "index": 1, "correct": true, "anchor": false, "supported": false, "prompt_tokens": 689, "completion_tokens": 3, "total_tokens": 692, "seconds": 15.058, "peak_kib": 2120392}
+{"case": "V6", "label": "RECADO", "index": 10, "correct": false, "anchor": true, "supported": false, "prompt_tokens": 824, "completion_tokens": 4, "total_tokens": 828, "seconds": 17.824, "peak_kib": 2120392}
+{"case": "V7", "label": "RECADO", "index": 0, "correct": false, "anchor": false, "supported": false, "prompt_tokens": 1018, "completion_tokens": 3, "total_tokens": 1021, "seconds": 22.535, "peak_kib": 2120392}
+{"case": "V8", "error": "invalid", "correct": false, "anchor": false, "supported": false, "prompt_tokens": 1200, "completion_tokens": 5, "total_tokens": 1205, "seconds": 27.513, "peak_kib": 2120392}
+{"case": "R1", "label": "RECADO", "index": 10, "correct": false, "anchor": false, "supported": false, "prompt_tokens": 1095, "completion_tokens": 4, "total_tokens": 1099, "seconds": 24.865, "peak_kib": 2120392}
+{"case": "R2", "label": "RECADO", "index": 10, "correct": false, "anchor": false, "supported": false, "prompt_tokens": 748, "completion_tokens": 4, "total_tokens": 752, "seconds": 16.087, "peak_kib": 2120392}
+{"case": "R3", "label": "RECHAZO", "index": 2, "correct": false, "anchor": false, "supported": false, "prompt_tokens": 582, "completion_tokens": 3, "total_tokens": 585, "seconds": 12.758, "peak_kib": 2120392}
+{"case": "R4", "error": "invalid", "correct": false, "anchor": false, "supported": false, "prompt_tokens": 570, "completion_tokens": 5, "total_tokens": 575, "seconds": 13.483, "peak_kib": 2120392}

@@ -1,0 +1,2 @@
+{"model": "q15", "context": 16384, "load_s": 2.279, "load_peak_kib": 1738488}
+{"case": "V1", "label": "FIRME", "index": 12, "correct": false, "anchor": false, "supported": false, "prompt_tokens": 794, "completion_tokens": 4, "total_tokens": 798, "seconds": 13.638, "peak_kib": 1840396}

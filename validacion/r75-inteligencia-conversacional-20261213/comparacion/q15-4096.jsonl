@@ -1,0 +1,13 @@
+{"model": "q15", "context": 4096, "load_s": 4.11, "load_peak_kib": 1392528}
+{"case": "V1", "label": "FIRME", "index": 12, "correct": false, "anchor": false, "supported": false, "prompt_tokens": 794, "completion_tokens": 4, "total_tokens": 798, "seconds": 14.985, "peak_kib": 1490852}
+{"case": "V2", "error": "invalid", "correct": false, "anchor": false, "supported": false, "prompt_tokens": 972, "completion_tokens": 5, "total_tokens": 977, "seconds": 18.363, "peak_kib": 1494180}
+{"case": "V3", "label": "DESCONOCE", "index": 5, "correct": true, "anchor": false, "supported": false, "prompt_tokens": 395, "completion_tokens": 3, "total_tokens": 398, "seconds": 7.037, "peak_kib": 1494180}
+{"case": "V4", "label": "FIRME", "index": 22, "correct": false, "anchor": true, "supported": false, "prompt_tokens": 494, "completion_tokens": 4, "total_tokens": 498, "seconds": 9.504, "peak_kib": 1494180}
+{"case": "V5", "label": "FIRME", "index": 0, "correct": false, "anchor": false, "supported": false, "prompt_tokens": 501, "completion_tokens": 3, "total_tokens": 504, "seconds": 9.636, "peak_kib": 1494180}
+{"case": "V6", "label": "FIRME", "index": 12, "correct": false, "anchor": true, "supported": false, "prompt_tokens": 597, "completion_tokens": 4, "total_tokens": 601, "seconds": 11.071, "peak_kib": 1494180}
+{"case": "V7", "label": "FIRME", "index": 12, "correct": true, "anchor": false, "supported": false, "prompt_tokens": 786, "completion_tokens": 4, "total_tokens": 790, "seconds": 13.943, "peak_kib": 1494180}
+{"case": "V8", "error": "invalid", "correct": false, "anchor": false, "supported": false, "prompt_tokens": 900, "completion_tokens": 5, "total_tokens": 905, "seconds": 15.835, "peak_kib": 1494180}
+{"case": "R1", "label": "FIRME", "index": 12, "correct": true, "anchor": false, "supported": false, "prompt_tokens": 825, "completion_tokens": 4, "total_tokens": 829, "seconds": 14.38, "peak_kib": 1494180}
+{"case": "R2", "label": "FIRME", "index": 15, "correct": false, "anchor": false, "supported": false, "prompt_tokens": 553, "completion_tokens": 4, "total_tokens": 557, "seconds": 9.8, "peak_kib": 1494180}
+{"case": "R3", "label": "FIRME", "index": 15, "correct": false, "anchor": false, "supported": false, "prompt_tokens": 437, "completion_tokens": 4, "total_tokens": 441, "seconds": 7.596, "peak_kib": 1494180}
+{"case": "R4", "label": "FIRME", "index": 5, "correct": false, "anchor": false, "supported": false, "prompt_tokens": 419, "completion_tokens": 3, "total_tokens": 422, "seconds": 7.319, "peak_kib": 1494180}

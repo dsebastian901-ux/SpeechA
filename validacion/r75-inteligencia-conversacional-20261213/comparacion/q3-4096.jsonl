@@ -1,0 +1,2 @@
+{"model": "q3", "context": 4096, "load_s": 4.359, "load_peak_kib": 2384280}
+{"case": "V1", "label": "RECHAZO", "index": 21, "correct": false, "anchor": true, "supported": false, "prompt_tokens": 794, "completion_tokens": 4, "total_tokens": 798, "seconds": 28.039, "peak_kib": 2504936}

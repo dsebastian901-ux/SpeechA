@@ -1,0 +1,13 @@
+{"model": "q3", "context": 16384, "load_s": 3.945, "load_peak_kib": 2829524}
+{"case": "V1", "label": "RECHAZO", "index": 21, "correct": false, "anchor": true, "supported": false, "prompt_tokens": 794, "completion_tokens": 4, "total_tokens": 798, "seconds": 28.631, "peak_kib": 2950028}
+{"case": "V2", "label": "FIRME", "index": 16, "correct": false, "anchor": false, "supported": false, "prompt_tokens": 972, "completion_tokens": 4, "total_tokens": 976, "seconds": 36.281, "peak_kib": 2953356}
+{"case": "V3", "label": "DESCONOCE", "index": 17, "correct": true, "anchor": true, "supported": true, "prompt_tokens": 395, "completion_tokens": 4, "total_tokens": 399, "seconds": 15.161, "peak_kib": 2953356}
+{"case": "V4", "label": "REPORTADO", "index": 26, "correct": false, "anchor": false, "supported": false, "prompt_tokens": 494, "completion_tokens": 4, "total_tokens": 498, "seconds": 19.479, "peak_kib": 2953356}
+{"case": "V5", "label": "RECHAZO", "index": 9, "correct": false, "anchor": false, "supported": false, "prompt_tokens": 501, "completion_tokens": 3, "total_tokens": 504, "seconds": 17.832, "peak_kib": 2953356}
+{"case": "V6", "label": "RECHAZO", "index": 12, "correct": true, "anchor": true, "supported": true, "prompt_tokens": 597, "completion_tokens": 4, "total_tokens": 601, "seconds": 23.391, "peak_kib": 2953356}
+{"case": "V7", "label": "FIRME", "index": 19, "correct": true, "anchor": true, "supported": true, "prompt_tokens": 786, "completion_tokens": 4, "total_tokens": 790, "seconds": 28.618, "peak_kib": 2953356}
+{"case": "V8", "label": "RECHAZO", "index": 2, "correct": false, "anchor": false, "supported": false, "prompt_tokens": 900, "completion_tokens": 3, "total_tokens": 903, "seconds": 33.23, "peak_kib": 2953356}
+{"case": "R1", "label": "FIRME", "index": 1, "correct": true, "anchor": false, "supported": false, "prompt_tokens": 825, "completion_tokens": 3, "total_tokens": 828, "seconds": 29.276, "peak_kib": 2953356}
+{"case": "R2", "label": "FIRME", "index": 19, "correct": false, "anchor": false, "supported": false, "prompt_tokens": 553, "completion_tokens": 4, "total_tokens": 557, "seconds": 19.641, "peak_kib": 2953356}
+{"case": "R3", "label": "TENTATIVO", "index": 10, "correct": false, "anchor": true, "supported": false, "prompt_tokens": 437, "completion_tokens": 4, "total_tokens": 441, "seconds": 15.295, "peak_kib": 2953356}
+{"case": "R4", "label": "RECHAZO", "index": 6, "correct": false, "anchor": false, "supported": false, "prompt_tokens": 419, "completion_tokens": 3, "total_tokens": 422, "seconds": 14.135, "peak_kib": 2953356}
