@@ -17,6 +17,8 @@ def timeline(model,text):
 
 if __name__=='__main__':
     models,version,source,target=map(Path,sys.argv[1:])
+    from control import selected
+    version=selected(version)
     output=timeline(Detector(models,version),source.read_text(encoding='utf-8-sig'))
     with target.open('x',encoding='utf8') as f:
         json.dump(output,f,ensure_ascii=False,indent=2)

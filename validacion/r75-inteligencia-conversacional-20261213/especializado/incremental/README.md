@@ -1,5 +1,7 @@
 # r75 · Revisión de hechos y entrenamiento incremental
 
+[Versión v3, cobertura, revisión administrativa y restauración](CONTINUIDAD.md)
+
 **Uso experimental en paralelo.** Se conserva el modelo anterior y se reutilizan MiniLM INT8 y las proyecciones secuenciales congeladas de r75. Una salida adicional aprende por fragmento con el contexto anterior y posterior. El agregado de llamada original sigue intacto. Esta salida no dicta resultados, aprueba llamadas ni aplica penalizaciones.
 
 ## Evidencia disponible

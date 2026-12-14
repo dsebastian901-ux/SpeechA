@@ -1,6 +1,6 @@
 <!doctype html><html lang="es"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src blob:">
 <title>MRS · Revisión de hechos</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#173148;font:15px/1.48 system-ui}header{background:#122e43;color:white;padding:16px 4%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -16,9 +16,12 @@ button,select,input{font:inherit;padding:8px 12px;border:1px solid #bccdd5;borde
 <header><h1>MRS &nbsp; / &nbsp; Auditoría de hechos</h1><nav><input id="who" autocomplete="off" placeholder="Identificador del revisor"><button class="ok" id="save">Exportar avance</button></nav></header>
 <main>
 <nav><button id="prev">← Anterior</button><select id="case" aria-label="Conversación"></select><button id="next">Siguiente →</button><span id="progress"></span></nav>
+<details open><summary>Grabación local · experimental</summary>
+<input id="files" type="file" multiple accept="audio/*"><audio id="player" controls></audio>
+<p id="recording" class="sub"></p><small>Solo se enlaza un nombre único del checkpoint. Comprueba la voz y la conversación antes de confirmar. Los archivos quedan en este navegador durante la sesión.</small></details>
 <div class="grid"><section>
 <h2>Conversación original</h2><p class="sub" id="why"></p>
-<details><summary>Guía del criterio</summary><p id="guide"></p></details><div id="lines"></div>
+<details><summary>Guía del criterio</summary><p id="guide"></p><div id="notes"></div></details><div id="lines"></div>
 <small>Selecciona un fragmento para cambiar la cita. Lee también la pregunta anterior y el cierre. Los fragmentos no identifican voces.</small>
 </section>
 <aside>
@@ -71,13 +74,43 @@ function refresh(){
  const all=rows.flatMap(a=>a.proposals)
  $('progress').textContent=all.filter(p=>p.state).length+' de '+all.length+' atendidos'
 }
+let playing=null,sourceURL=null
+function recording(){
+ const expected=rows[c].audio_name
+ const matched=Array.from($('files').files).filter(file=>file.name===expected)
+ const file=matched.length===1?matched[0]:null
+ const player=$('player')
+ if(file!==playing){
+   player.pause()
+   player.removeAttribute('src')
+   if(sourceURL) URL.revokeObjectURL(sourceURL)
+   playing=file
+   sourceURL=file?URL.createObjectURL(file):null
+   if(file)player.src=sourceURL
+   player.load()
+ }
+ $('recording').textContent=!expected?'Sin vínculo al checkpoint':(file?'Audio local · ':matched.length?'Duplicado · ':'Pendiente · ')+expected
+}
+$('files').onchange=recording
 function draw(){
+ recording()
  const r=rows[c],p=current()
  $('case').replaceChildren(...rows.map((x,i)=>new Option((x.proposals.every(q=>q.state)?'✓ ':'')+'Caso '+(i+1)+' · '+display(x.theme),i)))
  $('case').value=c
  $('fact').replaceChildren(...r.proposals.map((q,i)=>new Option((q.state?'✓ ':'')+'Hecho '+(i+1),i)))
  $('fact').value=f
  const guidance=D.guides[r.theme];$('guide').textContent=guidance.guia+' · Referencias '+guidance.criterios.join(', ')
+ $('notes').replaceChildren(...(guidance.notes||[]).map(n=>{
+ const d=document.createElement('details'),s=document.createElement('summary')
+ s.textContent='Criterio '+n.id+' · '+n.latest
+ d.append(s)
+ for(const line of ['Referencia inicial · '+n.original,...n.changes]){
+   const p=document.createElement('p')
+   p.textContent=line
+   d.append(p)
+ }
+ return d
+ }))
  $('why').textContent='Motivo de revisión · '+r.reasons.join(' · ')
  $('lines').replaceChildren()
  r.spans.forEach((s,j)=>{

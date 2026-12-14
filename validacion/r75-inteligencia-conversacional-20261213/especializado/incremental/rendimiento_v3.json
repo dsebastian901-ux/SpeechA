@@ -1,0 +1,8 @@
+{
+  "calls": 20,
+  "segments": 1608,
+  "load_s": 0.998,
+  "seconds": 9.776,
+  "seconds_per_call": 0.4888,
+  "peak_mib": 545.9
+}

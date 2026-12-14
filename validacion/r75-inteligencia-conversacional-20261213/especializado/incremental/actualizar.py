@@ -85,9 +85,15 @@ def fit(folder,models,base,cache,previous=None,review=None,private=None,seed_ran
         ledger=json.loads((previous/'registro.json').read_text())
     if seed_range is not None:
         from corpus import generate
-        seeds=list(generate())
-        require(seeds==list(rows(HERE/'semillas.jsonl')),'Semillas modificadas')
-        incoming=[('seed:'+r['text_sha256'],r['text'],r) for r in seeds[slice(*seed_range)]]
+        if seed_range==(114,None):
+            from dialogos import generate as dialogs
+            seeds=list(dialogs())
+            require(previous and seeds==list(rows(HERE/'dialogos.jsonl')),'Diálogos modificados o falta padre')
+            incoming=[('seed:'+r['text_sha256'],r['text'],r) for r in seeds]
+        else:
+            seeds=list(generate())
+            require(seeds==list(rows(HERE/'semillas.jsonl')),'Semillas modificadas')
+            incoming=[('seed:'+r['text_sha256'],r['text'],r) for r in seeds[slice(*seed_range)]]
         weight=1.
     else:
         require(previous and review and private,'Falta versión padre, revisión o fuentes')
@@ -156,9 +162,9 @@ if __name__=='__main__':
     parser.add_argument('--cache',type=Path)
     g=parser.add_mutually_exclusive_group(required=True)
     g.add_argument('--review',type=Path)
-    g.add_argument('--seed',choices=['initial','context'])
+    g.add_argument('--seed',choices=['initial','context','dialogs'])
     a=parser.parse_args()
-    ranges={'initial':(0,102),'context':(102,None)}
+    ranges={'initial':(0,102),'context':(102,None),'dialogs':(114,None)}
     if a.seed=='context':
         require(a.previous,'Falta la primera versión')
     print(json.dumps(fit(a.output,a.models,a.base,a.cache,a.previous,a.review,a.private,ranges.get(a.seed)),indent=2))

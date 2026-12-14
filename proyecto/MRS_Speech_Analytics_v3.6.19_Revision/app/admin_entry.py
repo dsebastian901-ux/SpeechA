@@ -6,6 +6,7 @@ import sys
 
 
 ADMIN_TOOLS = (
+    'review_semantic_facts',
     'compare_recovery_checkpoints', 'confirm_privacy_disclosure',
     'confirm_recado_acceptance', 'confirm_recados_batch',
     'import_audio_block_evidence', 'import_checkpoint_reviews',
@@ -14,6 +15,7 @@ ADMIN_TOOLS = (
 )
 
 TOOL_LAUNCHERS = {
+    'VALIDAR_HECHOS_EXPERIMENTAL': ('review_semantic_facts',),
     'ACTUALIZAR_MORAS_Y_REANALIZAR': ('reanalyze_checkpoint', '--fill-mora-from-excel'),
     'CONFIRMAR_ACEPTACION_RECADO': ('confirm_recado_acceptance',),
     'CONFIRMAR_ADVERTENCIA_DOMICILIO': ('confirm_privacy_disclosure', '--home-warning'),

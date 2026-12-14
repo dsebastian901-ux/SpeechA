@@ -1,0 +1,15 @@
+{
+  "contract": "0596bae344e468596ac7ec4bc3782406058ad13e904fd0a4e94e843a117216fc",
+  "encoder": "63ba3391106ddc2214c31907ff4144b430fa1fa1de68a79d1cee1c4a0c63609c",
+  "schema": "61a1716e72285e423c14a5321db1fb69a74243840d791c198acb46d58ec50e4d",
+  "previous": "983d0324e7541b1514ebda6e118c9c32b52453c014a794c543172758a63848ac",
+  "added": 40,
+  "corrected": 0,
+  "skipped": 0,
+  "total": 154,
+  "int8_ops": 3,
+  "synthetic": 154,
+  "estado.npz": "41424087a959698cf7b69f1a6d3071bdb227058813d38a4356ae979d65270c62",
+  "registro.json": "72bee86e8a1b32e4f53890bb8b050c5a523600510ddccb1eb0bbefccb1efe90f",
+  "hechos.int8.onnx": "d633d5a65b5b872f7b88cba07b7eccf7a3a78a9c13334415127ff6f186e1b62b"
+}

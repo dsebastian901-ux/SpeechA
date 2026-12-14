@@ -15,6 +15,8 @@ if not MANIFEST.is_file():raise ValueError('Falta huella de código validada.')
 # Explicit data allow-list, not a recursive copy of the project/data/profile.
 datas=[(str(APP/'app/resources/logos'), 'app/resources/logos'),
        (str(MANIFEST),'app/resources')]
+REVIEW=ROOT/'validacion/r75-inteligencia-conversacional-20261213/especializado/incremental'
+datas.extend((str(REVIEW/name),'app/resources/review') for name in ('revision.html','guias.json','campos.json','criterios.json'))
 binaries=[];hiddenimports=[]
 for package in ('customtkinter','faster_whisper','ctranslate2','av','tokenizers','onnxruntime','imageio_ffmpeg','docx','cryptography'):
     package_data,package_binaries,package_imports=collect_all(package)

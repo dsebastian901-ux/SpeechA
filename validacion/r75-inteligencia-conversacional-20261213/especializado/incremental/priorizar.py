@@ -4,7 +4,10 @@ from app.conversation_core.specialized import Features,session
 import numpy as np
 from collections import Counter
 from time import perf_counter
-import resource
+try:
+    import resource
+except ImportError:  # Windows
+    resource=None
 
 CATEGORIES={
  'pagos':['COMPROMISO','PAGO_PREVIO','PAGO_NEGADO','COMPROBANTE'],
@@ -106,6 +109,8 @@ def active(pool,limit=20):
 
 
 def prepare(private,models,version,output):
+    from control import selected
+    version=selected(version)
     sources=registry(private)
     output.mkdir(mode=0o700,exist_ok=False)
     detector=Detector(models,version,private/'vectors')
@@ -174,7 +179,7 @@ def prepare(private,models,version,output):
                 proposals=len(proposals),coherent=sum(p['coherent'] for p in proposals),admitted_for_training=0,
                 queue=len(queue),focus=sum(len(r['proposals']) for r in queue),
                 themes=Counter(r['theme'] for r in queue),seconds=round(perf_counter()-start,3),
-                peak_mib=round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024,1))
+                peak_mib=round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024,1) if resource else None)
 
 
 if __name__=='__main__':
