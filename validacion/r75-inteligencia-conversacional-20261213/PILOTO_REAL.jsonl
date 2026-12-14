@@ -1,0 +1,9 @@
+{"batches": [{"entries": 107, "texts": 96}, {"entries": 437, "texts": 400}], "matches": 0, "groups": 496, "fits": [6, 351], "eligible_groups": [4, 215]}
+{"case": "P1-1", "state": "FAILED", "reason": "Unknown source span", "seconds": 126.879, "loads": 1, "peak_process_kib": 1155392}
+{"case": "P1-2", "state": "FAILED", "reason": "Duplicate participant", "seconds": 115.472, "loads": 1, "peak_process_kib": 1165132}
+{"case": "P1-3", "state": "FAILED", "reason": "Incomplete semantic generation", "seconds": 165.802, "loads": 1, "peak_process_kib": 1165132}
+{"case": "P1-4", "state": "FAILED", "reason": "Incomplete semantic generation", "seconds": 180.736, "loads": 1, "peak_process_kib": 1166536}
+{"case": "P2-1", "state": "FAILED", "reason": "Incomplete semantic generation", "seconds": 117.347, "loads": 1, "peak_process_kib": 1166536}
+{"case": "P2-2", "state": "FAILED", "reason": "Incomplete semantic generation", "seconds": 150.911, "loads": 1, "peak_process_kib": 1166536}
+{"case": "P2-3", "state": "FAILED", "reason": "Incomplete semantic generation", "seconds": 144.631, "loads": 1, "peak_process_kib": 1166536}
+{"case": "P2-4", "state": "FAILED", "reason": "Unknown source span", "seconds": 60.849, "loads": 1, "peak_process_kib": 1166536}

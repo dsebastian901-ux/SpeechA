@@ -1,5 +1,6 @@
 # r75: núcleo experimental; semántica real pendiente de evaluación
 
+[Piloto con ocho transcripciones reales de desarrollo](PILOTO_REAL.md) — cero interpretaciones admisibles. El comparativo reservado permanece pendiente.
 Actualización posterior a 44defeb — [inferencias locales de Qwen sobre controles nuevos](INFERENCIA_QWEN.md). La comparación reservada sigue pendiente.
 
 Rama `codex/r75-inteligencia-conversacional`, desde r74 `69b68d8`.
