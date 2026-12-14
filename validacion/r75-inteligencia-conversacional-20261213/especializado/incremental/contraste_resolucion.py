@@ -9,17 +9,23 @@ def fingerprint(p):
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
+def directory(h):
+    return h/'resolucion'/'segunda'
+
+
 def files(h):
-    r=h/'resolucion'
+    r=directory(h)
     return [r/'lecturas.txt',r/'test.jsonl',r/'model/hechos.int8.onnx',h/'privacy/hechos.int8.onnx',
-            r/'model/privacy/hechos.int8.onnx',r/'nuevos.jsonl']+[HERE/(s+'.py') for s in
+            r/'model/privacy/hechos.int8.onnx',h/'resolucion/nuevos.jsonl']+[HERE/(s+'.py') for s in
             ('integral','priorizar','memoria','asistencia','auditar_lote_mrs','lote_integral','contraste_resolucion')]
 
 
 def freeze(h):
-    r=h/'resolucion'
+    r=directory(h)
     protected={sha(row['text']) for name in ['DEVELOPMENT','VALIDATION','batch','second','third']
                for row in rows(h/(name+'.jsonl'))}
+    for path in [h/'resolucion/test.jsonl',h/'resolucion/check.jsonl']:
+        protected.update(sha(row['text']) for row in rows(path))
     data=load(h,'RESERVED_TEST')
     inputs=[]
     for line in (r/'lecturas.txt').read_text().splitlines():
@@ -33,7 +39,7 @@ def freeze(h):
 
 
 def summarize(h):
-    r=h/'resolucion'
+    r=directory(h)
     require(list(rows(r/'freeze.jsonl'))==[dict(name=f.name,sha=fingerprint(f)) for f in files(h)],'Congelación inválida')
     refs=(r/'lecturas.txt').read_text().splitlines()
     inputs=list(rows(r/'test.jsonl'))

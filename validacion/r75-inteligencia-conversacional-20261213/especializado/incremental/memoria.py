@@ -116,6 +116,13 @@ def reconstruct(events,speakers=None):
         if current and current['state'] in _END and not (proposal or amounts):
             r['state']='SIN_ANTECEDENTE'
             continue
+        if proposal and current and not amounts and not dates and current['state'] not in _END:
+            # An unanswered request for confirmation is still about the open terms.
+            r['links'].append(current['last'])
+            r.update(state='REITERACION',plan=current['id'])
+            current['history'].append(i)
+            current['last']=i
+            continue
         if proposal or amounts or not current:
             old=current
             # A later offer cannot silently replace a prior accepted plan.
@@ -130,7 +137,7 @@ def reconstruct(events,speakers=None):
                     if not amounts:
                         current['amounts']=deepcopy(old['amounts'])
                     # Only inherit dates on an explicit continuation.
-                    if not dates and 'mismo día' in text.casefold():
+                    if not dates and ('mismo día' in text.casefold() or (not amounts and not proposal)):
                         current['dates']=deepcopy(old['dates'])
                     if not (proposal and amounts and dates and old['amounts'] and
                             [a['quote'] for a in amounts]!=[a['quote'] for a in old['amounts']]):

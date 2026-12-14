@@ -118,6 +118,7 @@ def interpret(model,text,facts,features=None,prior=()):
                         break
     anchor=None
     speaker=None
+    suspended={}
     for i,(s,group) in enumerate(zip(spans,align(text,spans,facts),strict=True)):
         fields,gaps,ok=initial[i]
         f=dict(fields)
@@ -144,18 +145,35 @@ def interpret(model,text,facts,features=None,prior=()):
         if len(people)==1 and next(iter(people)) in ('GESTOR','TITULAR','FAMILIAR','TERCERO'):
             f['actor']=next(iter(people))
         if f['accion']=='TRANSFERENCIA' and not question:
+            if anchor is not None and speaker=='TITULAR':
+                suspended[speaker]=anchor
             anchor=speaker=None
         if f['accion']=='IDENTIDAD' and f['actor'] in ('TITULAR','FAMILIAR','TERCERO') and not question:
-            if speaker and f['actor']!=speaker: anchor=None
+            if speaker and f['actor']!=speaker:
+                if anchor is not None and speaker=='TITULAR':
+                    suspended[speaker]=anchor
+                anchor=None
             speaker=f['actor']
+            if speaker in suspended and anchor is None:
+                anchor=suspended.pop(speaker)
         if ev.get('payment_response') and not question and not ev.get('disputed'):
-            ev['response_to']=anchor if anchor is not None and anchor<i else None
+            if anchor is not None and anchor<i:
+                ev['response_to']=anchor
+            if (ev['payment_response']=='ACCEPTANCE' and f['actor']=='TITULAR'
+                    and f['accion'] not in ('PAGO_PREVIO','RECHAZO','RETRACTACION','TENTATIVA')
+                    and not ev['conditional'] and (anchor is not None or terms)
+                    and not any(t['intention'] in ('HISTORY','INSTRUCTION_REHEARSAL','QUOTED_OR_HYPOTHETICAL')
+                                for t in turns)):
+                f.update(accion='COMPROMISO',intencion='NEGOCIAR',tiempo='FUTURO',
+                         condicion='NINGUNA',aceptacion='SI',negacion='NO')
         if channel or question and f['accion'] in PAY:
             f.update(accion='OTRO',aceptacion='NO_APLICA',condicion='PREGUNTA' if question else 'INCIERTA')
-        if question and terms and not channel and (f['actor']=='GESTOR' or people=={'GESTOR'}):
+        if question and terms and not ev['prior_match'] and not channel and (f['actor']=='GESTOR' or people=={'GESTOR'}):
             f.update(accion='OFERTA',actor='GESTOR',intencion='NEGOCIAR',condicion='PREGUNTA',aceptacion='NO_APLICA')
         if f['accion']=='OFERTA' and f['actor']=='GESTOR':
             anchor=i
+            if speaker=='TITULAR':
+                suspended.pop(speaker,None)
         elif anchor is not None and not question and not channel and f['actor']!='GESTOR':
             history=reconstruct(events[:-1])
             if history['negotiating'] is None:
@@ -243,13 +261,18 @@ def resolve(trace,meta,base):
     plan=mem['plans'][mem['active']] if mem['active'] is not None else None
     scoped=plan and plan['actor']=='TITULAR' and not plan['conditions']
     # The final addressee of a message need not be the person negotiating.
-    holder=role=='TITULAR' or (any(actor(e)=='TITULAR' for e in identity) and bool(payer or decisions))
+    contact_scope=bool(family or relation or knowledge or
+                       base['role'] in ('TERCERO','FAMILIAR') and (received or requests or messages))
+    holder_identity=any(actor(e)=='TITULAR' and e['margin']['actor']>.12 for e in identity)
+    holder=role=='TITULAR' or (holder_identity and bool(decisions or payer) and not contact_scope)
     previous=base['past'] and bool(reports or prior)
-    if role=='DESCONOCIDO' and (previous and prior or decisions and payer):
+    if role=='DESCONOCIDO' and not contact_scope and (previous and prior or decisions and payer):
         holder=True
     if role=='DESCONOCIDO' and offers and any(e['index']>offers[0]['index'] and
             action(e)=='TENTATIVA' and e['margin']['accion']>.15 for e in payer) and not (family or relation):
         holder=True
+    if contact_scope and not decisions and not previous:
+        holder=False
     if holder:
         role='TITULAR'
     elif family and not relation:
@@ -276,10 +299,10 @@ def resolve(trace,meta,base):
             reason='NEGATIVA_O_FALTA_DE_FECHA'
         elif latest=='ACCEPTANCE':
             # Never manufacture terms from a courtesy, channel, past receipt or an isolated yes.
-            confirmed=base['firm'] and not conflict and not later and not last.get('conditional')
+            confirmed=not conflict and not later and not last.get('conditional') and not contact_scope
             complete=scoped and plan['state']=='ACEPTADO' and when in plan['history']
             aligned=any(action(e)=='COMPROMISO' and e['index']==when for e in payer)
-            if confirmed and (complete or (aligned and not any(p['conditions'] for p in mem['plans']))):
+            if confirmed and complete and (base['firm'] or aligned and last.get('response_to') is not None):
                 intent='FIRME'
                 reason='ACEPTACION_CON_TERMINOS'
             else:
@@ -294,7 +317,7 @@ def resolve(trace,meta,base):
         support=(payer or offers)[-1:]
         intent='RECHAZO' if (base['intent']=='RECHAZO' and support and action(support[-1])=='RECHAZO') else 'TENTATIVO'
         reason='NEGOCIACION_SIN_CIERRE'
-    elif not holder and (messages or received or knowledge):
+    elif not holder and (messages or received or knowledge or family or relation or requests):
         denied=[e for e in messages if action(e)=='DESCONOCIMIENTO']
         refused=[e for e in messages if action(e)=='RECADO_RECHAZADO']
         accepted=[e for e in messages if action(e)=='RECADO_ACEPTADO']
@@ -307,10 +330,11 @@ def resolve(trace,meta,base):
         elif refused and base['intent']=='NORECADO':
             support=refused
             intent='NORECADO'
-        elif (received or accepted or any(e['message_receipt'] for e in events)) and (
+        elif (received or accepted or ((family or relation or requests) and base['intent']=='RECADO')
+              or any(e['message_receipt'] for e in events)) and (
                 base['intent']=='RECADO' or ((received and (accepted or requests or family or relation)
                                              or linked and (family or relation)) and not denied and not refused)):
-            support=received+accepted+family+relation+[e for e in events if e['message_receipt']]
+            support=received+accepted+family+relation+requests+[e for e in events if e['message_receipt']]
             intent='RECADO'
             if role not in ('FAMILIAR','TERCERO'):
                 role=actor(accepted[-1]) if accepted else 'TERCERO'
@@ -318,7 +342,7 @@ def resolve(trace,meta,base):
     if conflict and intent in ('REPORTADO','FIRME'):
         intent='INCIERTO'
         reason='CONTRADICCION'
-    if role=='DESCONOCIDO' and identity and identity[-1]['margin']['actor']>.15:
+    if role=='DESCONOCIDO' and not contact_scope and identity and identity[-1]['margin']['actor']>.15:
         role=actor(identity[-1])
     indices=sorted({e['index'] for e in support})
     if intent in ('FIRME','RECHAZO','TENTATIVO') and plan:
