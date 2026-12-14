@@ -2,6 +2,7 @@
 from html import escape
 from hechos import rows,Path,sys,json,require
 from lote_integral import batch
+from app.services.conversation_evidence import sensitive_financial_matches
 from time import perf_counter
 
 
@@ -23,7 +24,9 @@ def inspect(out):
         if (f['accion'] in ('IDENTIDAD','AUSENCIA','RECADO_ACEPTADO','DESCONOCIMIENTO')
                 and f['actor'] in ('TERCERO','FAMILIAR')) or f['accion']=='RECADO_PROPUESTO':
             anchor=e['index']
-        if f['accion']=='MORA_DETALLADA' and (third or anchor is not None):
+        if (f['accion']=='MORA_DETALLADA' and f['actor']=='GESTOR'
+                and (third or anchor is not None) and primary['role']!='TITULAR'
+                and list(sensitive_financial_matches(e['evidence']['quote']))):
             flags.append(dict(event=e['index'],contact=anchor,role_from_mrs=third))
     return dict(result=primary,possible_disclosures=flags,authority=False)
 
@@ -65,7 +68,7 @@ Los enlaces de r75 muestran hipótesis para comprobar en contexto. Confirme la v
                     for i in match['events']:
                         f.write(link(i,'Fragmento'))
                 f.write('</p>')
-            f.write('<details><summary>Conversación y evidencia</summary><ol>')
+            f.write('<details open><summary>Conversación y evidencia</summary><ol>')
             for e in data['trace']['events']:
                 f.write(f"""<li id="r{n}-{e['index']}">{escape(e['evidence']['quote'])}</li>""")
             f.write('</ol></details></article>')

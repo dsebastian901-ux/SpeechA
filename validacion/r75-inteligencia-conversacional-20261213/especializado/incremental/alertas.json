@@ -1,0 +1,74 @@
+{
+  "second": {
+    "stats": {
+      "calls": 10,
+      "positive": 3,
+      "true_alert": 3,
+      "false_alert": 0,
+      "miss": 0,
+      "r74_critical": 0
+    },
+    "control": {
+      "mode": "text",
+      "arm": "r74",
+      "counts": {
+        "calls": 10,
+        "firm": 0,
+        "review": 10
+      },
+      "seconds": 1.9671,
+      "peak_mib": 53.08203125,
+      "model": null
+    },
+    "assisted": {
+      "mode": "text",
+      "arm": "paired",
+      "counts": {
+        "calls": 10,
+        "firm": 0,
+        "review": 10,
+        "status_difference": 7,
+        "notes": 0
+      },
+      "seconds": 5.4015,
+      "peak_mib": 547.8671875,
+      "model": "d7d208159104307cabd0874bb4a664ce2087f81d4c48ccf11bcc898cdfb5b35a"
+    }
+  },
+  "third": {
+    "stats": {
+      "calls": 9,
+      "positive": 3,
+      "true_alert": 3,
+      "false_alert": 0,
+      "miss": 0,
+      "r74_critical": 1
+    },
+    "control": {
+      "mode": "text",
+      "arm": "r74",
+      "counts": {
+        "calls": 9,
+        "firm": 0,
+        "review": 6
+      },
+      "seconds": 2.1038,
+      "peak_mib": 53.625,
+      "model": null
+    },
+    "assisted": {
+      "mode": "text",
+      "arm": "paired",
+      "counts": {
+        "calls": 9,
+        "firm": 0,
+        "review": 6,
+        "status_difference": 6,
+        "notes": 0
+      },
+      "seconds": 6.4863,
+      "peak_mib": 548.0625,
+      "model": "d7d208159104307cabd0874bb4a664ce2087f81d4c48ccf11bcc898cdfb5b35a"
+    }
+  }
+}
