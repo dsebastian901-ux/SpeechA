@@ -6,7 +6,7 @@ import numpy as np
 private=Path(sys.argv[1])
 folder=private/'heads'
 features=Features(sys.argv[2],HERE.parent/'hibrido/manifest.json',private/'vectors')
-dev=list(map(json.loads,(private/'dev.jsonl').open()))
+dev=list(map(json.loads,(private/'dev.jsonl').read_text(encoding='utf-8').splitlines()))
 ref=json.loads((HERE.parent/'comparacion/protocolo.json').read_text())['validation']
 vectors=[features(r['text']) for r in dev]
 for m in ('media','secuencia','contraste'):

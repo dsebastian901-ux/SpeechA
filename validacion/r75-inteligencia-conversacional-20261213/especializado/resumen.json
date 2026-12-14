@@ -1,0 +1,182 @@
+{
+  "media": {
+    "correct": 5,
+    "with_line": null,
+    "role": 11,
+    "role_n": 14,
+    "firm_tp": 1,
+    "firm_fp": 3,
+    "predicted": {
+      "RECADO": 5,
+      "FIRME": 4,
+      "TENTATIVO": 6,
+      "DESCONOCE": 1
+    },
+    "flags": {
+      "negacion": {
+        "tp": 2
+      },
+      "contradiccion": {},
+      "divulgacion": {
+        "tn": 12,
+        "fn": 2,
+        "fp": 1
+      },
+      "oferta": {
+        "tp": 3
+      },
+      "aceptacion": {
+        "tp": 5,
+        "fp": 4,
+        "tn": 1
+      },
+      "rechazo": {
+        "fn": 2
+      },
+      "pago_previo": {
+        "fn": 5
+      },
+      "cierre": {
+        "tp": 5,
+        "fp": 5,
+        "tn": 1
+      }
+    }
+  },
+  "secuencia": {
+    "correct": 6,
+    "with_line": 0,
+    "role": 13,
+    "role_n": 14,
+    "firm_tp": 2,
+    "firm_fp": 4,
+    "predicted": {
+      "RECADO": 5,
+      "FIRME": 6,
+      "TENTATIVO": 5
+    },
+    "flags": {
+      "negacion": {
+        "tp": 2
+      },
+      "contradiccion": {},
+      "divulgacion": {
+        "fp": 2,
+        "tn": 11,
+        "fn": 1,
+        "tp": 1
+      },
+      "oferta": {
+        "tp": 3
+      },
+      "aceptacion": {
+        "tp": 5,
+        "fp": 3,
+        "tn": 2
+      },
+      "rechazo": {
+        "fn": 2
+      },
+      "pago_previo": {
+        "fn": 5
+      },
+      "cierre": {
+        "tp": 5,
+        "fp": 5,
+        "tn": 1
+      }
+    }
+  },
+  "contraste": {
+    "correct": 6,
+    "with_line": 1,
+    "role": 13,
+    "role_n": 14,
+    "firm_tp": 2,
+    "firm_fp": 4,
+    "predicted": {
+      "RECADO": 5,
+      "FIRME": 6,
+      "TENTATIVO": 5
+    },
+    "flags": {
+      "negacion": {
+        "tp": 2
+      },
+      "contradiccion": {},
+      "divulgacion": {
+        "fp": 2,
+        "tn": 11,
+        "fn": 1,
+        "tp": 1
+      },
+      "oferta": {
+        "tp": 3
+      },
+      "aceptacion": {
+        "tp": 5,
+        "fp": 3,
+        "tn": 2
+      },
+      "rechazo": {
+        "tp": 1,
+        "fn": 1
+      },
+      "pago_previo": {
+        "fn": 5
+      },
+      "cierre": {
+        "tp": 5,
+        "fp": 4,
+        "tn": 2
+      }
+    }
+  },
+  "r74": {
+    "quality": {
+      "APROBADO_ETIQUETA_CORREGIDA": 2,
+      "REVISAR": 12,
+      "NO_APROBADO_MENOR_80": 1,
+      "APROBADO": 1
+    },
+    "status_n": 7,
+    "status_match": 1,
+    "convenio_tp": 0,
+    "convenio_fp": 1
+  },
+  "shadow": {
+    "quality": {
+      "APROBADO_ETIQUETA_CORREGIDA": 2,
+      "REVISAR": 12,
+      "NO_APROBADO_MENOR_80": 1,
+      "APROBADO": 1
+    },
+    "status_n": 7,
+    "status_match": 1,
+    "convenio_tp": 0,
+    "convenio_fp": 1
+  },
+  "n": 16,
+  "reference": {
+    "RECADO": 3,
+    "REPORTADO": 4,
+    "FIRME": 2,
+    "TENTATIVO": 1,
+    "INCIERTO": 4,
+    "RECHAZO": 2
+  },
+  "role_injected": 8,
+  "changes": [],
+  "peak_mib": 801.59,
+  "load_s": 1.5838,
+  "semantic_s": {
+    "mean": 0.2849,
+    "median": 0.222,
+    "max": 0.7839
+  },
+  "total_s": {
+    "mean": 0.8021,
+    "median": 0.7333,
+    "max": 1.78
+  }
+}

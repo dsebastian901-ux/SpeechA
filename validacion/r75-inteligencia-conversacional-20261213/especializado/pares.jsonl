@@ -1,0 +1,12 @@
+{"pair": 1, "label": "FIRME", "role": "HOLDER", "predicted": "RECHAZO", "predicted_role": "HOLDER", "flags": {"contradiccion": 1, "aceptacion": 1}, "predicted_flags": {"contradiccion": 1, "aceptacion": 1}}
+{"pair": 2, "label": "RECHAZO", "role": "HOLDER", "predicted": "TENTATIVO", "predicted_role": "HOLDER", "flags": {"contradiccion": 1, "rechazo": 1}, "predicted_flags": {"contradiccion": 1, "rechazo": 1}}
+{"pair": 3, "label": "FIRME", "role": "HOLDER", "predicted": "FIRME", "predicted_role": "HOLDER", "flags": {"contradiccion": 0, "aceptacion": 1}, "predicted_flags": {"contradiccion": 1, "aceptacion": 1}}
+{"pair": 4, "label": "RECHAZO", "role": "HOLDER", "predicted": "RECHAZO", "predicted_role": "HOLDER", "flags": {"contradiccion": 0, "negacion": 1}, "predicted_flags": {"contradiccion": 1, "negacion": 1}}
+{"pair": 5, "label": "REPORTADO", "role": "HOLDER", "predicted": "FIRME", "predicted_role": "HOLDER", "flags": {"pago_previo": 1}, "predicted_flags": {"pago_previo": 1}}
+{"pair": 6, "label": "TENTATIVO", "role": "HOLDER", "predicted": "TENTATIVO", "predicted_role": "HOLDER", "flags": {"negacion": 1}, "predicted_flags": {"negacion": 1}}
+{"pair": 7, "label": "RECADO", "role": "FAMILY", "predicted": "RECADO", "predicted_role": "FAMILY", "flags": {"divulgacion": 0}, "predicted_flags": {"divulgacion": 1}}
+{"pair": 8, "label": "NORECADO", "role": "FAMILY", "predicted": "RECADO", "predicted_role": "FAMILY", "flags": {"divulgacion": 0}, "predicted_flags": {"divulgacion": 0}}
+{"pair": 9, "label": "RECADO", "role": "FAMILY", "predicted": "RECADO", "predicted_role": "FAMILY", "flags": {"divulgacion": 1}, "predicted_flags": {"divulgacion": 1}}
+{"pair": 10, "label": "RECADO", "role": "FAMILY", "predicted": "RECADO", "predicted_role": "FAMILY", "flags": {"divulgacion": 0}, "predicted_flags": {"divulgacion": 0}}
+{"pair": 11, "label": "RECADO", "role": "REFERENCE", "predicted": "RECADO", "predicted_role": "REFERENCE", "flags": {"divulgacion": 0}, "predicted_flags": {"divulgacion": 0}}
+{"pair": 12, "label": "RECADO", "role": "REFERENCE", "predicted": "RECADO", "predicted_role": "REFERENCE", "flags": {"divulgacion": 1}, "predicted_flags": {"divulgacion": 1}}

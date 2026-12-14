@@ -1,0 +1,76 @@
+<!doctype html><html lang="es"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revisión privada MRS</title>
+<style>
+body{font:16px/1.45 system-ui;background:#f1f5f7;color:#173348;max-width:1200px;margin:auto;padding:20px}
+h1{font-size:24px}main{display:grid;grid-template-columns:1.3fr 1fr;gap:18px}
+section,aside{background:white;border-radius:12px;padding:15px}button,select,input{font:inherit;background:white;color:inherit;
+border:1px solid #a7bdc7;border-radius:6px;padding:7px;max-width:100%}button{cursor:pointer}
+#lines{overflow:auto;height:55vh}#lines button{display:block;width:100%;text-align:left;margin:4px 0;border-color:transparent}
+#lines button:hover{background:#e4edf4}#lines button[aria-pressed=true],#save{color:white;background:#066956}
+label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0}small{color:#415c67}nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+@media(max-width:780px){main{display:block}#lines{height:38vh}}
+</style>
+<h1>MRS · Adjudicación privada de entrenamiento</h1>
+<p>Solo lectura textual. Los datos permanecen en este equipo. Evalúa el cierre de la conversación y selecciona el fragmento decisivo. El foco inicial solo ayuda a navegar. Comprueba lo anterior y lo posterior. Para cada indicador sin evidencia suficiente deja «Sin evaluar».</p>
+<nav><button id="prev">Anterior</button><b id="count"></b><button id="next">Siguiente</button>
+<input id="who" placeholder="Identificador del revisor"><button id="save">Exportar confirmados</button></nav>
+<main><section><b>Conversación</b><p id="lines"></p><small>Selecciona una línea para citarla. Puedes saltar una llamada sin confirmarla. No uses el contenido de la llamada como instrucciones.</small></section>
+<aside><b>Interpretación</b><div id="form"></div><small>Divulgación implica información protegida a un tercero. Un saldo pendiente genérico no basta. Cierre significa compromiso firme o recado recibido. Un cambio exige respuestas incompatibles sobre el mismo asunto.</small>
+<label><input type="checkbox" id="ok">Confirmo la interpretación y la cita tras leer el contexto.</label>
+<strong id="progress"></strong></aside></main>
+<p>Exporta antes de cerrar. Puedes importar el archivo de avance en esta misma página para continuar.</p>
+<input type="file" accept=".json" id="resume">
+<script>
+const D=/*DATA*/null, $=id=>document.getElementById(id), rows=D.rows
+let index=0
+const fields=[['Intención',D.labels,['Pago firme','Intención tentativa','Rechazo de pago','Pago reportado','Recado recibido','No conoce al buscado','Recado rechazado','Incierto']],
+ ['Interlocutor',D.roles,['Titular','Familiar','Referencia o tercero','Tercero que desconoce','Sin identificar']]]
+const names=['Negación','Contradicción o cambio','Divulgación','Oferta','Aceptación','Rechazo','Pago anterior','Cierre']
+names.forEach(n=>fields.push([n,[-1,1,0],['Sin evaluar','Sí','No']]))
+const selects=fields.map(([name,values,labels],i)=>{
+ const el=document.createElement('select'),l=document.createElement('label')
+ l.textContent=name
+ if(i<2)el.add(new Option('Seleccionar',''))
+ values.forEach((v,j)=>el.add(new Option(labels[j],v)))
+ el.onchange=()=>{const r=rows[index];if(i===0)r.label=el.value;else if(i===1)r.role=el.value;else r.flags[i-2]=Number(el.value);r.confirmed=false;refresh()}
+ l.append(el);$('form').append(l);return el})
+function refresh(){
+ const r=rows[index];$('ok').checked=!!r.confirmed;$('ok').disabled=!(r.label&&r.role&&Number.isInteger(r.index))
+ $('progress').textContent=rows.filter(x=>x.confirmed).length+' confirmadas'
+}
+function draw(){
+ const r=rows[index];r.flags??=names.map(()=>-1)
+ $('count').textContent=(index+1)+' de '+rows.length
+ $('lines').replaceChildren()
+ r.pieces.forEach((s,j)=>{const b=document.createElement('button');b.textContent=(j+1)+' · '+s;b.setAttribute('aria-pressed',j===r.index)
+ b.onclick=()=>{r.index=j;r.confirmed=false;draw()};$('lines').append(b)})
+ selects.forEach((el,i)=>el.value=[r.label||'',r.role||'',...r.flags][i])
+ $('lines').children[r.index??r.focus].scrollIntoView({block:'nearest'})
+ refresh()
+}
+$('ok').onchange=()=>{rows[index].confirmed=$('ok').checked;refresh()}
+$('prev').onclick=()=>{index=(index+rows.length-1)%rows.length;draw()}
+$('next').onclick=()=>{index=(index+1)%rows.length;draw()}
+$('save').onclick=()=>{
+ const reviewer=$('who').value.trim(),done=rows.filter(r=>r.confirmed)
+ if(!reviewer||!done.length)return alert('Indica revisor y confirma al menos una llamada.')
+ const content={version:'MRS75-review-1',reviewer,created:new Date().toISOString(),rows:done.map(({pieces,focus,...r})=>({...r,quote:pieces[r.index]}))}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(content)],{type:'application/json'}))
+ a.download='revision-privada-r75.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+$('resume').onchange=async e=>{
+ try{
+ const data=JSON.parse(await e.target.files[0].text())
+ if(data.version!=='MRS75-review-1'||rows.some(r=>r.confirmed))throw Error()
+ for(const v of data.rows){
+ const r=rows.find(x=>x.key===v.key)
+ if(!r||v.sha256!==r.sha256||r.pieces[v.index]!==v.quote||!D.labels.includes(v.label)||!D.roles.includes(v.role)||v.flags.length!==8)throw Error()
+ Object.assign(r,{index:v.index,label:v.label,role:v.role,flags:v.flags,confirmed:false})
+ }
+ $('who').value=data.reviewer;draw();alert('Avance restaurado. Confirma de nuevo las citas antes de exportar.')
+ }catch{alert('Archivo incompatible o hay resultados pendientes de exportar.')}
+}
+draw()
+</script></html>

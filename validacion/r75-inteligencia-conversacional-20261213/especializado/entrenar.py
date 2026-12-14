@@ -70,7 +70,12 @@ def train(model,data,epochs,contrastive):
             loss=(F.cross_entropy(logits[:,:8],y,reduction='none')*w).mean()
             if valid.any():
                 loss=loss+.25*F.cross_entropy(logits[valid,8:13],role[valid])
-                loss=loss+.45*F.binary_cross_entropy_with_logits(logits[valid,13:],flags[valid].float())
+                if (flags[valid]>=0).all():
+                    loss=loss+.45*F.binary_cross_entropy_with_logits(logits[valid,13:],flags[valid].float())
+                else:
+                    known=(flags>=0)&valid[:,None]
+                    if known.any():
+                        loss=loss+.45*F.binary_cross_entropy_with_logits(logits[:,13:][known],flags[known].float())
             if model.temporal and (anchor>=0).any():
                 loss=loss+.25*F.nll_loss(torch.log(att.clamp(min=1e-8)),anchor,ignore_index=-1)
             if contrastive:
@@ -112,7 +117,7 @@ def main(private,models,output,review=None):
     if review:
         from revisar import validated
         verified=validated(private,review)
-    for r in map(json.loads,(private/'train.jsonl').open()):
+    for r in map(json.loads,(private/'train.jsonl').read_text(encoding='utf-8').splitlines()):
         assert r['split']=='train'
         x,spans=encoder(r['text'])
         if r['key'] in verified:
