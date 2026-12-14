@@ -1,0 +1,16 @@
+{
+  "counts": {
+    "literal": 1213,
+    "formal": 745
+  },
+  "failures": {
+    "Falta aceptación del interlocutor": 157,
+    "Un compromiso requiere aceptación futura sin condición": 125,
+    "Rechazo sin respuesta negativa": 39,
+    "Inconsistencia en pago histórico": 116,
+    "Una tentativa no implica aceptación firme": 12,
+    "Pregunta u oferta no acredita aceptación": 19
+  },
+  "eligible_human": 0,
+  "reviewed_required": 37
+}

@@ -1,0 +1,19 @@
+{
+  "sources": 311,
+  "segments": 16089,
+  "inconsistent": 3241,
+  "proposals": 1213,
+  "coherent": 745,
+  "admitted_for_training": 0,
+  "queue": 20,
+  "focus": 37,
+  "themes": {
+    "pagos": 5,
+    "contacto": 4,
+    "negociacion": 4,
+    "privacidad": 4,
+    "interlocutor": 3
+  },
+  "seconds": 1.025,
+  "peak_mib": 546.2
+}

@@ -1,0 +1,5262 @@
+{
+ "base": "dc66e63e0d05ae6d05490cb99efda8583f6bf785",
+ "criteria": {
+  "1": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 7,
+   "topics": [
+    "identidad",
+    "evidencia"
+   ]
+  },
+  "2": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 8,
+   "topics": [
+    "identidad"
+   ]
+  },
+  "3": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 9,
+   "topics": [
+    "identidad"
+   ]
+  },
+  "4": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 10,
+   "topics": [
+    "identidad",
+    "privacidad",
+    "negociacion"
+   ]
+  },
+  "5": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 11,
+   "topics": [
+    "identidad",
+    "evidencia"
+   ]
+  },
+  "6": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 12,
+   "topics": [
+    "recado"
+   ]
+  },
+  "7": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 13,
+   "topics": [
+    "recado",
+    "negociacion"
+   ]
+  },
+  "8": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 14,
+   "topics": [
+    "identidad",
+    "recado",
+    "negociacion",
+    "evidencia",
+    "normativa"
+   ]
+  },
+  "9": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 15,
+   "topics": [
+    "recado"
+   ]
+  },
+  "10": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 16,
+   "topics": [
+    "identidad",
+    "recado"
+   ]
+  },
+  "11": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 17,
+   "topics": [
+    "recado",
+    "negociacion"
+   ]
+  },
+  "12": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 18,
+   "topics": [
+    "identidad",
+    "recado",
+    "negociacion",
+    "evidencia"
+   ]
+  },
+  "13": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 19,
+   "topics": [
+    "recado",
+    "negociacion"
+   ]
+  },
+  "14": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 20,
+   "topics": [
+    "identidad",
+    "recado",
+    "normativa"
+   ]
+  },
+  "15": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 21,
+   "topics": [
+    "otros"
+   ]
+  },
+  "16": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 22,
+   "topics": [
+    "identidad",
+    "negociacion"
+   ]
+  },
+  "17": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 23,
+   "topics": [
+    "otros"
+   ]
+  },
+  "18": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 24,
+   "topics": [
+    "negociacion"
+   ]
+  },
+  "19": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 25,
+   "topics": [
+    "identidad",
+    "evidencia",
+    "normativa"
+   ]
+  },
+  "20": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 26,
+   "topics": [
+    "identidad"
+   ]
+  },
+  "21": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 27,
+   "topics": [
+    "negociacion",
+    "evidencia"
+   ]
+  },
+  "22": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 28,
+   "topics": [
+    "negociacion",
+    "evidencia"
+   ]
+  },
+  "23": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 29,
+   "topics": [
+    "privacidad",
+    "negociacion",
+    "evidencia"
+   ]
+  },
+  "24": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 30,
+   "topics": [
+    "identidad",
+    "negociacion",
+    "evidencia"
+   ]
+  },
+  "25": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 31,
+   "topics": [
+    "negociacion"
+   ]
+  },
+  "26": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 32,
+   "topics": [
+    "negociacion",
+    "trato"
+   ]
+  },
+  "27": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 33,
+   "topics": [
+    "privacidad",
+    "negociacion"
+   ]
+  },
+  "28": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 34,
+   "topics": [
+    "otros"
+   ]
+  },
+  "29": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 35,
+   "topics": [
+    "negociacion"
+   ]
+  },
+  "30": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 36,
+   "topics": [
+    "negociacion",
+    "pago",
+    "normativa"
+   ]
+  },
+  "31": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 37,
+   "topics": [
+    "identidad",
+    "pago"
+   ]
+  },
+  "32": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 38,
+   "topics": [
+    "evidencia"
+   ]
+  },
+  "33": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 39,
+   "topics": [
+    "negociacion",
+    "pago"
+   ]
+  },
+  "34": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 40,
+   "topics": [
+    "negociacion",
+    "pago",
+    "evidencia",
+    "normativa"
+   ]
+  },
+  "35": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 41,
+   "topics": [
+    "identidad",
+    "pago"
+   ]
+  },
+  "36": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 42,
+   "topics": [
+    "identidad",
+    "pago",
+    "normativa"
+   ]
+  },
+  "37": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 43,
+   "topics": [
+    "identidad"
+   ]
+  },
+  "38": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 44,
+   "topics": [
+    "identidad",
+    "negociacion",
+    "pago"
+   ]
+  },
+  "39": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 45,
+   "topics": [
+    "identidad",
+    "privacidad"
+   ]
+  },
+  "40": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 46,
+   "topics": [
+    "identidad",
+    "privacidad"
+   ]
+  },
+  "41": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 47,
+   "topics": [
+    "privacidad"
+   ]
+  },
+  "42": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 48,
+   "topics": [
+    "identidad",
+    "privacidad"
+   ]
+  },
+  "43": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 49,
+   "topics": [
+    "trato",
+    "normativa"
+   ]
+  },
+  "44": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 50,
+   "topics": [
+    "trato",
+    "evidencia",
+    "normativa"
+   ]
+  },
+  "45": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 51,
+   "topics": [
+    "normativa"
+   ]
+  },
+  "46": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 52,
+   "topics": [
+    "normativa"
+   ]
+  },
+  "47": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 53,
+   "topics": [
+    "trato",
+    "evidencia",
+    "normativa"
+   ]
+  },
+  "48": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 54,
+   "topics": [
+    "identidad"
+   ]
+  },
+  "49": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 55,
+   "topics": [
+    "evidencia"
+   ]
+  },
+  "50": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "line": 56,
+   "topics": [
+    "identidad",
+    "recado",
+    "negociacion",
+    "evidencia",
+    "normativa"
+   ]
+  },
+  "51": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_51_80_20261121.md",
+   "line": 8,
+   "topics": [
+    "identidad"
+   ]
+  },
+  "52": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_51_80_20261121.md",
+   "line": 9,
+   "topics": [
+    "identidad",
+    "privacidad",
+    "negociacion",
+    "pago",
+    "evidencia"
+   ]
+  },
+  "53": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_51_80_20261121.md",
+   "line": 10,
+   "topics": [
+    "identidad",
+    "negociacion"
+   ]
+  },
+  "54": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_51_80_20261121.md",
+   "line": 11,
+   "topics": [
+    "identidad",
+    "privacidad"
+   ]
+  },
+  "55": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_51_80_20261121.md",
+   "line": 12,
+   "topics": [
+    "identidad",
+    "recado"
+   ]
+  },
+  "56": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_51_80_20261121.md",
+   "line": 13,
+   "topics": [
+    "identidad",
+    "recado",
+    "negociacion"
+   ]
+  },
+  "57": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_51_80_20261121.md",
+   "line": 14,
+   "topics": [
+    "recado",
+    "privacidad"
+   ]
+  },
+  "58": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_51_80_20261121.md",
+   "line": 15,
+   "topics": [
+    "recado",
+    "negociacion",
+    "evidencia",
+    "normativa"
+   ]
+  },
+  "59": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_51_80_20261121.md",
+   "line": 16,
+   "topics": [
+    "identidad",
+    "recado",
+    "normativa"
+   ]
+  },
+  "60": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_51_80_20261121.md",
+   "line": 17,
+   "topics": [
+    "identidad",
+    "recado",
+    "privacidad",
+    "negociacion"
+   ]
+  },
+  "61": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_51_80_20261121.md",
+   "line": 18,
+   "topics": [
+    "identidad"
+   ]
+  },
+  "62": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_51_80_20261121.md",
+   "line": 19,
+   "topics": [
+    "negociacion",
+    "evidencia"
+   ]
+  },
+  "63": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_51_80_20261121.md",
+   "line": 20,
+   "topics": [
+    "privacidad",
+    "negociacion",
+    "pago",
+    "evidencia"
+   ]
+  },
+  "64": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_51_80_20261121.md",
+   "line": 21,
+   "topics": [
+    "identidad",
+    "negociacion",
+    "normativa"
+   ]
+  },
+  "65": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_51_80_20261121.md",
+   "line": 22,
+   "topics": [
+    "identidad",
+    "privacidad",
+    "negociacion",
+    "evidencia",
+    "normativa"
+   ]
+  },
+  "66": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_51_80_20261121.md",
+   "line": 23,
+   "topics": [
+    "negociacion"
+   ]
+  },
+  "67": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_51_80_20261121.md",
+   "line": 24,
+   "topics": [
+    "negociacion",
+    "normativa"
+   ]
+  },
+  "68": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_51_80_20261121.md",
+   "line": 25,
+   "topics": [
+    "pago",
+    "normativa"
+   ]
+  },
+  "69": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_51_80_20261121.md",
+   "line": 26,
+   "topics": [
+    "identidad",
+    "pago",
+    "normativa"
+   ]
+  },
+  "70": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_51_80_20261121.md",
+   "line": 27,
+   "topics": [
+    "identidad",
+    "pago",
+    "normativa"
+   ]
+  },
+  "71": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_51_80_20261121.md",
+   "line": 28,
+   "topics": [
+    "identidad"
+   ]
+  },
+  "72": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_51_80_20261121.md",
+   "line": 29,
+   "topics": [
+    "identidad",
+    "negociacion",
+    "pago"
+   ]
+  },
+  "73": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_51_80_20261121.md",
+   "line": 30,
+   "topics": [
+    "negociacion",
+    "pago"
+   ]
+  },
+  "74": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_51_80_20261121.md",
+   "line": 31,
+   "topics": [
+    "identidad",
+    "privacidad",
+    "evidencia",
+    "normativa"
+   ]
+  },
+  "75": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_51_80_20261121.md",
+   "line": 32,
+   "topics": [
+    "identidad",
+    "privacidad"
+   ]
+  },
+  "76": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_51_80_20261121.md",
+   "line": 33,
+   "topics": [
+    "trato",
+    "normativa"
+   ]
+  },
+  "77": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_51_80_20261121.md",
+   "line": 34,
+   "topics": [
+    "trato",
+    "evidencia",
+    "normativa"
+   ]
+  },
+  "78": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_51_80_20261121.md",
+   "line": 35,
+   "topics": [
+    "trato",
+    "evidencia",
+    "normativa"
+   ]
+  },
+  "79": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_51_80_20261121.md",
+   "line": 36,
+   "topics": [
+    "evidencia",
+    "normativa"
+   ]
+  },
+  "80": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_51_80_20261121.md",
+   "line": 37,
+   "topics": [
+    "normativa"
+   ]
+  },
+  "81": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 7,
+   "topics": [
+    "otros"
+   ]
+  },
+  "82": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 8,
+   "topics": [
+    "identidad",
+    "evidencia"
+   ]
+  },
+  "83": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 9,
+   "topics": [
+    "identidad",
+    "privacidad",
+    "evidencia"
+   ]
+  },
+  "84": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 10,
+   "topics": [
+    "identidad",
+    "negociacion"
+   ]
+  },
+  "85": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 11,
+   "topics": [
+    "identidad",
+    "privacidad",
+    "negociacion",
+    "pago",
+    "normativa"
+   ]
+  },
+  "86": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 12,
+   "topics": [
+    "identidad",
+    "privacidad",
+    "negociacion"
+   ]
+  },
+  "87": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 13,
+   "topics": [
+    "identidad",
+    "recado"
+   ]
+  },
+  "88": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 14,
+   "topics": [
+    "identidad",
+    "negociacion",
+    "evidencia"
+   ]
+  },
+  "89": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 15,
+   "topics": [
+    "otros"
+   ]
+  },
+  "90": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 16,
+   "topics": [
+    "recado",
+    "normativa"
+   ]
+  },
+  "91": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 17,
+   "topics": [
+    "recado",
+    "privacidad",
+    "normativa"
+   ]
+  },
+  "92": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 18,
+   "topics": [
+    "otros"
+   ]
+  },
+  "93": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 19,
+   "topics": [
+    "recado"
+   ]
+  },
+  "94": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 20,
+   "topics": [
+    "otros"
+   ]
+  },
+  "95": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 21,
+   "topics": [
+    "otros"
+   ]
+  },
+  "96": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 22,
+   "topics": [
+    "negociacion",
+    "normativa"
+   ]
+  },
+  "97": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 23,
+   "topics": [
+    "identidad",
+    "negociacion"
+   ]
+  },
+  "98": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 24,
+   "topics": [
+    "identidad",
+    "recado",
+    "negociacion"
+   ]
+  },
+  "99": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 25,
+   "topics": [
+    "recado",
+    "evidencia",
+    "normativa"
+   ]
+  },
+  "100": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 26,
+   "topics": [
+    "identidad",
+    "recado",
+    "negociacion"
+   ]
+  },
+  "101": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 27,
+   "topics": [
+    "identidad",
+    "recado",
+    "negociacion"
+   ]
+  },
+  "102": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 28,
+   "topics": [
+    "recado"
+   ]
+  },
+  "103": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 29,
+   "topics": [
+    "identidad",
+    "recado",
+    "negociacion"
+   ]
+  },
+  "104": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 30,
+   "topics": [
+    "identidad",
+    "recado",
+    "negociacion"
+   ]
+  },
+  "105": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 31,
+   "topics": [
+    "privacidad",
+    "negociacion",
+    "pago"
+   ]
+  },
+  "106": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 32,
+   "topics": [
+    "pago"
+   ]
+  },
+  "107": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 33,
+   "topics": [
+    "negociacion"
+   ]
+  },
+  "108": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 34,
+   "topics": [
+    "negociacion"
+   ]
+  },
+  "109": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 35,
+   "topics": [
+    "evidencia"
+   ]
+  },
+  "110": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 36,
+   "topics": [
+    "otros"
+   ]
+  },
+  "111": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 37,
+   "topics": [
+    "otros"
+   ]
+  },
+  "112": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 38,
+   "topics": [
+    "identidad",
+    "negociacion",
+    "evidencia"
+   ]
+  },
+  "113": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 39,
+   "topics": [
+    "negociacion",
+    "pago",
+    "evidencia",
+    "normativa"
+   ]
+  },
+  "114": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 40,
+   "topics": [
+    "negociacion",
+    "pago",
+    "normativa"
+   ]
+  },
+  "115": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 41,
+   "topics": [
+    "privacidad",
+    "negociacion",
+    "pago"
+   ]
+  },
+  "116": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 42,
+   "topics": [
+    "identidad",
+    "privacidad",
+    "evidencia",
+    "normativa"
+   ]
+  },
+  "117": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 43,
+   "topics": [
+    "negociacion"
+   ]
+  },
+  "118": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 44,
+   "topics": [
+    "negociacion"
+   ]
+  },
+  "119": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 45,
+   "topics": [
+    "negociacion"
+   ]
+  },
+  "120": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 46,
+   "topics": [
+    "privacidad",
+    "negociacion",
+    "pago"
+   ]
+  },
+  "121": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 47,
+   "topics": [
+    "identidad"
+   ]
+  },
+  "122": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 48,
+   "topics": [
+    "identidad",
+    "privacidad",
+    "pago"
+   ]
+  },
+  "123": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 49,
+   "topics": [
+    "identidad"
+   ]
+  },
+  "124": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 50,
+   "topics": [
+    "identidad",
+    "pago"
+   ]
+  },
+  "125": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 51,
+   "topics": [
+    "pago",
+    "normativa"
+   ]
+  },
+  "126": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 52,
+   "topics": [
+    "identidad",
+    "trato",
+    "evidencia",
+    "normativa"
+   ]
+  },
+  "127": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 53,
+   "topics": [
+    "negociacion",
+    "pago"
+   ]
+  },
+  "128": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 54,
+   "topics": [
+    "identidad",
+    "pago"
+   ]
+  },
+  "129": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 55,
+   "topics": [
+    "identidad",
+    "recado"
+   ]
+  },
+  "130": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 56,
+   "topics": [
+    "identidad",
+    "privacidad",
+    "evidencia"
+   ]
+  },
+  "131": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 57,
+   "topics": [
+    "identidad",
+    "recado",
+    "privacidad"
+   ]
+  },
+  "132": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 58,
+   "topics": [
+    "identidad",
+    "privacidad"
+   ]
+  },
+  "133": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 59,
+   "topics": [
+    "identidad",
+    "privacidad",
+    "evidencia"
+   ]
+  },
+  "134": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 60,
+   "topics": [
+    "identidad",
+    "privacidad",
+    "negociacion"
+   ]
+  },
+  "135": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 61,
+   "topics": [
+    "identidad",
+    "normativa"
+   ]
+  },
+  "136": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 62,
+   "topics": [
+    "identidad",
+    "privacidad"
+   ]
+  },
+  "137": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 63,
+   "topics": [
+    "privacidad",
+    "trato"
+   ]
+  },
+  "138": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 64,
+   "topics": [
+    "trato",
+    "normativa"
+   ]
+  },
+  "139": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 65,
+   "topics": [
+    "trato",
+    "normativa"
+   ]
+  },
+  "140": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 66,
+   "topics": [
+    "trato",
+    "evidencia"
+   ]
+  },
+  "141": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 67,
+   "topics": [
+    "identidad",
+    "trato",
+    "evidencia",
+    "normativa"
+   ]
+  },
+  "142": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 68,
+   "topics": [
+    "trato",
+    "evidencia",
+    "normativa"
+   ]
+  },
+  "143": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 69,
+   "topics": [
+    "pago",
+    "trato",
+    "normativa"
+   ]
+  },
+  "144": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 70,
+   "topics": [
+    "trato",
+    "normativa"
+   ]
+  },
+  "145": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 71,
+   "topics": [
+    "normativa"
+   ]
+  },
+  "146": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 72,
+   "topics": [
+    "recado",
+    "evidencia",
+    "normativa"
+   ]
+  },
+  "147": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 73,
+   "topics": [
+    "identidad",
+    "normativa"
+   ]
+  },
+  "148": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 74,
+   "topics": [
+    "trato",
+    "evidencia"
+   ]
+  },
+  "149": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 75,
+   "topics": [
+    "trato",
+    "evidencia",
+    "normativa"
+   ]
+  },
+  "150": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 76,
+   "topics": [
+    "normativa"
+   ]
+  },
+  "151": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 77,
+   "topics": [
+    "privacidad",
+    "evidencia"
+   ]
+  },
+  "152": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 78,
+   "topics": [
+    "evidencia",
+    "normativa"
+   ]
+  },
+  "153": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 79,
+   "topics": [
+    "privacidad"
+   ]
+  },
+  "154": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 80,
+   "topics": [
+    "normativa"
+   ]
+  },
+  "155": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 81,
+   "topics": [
+    "privacidad",
+    "evidencia"
+   ]
+  },
+  "156": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 82,
+   "topics": [
+    "otros"
+   ]
+  },
+  "157": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 83,
+   "topics": [
+    "identidad",
+    "evidencia",
+    "normativa"
+   ]
+  },
+  "158": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 84,
+   "topics": [
+    "normativa"
+   ]
+  },
+  "159": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 85,
+   "topics": [
+    "evidencia"
+   ]
+  },
+  "160": {
+   "source": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "line": 86,
+   "topics": [
+    "identidad",
+    "evidencia"
+   ]
+  }
+ },
+ "files": [
+  {
+   "path": "AGENTS.md",
+   "kind": "criterio",
+   "sha256": "c0927c626cde0e335e971ec6a101454bb0c0f1e2bb663972ee33a9b52c1d01e2"
+  },
+  {
+   "path": "CORRECCION_REVISION_20261119.md",
+   "kind": "historico",
+   "sha256": "cdea3335aeb55b9d7b6928ea78db76f178ded6ee0e52a1b156beb12322c4d50b"
+  },
+  {
+   "path": "DECISIONES_OPERATIVAS_20261115.md",
+   "kind": "criterio",
+   "sha256": "5f2fd21ef58f87043ba662279dc45a0dfa4dcd3943142484f079c37a94954b54"
+  },
+  {
+   "path": "LEEME_PRIMERO.txt",
+   "kind": "historico",
+   "sha256": "3a1d5021e67952852a288200a514329db5395204951a7a3e4ec6b210ca5e1dc5"
+  },
+  {
+   "path": "LEEME_R65.md",
+   "kind": "historico",
+   "sha256": "620649fea370cfc59d81414309673b5b92d2c9b693edd755ec14992bef7176f9"
+  },
+  {
+   "path": "LEEME_R70.md",
+   "kind": "historico",
+   "sha256": "c3ae01a21b629dfc6d9fa08648fd1521948ea5cc902ef03e336b18603fc4a171"
+  },
+  {
+   "path": "LEEME_R71.md",
+   "kind": "historico",
+   "sha256": "18d2a92959bc458b2be9c950d9c3e659645af850db716ea93e2eb6ea05ac6a57"
+  },
+  {
+   "path": "LEEME_R72.md",
+   "kind": "historico",
+   "sha256": "a52bad032f74902288b1fb91eb905b8f9e31078a26cc8c939cdad6df60d6c493"
+  },
+  {
+   "path": "README.md",
+   "kind": "historico",
+   "sha256": "64d816a0fb38978a7ff413feb7a924e357cb2eef24fe943344936ac5008426f5"
+  },
+  {
+   "path": "RELEASE_MANIFEST.json",
+   "kind": "historico",
+   "sha256": "05ddaecdc740dc3ff02e55b9799bdd7460481ac75a7a1d4e00949a8dfedae6f6"
+  },
+  {
+   "path": "auditoria/ARRANQUE_WINDOWS_20261123.json",
+   "kind": "historico",
+   "sha256": "c92ac770991cef4c0e61fd3e107b8cabbd9f7f0a7cc002eda516ac264aabf110"
+  },
+  {
+   "path": "auditoria/ARRANQUE_WINDOWS_20261123.md",
+   "kind": "historico",
+   "sha256": "06c831804655748f97470ab0d5e780caca1da58c9c2f287248f822b4326f75a1"
+  },
+  {
+   "path": "auditoria/AUDITORIA_PREVIA_B630AE9.md",
+   "kind": "historico",
+   "sha256": "1aa5a7bec1ee2f414a6085c5ccec49b970b2f12620f94a8d3677f46fdb72904a"
+  },
+  {
+   "path": "auditoria/CONTINUACION_R58.md",
+   "kind": "historico",
+   "sha256": "2a5e49e932071f99f13f826b35dcd205f414df5dd004a6230a09c083869177ce"
+  },
+  {
+   "path": "auditoria/CRITERIOS_CONTINUACION.csv",
+   "kind": "criterio",
+   "sha256": "7587058abe8abad30d7afe31bfbf6a23c4667287850f0d9e2b7eee325b3ae74a"
+  },
+  {
+   "path": "auditoria/CRITERIOS_CONTINUACION.json",
+   "kind": "criterio",
+   "sha256": "05c16cc271bf72b9bec2029a4a76158f5a12235c29e103b8663055c1d13cc5b2"
+  },
+  {
+   "path": "auditoria/CRITERIOS_OPERATIVOS_20261123.md",
+   "kind": "criterio",
+   "sha256": "dafc9a0ec41fa826273c912073494ee5b1904b00ed4b53c8c9c32ecc3ec7c480"
+  },
+  {
+   "path": "auditoria/CRITERIOS_OPERATIVOS_50_RESPUESTAS_20261121.md",
+   "kind": "criterio",
+   "sha256": "961198897ee31bd146b54f790509bbfa2060b2a1397cbf2b8b86b1ac15c5efe0"
+  },
+  {
+   "path": "auditoria/CRITERIOS_OPERATIVOS_51_80_20261121.md",
+   "kind": "criterio",
+   "sha256": "ee9bdc742ffdde3b75b55384b52d006837d7227566916a7bfc6108a8259bc126"
+  },
+  {
+   "path": "auditoria/CRITERIOS_OPERATIVOS_81_160_20261121.md",
+   "kind": "criterio",
+   "sha256": "6afd0d2a00c19fbd549c182a616cb6e30e8731101dc9ecabac4422117649f509"
+  },
+  {
+   "path": "auditoria/FUENTES_SHA256.json",
+   "kind": "historico",
+   "sha256": "44209b009b49e9bd2fe51a64232f4c66e4adfde9ab7920dcfbe40794ebcf3c49"
+  },
+  {
+   "path": "auditoria/FUENTES_Y_PRUEBAS_SHA256.json",
+   "kind": "historico",
+   "sha256": "b44b5fb07635d310652833d891f897c1cd9b1689951162ee4c75696052dad3ab"
+  },
+  {
+   "path": "auditoria/INVENTARIO_MODULOS.csv",
+   "kind": "historico",
+   "sha256": "a48872bcca1f6a82738e1f8fbad55d9ba240c5e1386f91f4c838c1be7ec6a489"
+  },
+  {
+   "path": "auditoria/INVENTARIO_RESUMEN.json",
+   "kind": "historico",
+   "sha256": "77f6ab5455358b96fda75851f146b3f5aebcde1eb45a7c398ec7a660bc99d12c"
+  },
+  {
+   "path": "auditoria/MATRIZ_BASE_B630AE9.json",
+   "kind": "historico",
+   "sha256": "8dc06a57f4e204f2277a6d1270dbfcd9064955b5311797703ac9a2060aacbe64"
+  },
+  {
+   "path": "auditoria/MATRIZ_ERRORES.csv",
+   "kind": "historico",
+   "sha256": "1e0304492108e2c4cd81b778f60c59582617b9edaf6697de04cbf85299fd515c"
+  },
+  {
+   "path": "auditoria/MATRIZ_ERRORES.json",
+   "kind": "historico",
+   "sha256": "b45aa456ce741ad1a201030631cbe729bdc3485a9f836ca73880c58f0d46543f"
+  },
+  {
+   "path": "auditoria/MATRIZ_ERRORES.md",
+   "kind": "historico",
+   "sha256": "36beee039c6d8c4e676da9756373084bbd5d58b95b079b3a02819b68a274d36d"
+  },
+  {
+   "path": "auditoria/NO_VERIFICABLES.json",
+   "kind": "historico",
+   "sha256": "47653ba49c4a2137b89cd64f236b55e2f9ea6bd8305e69c37231f97d0609b9b4"
+  },
+  {
+   "path": "auditoria/PRUEBAS.json",
+   "kind": "historico",
+   "sha256": "50a8df92a49117fdf45d906793c69449a14b97876c38519a2fa5a9609b5feaf7"
+  },
+  {
+   "path": "auditoria/PRUEBAS_ANTES_DESPUES.csv",
+   "kind": "historico",
+   "sha256": "7f85cc07a7a68e2778e530046b271c8b3bb8e6018ef65181280a78c532aeeed6"
+  },
+  {
+   "path": "auditoria/README.md",
+   "kind": "historico",
+   "sha256": "ce990064452ae51e9a504a10d9c3baaf88ee8d87a7e117a8039d5db05cbf0a6d"
+  },
+  {
+   "path": "auditoria/RESULTADOS_ANTES_DESPUES.csv",
+   "kind": "historico",
+   "sha256": "b516a9338a74caa986ddf96862b23d45756dd5ee254aefaabc81750253bfe82d"
+  },
+  {
+   "path": "auditoria/RESULTADOS_ANTES_DESPUES.json",
+   "kind": "historico",
+   "sha256": "5fa382b60d5b8c181307eb6ba0881687e625aec0103466d455d38905dd72c334"
+  },
+  {
+   "path": "auditoria/ejecutar_pruebas.py",
+   "kind": "codigo",
+   "sha256": "457cd32c3915b47efa55022760c92000d08f7e6a11d65fb296c705608c89f144"
+  },
+  {
+   "path": "auditoria/generar_matriz.py",
+   "kind": "codigo",
+   "sha256": "59dbdc4f9accaf1e587879dcee2b6b800a4efeff1e5551677d6fb8de8cade988"
+  },
+  {
+   "path": "auditoria/integracion-medium-20261123/CAMBIOS_POR_MODULO.json",
+   "kind": "historico",
+   "sha256": "1897997a7095eb34d913828fc10e29fef6eee96b5cfe28bee233b0c103faca88"
+  },
+  {
+   "path": "auditoria/integracion-medium-20261123/FALLOS_PENDIENTES.csv",
+   "kind": "historico",
+   "sha256": "7c51d935122573d4d54fe8e9dd5b3d2e00b6c33af3a1f80564465f68bb168625"
+  },
+  {
+   "path": "auditoria/integracion-medium-20261123/FALLOS_RESUELTOS.csv",
+   "kind": "historico",
+   "sha256": "d6e1c3fe93bf98232be91425ef13038a79797e9c7b0de859e9f8ff26e3311bf7"
+  },
+  {
+   "path": "auditoria/integracion-medium-20261123/FUENTES_PROBADAS_SHA256.json",
+   "kind": "historico",
+   "sha256": "0813df41f04d91c1efcf3088cf610cb87cdf83912d04ad2dacfae76acd03867d"
+  },
+  {
+   "path": "auditoria/integracion-medium-20261123/INSPECCION_INICIAL.json",
+   "kind": "historico",
+   "sha256": "1f7a25f07808ac7b850d06184d3799b38a2d7d7dff631a66e30ff2f2ae42efb9"
+  },
+  {
+   "path": "auditoria/integracion-medium-20261123/INVENTARIO_CODIGO.csv",
+   "kind": "historico",
+   "sha256": "ff396b7a7bb0c514d6192ccd9becd83f09d4e8f9bbeb939d3ac5cb97d1067406"
+  },
+  {
+   "path": "auditoria/integracion-medium-20261123/MATRIZ_CAMBIOS.md",
+   "kind": "historico",
+   "sha256": "2c223c352a065b58e762930dccda71ca3c02157c34b86a93a599201f39c8ab80"
+  },
+  {
+   "path": "auditoria/integracion-medium-20261123/PRUEBAS.json",
+   "kind": "historico",
+   "sha256": "aae7e2622486a9ff5b627d6064a561b0b3405fe573da7e971f4dacac84ae6d6f"
+  },
+  {
+   "path": "auditoria/integracion-medium-20261123/RAMAS_REVISADAS.csv",
+   "kind": "historico",
+   "sha256": "0d51846216c00e37dc73efcd6a31210f5eaaaa8814fc3e0fa857e009f39b077c"
+  },
+  {
+   "path": "auditoria/integracion-medium-20261123/README.md",
+   "kind": "historico",
+   "sha256": "af72d094f7765d8a4634fcd62e7d227ef435924794364c53196b41b3deaf9cd0"
+  },
+  {
+   "path": "auditoria/integracion-medium-20261123/RESULTADOS_POR_CASO.csv",
+   "kind": "historico",
+   "sha256": "e75052cb680a1ad39548a300ae6dd2b420627b3fa1674d92b577cb8da7df67dd"
+  },
+  {
+   "path": "auditoria/integracion-medium-20261123/cierre-34/CASOS.md",
+   "kind": "historico",
+   "sha256": "615570fd06309fef96232b8ba67b18b9b194083dfb03d88910dd24a79d79fbab"
+  },
+  {
+   "path": "auditoria/integracion-medium-20261123/cierre-34/FUENTES_PROBADAS_SHA256.json",
+   "kind": "historico",
+   "sha256": "eb17cf078d44de5553640e388b72e95caaa2fe01c6c6921c38405e5987dfa1d1"
+  },
+  {
+   "path": "auditoria/integracion-medium-20261123/cierre-34/PRUEBAS.json",
+   "kind": "historico",
+   "sha256": "0931b42a133df358470fab5662467722154cf7270ff7233db7d75e1781894c89"
+  },
+  {
+   "path": "auditoria/integracion-medium-20261123/cierre-34/PRUEBAS_EXISTENTES_SHA256.json",
+   "kind": "historico",
+   "sha256": "cc734e866d8a66dc780f16ba2ca188bd88f2e8a231906d5894113da5ce225629"
+  },
+  {
+   "path": "auditoria/integracion-medium-20261123/cierre-34/README.md",
+   "kind": "historico",
+   "sha256": "0985357f2b07d02055b926b6ac118e4c25453e996ee27b136ef4eaafedb5c2e6"
+  },
+  {
+   "path": "auditoria/integracion-medium-20261123/cierre-34/RESULTADOS_34.csv",
+   "kind": "historico",
+   "sha256": "525a5a9de58878da91c1ef5bbfbdf154823addbed1ef66604cb4b314015f52b0"
+  },
+  {
+   "path": "auditoria/integracion-medium-20261123/cierre-34/RESULTADOS_34.json",
+   "kind": "historico",
+   "sha256": "baff499b4df4818dea122a285caea2ae1c2812148bab9416e04c0edc13102ed0"
+  },
+  {
+   "path": "auditoria/integracion-medium-20261123/cierre-34/SUITE_ANTES_DESPUES.csv",
+   "kind": "historico",
+   "sha256": "2ca619d8b18fb514505488d32714df5d8bf6df1c4e87ab17b9165f8c97eff3de"
+  },
+  {
+   "path": "auditoria/integracion-medium-20261123/cierre-34/reproducir_34.py",
+   "kind": "codigo",
+   "sha256": "1993c364a9686d5553d197e19a23a2705d81a0e289214c373152dd8aecbfcb25"
+  },
+  {
+   "path": "auditoria/integracion-medium-20261123/criterios-23/AJUSTES_PRUEBAS.json",
+   "kind": "historico",
+   "sha256": "f4039d15cbe6736f424432cf3b86a6dfca9f9a024088e5329a405c7d890558b5"
+  },
+  {
+   "path": "auditoria/integracion-medium-20261123/criterios-23/COMPORTAMIENTO_ANTES_DESPUES.json",
+   "kind": "historico",
+   "sha256": "c2971fee4f5a70737df7564985991e143c3f5e6cb918550826d5761ee8b212d5"
+  },
+  {
+   "path": "auditoria/integracion-medium-20261123/criterios-23/FUENTES_PROBADAS_SHA256.json",
+   "kind": "historico",
+   "sha256": "f19eff4dba294145c8d8f05e85492aa01455ad1b01d721b514a5cc3940e1591f"
+  },
+  {
+   "path": "auditoria/integracion-medium-20261123/criterios-23/PRUEBAS.json",
+   "kind": "historico",
+   "sha256": "07b3a2e72df61fc5521cc33f40fa9c8a227a6b612c18de563252239c760b5164"
+  },
+  {
+   "path": "auditoria/integracion-medium-20261123/criterios-23/README.md",
+   "kind": "historico",
+   "sha256": "f80f1cc6529ba769951518c2ad0627e46435b032da075b23d91960d32d957019"
+  },
+  {
+   "path": "auditoria/integracion-medium-20261123/criterios-23/RESULTADOS_34.csv",
+   "kind": "historico",
+   "sha256": "ca12fd32406dae07f46f3acb5466d8592d61041d7b0ea5c058bdbb81e92b2a4c"
+  },
+  {
+   "path": "auditoria/integracion-medium-20261123/criterios-23/RESULTADOS_34.json",
+   "kind": "historico",
+   "sha256": "a08638972282a0670d1ffef70f1a05063b7e32c211f3b80d6443f6e223008520"
+  },
+  {
+   "path": "auditoria/integracion-medium-20261123/criterios-23/SUITE_ANTES_DESPUES.csv",
+   "kind": "historico",
+   "sha256": "c668b4ef99168d278023e50bfe0862af9d6b737dc644640f5fdeab6f22f79aac"
+  },
+  {
+   "path": "auditoria/r59-integral-20261124/ARCHIVOS_MODIFICADOS.json",
+   "kind": "historico",
+   "sha256": "f2e3abf03f3345bbdcd487ea1cfee2bf76ae170317662613385d18c0055f459a"
+  },
+  {
+   "path": "auditoria/r59-integral-20261124/COMPARATIVO_79_AGREGADO.json",
+   "kind": "historico",
+   "sha256": "059960a3b69d7e745128800388a95f8c70d3824f5e4a5b6410fccc7ed2f229be"
+  },
+  {
+   "path": "auditoria/r59-integral-20261124/CONSENSO_GUARDADO_AGREGADO.json",
+   "kind": "historico",
+   "sha256": "7f9412239cf2ec4fb1d583ba2a93210b980d0151c348e6a8af94560fecb356f3"
+  },
+  {
+   "path": "auditoria/r59-integral-20261124/MATRIZ_CRITERIOS.csv",
+   "kind": "historico",
+   "sha256": "e2b86be09af25343cf02267d354a3b406f866c7ab8933d191784695931d03db9"
+  },
+  {
+   "path": "auditoria/r59-integral-20261124/MATRIZ_CRITERIOS.json",
+   "kind": "historico",
+   "sha256": "db4462fbd2e27ee9b31cee1474e83cbf2f4fa93eafb3dea1523b3d39e6978a31"
+  },
+  {
+   "path": "auditoria/r59-integral-20261124/MODULOS_ASR_CONTROLADO.json",
+   "kind": "historico",
+   "sha256": "afb9814c73c0063449e44d7e35d78f9ac7aeb1bf92464706f9d46181f5578869"
+  },
+  {
+   "path": "auditoria/r59-integral-20261124/PRUEBAS_NUEVAS_ANTES_DESPUES.json",
+   "kind": "historico",
+   "sha256": "bca1867fca119111fda7f689c28f63d48339bceb86c530d403aaeaae472bbcd1"
+  },
+  {
+   "path": "auditoria/r59-integral-20261124/README.md",
+   "kind": "historico",
+   "sha256": "469998b165a6489c4e2498becb8d324accd087ba3ae0034edf4b82c498d1c608"
+  },
+  {
+   "path": "auditoria/r59-integral-20261124/RESULTADOS.json",
+   "kind": "historico",
+   "sha256": "c803763d8a363cf31dc9ddbd49381483b820cc423a20f284e414097d3b5ac235"
+  },
+  {
+   "path": "auditoria/r64-dictaminacion-20261125/CAMBIOS_POR_CAUSA.csv",
+   "kind": "historico",
+   "sha256": "738c6d6eee6dd9c5af5bac8cc12976594ad9b52469afcc4200c6d86374f1b168"
+  },
+  {
+   "path": "auditoria/r64-dictaminacion-20261125/FALLOS_BASE.json",
+   "kind": "historico",
+   "sha256": "40eaebe9835cbb1d7df605f03da5505386dfd9dc7f1a3eea70d6984efbd7816c"
+  },
+  {
+   "path": "auditoria/r64-dictaminacion-20261125/PRUEBAS.json",
+   "kind": "historico",
+   "sha256": "5c31c612fd3424e49722416d01ecc32b48296d26e620ea17727094f775a5ef44"
+  },
+  {
+   "path": "auditoria/r64-dictaminacion-20261125/README.md",
+   "kind": "historico",
+   "sha256": "cfb807d4b252f7709f30be1f01a22bb0d14ce911b32e480ae996f8108c2be0c0"
+  },
+  {
+   "path": "auditoria/r64-dictaminacion-20261125/REGRESIONES_47.csv",
+   "kind": "historico",
+   "sha256": "5e264c26f96d175477208ef5ece51cb791f4400c74b48e1b355322dccda9aed0"
+  },
+  {
+   "path": "auditoria/r64-dictaminacion-20261125/RESULTADOS_79_AGREGADOS.json",
+   "kind": "historico",
+   "sha256": "197cc6e1881db101e00ee47ad6d062cc4224d34d306c052306d1227abf6ec5ee"
+  },
+  {
+   "path": "auditoria/r64-dictaminacion-20261125/SHA256_CODIGO.json",
+   "kind": "historico",
+   "sha256": "d3517fd72ac081b68d2e5b0876580461b2f9774d258012eeb1f484d6d057c026"
+  },
+  {
+   "path": "auditoria/r64-dictaminacion-20261125/SONDA_ANTES.json",
+   "kind": "historico",
+   "sha256": "6c85fc96be88bfbea27d0c5eef3f392f147c19317b12e04e40d168ea7b54580e"
+  },
+  {
+   "path": "auditoria/r64-dictaminacion-20261125/SONDA_DESPUES.json",
+   "kind": "historico",
+   "sha256": "42b0638c4ed32e3861a5cd0062443826fa402e7415b9f61e3149441177af58d9"
+  },
+  {
+   "path": "auditoria/r64-dictaminacion-20261125/SONDA_SINTETICA.py",
+   "kind": "codigo",
+   "sha256": "1a28db6c0adc42ab3466f6ced4f4c6f72a63980ec9623ef239ae992fd7a3d7c7"
+  },
+  {
+   "path": "auditoria/r65-consolidacion-20261125/CAMBIOS_EXPECTATIVAS.json",
+   "kind": "historico",
+   "sha256": "056773289476fcbb27cfe93dcd4a980d13d73541cf609d5ef6cb98d1304b7f89"
+  },
+  {
+   "path": "auditoria/r65-consolidacion-20261125/CAMBIOS_POR_MODULO.md",
+   "kind": "historico",
+   "sha256": "68514f2030680616e3c9296379de3c96e6b77add39fb0f8ca436f436d613d120"
+  },
+  {
+   "path": "auditoria/r65-consolidacion-20261125/CRITERIOS_CONFIRMADOS_20261126.md",
+   "kind": "criterio",
+   "sha256": "75f7e3f180432f520f6bf7292e9e63bff4b43b7021a5f145789ee880c39cbcf9"
+  },
+  {
+   "path": "auditoria/r65-consolidacion-20261125/CRITERIOS_Y_ALCANCE.md",
+   "kind": "criterio",
+   "sha256": "3b4e378ae3ca6fa7b841bba5bf6c786c71a35742636abbfacddc512289125cb7"
+  },
+  {
+   "path": "auditoria/r65-consolidacion-20261125/ENTREGA.md",
+   "kind": "historico",
+   "sha256": "5b7d4480fca7f14f00422b9d44d04e6f40f9667eaf9edadd495a218d328ec8cc"
+  },
+  {
+   "path": "auditoria/r65-consolidacion-20261125/INTEGRIDAD.json",
+   "kind": "historico",
+   "sha256": "26cce0f5de3f9d62f0b4fd7f33420f435888291765c41b76e316b27f92872ccc"
+  },
+  {
+   "path": "auditoria/r65-consolidacion-20261125/MATRIZ_30_SIN_DATOS_PRIVADOS.json",
+   "kind": "historico",
+   "sha256": "42301c2020adab2185ee3f01c87aa07ba9b15bd10603441c3ea00b0f5ac01d42"
+  },
+  {
+   "path": "auditoria/r65-consolidacion-20261125/MEDIUM_LOTE_REAL.json",
+   "kind": "historico",
+   "sha256": "8c3456f9ea9a005e9a1ff843a7e9b3ecaab7b2f424aa48b28ac333a7a2e62f89"
+  },
+  {
+   "path": "auditoria/r65-consolidacion-20261125/MEDIUM_PRUEBA_REAL.json",
+   "kind": "historico",
+   "sha256": "d6a203dbeb9b589a35f323256d633ddb5204288b7a92c628c931f7978e29da64"
+  },
+  {
+   "path": "auditoria/r65-consolidacion-20261125/PRUEBAS.json",
+   "kind": "historico",
+   "sha256": "99ed61270b6c5f13a1e8ce18d648594c33c0d653c2b699986c29db12dd85d2b6"
+  },
+  {
+   "path": "auditoria/r65-consolidacion-20261125/REGRESIONES_DETECTADAS_DURANTE_VALIDACION.json",
+   "kind": "historico",
+   "sha256": "a2e167a31f722a501d8ed084c1ebb4c93ff2fc7998debacadabb8e4d25583f96"
+  },
+  {
+   "path": "auditoria/r65-consolidacion-20261125/RESULTADOS_79_AGREGADOS.json",
+   "kind": "historico",
+   "sha256": "c3ec97f7b42b83220d3cbd9659498b24d67b38757bc542e9670bdbe37d74f48c"
+  },
+  {
+   "path": "auditoria/r65-consolidacion-20261125/SHA256_CODIGO.json",
+   "kind": "historico",
+   "sha256": "28e1f469ba23e41196b56521f45a96a34fa28f64542e659c961c310ef2be4129"
+  },
+  {
+   "path": "auditoria/r65-verificacion-20261126/CASOS_Y_PRUEBAS.csv",
+   "kind": "historico",
+   "sha256": "7da710ea4abfcc60d649059367dbfe1467d7791a91f2005f791c503e4e392f85"
+  },
+  {
+   "path": "auditoria/r65-verificacion-20261126/FALLOS_BASE.json",
+   "kind": "historico",
+   "sha256": "bf5ac168df2739aacf743c2231011adbd06f0f76ff8463be3147eacdc602b4d9"
+  },
+  {
+   "path": "auditoria/r65-verificacion-20261126/INTEGRIDAD.json",
+   "kind": "historico",
+   "sha256": "26cce0f5de3f9d62f0b4fd7f33420f435888291765c41b76e316b27f92872ccc"
+  },
+  {
+   "path": "auditoria/r65-verificacion-20261126/MEDIUM_INTEGRACION.json",
+   "kind": "historico",
+   "sha256": "1d1127fc69f1335cfbb16f7d4a546f53d2a6d5bdee9fe029b538125d1725efe0"
+  },
+  {
+   "path": "auditoria/r65-verificacion-20261126/PRUEBAS.json",
+   "kind": "historico",
+   "sha256": "37b9c470d72f2f1bddb42b2e62ebff2643bd452c37d7f1fc4f5aabc580ff8f6a"
+  },
+  {
+   "path": "auditoria/r65-verificacion-20261126/README.md",
+   "kind": "historico",
+   "sha256": "b45b38f96868eed8433e4d0f4e780db8fbb460a4f1a3a977d0e9f03c52b91b02"
+  },
+  {
+   "path": "auditoria/r65-verificacion-20261126/RESULTADOS_ADJUNTOS.json",
+   "kind": "historico",
+   "sha256": "f021ca7cbb4ab499f291222e4eb010b760264cab5dc375195af99b8042584a1b"
+  },
+  {
+   "path": "auditoria/r65-verificacion-20261126/SHA256_CODIGO.json",
+   "kind": "historico",
+   "sha256": "08fc5e02a7721f05ec05d40f52eb289c0494a758bc69cdadde10f87214b30dad"
+  },
+  {
+   "path": "auditoria/r66-20261126/CAMBIOS_EXPECTATIVAS.json",
+   "kind": "historico",
+   "sha256": "05e053eff0720bd20cc057248483fd25c74cc1fc000b9d57a8f8f3a5b3d050ec"
+  },
+  {
+   "path": "auditoria/r66-20261126/CASOS_CONTROLADOS_ANTES_DESPUES.json",
+   "kind": "historico",
+   "sha256": "c2efea97e5dc57354fda80ca075e244c072cbc7841fc34398ec45a48573bde8b"
+  },
+  {
+   "path": "auditoria/r66-20261126/CHECKPOINT_REFERENCIA.json",
+   "kind": "historico",
+   "sha256": "0f53963213eebca25d30346fe484ab8fea48111e7de61e7481cdffaf0cd33dc5"
+  },
+  {
+   "path": "auditoria/r66-20261126/CONTEXTO_SUPLEMENTARIO.json",
+   "kind": "historico",
+   "sha256": "b41ea23dec10dd9d3fe58477395bb2435d728fd93640ed3288bcb73453b7ce81"
+  },
+  {
+   "path": "auditoria/r66-20261126/INTEGRIDAD.json",
+   "kind": "historico",
+   "sha256": "7dd2e7fe311359d4ceac397aeacca1c399ab7f9757254b26569bf60f1f12e4fe"
+  },
+  {
+   "path": "auditoria/r66-20261126/MATRIZ_FUNCIONAL.csv",
+   "kind": "historico",
+   "sha256": "0f8c70f54228f31665a512d2f7d72672217b194ef7aa9c2c3907155bf83b5b89"
+  },
+  {
+   "path": "auditoria/r66-20261126/MEDIUM_REAL.json",
+   "kind": "historico",
+   "sha256": "ff016afb823b26158a2bca8132e6f406a6fc1e9a595489ea4be2102767441e2a"
+  },
+  {
+   "path": "auditoria/r66-20261126/PRUEBAS.json",
+   "kind": "historico",
+   "sha256": "d4b4c1bdf7f8839a24960d83d0c9d224fe563631ca13d8f1efc4fb9e64cf8758"
+  },
+  {
+   "path": "auditoria/r66-20261126/README.md",
+   "kind": "historico",
+   "sha256": "f6c10d9632cda2c82c382fea0c5c96451fa1a009967ceb7380d8df0cd316b98f"
+  },
+  {
+   "path": "auditoria/r66-20261126/SHA256_CODIGO.json",
+   "kind": "historico",
+   "sha256": "0905a9622f211fd57ead29c23f7a7572de2af1a552cf1dcb8f37b3afbb1d890d"
+  },
+  {
+   "path": "auditoria/r66-20261126/reproducir_casos_controlados.py",
+   "kind": "codigo",
+   "sha256": "021f92ae79acb69fd175afb6c72d1982a633f1ae828102594fedcb1ae268abb4"
+  },
+  {
+   "path": "auditoria/r67-20261127/CAMBIOS_EXPECTATIVAS.json",
+   "kind": "historico",
+   "sha256": "84744eb5e153ab24dec3d5befcadd49d06ed72c255f2dcc9549aa6dbbe3106f1"
+  },
+  {
+   "path": "auditoria/r67-20261127/CHECKPOINT_23.json",
+   "kind": "historico",
+   "sha256": "c88b155254c197de5260882c7d80781f226487c73ab89844ad984c9d106f4a00"
+  },
+  {
+   "path": "auditoria/r67-20261127/COMPARATIVO_23.csv",
+   "kind": "historico",
+   "sha256": "29847d29a76c358f248b7b0e4cd0782a424cd318aead3dd1048dff66e99e89f0"
+  },
+  {
+   "path": "auditoria/r67-20261127/COMPARATIVO_CONTROLADO.json",
+   "kind": "historico",
+   "sha256": "81c837fa5b5c780c9959d88ea4a5a63c9673b0d93c538f4e5f2b44693f4e81f7"
+  },
+  {
+   "path": "auditoria/r67-20261127/INTEGRIDAD.json",
+   "kind": "historico",
+   "sha256": "ecf265ae88373b27de7e0173a2173bc0f560c5349a19ac014c75991aaa35ced7"
+  },
+  {
+   "path": "auditoria/r67-20261127/MATRIZ_FUNCIONAL.csv",
+   "kind": "historico",
+   "sha256": "723064a8a0a67e5b693580b79e0d4cbd9e7d6cfbf77e086945c3a3ca11f53ef0"
+  },
+  {
+   "path": "auditoria/r67-20261127/MEDIUM_REAL.json",
+   "kind": "historico",
+   "sha256": "a0c2638f8aa4996b4f07dd0111902e7c9e2879dd130ee7367ec6e43802d5dd5a"
+  },
+  {
+   "path": "auditoria/r67-20261127/PLANIFICACION.json",
+   "kind": "historico",
+   "sha256": "34c2c8e1d4114753d69e1066ee000428e8b3de73c505ca1b5923fec4cf8e7f84"
+  },
+  {
+   "path": "auditoria/r67-20261127/PRUEBAS.json",
+   "kind": "historico",
+   "sha256": "c0414b0e513f86ec79af47a58a940c9893052313b2dac4ed35d3ec97c3112468"
+  },
+  {
+   "path": "auditoria/r67-20261127/README.md",
+   "kind": "historico",
+   "sha256": "9a71e91610dcb6dfb07243c4094d03d3f5222705ebb40cf4466c7312f699ece7"
+  },
+  {
+   "path": "auditoria/r67-20261127/SHA256_CODIGO.json",
+   "kind": "historico",
+   "sha256": "abdd7a59329c6dc17427baf08e055cecbc88fa224af313c40c0a8e6d763250bc"
+  },
+  {
+   "path": "auditoria/r67-20261127/TIEMPO_ANOMALO.json",
+   "kind": "historico",
+   "sha256": "3759afbfa630cf3ff975de2e7d95a32aa91b2ee643b448005e151741ecdf51c4"
+  },
+  {
+   "path": "auditoria/r67-20261127/reproducir_casos_controlados.py",
+   "kind": "codigo",
+   "sha256": "9a220d24dbc9e3c8db33da56aa82e2ae28b44e725a7eae1e0b309525d0bd1a46"
+  },
+  {
+   "path": "auditoria/r67-flujo-real-20261127/CAMBIOS_Y_PENDIENTES.json",
+   "kind": "historico",
+   "sha256": "090170271e9317924448a2224a0487ec75138ba6259a6eb582fc4174af643a06"
+  },
+  {
+   "path": "auditoria/r67-flujo-real-20261127/COMPARATIVO.json",
+   "kind": "historico",
+   "sha256": "d62e08cb1fa14149a9fbe48c05be3fde109d7fe076cceeb59064debd796d143d"
+  },
+  {
+   "path": "auditoria/r67-flujo-real-20261127/FLUJO_REAL.json",
+   "kind": "historico",
+   "sha256": "4e4775698de226257cc427cd0f6311ec66e8b515a45488b33d159848945222c6"
+  },
+  {
+   "path": "auditoria/r67-flujo-real-20261127/INTEGRIDAD.json",
+   "kind": "historico",
+   "sha256": "9b625fcbd06624c56e0eabd29b2545954e84b95c739f14f8ab18e2e277f4ae60"
+  },
+  {
+   "path": "auditoria/r67-flujo-real-20261127/PRUEBAS.json",
+   "kind": "historico",
+   "sha256": "9a5efdf5d06fc8ce0d5cac2a10a2f96e6a7ea10a4eff68a0b5d66ade39bd3dd5"
+  },
+  {
+   "path": "auditoria/r67-flujo-real-20261127/README.md",
+   "kind": "historico",
+   "sha256": "7cd7d44faba45425cadae281383c6ff1f0dc0757af12b3b8e51c9b040f4a4ee9"
+  },
+  {
+   "path": "auditoria/r67-flujo-real-20261127/SHA256_CODIGO.json",
+   "kind": "historico",
+   "sha256": "1eaaf54b76de76be1508fd0085d34b8d7357d82189239030eab801d973e5d8e9"
+  },
+  {
+   "path": "auditoria/r67-flujo-real-20261127/reproducir_flujo_completo.py",
+   "kind": "codigo",
+   "sha256": "9c2cd72c816979a98f34cfa76f244b85ae5218d3ba22a71f5d25b2fac5ef0df1"
+  },
+  {
+   "path": "entregas/auditoria-r58-continuacion/SHA256.txt",
+   "kind": "historico",
+   "sha256": "6dff62f1a6f55a9af134f139f951d346433720def44b072bb000185e87acabd6"
+  },
+  {
+   "path": "entregas/auditoria-r58/SHA256.txt",
+   "kind": "historico",
+   "sha256": "54c6beeb079e6ab76dc83f732742a10fe10d84c928d75f650adcbb542594b74e"
+  },
+  {
+   "path": "entregas/r38-LEEME.md",
+   "kind": "historico",
+   "sha256": "3524fcc6f9ab7ee7bf4b72a5028f410b6d0ba831f0e494abdae2dc002deaa768"
+  },
+  {
+   "path": "entregas/r39-LEEME.md",
+   "kind": "historico",
+   "sha256": "59aece12f511244be09ea8b0c65172d5dd28a159acfa638f2b3c2b7bc2c0ee4f"
+  },
+  {
+   "path": "entregas/r40-LEEME.md",
+   "kind": "historico",
+   "sha256": "6e36eb33a3af09cd7a3e662ecb4953c1fa4f8ac48f050c3867d29adc8cf496ac"
+  },
+  {
+   "path": "entregas/r41-LEEME.md",
+   "kind": "historico",
+   "sha256": "8b31e041d33bb41e43535e5210c9f982014cc1a81b639335919de29158d4cc04"
+  },
+  {
+   "path": "entregas/r42-LEEME.md",
+   "kind": "historico",
+   "sha256": "6d85a7795ccb3dfa15a4404b184dfc98cc60f5d011551addec618cbbe97758e2"
+  },
+  {
+   "path": "entregas/r43-LEEME.md",
+   "kind": "historico",
+   "sha256": "92f7b013778cdb0acd4499d15c3114c24f9b2a22eb4b553e084ab0ef0597150f"
+  },
+  {
+   "path": "entregas/r44-LEEME.md",
+   "kind": "historico",
+   "sha256": "9294a72c49422ab10d091ca4eb0ef046301c5fb871436b69d0bdc3e1355a6546"
+  },
+  {
+   "path": "entregas/r45-LEEME.md",
+   "kind": "historico",
+   "sha256": "69811392c9b478c82863844061b0fdc8d85a05864896c24d6c4232db1dbc5768"
+  },
+  {
+   "path": "entregas/r46-LEEME.md",
+   "kind": "historico",
+   "sha256": "daee20c4313ad6e78775e41d944790d038f4e0f89bd2cfa7690d561972a82275"
+  },
+  {
+   "path": "entregas/r47-LEEME.md",
+   "kind": "historico",
+   "sha256": "9ff31c8924d04996cee554ebbca2a6a36009774ab109dbf07c53d9e03b371d17"
+  },
+  {
+   "path": "entregas/r48-LEEME.md",
+   "kind": "historico",
+   "sha256": "aaa8358f0b17ec4ec848329435e17973f7ed361fc72626c71ec400b02e562c74"
+  },
+  {
+   "path": "entregas/r49-LEEME.md",
+   "kind": "historico",
+   "sha256": "8911ee717723263ee79020a11906c9c35ee833d0cc02c9ac250f1315e183dac1"
+  },
+  {
+   "path": "entregas/r50-LEEME.md",
+   "kind": "historico",
+   "sha256": "9516193e5a4cccd3b9d09ffd833b3eb5a81cb3d72bd67ef03364513949f43db4"
+  },
+  {
+   "path": "entregas/r51-LEEME.md",
+   "kind": "historico",
+   "sha256": "29be382ce6b474475fc538e56d234cab1adc8c5d9d5d961abe96b5e8fc9ead70"
+  },
+  {
+   "path": "entregas/r52-VALIDACION.json",
+   "kind": "historico",
+   "sha256": "213343f83f0b3902eba7d802ebdbbb3cd2a5eecca947441407dd950b42ba14e2"
+  },
+  {
+   "path": "entregas/r53-VALIDACION.json",
+   "kind": "historico",
+   "sha256": "29d121f48e2d5ce082dfea51c2767734a47284822b2da3d44c70bb0ff9618342"
+  },
+  {
+   "path": "entregas/r54-VALIDACION.json",
+   "kind": "historico",
+   "sha256": "df57971529ccb110e9825391c591cd47e1cd9fb3bfa8c05602eac5f0960703ce"
+  },
+  {
+   "path": "entregas/r55-VALIDACION.json",
+   "kind": "historico",
+   "sha256": "2aa2d1706c6975f80c99068c013cc87223864e408e85aabe53d56addfe18292d"
+  },
+  {
+   "path": "entregas/r56/README.md",
+   "kind": "historico",
+   "sha256": "f10c9f5b223194007c0bdd6d6ab54ae67ddb0d06c584c767eaf0c8f367ed93f2"
+  },
+  {
+   "path": "entregas/r56/SHA256.txt",
+   "kind": "historico",
+   "sha256": "941f263c4daeab8e30c2967eaaf84e5aafbf2e44bbde37fd3d88284141e818bd"
+  },
+  {
+   "path": "entregas/r57/README.md",
+   "kind": "historico",
+   "sha256": "2b719af5d3552e36933b6c9be33cf144025d938c1ec65ecf2e516bddd4d85da4"
+  },
+  {
+   "path": "entregas/r57/SHA256.txt",
+   "kind": "historico",
+   "sha256": "4571082d59996a5e31b67624c99862300121c32411e8a80433bde54f51d5b890"
+  },
+  {
+   "path": "packaging/windows/CANDIDATO_R72.md",
+   "kind": "historico",
+   "sha256": "b7a666dc202c42faa2d561489a6532fa65348f50adbd748e66caa0f57ac7eef3"
+  },
+  {
+   "path": "packaging/windows/README.md",
+   "kind": "historico",
+   "sha256": "1c6811681875db45ffe1523bd7541274c82b0471d00c4b6bab4a0a58462dc39d"
+  },
+  {
+   "path": "packaging/windows/Whisper-LICENSE.txt",
+   "kind": "historico",
+   "sha256": "b5d65a59060e68c4ff940e1eddfa6f94b2d68fdf58ed7f4dd57721c997e35e9d"
+  },
+  {
+   "path": "packaging/windows/build_support.py",
+   "kind": "codigo",
+   "sha256": "730eade5e17e17e6e873e90da4ced55dd5dbc172b080e2b52671f8a54437cb8f"
+  },
+  {
+   "path": "packaging/windows/candidate.py",
+   "kind": "codigo",
+   "sha256": "b71b4c00e98e76cab7aeb2e991684d8df10e12ee511fabe3ae3dab9a7cffd477"
+  },
+  {
+   "path": "packaging/windows/qa_state.py",
+   "kind": "codigo",
+   "sha256": "386ec6cf62f8a994a7636bf29be4b21aa27aef20e3370651188a02995ebc9e66"
+  },
+  {
+   "path": "packaging/windows/qa_tk_capture.py",
+   "kind": "codigo",
+   "sha256": "f285e7c5dd1c767c2aadc8433672ea66adecda52b320b5d18ee3b281bfe26034"
+  },
+  {
+   "path": "packaging/windows/release-evidence.template.json",
+   "kind": "historico",
+   "sha256": "ac3899b859e5618f040133505b02d86c0d663f279fbed24ede2dc88ff1c47159"
+  },
+  {
+   "path": "packaging/windows/requirements-build.txt",
+   "kind": "historico",
+   "sha256": "fe5a28befcb208e6311b666834087793e59bc898cfcf05aaca23ed63eca038ca"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/CORRECCION_02_LEEME.txt",
+   "kind": "historico",
+   "sha256": "84a6f81d717d0606a06efb85fb82f604213b9caf71d8087bc8609b892fe9cdde"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/ENTORNO_PRUEBAS_R38.txt",
+   "kind": "historico",
+   "sha256": "6543bc923d98f049cb311f9c2a6f3f8ae170b4b41c5af97498a7d5c174b560d3"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/ENTORNO_PRUEBAS_R39.txt",
+   "kind": "historico",
+   "sha256": "6543bc923d98f049cb311f9c2a6f3f8ae170b4b41c5af97498a7d5c174b560d3"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/ENTORNO_PRUEBAS_R40.txt",
+   "kind": "historico",
+   "sha256": "6543bc923d98f049cb311f9c2a6f3f8ae170b4b41c5af97498a7d5c174b560d3"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/ENTORNO_PRUEBAS_R41.txt",
+   "kind": "historico",
+   "sha256": "6543bc923d98f049cb311f9c2a6f3f8ae170b4b41c5af97498a7d5c174b560d3"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/ENTORNO_PRUEBAS_R42.txt",
+   "kind": "historico",
+   "sha256": "6543bc923d98f049cb311f9c2a6f3f8ae170b4b41c5af97498a7d5c174b560d3"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/ENTORNO_PRUEBAS_R43.txt",
+   "kind": "historico",
+   "sha256": "6543bc923d98f049cb311f9c2a6f3f8ae170b4b41c5af97498a7d5c174b560d3"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/ENTORNO_PRUEBAS_R44.txt",
+   "kind": "historico",
+   "sha256": "6543bc923d98f049cb311f9c2a6f3f8ae170b4b41c5af97498a7d5c174b560d3"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/ESTADO_DE_VALIDACION.txt",
+   "kind": "historico",
+   "sha256": "11fca8f98a0fde8d0fca02118d259f009ca564afdd5a587f801cf9ebcf6dbb57"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/LEEME_CAMBIOS_3.6.19.txt",
+   "kind": "historico",
+   "sha256": "fcbf02c469b45e71c3c72c5cf14c0c21c08a2a8c2f88d8db54ec3365c98aee58"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/LEEME_CORRECCIONES_VERIFICADAS.txt",
+   "kind": "historico",
+   "sha256": "52280357b0fae7fcfa73572e6e5d52589e1eb54b70c5d2c67a4535761a76fabd"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/LEEME_INSTALACION.txt",
+   "kind": "historico",
+   "sha256": "27da58a98272a22294bf37b36aec165a947845060f22f6225540073b70a20a15"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/LEEME_UNIFICACION_20261017.txt",
+   "kind": "historico",
+   "sha256": "0dd865e4bde72782299697ba123ad3591d020d9ae3cd00205e2ba29e5d1d7a8a"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/LEEME_VALIDACION_3.6.19.txt",
+   "kind": "historico",
+   "sha256": "cfa5738acbe9c9b2141def33bf14fdc7578d6e30b4f08d4b0508427e1b2b5675"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/RECUPERAR_CHECKPOINT_SIN_DESCARGAR.txt",
+   "kind": "historico",
+   "sha256": "2de05086f46592bbc6b08faca475cb59e8e3c3b6bca1204f4bc8e7c93c3742c8"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_07.md",
+   "kind": "historico",
+   "sha256": "a26892343c7e37c999129586e4c2e83e75e0f739467e66caf222bb9fe262899e"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_08.md",
+   "kind": "historico",
+   "sha256": "b1d1747dc0c7f2f817b8abcc5a23b2f8c56bb0d40c7e1122456e1ce4588fbdcf"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_09_DIAGNOSTICO.md",
+   "kind": "historico",
+   "sha256": "167d1fc70232ff7801180f4f3076aee06b3aa7dbe02e20bb78d370f3bb195c3d"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_10_DIAGNOSTICO.md",
+   "kind": "historico",
+   "sha256": "a4c197c7938db4968a1e9a443b8ccf649f92f4b39569cfaa0b6ef89e0359c79b"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_11_DIAGNOSTICO.md",
+   "kind": "historico",
+   "sha256": "b5c4da129d807500c3c25726151b15a3b22a0d389c22cc123e8a47bbe41fc4e1"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_12_DIAGNOSTICO.md",
+   "kind": "historico",
+   "sha256": "e53a52a3d8438215d9a34ca18ab067e060760732b092f77af80bce1da1c67109"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_13_DIAGNOSTICO.md",
+   "kind": "historico",
+   "sha256": "18f0fb55916a3513bbe47c726fb01d3c1d4a63a66eeb61d728ca9080fcad8ebb"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_14_DIAGNOSTICO.md",
+   "kind": "historico",
+   "sha256": "6b0cd2a7705e5b68e2f126195f0635edf6b9c921a7cefec16d327705ccba9103"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_15_DIAGNOSTICO.md",
+   "kind": "historico",
+   "sha256": "bf99c20e0a6c73f3621a3b91775dc704b46aad85f433b6b205953fa76d71c896"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_16_DIAGNOSTICO.md",
+   "kind": "historico",
+   "sha256": "48c9d53b2fc27c84bfd729c5b087fd57ce3d0a9d56889e2ce2e2d0da36fcf4c4"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_17_DIAGNOSTICO.md",
+   "kind": "historico",
+   "sha256": "e3778dcbab8b2805d3cec4e10e29355605afb57d865c71fb32e1a7e9ad073ce4"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_18_DIAGNOSTICO.md",
+   "kind": "historico",
+   "sha256": "0ac5a09b7b0ae1437d9e1889ca146c63dea3b01abb23d930d8fc399dcd63d4bf"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_19_DIAGNOSTICO.md",
+   "kind": "historico",
+   "sha256": "a4eec79582da1f3ecd5b7ecd8f270f04d32e398b248f214a53512444d6d116c1"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_20_DIAGNOSTICO.md",
+   "kind": "historico",
+   "sha256": "387248e2e8e2be39d5d9a46a4ef0bc061f8c9006b9b84ec9d4e518886f499727"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_21_DIAGNOSTICO.md",
+   "kind": "historico",
+   "sha256": "a993609c911051830f71ff23167418004f8a2aa4557dd7796513d1c600f53dc8"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_22_DIAGNOSTICO.md",
+   "kind": "historico",
+   "sha256": "118436f2790d44dbce0e7ea4fa6ef103cabcfe4cb731fa5af1e6086d93dd70f3"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_23_DIAGNOSTICO.md",
+   "kind": "historico",
+   "sha256": "0f21ab234e27da49f9a9a1232748acc0216df79eb1d45d20a9db0fb8f215575f"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_24_DIAGNOSTICO.md",
+   "kind": "historico",
+   "sha256": "3f2c1b9396be5752c21469230c51c93480582c50fb15e8e05a5fd46c11e0de70"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_25_DIAGNOSTICO.md",
+   "kind": "historico",
+   "sha256": "9ab65eac749563c53cb8abd0dfb132621ae2830bb05f5a09a6f893715edc2af7"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_26_DIAGNOSTICO.md",
+   "kind": "historico",
+   "sha256": "21f043155f9f8d02dc114e075d7bb2459255a0b69151b005ee192a756f4396f0"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_27_DIAGNOSTICO.md",
+   "kind": "historico",
+   "sha256": "78f73f8e4d8d5680e3238364070411f9374c5c6462d451499a64b71b3f875c28"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_28_DIAGNOSTICO.md",
+   "kind": "historico",
+   "sha256": "34e546eab91e3551721dcafd62b6c0015a2a11d8714f1fe14376ae6c0a030bba"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_29_DIAGNOSTICO.md",
+   "kind": "historico",
+   "sha256": "ac32bd9a467428290c05d26de3eda7c16973694f909ee557a963dabfaf4e0ba7"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_30_DIAGNOSTICO.md",
+   "kind": "historico",
+   "sha256": "e66fb1a034bb9c543dc1ea96b0618f2490bc9d4bf93c8f47d58c8fba1fc4eba3"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_31_DIAGNOSTICO.md",
+   "kind": "historico",
+   "sha256": "6b389343af067f2d48321d42033ab7c88e2218289a6ec41c7389aa6c108b730b"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_32_DIAGNOSTICO.md",
+   "kind": "historico",
+   "sha256": "fdb2cb164c42e947d8e0a6a3be0b10bd28d29d8bf369a4ed0078c62fab027f3e"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_33_DIAGNOSTICO.md",
+   "kind": "historico",
+   "sha256": "5acfe616117bfdafbe1747b8958bf50365536f7c0283c5ffd8c551f10b3dbdf6"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_34_DIAGNOSTICO.md",
+   "kind": "historico",
+   "sha256": "9f4598381865ef8c51d7155675aff62f78f4a9ac866f323436d0be1925b36312"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_35_DIAGNOSTICO.md",
+   "kind": "historico",
+   "sha256": "0b51f317139de37a2d1d45bd99c853ad37501ef9144df39ee6e3b91bffce593c"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_36_DIAGNOSTICO.md",
+   "kind": "historico",
+   "sha256": "52cd2640977720b27d95db95f147713c612bccc27c1e42d5d7e8f0bd34f1a95a"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_37_DIAGNOSTICO.md",
+   "kind": "historico",
+   "sha256": "bbb2f39f5a77a184bdd0f2b36a1071eb31169005250a208d588e7d7ce3b156cf"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_38_DIAGNOSTICO.md",
+   "kind": "historico",
+   "sha256": "1b3d32686bb87afee71433f965d0c8dec41e149e5fb6f99949240713fe3cbe80"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_39_DIAGNOSTICO.md",
+   "kind": "historico",
+   "sha256": "953a0b2f51fb1eeb2cfcd51de7163d834f8f24bf156ef584d10bcc1b3225604c"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_40_DIAGNOSTICO.md",
+   "kind": "historico",
+   "sha256": "ac8b4d3e1beda2570915824f90a8d713c3d6bf439b9a8781e96e3aad9004b16c"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_41_DIAGNOSTICO.md",
+   "kind": "historico",
+   "sha256": "ff4c4a138ae79d2f262c182e04f79013b3a2e8438e7b3f6154fc19ec7f8b68bb"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_42_DIAGNOSTICO.md",
+   "kind": "historico",
+   "sha256": "959ac0fbdbac466c0d2eb48d55b9a640eaaa64b0b4b09d262209715953f48fc6"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_43_DIAGNOSTICO.md",
+   "kind": "historico",
+   "sha256": "d43261e9334de10415acdfe507c52aef21f292325c1b458b49467bdafc8ad942"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_44_DIAGNOSTICO.md",
+   "kind": "historico",
+   "sha256": "d6aa12cc17d078e0d2df3be16ff95164f8f3de4b76726020679d77b32b817bc0"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_45_DIAGNOSTICO.md",
+   "kind": "historico",
+   "sha256": "2e5550458a09905de39af3bda85520631e464ef8923dc818d87cc85b473014d8"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_46_59_LLAMADAS.md",
+   "kind": "historico",
+   "sha256": "455e0310b8a5da329a53e7e27385a5ab619c6449bb41127d057bc8c7a5e2c673"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_47_PROGRAMA.md",
+   "kind": "historico",
+   "sha256": "9db1c2ae87d6b6f46e373c5fe442cdfd9dd1365803e2c7c277e019532810ab46"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_48_PROGRAMA.md",
+   "kind": "historico",
+   "sha256": "33b035297bc105d7208333c69e4c0f55d7f76cf383d0135eda0b7c27d669bd5f"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_49_PROGRAMA.md",
+   "kind": "historico",
+   "sha256": "6693814c6afb852778a91665fb990b32b9ce2aa44e8a40ac52b605ee689e04fa"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_50_PROGRAMA.md",
+   "kind": "historico",
+   "sha256": "aa54eef90418bbb92b60a6311a6d88dc20ee7658d7aedd9e5845d0d537011852"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_51_PROGRAMA.md",
+   "kind": "historico",
+   "sha256": "d34084d63a48a2ff34558e862d376e999d6296b253f4b1df9f02bd10ad813400"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_52_PROGRAMA.md",
+   "kind": "historico",
+   "sha256": "b9ed1d33a96871254fbca588ca7947817eada13a442d75ceb5864136851f8f70"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_53_PROGRAMA.md",
+   "kind": "historico",
+   "sha256": "732f6eee8b76ee2d0f7fcc7108c5d72b01611f05931009066a9a11c79b490958"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_54_PROGRAMA.md",
+   "kind": "historico",
+   "sha256": "940fb0defa434549345e4219a50912c7c4ce1a4e052f26a7b05a070387e6a2e6"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_55_PROGRAMA.md",
+   "kind": "historico",
+   "sha256": "42386ca609470990db273159d019c03bbd38c8d6b77eb99e129bcf8ea816d59f"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/REVISION_57_PROGRAMA.md",
+   "kind": "historico",
+   "sha256": "cdea3335aeb55b9d7b6928ea78db76f178ded6ee0e52a1b156beb12322c4d50b"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/VALIDACION_4_PRUEBAS.txt",
+   "kind": "historico",
+   "sha256": "f83abcc5dfc9aaa74a10b65ffc1b7f26b22a4853318b5f1dfec1c016d8a7ee25"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/VALIDACION_R37.json",
+   "kind": "historico",
+   "sha256": "8d99d0b97cd66225ddded82514d48913b4d3a9910d6da05b01eeef659251fb31"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/VALIDACION_R38.json",
+   "kind": "historico",
+   "sha256": "b65e64a4816428b7253624c45dc6b908668ecc29d92efe097ef9c3d7749775ef"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/VALIDACION_R39.json",
+   "kind": "historico",
+   "sha256": "a077a3b8be7b605c75ccd3aea3fbb529b12708eae657652ae913462311363c01"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/VALIDACION_R40.json",
+   "kind": "historico",
+   "sha256": "7c4a3ab7cda720c5ace4aa7b546ee3015c23a95a6042900384fc9516044d4b4e"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/VALIDACION_R41.json",
+   "kind": "historico",
+   "sha256": "5f73ad06a5de735b615e038e0870215fa1194aafca49377d5e45ec096572417f"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/VALIDACION_R42.json",
+   "kind": "historico",
+   "sha256": "51713e1d71e8c7b1c3a2d63fdf3e864569255917621fd619c3557cb922fdfdcf"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/VALIDACION_R43.json",
+   "kind": "historico",
+   "sha256": "538585a1fd19c4f1a11cbf539c1325a29182132919a2ab59e826d94348666735"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/VALIDACION_R44.json",
+   "kind": "historico",
+   "sha256": "e26539d61a4628b411a07beb7d809d6efd5f920c3d7bec91172dd2b66b797e2d"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/VALIDACION_R45.json",
+   "kind": "historico",
+   "sha256": "db5cf0656dde0f163720533476b516329086d59d4ae076f620866a8181c3b8ae"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/VALIDACION_R46.json",
+   "kind": "historico",
+   "sha256": "1a1fd3cc08855cb418b4f83e0962353dfcb40b6964c76e9da19b079509730457"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/VALIDACION_R47.json",
+   "kind": "historico",
+   "sha256": "4b574f2d6169cdbb68a64d4558975662e10cc227127aed2a3255ea1e6b5d95b2"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/VALIDACION_R48.json",
+   "kind": "historico",
+   "sha256": "5706f7437c617d90cf0a3fe329754fc882f5596178e7eb3c0282885d0bbb9811"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/VALIDACION_R49.json",
+   "kind": "historico",
+   "sha256": "81253700b317b7d0cf37882fc22611b221afb7baacb9d7cab5e38af4a1214756"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/VALIDACION_R50.json",
+   "kind": "historico",
+   "sha256": "734993fa1f6eb5a42db22526837e2ca06a77e5b1b0ecd2d7d66f5bd4902f1c05"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/VALIDACION_R51.json",
+   "kind": "historico",
+   "sha256": "2160f0786604989d49ddd80872b51519c4508091ae68e1b0694c0ff823360b5d"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/VALIDACION_R52.json",
+   "kind": "historico",
+   "sha256": "213343f83f0b3902eba7d802ebdbbb3cd2a5eecca947441407dd950b42ba14e2"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/VALIDACION_R53.json",
+   "kind": "historico",
+   "sha256": "29d121f48e2d5ce082dfea51c2767734a47284822b2da3d44c70bb0ff9618342"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/VALIDACION_R54.json",
+   "kind": "historico",
+   "sha256": "df57971529ccb110e9825391c591cd47e1cd9fb3bfa8c05602eac5f0960703ce"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/VALIDACION_R55.json",
+   "kind": "historico",
+   "sha256": "2aa2d1706c6975f80c99068c013cc87223864e408e85aabe53d56addfe18292d"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/VALIDACION_R57.json",
+   "kind": "historico",
+   "sha256": "bc2225791266a9ace66b507e439ff047eab015b81dec56ff8e075a652c456bff"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/VALIDACION_SOLUCION.txt",
+   "kind": "historico",
+   "sha256": "24b385281f63b602ac6bbe811e3386c6201d51e35f7d5808b15952280d516484"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/VALIDACION_VERSION_06.txt",
+   "kind": "historico",
+   "sha256": "b2cd9fcf9866907ed5ba35c6c59d271452083b9606ce5613f9bd51b65c0d1596"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/admin_entry.py",
+   "kind": "codigo",
+   "sha256": "44b3b7d1d2610ad0bf07f7a66bf6950e547dbc169bae4c487432cb90ac64d5ef"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ai/__init__.py",
+   "kind": "codigo",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ai/language_detector.py",
+   "kind": "codigo",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ai/transcription_service.py",
+   "kind": "codigo",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ai/whisper_service.py",
+   "kind": "codigo",
+   "sha256": "3d29fc344a3deeebd9bfc98e296c2eed5f53467a8e218a1045752d67eea2f3b5"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/analytics/legal_engine.py",
+   "kind": "codigo",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/analytics/negotiation_engine.py",
+   "kind": "codigo",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/analytics/quality_engine.py",
+   "kind": "codigo",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/analytics/speech_engine.py",
+   "kind": "codigo",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/config/__init__.py",
+   "kind": "codigo",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/config/app_info.py",
+   "kind": "codigo",
+   "sha256": "bd16c743a08eece50fd01d335fb38ae7dfb5fd577084e7ef03ce4051d6267cac"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/config/approval_rules.py",
+   "kind": "codigo",
+   "sha256": "3739964d7156f2fdf911aa460d887bebae9b472aefc9e2361afda803d79fb384"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/config/payment_places.py",
+   "kind": "codigo",
+   "sha256": "e601219f4815ebb0d8fccbf120ab3dffec27bdbb204e4a22d14b5ad7e2a3f3cd"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/config/release.py",
+   "kind": "codigo",
+   "sha256": "180ac0b9b34ec35a8ac55d5d9a22f4dcfb112296cd5f9cfc34dfcdac7c19ca81"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/config/runtime_paths.py",
+   "kind": "codigo",
+   "sha256": "de58985003f035c8cf58bf9485159e82438b0d69328dc6ec66c12a685a41a5c3"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/config/settings.py",
+   "kind": "codigo",
+   "sha256": "7fa93235e733a1dc5a750dc99af514271ab05e800b730bb7c35adba1a12870b9"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/__init__.py",
+   "kind": "codigo",
+   "sha256": "c3230623fbe4c199183d787ddb078b6012ecdedcd4abae905d8b6e5c49bcef42"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/acoustics.py",
+   "kind": "codigo",
+   "sha256": "384eed4ae0d99c6953df2906fa660e53e993bfb075a70fb7aff9f4146017d5df"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/cache.py",
+   "kind": "codigo",
+   "sha256": "f6a0a0029a8e0bb35470e86d1220d737797d4a18dfe44d1d5d21cdc5e0956345"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/compliance.py",
+   "kind": "codigo",
+   "sha256": "2f7e1555da535ef3a6bd63e19aa92d83fdefbfc28901964ec7a9ef1c4e8e1b7d"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/contract.py",
+   "kind": "codigo",
+   "sha256": "b1b0f131c285011dd00d684f35747b15bc9c405eccf89670f8a84ce7cc7418f5"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/datasets.py",
+   "kind": "codigo",
+   "sha256": "8ede287f273816a7b1b1da5c1fc60f005df279e2e5f472c0ddb6527681bee6a4"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/financial_policy.py",
+   "kind": "codigo",
+   "sha256": "ef81fe723f9a16f957fc5c820b9b7cc58a61ed50dd3a1586d80963d408731024"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/hybrid.py",
+   "kind": "codigo",
+   "sha256": "ad4c78c25f1c05e33d06ca4ca026fdc9bb2893349f9c94b66ee189cc50927b08"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/hybrid_onnx.py",
+   "kind": "codigo",
+   "sha256": "15888e33a605cf8032f1e742abedd1cf1d90c0adac894d64b4ba7576fa9b7a52"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/local_language.py",
+   "kind": "codigo",
+   "sha256": "06706afe50a5150bacc0322142e1d0bfc20e0867e52d0508f656e48ec95278ea"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/notes.py",
+   "kind": "codigo",
+   "sha256": "073da8ad4e2f376bc2f10ffe67c2d06d4bad3be77cdbe132a9339e123c31319d"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/resolution.py",
+   "kind": "codigo",
+   "sha256": "a932544f0bc0766183544359f54b0ab02f1f15d80b10033d64254bbead45f17a"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/roles.py",
+   "kind": "codigo",
+   "sha256": "f9b0b505b198b989ec18893bd5d2f5529ac3231fe7d4e05160774d4aa10c2d5c"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/service.py",
+   "kind": "codigo",
+   "sha256": "3ba25ac8f1a908e0734594b6a26adfc9d9b6b5bac4f0380e2aca4d1937e0dc3a"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/specialized.py",
+   "kind": "codigo",
+   "sha256": "f745fdaf5ba4eca1647d79e8f0ecb86d7bf16355b58346c14f1fbf37c901229f"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/core/__init__.py",
+   "kind": "codigo",
+   "sha256": "1375ec9a079413f4d2f0c99e0f0c6d0c7db93dcfd7c4e259c6b41c15247cc8ed"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/core/application.py",
+   "kind": "codigo",
+   "sha256": "8a4cde0bc47550a2b2233165faf93eaac8b91024f417447185748c4e9da38792"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/core/exceptions.py",
+   "kind": "codigo",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/core/logger.py",
+   "kind": "codigo",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/core/process_manager.py",
+   "kind": "codigo",
+   "sha256": "107bb82ec58b78f826ea528b5287fabc742de77619c39596d5c2a1ec7be7097c"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/core/project_manager.py",
+   "kind": "codigo",
+   "sha256": "75a0738761343a1b4495aac03addcf5547a2d57670b859c080f27bd447bfc97f"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/database/__init__.py",
+   "kind": "codigo",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/logs/__init__.py",
+   "kind": "codigo",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/models/analytics_model.py",
+   "kind": "codigo",
+   "sha256": "08a72a8bf5c70d8d6e9544fa2e218181cb158163332351728906fa5c99b129f7"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/models/model.py",
+   "kind": "codigo",
+   "sha256": "fa500362ec81d642d1839e16cb83ee2d22dcc59fd71b16a0088b668b71ecacc2"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/models/transcriptions.py",
+   "kind": "codigo",
+   "sha256": "9acf6e3c0f92d27516bf470052126a660174a7377460cfcad093de0528c6b93b"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/packaging_check.py",
+   "kind": "codigo",
+   "sha256": "e26e50b34ac171a59c5ec3cd96c514855409352eaf9674a7e75308ed307d3320"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/reports/__init__.py",
+   "kind": "codigo",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/resources/__init__.py",
+   "kind": "codigo",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/security/__init__.py",
+   "kind": "codigo",
+   "sha256": "b5f590f514e550a7ba41b06825d123965c8d738373b2f9ac6a77026ce6678b80"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/security/offline_accounts.py",
+   "kind": "codigo",
+   "sha256": "eb1f0e30a9e9b2f6be656f3150afdd35a14b86086618881108bf27849f86dc30"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/__init__.py",
+   "kind": "codigo",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/accepted_schedule_evidence.py",
+   "kind": "codigo",
+   "sha256": "c583d60b7f946f7a055a5d769cbe06c370bc71eb4c4355ed93b8d4097bf559a2"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/access_service.py",
+   "kind": "codigo",
+   "sha256": "fe2c186208c78c30abc4301d29e7a0a5ec7fc30edf8fc11a2d79fab8d5b51aca"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/account_source_validation.py",
+   "kind": "codigo",
+   "sha256": "8e90a2dbbd3fd1eee9b83054010ce2b55be15307cf8b79679085928b9dbeed91"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/active_clarification_evidence.py",
+   "kind": "codigo",
+   "sha256": "89b3779a44c7f3c609eeda8ab24cb52fff436d1697267744d376eeb553ce8fed"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/amount_review_service.py",
+   "kind": "codigo",
+   "sha256": "4ff92a0c840e2118ae89b968e219dce61f6c32967c5053ac5bdcf41c312b38f5"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/analytics_service.py",
+   "kind": "codigo",
+   "sha256": "20b124a1812fd8afa7c2f3693e55cc5f38676407bf85d12cad64f19f66b88f84"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/approval_resolution.py",
+   "kind": "codigo",
+   "sha256": "adca6e55da3bcb63ca54eaf3019c1c36c203fc1959e6e7735802b07d5ed9261d"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/arco_applicability.py",
+   "kind": "codigo",
+   "sha256": "815bf919dffd99e8630239c735e8cf8652df47b3cecb7dd3a2a793dad64a4382"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/arco_context_evidence.py",
+   "kind": "codigo",
+   "sha256": "d19a70e4a2af3c3f433767dfe07a04e019ade1645fb343d40986f0b73f27225e"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/arco_dialogue_evidence.py",
+   "kind": "codigo",
+   "sha256": "be8789c6dff6c3a4c4b0883ab98487a847a3cffd9933a0b9ae8c2b2475b7a5a9"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/arco_official_channel.py",
+   "kind": "codigo",
+   "sha256": "55bbbee93d6bae9effc726ef70b66d2fcd3f84dd6eee7655cc9eebeeadab1a1a"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/arco_validation.py",
+   "kind": "codigo",
+   "sha256": "cfbee26d60c016a5c3113f6590c5354f597694bb12527482661bf666386b030e"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/arrears_claim_evidence.py",
+   "kind": "codigo",
+   "sha256": "61e8000764696d8b066a746d34b61674fae4a65d691adeb622b98fddb7e7383e"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/asr_amount_recovery.py",
+   "kind": "codigo",
+   "sha256": "c9e5f688562929e1d1928a28262d45e487dc0057848755e1a59708d105de176a"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/asr_evidence_quality.py",
+   "kind": "codigo",
+   "sha256": "6ff3a0fd0b150d2886b200c1e2d717aaacbaf5ddc59c8abcdda02fba715c2652"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/audio_block_evidence.py",
+   "kind": "codigo",
+   "sha256": "c894effefdb127a771d4c3911d43e462193233860d199647517741e262b1bda0"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/audio_block_review.py",
+   "kind": "codigo",
+   "sha256": "c59e02f0c11f1f8180baf78350abfaf20b7c8a5c2fabcbef85c155f92b885c74"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/audio_service.py",
+   "kind": "codigo",
+   "sha256": "a6881c9eef19842e5f0c978078e558d58e7f434d4f69a4ac85d111ccee65d0fd"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/balance_context_evidence.py",
+   "kind": "codigo",
+   "sha256": "fa32d04de84ea799a471d09cbda281ae28b5c926246dd7026ac8c2db250ef039"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/bank_service_evidence.py",
+   "kind": "codigo",
+   "sha256": "1feeea035f90c89daeeec93523a54b8045b06c7bf40011bd3e4ca1eae7d046ec"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/base_service.py",
+   "kind": "codigo",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/batch_data_diagnostics.py",
+   "kind": "codigo",
+   "sha256": "924c93d61d6141bca739e9d6548d8ecac74b30135dcce4e6872e9111f28a90df"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/batch_report_service.py",
+   "kind": "codigo",
+   "sha256": "3929a96b8fad5d45db22a0d5f234b2358484566e1aafd7aab74ca1581b38e7ec"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/batch_runtime_state.py",
+   "kind": "codigo",
+   "sha256": "540a4ca6f72525596da7b4303f95fd464673b3f671d11ba50b84f6b638c3fcc6"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/batch_service.py",
+   "kind": "codigo",
+   "sha256": "e7d63747886cc91e23c53520c9f86c677ae99069cdfacf1892fea5ea16afc391"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/call_wait_evidence.py",
+   "kind": "codigo",
+   "sha256": "ab66fddaba24ebbed0740970f350114e304c9320080ad4d6ea2d6d4383d651d3"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/checkpoint_amount_recovery.py",
+   "kind": "codigo",
+   "sha256": "35aafa017c7c9f4d972c98549d56a86aa9ef85244b8c72087340206ffdc0b48a"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/checkpoint_comparison.py",
+   "kind": "codigo",
+   "sha256": "d21c05d2ad3a7ebd241351de8b82e39fb53ddcfea62f4b4366cff6921af10721"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/checkpoint_human_review.py",
+   "kind": "codigo",
+   "sha256": "81c72fa94d12bfa539070c7bb7ef3d0d96b000bc714c316d519bfb3e2a2b6293"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/checkpoint_mora_update.py",
+   "kind": "codigo",
+   "sha256": "2420e99d22932f1f332f2860b8dadce7195418223ba6f8140d6b7d5ff70dab00"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/checkpoint_output.py",
+   "kind": "codigo",
+   "sha256": "b068d359261d0977bde133a4daa6970b03ff2e269ae722116c3841072e1ba6eb"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/checkpoint_privacy_review.py",
+   "kind": "codigo",
+   "sha256": "c999d4ff1856ccb7c9a64fd2ebe2f8d5d6f10bcce3b7add5655cd2d0a1c55195"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/checkpoint_reanalysis.py",
+   "kind": "codigo",
+   "sha256": "085200d7005918e2392c455918d8358ebdaa9f421be14edc76d308b225ab2c95"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/checkpoint_rebuild.py",
+   "kind": "codigo",
+   "sha256": "375f17a318452fd53e8bc56172b2fbede748450146520263b1c1465ce9f01112"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/checkpoint_recado_batch_review.py",
+   "kind": "codigo",
+   "sha256": "a3667760dd7af5a1ac488275e876bbef156f3e5f1f40e2f0dd345fb677ef1150"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/checkpoint_review_import.py",
+   "kind": "codigo",
+   "sha256": "a4820178a6141c73f22d05208599572059d492d34632390fdc9396fd650d6385"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/checkpoint_storage.py",
+   "kind": "codigo",
+   "sha256": "1e34d364df1f2ecb7f62d25cec1beea722d2ca4924443ae0ba77f54352e7b1fb"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/chronological_payment_plans.py",
+   "kind": "codigo",
+   "sha256": "8faa87018352f44a34349b2cc9059ed337858d55a7c03d6c60489df5eeb854de"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/classification_policy.py",
+   "kind": "codigo",
+   "sha256": "9d09ecd218bc4f46561a16680e137f4bca7e366e3d4dda8a54f89c9bb0da67d4"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/consolidated_report_service.py",
+   "kind": "codigo",
+   "sha256": "2b153e47da02633a5b550f077283279b1d7787337dcd8acbc7b260b1712379fb"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/contact_dialogue_resolution.py",
+   "kind": "codigo",
+   "sha256": "0c69f1e3972d7df3c421054f2cf4dc04e0a82864f323b303273e2c9eb4071127"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/contact_evidence_graph.py",
+   "kind": "codigo",
+   "sha256": "e2cb7693bd462181a3da11b0acdd00287a1718ba1b1337bc588e5556f5d287df"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/context_audio_recovery.py",
+   "kind": "codigo",
+   "sha256": "f0c60166ec7ee295e5d58440abe64266efae8407ce396eb3a6afe72f2c166859"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/context_evidence_policy.py",
+   "kind": "codigo",
+   "sha256": "19662db6bb494ada2b9b63414ac52234211c5e831fd91ac0e22840606614b1f9"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/context_fact_consensus.py",
+   "kind": "codigo",
+   "sha256": "6282739fcb6967cf4953b361015528175f2e58c251269492eaf25c36038251de"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/context_financial_fields.py",
+   "kind": "codigo",
+   "sha256": "88184a451dd97659a4d8147146cae734d30ca55dc8e22328f74407a860885bcc"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/context_recovery_report.py",
+   "kind": "codigo",
+   "sha256": "a5ef75a7a9cdd25344ec008da3b314267624de03a42552f1c04f958b615eae29"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/context_rule_scope.py",
+   "kind": "codigo",
+   "sha256": "2611a01e9dbe0baebabe912c8541695768ca4e27ce7cc874e33d9cc4b716dbb7"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/context_rules.py",
+   "kind": "codigo",
+   "sha256": "f71176dde75b80c4beac1164d5335f9f494ec308d68981e48b184994dc4e5d0b"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/contextual_identity_evidence.py",
+   "kind": "codigo",
+   "sha256": "69e6e234067fc171ffb586edecfa2bbf429703a199398badf0f285afd8112d21"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/conversation_cache.py",
+   "kind": "codigo",
+   "sha256": "42f05c96acb29e940131c5473c294b53ba8d4ebc307dc68f3306cc079d1714eb"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/conversation_evidence.py",
+   "kind": "codigo",
+   "sha256": "145dfbd72c1c8bb45675bef9f6902f85a6408855d995bcd0b91c122c554d033d"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/conversation_fact_report.py",
+   "kind": "codigo",
+   "sha256": "0026b3aa5ed1b0f7d7785ed8f4b9d416ddf353eb1e3b9637711171d91dcf584e"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/conversation_facts.py",
+   "kind": "codigo",
+   "sha256": "581c137d7266ca70fb1d7c0e945832eb62e8c94a428f5138ec444ba0bc49ccca"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/conversation_timeline.py",
+   "kind": "codigo",
+   "sha256": "e159a6fbaf0e0b8abac1b0a402cac5404abee0c70c5a93fab710cb79cd17393f"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/corrected_label_export.py",
+   "kind": "codigo",
+   "sha256": "a7ee57e60d1bcb283425ffaa6bff67165c7ef96164a304eafd5351705700c64c"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/current_payment_amounts.py",
+   "kind": "codigo",
+   "sha256": "e55bd492ebcaa30e90a7171efc8628b8defd3fffaaaca437f9f790c5a544601a"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/dashboard_service.py",
+   "kind": "codigo",
+   "sha256": "9ce0b76633446ce09d3591c0f862358dfbbd0a138fdfe971f881a5779196f782"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/death_followup_evidence.py",
+   "kind": "codigo",
+   "sha256": "1a5300aa6536ebf2522d88b982edbc414d1799be55af8ba905f986e3acc985b6"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/declarative_evidence.py",
+   "kind": "codigo",
+   "sha256": "104bdbe33c340f842fd6d416ac613f30c803af8751c0f6ff5a8dac53e8d5e3a1"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/definitive_rejection.py",
+   "kind": "codigo",
+   "sha256": "5c9c15688623365c396d6c20fed9ca08f52e36746c68b3b4c64fa3c2e5c5b888"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/dialogue_confirmation_evidence.py",
+   "kind": "codigo",
+   "sha256": "3ea8b45f716813cd1f62a7ecdb443df152575389b87d5897110abc580e68089c"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/dialogue_evaluation.py",
+   "kind": "codigo",
+   "sha256": "2b4b4638e67e68dfd21c6c76791180c9766694b4b17fd2be9d02724e5ad4adf0"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/document_request_facts.py",
+   "kind": "codigo",
+   "sha256": "977a13b10190f968ae7bf0c54b7759bf353b884b5281ee6f45e4119db9512cbd"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/excel_rows.py",
+   "kind": "codigo",
+   "sha256": "d97fdbfe52be45841ac2dbd163bb0e5a1409e858e504f9faa5b014a38dee14da"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/family_contact_review.py",
+   "kind": "codigo",
+   "sha256": "55300443d3f2f67db80c80a827352846b82167192a247329b37f68b2a3f2505d"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/final_validation_confirmation.py",
+   "kind": "codigo",
+   "sha256": "7f93def46e82c04be882ba225d5a0408a1c97a7837bb839a9ffc9d8beb9eb564"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/financial_review_service.py",
+   "kind": "codigo",
+   "sha256": "6540bb50e14541a9a6550e6765d91ff31fc781db7db9891a6ffd54a4552d3b76"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/generic_arrears_policy.py",
+   "kind": "codigo",
+   "sha256": "3810df381a38e975602d13779d9c3deb974deaba15f8139f0b45be32a4dea569"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/grave_date_policy.py",
+   "kind": "codigo",
+   "sha256": "6b30a75cdfb4ffca8c8ffe66a5d5adeff14cf9866d7dc8c95a36974c1b980b09"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/history_service.py",
+   "kind": "codigo",
+   "sha256": "c33861113a20a6d51cf41e4760e5f34fbdd9e1b5bd980c357ae5e361b85d6a14"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/home_warning_review.py",
+   "kind": "codigo",
+   "sha256": "b9c0b669b780ec0501b80fabf8eb3625703dc1d266358b858008beaad2984244"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/installment_validation.py",
+   "kind": "codigo",
+   "sha256": "e4b010f7f8a509b2e3905828b01209e7f57aad70ebbd9384c61c8cc146f007ef"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/listening_lifecycle.py",
+   "kind": "codigo",
+   "sha256": "728821c1ee95e0be221fde3f138a00fa784b7d13ebd3575c46f0f9fa84a2d8d2"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/local_io.py",
+   "kind": "codigo",
+   "sha256": "cc05c8bf1a636e787cef9d71aaed497deef80cc9b3be6d4dcaa12f867a0e0ad6"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/local_model_catalog.py",
+   "kind": "codigo",
+   "sha256": "c4fa80e5d243a9b426b914d90c3c2e55cb4d6d3f9b5949df88a412e47728d4f8"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/local_semantic_facts.py",
+   "kind": "codigo",
+   "sha256": "b8dfca3174fd637ccd21905b17533a2809a074d6aebaab1252ca04e0526d0c57"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/management_subject_evidence.py",
+   "kind": "codigo",
+   "sha256": "1f12ff914a4936dfec8e1529093a2cf05d7ce3b925210e6e4c965de1128b7a5f"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/medium_review_plan.py",
+   "kind": "codigo",
+   "sha256": "18ace8b4223c39ccf415b45546c9f6967948f48bd4c9aacf3f8b7595a4e5f38b"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/message_contact_evidence.py",
+   "kind": "codigo",
+   "sha256": "8c162b9b15c3a2bacb8c7178d9abd31ad2f70d5d5fdd107bf9975996a2ce801e"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/message_dialogue_evidence.py",
+   "kind": "codigo",
+   "sha256": "e00fc1e73f0b2f4b73e71616dae9226b320d2fb256f482500e0e2aa04454f758"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/message_exchange.py",
+   "kind": "codigo",
+   "sha256": "8b5368fc05c3fe86e0d42cbbcd8e1f32300ac87889aef41b3936753c20968581"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/message_workflow.py",
+   "kind": "codigo",
+   "sha256": "d243c44f62b75623e537b0eee23277885489bd520c7b36d867688cb1c1ba3d74"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/minor_failure_policy.py",
+   "kind": "codigo",
+   "sha256": "9e8998a2d1c8548b9696e5676f51966788303c0a5078a77149f8f40ad025b40d"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/mora_payment_policy.py",
+   "kind": "codigo",
+   "sha256": "02d326d295385e0f72905f7139e66ee5e89a024cc35b6af3fa0c38bcb0b6a6c2"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/negotiation_chronology.py",
+   "kind": "codigo",
+   "sha256": "9215994fdad9036501815268d436ee7bb1ff88c8e47c255d98e4ca84b52c1525"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/negotiation_resolution.py",
+   "kind": "codigo",
+   "sha256": "3f6a8ba3cb230e77a6a2b1e6fea78ad7f7da5d28209d352ddbffb3f90f7b2614"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/nonpayment_report_service.py",
+   "kind": "codigo",
+   "sha256": "ad7b589a07c3cfcfa5db8967b6d93f84541033b07cdb9d9f070acbf9cc31b8d8"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/offline_model_service.py",
+   "kind": "codigo",
+   "sha256": "401dce68b9b4ed2e630d4433b04d478e1e344eaba0102fdb15d0cfa4e664de13"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/operational_outcome_resolution.py",
+   "kind": "codigo",
+   "sha256": "56d0c6bc97839c90c19059fa96afb9d3d1c8f18875e1e53269ed7283834fbec4"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/operational_script_evidence.py",
+   "kind": "codigo",
+   "sha256": "2527986548fa1ee9fde2bc96859ade4513eb53e6e22ce16578be502282c8bb4e"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/payment_brand_forms.py",
+   "kind": "codigo",
+   "sha256": "5e85c8f7e0ffef5609dcdd9768d62532c04e6716c25ad360962922ab6cd2aef7"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/payment_choice_evidence.py",
+   "kind": "codigo",
+   "sha256": "48d2c061e04eaa39c68777090a749d8f9b52ecbc0581fe5228b3030bbe54a972"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/payment_dialogue_frames.py",
+   "kind": "codigo",
+   "sha256": "e9bbb677b03716d27a16171578ede5073ada8fa4eb08761f788a02599125182c"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/payment_instruction_validation.py",
+   "kind": "codigo",
+   "sha256": "5caac954ccf970c89792b437c12a5ec0cb00d60469c555b4b719836b3eb0734f"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/payment_intent_frames.py",
+   "kind": "codigo",
+   "sha256": "dc57871a2c4f6325c4812937c9be7a9d2ba71853dff9c11eaf787f835022ea7e"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/payment_lifecycle.py",
+   "kind": "codigo",
+   "sha256": "cbff4de2fcf7ec3812af98e7ecb39712e4763514f846036391ac14a2e3f6688d"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/payment_reference_validation.py",
+   "kind": "codigo",
+   "sha256": "c2d5053a50d52e592142d5fbd231670eea74b5dc5f633d90c39b179d26a0f760"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/payment_reply_scope.py",
+   "kind": "codigo",
+   "sha256": "5d771ab2772174d4a0aaaf01e8b3042869599c7bc479ab4561c4662daebadf17"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/payment_sequence_evidence.py",
+   "kind": "codigo",
+   "sha256": "006865c3daaf3caee6c2be8e7c6d3a1e2e9e41df4e5f26dcb075125544d3aa6d"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/pending_alert_report.py",
+   "kind": "codigo",
+   "sha256": "b6aff55df77475cad9c7056bffc3910b5610efdae334f22212535121a936598f"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/pending_review_report.py",
+   "kind": "codigo",
+   "sha256": "f86da2e9b06c80ff11fc37e46776e8f3402ee0090d2bd3caedba8f7b517dd091"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/privacy_disclosure_review.py",
+   "kind": "codigo",
+   "sha256": "b66f583302ae0161b80f6f0082b5386d1546570e313e7454756bcf1e8a5f10e2"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/project_service.py",
+   "kind": "codigo",
+   "sha256": "4829d624e07053c7eea438ca42e443bd95ca33520ad3a6c3b892fa9afc88fb1c"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/quality_decision.py",
+   "kind": "codigo",
+   "sha256": "bd9e45d8d65f37f39e7dc2f2538dc4b8d23410535ff5390b81838931667466cf"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/recado_acceptance_review.py",
+   "kind": "codigo",
+   "sha256": "396641fd534bf9d5f67a5eca09124733f1be26a2c44cf33570bbf803d862ed70"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/recado_receipt_resolution.py",
+   "kind": "codigo",
+   "sha256": "a10e3bd4128f2afca590d9d4c11836c272a8e67945fddff956ac5889654b87a7"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/recovered_payment_place_facts.py",
+   "kind": "codigo",
+   "sha256": "fc0233d870177e405dcf9da6f792d86b57850dabba02fa746f0ada8102b6b540"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/recovery_requests.py",
+   "kind": "codigo",
+   "sha256": "341afcc92f2d9a8bef49e1fa23eed7326050e60018865109479ea400d4a144d5"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/relation_service.py",
+   "kind": "codigo",
+   "sha256": "01b58acc3f580a6fbc322e6dffdce6fe8f85c037b2da7f046538f27988f46a07"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/report_service.py",
+   "kind": "codigo",
+   "sha256": "e2c7fb579429a5c83937f377f28b63fe7ecc12c207f05ab7603500c97805e346"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/reported_payment_amounts.py",
+   "kind": "codigo",
+   "sha256": "0fedb8de091c066d7873dfbdb16f09874f302be224b97f16141f8181340e62a7"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/retagging_report.py",
+   "kind": "codigo",
+   "sha256": "248ccaa8ab08a61c4231fe3771c0c5b051ae11a447a5a684a8891495929af9a6"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/review_service.py",
+   "kind": "codigo",
+   "sha256": "a4b2d43b199120a228c861e73c0de8a470e17a104309f5463bd8dbf2399a2fec"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/reviewed_payment_plan.py",
+   "kind": "codigo",
+   "sha256": "36224a73c14cf02fbe572ab8dbfe237c94c8be753d00718afec09c3dc998b07f"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/rule_audit_report.py",
+   "kind": "codigo",
+   "sha256": "57af9b1626d803e413d5e711d91d334c2cef648bf6d39ac0a6f496760735c1e5"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/scoped_institutional_speech.py",
+   "kind": "codigo",
+   "sha256": "648833b8875bc9af47abcd25dbf3cdfcf4aaa793c72ae8dd01ff79b3801f8835"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/settings_service.py",
+   "kind": "codigo",
+   "sha256": "038090571957aec8632cf6dd97dacf3e446e6bed77fd19ee53232a80c80c7d1c"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/short_call_policy.py",
+   "kind": "codigo",
+   "sha256": "70edf0a3f8c9e4274c8de9360c2cf0cfd70d91862fd104e33999964f784f8ff4"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/speech_scope.py",
+   "kind": "codigo",
+   "sha256": "34881b4ecdd703976075773d04323baa93aff19a0f5c013b89c323516cf30576"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/status_message_evidence.py",
+   "kind": "codigo",
+   "sha256": "70be16910c8755455751e7f0596be3bccf83ae0750535c5f0bcaa60708373480"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/status_output_label.py",
+   "kind": "codigo",
+   "sha256": "1f0d87e004cefbf8b2bc43208cec6f1af84e56852d8324077e368f08755e84d5"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/supplemental_rule_checks.py",
+   "kind": "codigo",
+   "sha256": "3cdc0fb0702244653d42d084456fde60fc0f41c2297d13cf7b9a4dc6a838f7e5"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/transcription_services.py",
+   "kind": "codigo",
+   "sha256": "22aa3850e3bf41ea1b4b6add1b1b254e75509efaab1fd339890beee244d09808"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/treatment_evidence.py",
+   "kind": "codigo",
+   "sha256": "d6869211a76f504d13c65826ad065ccf07fdfd59d299768110f8520dc8780b7e"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/validation_exchange.py",
+   "kind": "codigo",
+   "sha256": "2515c481030fea8760d82b6578e4c0a94a53c392b72f0203aff12eb8e55dbdb9"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/whisper_service.py",
+   "kind": "codigo",
+   "sha256": "f2da6285268751286907ea35b83dadd919400ded8ce782605db4bc2c1ec48621"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/whisper_service_BACKUP.py",
+   "kind": "codigo",
+   "sha256": "fc3438f19aff341d0c2b63887825de015642a199996ff63444e182a660262d3e"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/__init__.py",
+   "kind": "codigo",
+   "sha256": "74fb2b97c2db5de964220c455a7b04a0468d3ea71ce38b83679d9ac7f55fe8a6"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/access_dialogs.py",
+   "kind": "codigo",
+   "sha256": "cf560261090a97408de55550486e7623cdc433543726bd681737686457329872"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/components/avatar.py",
+   "kind": "codigo",
+   "sha256": "c4721a073ea61fdc5abe3a21b4b0528e7ca0f23ced534a1f96231ef8e030a583"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/components/icon_factory.py",
+   "kind": "codigo",
+   "sha256": "82a9df99ee547556f120bcd5a2c9d711e711556df12e05b58914b6aac693feec"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/components/left_menu.py",
+   "kind": "codigo",
+   "sha256": "231ae87df861aec754fb90a6a09d71edb348c9fba07e19832ff34fad70ad8a29"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/components/logo.py",
+   "kind": "codigo",
+   "sha256": "506d2884f7b2823f7a8802670eb06842dfda81f3c26e174bd13381c38b3d47fd"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/components/metric_card.py",
+   "kind": "codigo",
+   "sha256": "d188f7268d4ecbf4f7513ca5ba1c217fb0430af436cfc0148ef454c785fdaea9"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/components/status_badge.py",
+   "kind": "codigo",
+   "sha256": "c23106b90299f34e868c10825b4a6798647508f7c0f9a20769407ce0b0881483"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/components/status_bar.py",
+   "kind": "codigo",
+   "sha256": "3d9eebe6f16f9d98977e125ff6ffbde66708610275657212efca260d4446115f"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/components/top_bar.py",
+   "kind": "codigo",
+   "sha256": "ffcc181eef0cc181af4db1a0ccd5d6575fc27f020026b7542c61c3d4390e678d"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/components/work_area.py",
+   "kind": "codigo",
+   "sha256": "ce0e0f3583a195027a71e473bad339dbcf40335a01ef53226b2a52161ae036ae"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/layout/__init__.py",
+   "kind": "codigo",
+   "sha256": "16c88d3bcdb9b0f315d2c4c89de5e02c3199c50bee2f3a007d1efcea3e719755"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/layout/app_header.py",
+   "kind": "codigo",
+   "sha256": "1e71dbb058f2f4005f719b79cf75660b1ca946f8b1764d9369eb0e082c053c8f"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/layout/dashboard.py",
+   "kind": "codigo",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/layout/footer.py",
+   "kind": "codigo",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/layout/main_layout.py",
+   "kind": "codigo",
+   "sha256": "594c3cdd7bcbb835c330ba7226a88df9a73a2ceef41f72ebaeada94243a7f423"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/layout/sidebar.py",
+   "kind": "codigo",
+   "sha256": "d5a6aae24ad03c640edf9638d952d180ebfce1a3e2d0e2f564238097408c91e5"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/main_window.py",
+   "kind": "codigo",
+   "sha256": "bd613d5c4843d2bbec2b6ee95455f119ca41864e318cca6ebec9ca555e7a4316"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/themes/__init__.py",
+   "kind": "codigo",
+   "sha256": "2081e808d2faff00e2448dd9bdc1367b28eb7139bd60623cdf8618212a97d649"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/themes/colors.py",
+   "kind": "codigo",
+   "sha256": "21ce5f46a0924e55772278fd137049c7a4b4380b79e0ddcb40064dae1c7ed1fd"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/themes/dimensions.py",
+   "kind": "codigo",
+   "sha256": "badaf4dc47e581fda2d8ee5e0e9a0156f172c7cc780e1ea56faf0a3c678aca3f"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/themes/fonts.py",
+   "kind": "codigo",
+   "sha256": "04bd3adb2890c9ca484ec50bae6f7fb0e3dc346f55670b329badcca3e696bc3e"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/themes/spacing.py",
+   "kind": "codigo",
+   "sha256": "0ccf0c994aa183db1dcb1a0877d5d753b440c706b0b044b405c3b13369a47630"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/themes/styles.py",
+   "kind": "codigo",
+   "sha256": "137120b6f1ebdb920612595b69899e0a584fec52b9e2aad5db8d82b083296f57"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/themes/theme.py",
+   "kind": "codigo",
+   "sha256": "2081e808d2faff00e2448dd9bdc1367b28eb7139bd60623cdf8618212a97d649"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/views/__init__.py",
+   "kind": "codigo",
+   "sha256": "15dd968c665eaf99ca13a945b8a401579a60c878f8389c4bf69bdc48e34461a8"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/views/analytics_view.py",
+   "kind": "codigo",
+   "sha256": "f1da145c41ceb55e44ad0d1dc7fc4baf0ed42002a0d6c4181639dda5a50de2ac"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/views/audio_player_view.py",
+   "kind": "codigo",
+   "sha256": "44e4b8ac702c595a4141acca79dc1dc0e9a27e875e11064d95d063828fc06c11"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/views/audio_view.py",
+   "kind": "codigo",
+   "sha256": "a977b53142b8f7ed204eaefcb7ac675234e1fb2164f5400bfbf605fda289530c"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/views/batch_view.py",
+   "kind": "codigo",
+   "sha256": "0ef1fc58e6c1d02d9a592f6ecb6834a3807a99eb00a9269f9f4017792033d273"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/views/consolidated_reports_dialog.py",
+   "kind": "codigo",
+   "sha256": "d317184b1309de82e032905491036962b4ef68ac11ef165390f40ee1116cc631"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/views/dashboard_view.py",
+   "kind": "codigo",
+   "sha256": "1e6f0f23dec18872b805f0aeb842968b78e32be39fbcf7732cc51ddff553ba5e"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/views/history_view.py",
+   "kind": "codigo",
+   "sha256": "b1d1fb94c526bc5228747b5502cc24a18494ebdc500f483b3d7dd595cee21371"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/views/new_project_view.py",
+   "kind": "codigo",
+   "sha256": "93670c17f43a6aadb0a932993d23f0f3801235f7fc27f58b862ddc8d93c79d19"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/views/open_project_view.py",
+   "kind": "codigo",
+   "sha256": "3bd6ac0918aa4e2ea47d0f58ff3832cf5558302750ec9c7761905ee14b134eca"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/views/reports_view.py",
+   "kind": "codigo",
+   "sha256": "93028dd3478e6aaf661f90fcc0027a4b32230bd37ae8fdf04da02f579321cb75"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/views/settings_view.py",
+   "kind": "codigo",
+   "sha256": "22724451025363d073d67242f5ce3ef73d19c565a67d474633e2f1e052d75b56"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/views/transcription_view.py",
+   "kind": "codigo",
+   "sha256": "4d50acd816608420492ed15f81adf3ffbb4099b8258402f2e8b29dac8e928e06"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/widgets/chart_card.py",
+   "kind": "codigo",
+   "sha256": "8f272593c76867317953ae8caa1408dec547f57b526d1943cd29ec1560ad62bd"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/utils/__init__.py",
+   "kind": "codigo",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/utils/audio_utils.py",
+   "kind": "codigo",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/utils/file_utils.py",
+   "kind": "codigo",
+   "sha256": "560f03fe25440939819029a71decaabd4d9f748d7fb91b9f06fd86410bfceffd"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/workers/__init__.py",
+   "kind": "codigo",
+   "sha256": "88e454069777f4dbdf726dac4dd55909d775557122f7059d34cf025eb00b3dbb"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/workers/transcription_worker.py",
+   "kind": "codigo",
+   "sha256": "038fef18d156980f951988a7f8220a08e7c35f964846d4d7c280e4d2966f6199"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/constraints-tested.txt",
+   "kind": "historico",
+   "sha256": "7d9a0a8296b171d1903bbf2841da1c299b43b7718816e97c29b47ff845c4fc56"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/main.py",
+   "kind": "codigo",
+   "sha256": "e70ec17f309938f1b9795c1197ce4bb32bdab79ca2a0eb6e35443520fa34b499"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/mrs_runtime.py",
+   "kind": "codigo",
+   "sha256": "d31715bf186e8d8040273823982839baeb5da71f6ac02c3be369456fd354062a"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/requirements-conversation-core.txt",
+   "kind": "historico",
+   "sha256": "447d77a93c5bcfbb724a096435d6a288b64b198dbe9e85138edef752b642a84a"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/requirements-dev.txt",
+   "kind": "historico",
+   "sha256": "8636f9ab1a075be9f3039e2a6471837259c4f36b625bcaf7a3d9a1edd2419c6d"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/requirements-hybrid.txt",
+   "kind": "historico",
+   "sha256": "56782c773f7adbe00d9680107ec93fccd762cbabcbe3572883fb7e8c973a1a85"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/requirements-local-semantic.txt",
+   "kind": "historico",
+   "sha256": "f087875465f5a0282179611cc1d4cdbc20fae6b54986d91c315600759da8368d"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/requirements.txt",
+   "kind": "historico",
+   "sha256": "729ef01a04470aad82ef3e1367c131b0ac686a156157ff69fac70d39ec04c04e"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/reviewed_baseline_changes.json",
+   "kind": "ejemplo",
+   "sha256": "77d170ef0891fb9a35ebb784a2ad5c99ad82117872d42249904535366bb1380b"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/reviewed_r22_changes.json",
+   "kind": "ejemplo",
+   "sha256": "19e78759f62e275d440518b539f221d58994333b3a02b9b05c2cf8ed100a9476"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/reviewed_r22_from_original.json",
+   "kind": "ejemplo",
+   "sha256": "315c72bc411093a32d223f95fb245853ac490ef9ecc7e354209b412734f60fde"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_access_service.py",
+   "kind": "ejemplo",
+   "sha256": "970aeb000fe4c585896e6a424dea1ac45a153bf68e393139816f539e69be45aa"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_active_clarification_and_deadline.py",
+   "kind": "ejemplo",
+   "sha256": "93133ae87aeb4cef368f07cab05b73f3c820a5e1af66f8d62e56b6b4a4f94219"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_alternative_asr_evidence.py",
+   "kind": "ejemplo",
+   "sha256": "b9fa7f2909de43ba62605e49bb796c5c350c17e68208ff5bad4959c0cca12cae"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_arco_complete_process.py",
+   "kind": "ejemplo",
+   "sha256": "06f9a413a69ce2217918065e0f4c37e8a858f2e61be04189bb97539f27b17c47"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_arco_dialogue_r49.py",
+   "kind": "ejemplo",
+   "sha256": "26de8026a88a2ae8462827ee148c98a8fcde3df45dc013ff17794ac3781f56b0"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_asr_amount_recovery.py",
+   "kind": "ejemplo",
+   "sha256": "6bac90b20db056e7d9d77a5f55902e46d2628f4a3f189a03d508dff2bdc09fb8"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_attention_wait_r41.py",
+   "kind": "ejemplo",
+   "sha256": "1b6365b6fb822417b0d6250f74fb5c35149eaee71cd570e38a51504bee8802aa"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_audio_audit_rules.py",
+   "kind": "ejemplo",
+   "sha256": "14547524036213e6a19601690183f24acebcc31f9c5cda5aa50f432faa5534d2"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_audio_pipeline.py",
+   "kind": "ejemplo",
+   "sha256": "25c4f951231fd1ff38e6bc9354400a1d4953e045f7f6362c01fba2b0510265e2"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_audit_r58.py",
+   "kind": "ejemplo",
+   "sha256": "a8eae3a790aa45423d1e4016fff9beaac4bc98974535e0bf9204ca0f88b36568"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_batch_attention_100_r41.py",
+   "kind": "ejemplo",
+   "sha256": "4cf547041dc0f62e136a51e0625ab59cb76facd7e859e19723854246e8c866fb"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_batch_integration.py",
+   "kind": "ejemplo",
+   "sha256": "634d261461a253ce4d5be55aacae91633c487d09633f268b2a48cb4401bf0222"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_batch_runtime_refresh.py",
+   "kind": "ejemplo",
+   "sha256": "8bc8c627d5c12ad8511284b257804a6f96b8ff01e97313d0fa1108f886de5edd"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_callback_reference_r27.py",
+   "kind": "ejemplo",
+   "sha256": "baeb7e0b484db4e3253dd3848a3b31715c25fc96460100605bef00553b550e72"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_checkpoint39_common_causes.py",
+   "kind": "ejemplo",
+   "sha256": "ae1540de6d1400ef0fd5319af93bb40cf9b65476fd44125c7ea8d2caa9e51e7f"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_checkpoint39_decision_guard.py",
+   "kind": "ejemplo",
+   "sha256": "271c3ffe4281c0e24b5dbc47539f32702966b77bef37b70b701f80137a25300a"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_checkpoint_output.py",
+   "kind": "ejemplo",
+   "sha256": "8514690a791e6a67dc800b73aae2662b58c4dbeaf6b37a40df3860a3c7e765bd"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_checkpoint_reanalysis.py",
+   "kind": "ejemplo",
+   "sha256": "3ac50aeb646d1ef216f140685b58264fbaf47628bbde5c5f35374bd2ce661a32"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_checkpoint_rebuild.py",
+   "kind": "ejemplo",
+   "sha256": "85630f0aed8384e6102f660824dd2704c6947152de6404de66653bcc8ec94356"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_checkpoint_review_import.py",
+   "kind": "ejemplo",
+   "sha256": "1d4d295705a23c6d66c14e176848a509dd25a8b03f3b27e9d3642217b3b71a1b"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_cierre_34_contracts.py",
+   "kind": "ejemplo",
+   "sha256": "7174fa0f21d916228644b53d47ebede25f9d723e01650eb125a5f1e0e5fff513"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_complete_decision_r52.py",
+   "kind": "ejemplo",
+   "sha256": "9f964c98fb41ff1ab0871c6cb28200b1899d0a577948af1adb98214bbf4a33c6"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_comprehensive_resolution_r50.py",
+   "kind": "ejemplo",
+   "sha256": "1903a314f0e462084eea3db9f60d2eb172fec51c003a9843774d5e001847413e"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_conditional_amount_r58.py",
+   "kind": "ejemplo",
+   "sha256": "26d135f8f8ae6eacf80555c178879a56cc73ca0c8f3971ac8a2940af97945ea9"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_consolidated_dictamination_r65.py",
+   "kind": "ejemplo",
+   "sha256": "6de22bb3de340771ed85d474530d456bf9551fbc2f0d0a065de64f36e6f9baa4"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_consolidated_reports.py",
+   "kind": "ejemplo",
+   "sha256": "46f000a76b314844e67446fbad39d45298b5e16514787f3ca19bfd48e7a3fede"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_consolidated_reports_controls.py",
+   "kind": "ejemplo",
+   "sha256": "4b27c5d9234f4fe7abe2162a003dcdaf1317b80d4380519d3520e986118b9f72"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_contact_evidence_graph.py",
+   "kind": "ejemplo",
+   "sha256": "943ef87db5490062b068ed082b9e81d7a916f64278bc5b83186007b2b7002bd6"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_contact_offer_recado.py",
+   "kind": "ejemplo",
+   "sha256": "f8642d69b58909f6c5a024d2a9fbab29ab50d260bab5be77634ba4425a9738c4"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_context_audio_recovery.py",
+   "kind": "ejemplo",
+   "sha256": "e01dc69f9b603f1eb5c32f1fdfceb13948b6a1a63e3a52120fba90b3d4fa67f3"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_context_details_r38.py",
+   "kind": "ejemplo",
+   "sha256": "65df0ad30e450a1075fb2d063b721058e8f859e0d097d8761d971a9be68ef3b4"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_context_fact_consensus_20261124.py",
+   "kind": "ejemplo",
+   "sha256": "a2cfe7bc7b6b1db042b1fddf086f8cd038ff21b281be965284be75ce01c6d6db"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_context_identity_r42.py",
+   "kind": "ejemplo",
+   "sha256": "65e58d0bb31d3cd5f8470b524393a084f257b4d42e28ee666c63e3cd9ff45e0d"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_dashboard_exports_r58.py",
+   "kind": "ejemplo",
+   "sha256": "bc4f45ca47f46a8577a4875dd2d9ee905233b3c9376413aabe3cdda72c7dc367"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_dashboard_results_r58.py",
+   "kind": "ejemplo",
+   "sha256": "7583f31f97879e7b653b1a84c3ac3d0cb56e15688a1f1c1499e0a60cc38290c6"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_dialogue_frames_r53.py",
+   "kind": "ejemplo",
+   "sha256": "7a4af0d5f557caf2f3cb6eb43f47a9c5ca92bc347eaef7ae0d4c9a92d17c017c"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_dialogue_scope_r42.py",
+   "kind": "ejemplo",
+   "sha256": "1b79ed1e4ba250a206541a50107645c60312328992f3ca3d5515295938a40302"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_dialogue_scope_r45.py",
+   "kind": "ejemplo",
+   "sha256": "474c00e64f26994410df0a5404c9c9a306b68cd54e57122278dc70be7527a5e6"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_dialogue_status.py",
+   "kind": "ejemplo",
+   "sha256": "b89e736185593b2f453bac5e5a73c71cc60880784ceb543031ada12b8b453000"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_directed_callback_message.py",
+   "kind": "ejemplo",
+   "sha256": "30cdcee970a8be5d2f0330428dde33e8484bcc4a38e52c7a0d92bba7b855a2f4"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_distributed_schedule_r68.py",
+   "kind": "ejemplo",
+   "sha256": "3bebe1604d5e42fc8f25f21a0aa71eec7986f60e19a86a78a257f88a017530ac"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_evidence_r44.py",
+   "kind": "ejemplo",
+   "sha256": "0897c2fa723df0f74b2009a1385283c434581ea8e10ca5e16454c589b8a64dc5"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_excel_mora_import.py",
+   "kind": "ejemplo",
+   "sha256": "2760bae1f140f82c8f6c5f8559154d4eefc6876d0df24045e36c8e66fea50d13"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_exception_category_priority_r58.py",
+   "kind": "ejemplo",
+   "sha256": "10ebdb6dc6ec2cb8bd38be86913276c889027032f1e47e97ed1b094de28da4dc"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_explicit_bank_settlement.py",
+   "kind": "ejemplo",
+   "sha256": "1a75a75e520594d3a5cb0d6ca4552145b7b5beb730228bdab4b35b1be78a546e"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_explicit_holder_identity.py",
+   "kind": "ejemplo",
+   "sha256": "2794d53b4b71df15db89af07e3a0cdd779c1ce3c8562f968ef8edc4b2f82de04"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_failed_analysis_recovery.py",
+   "kind": "ejemplo",
+   "sha256": "96720fb90f22408eb73998ef0c47a25949a2a192cbddf0ce2a815fbc83c11f02"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_family_contact_review.py",
+   "kind": "ejemplo",
+   "sha256": "5daae81933a30d42d06585e83e481eae3d6e219690b15b4d7dcced910c96ea37"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_final_validation_current_commitment.py",
+   "kind": "ejemplo",
+   "sha256": "cdf431b0c30e28e80d77411093ae1c4e31871b9bc1a82eed64278158fa44a436"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_financial_identity_context.py",
+   "kind": "ejemplo",
+   "sha256": "95821158a757590a5d8657fb87e83d111933511b02472a58b32f51b15fab91ea"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_financial_review.py",
+   "kind": "ejemplo",
+   "sha256": "9fe5b0e3d2686fba1672e9b43426f28a8172eae1deffd0334830a58442117db4"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_financial_scope_new_audio.py",
+   "kind": "ejemplo",
+   "sha256": "2e9fc4e05e8203331fefcbaf7b0369f24251a43ce9e2a64dd56f3e5ad2c351eb"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_followup_calibration.py",
+   "kind": "ejemplo",
+   "sha256": "0131cfda4501f0c2c6e61a11da79e7cc98403638cf099a1c571664a09df15627"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_fresh_batch_message_policy_r48.py",
+   "kind": "ejemplo",
+   "sha256": "a84f7124bab9e03bfaa2674623f28a9bcee48b4a6002c6c9e60ec5c7ce709925"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_fresh_batch_r49.py",
+   "kind": "ejemplo",
+   "sha256": "508f6c935da28a904da167b8b1048f34963eccb01b8e26e4f9caea71ee3d8f61"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_generic_pending_balance_policy.py",
+   "kind": "ejemplo",
+   "sha256": "16c824600b9a22410dcf7d877ebb8b93b30320f2595242055e80402ab9857f44"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_grave_agreed_payment_dates_20261126.py",
+   "kind": "ejemplo",
+   "sha256": "1758d11a3ababec6324ed12e423cf4cd6f968cafb6f0c96e216924f6d02aad78"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_holder_exactamente_20261123.py",
+   "kind": "ejemplo",
+   "sha256": "0e39f0653797cc634c74778c2f5ac48718ad17031171208af225652d05e2bd51"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_human_amount_review.py",
+   "kind": "ejemplo",
+   "sha256": "d22a49313e5e973c68ee071bde2a0db36da582564263703398a4a6d8ad0eee23"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_individual_permissions.py",
+   "kind": "ejemplo",
+   "sha256": "fa264cc69004e46ddcca9f01b16e990667787fdcc60910e125f632055c1249b1"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_individual_permissions_gui.py",
+   "kind": "ejemplo",
+   "sha256": "3fc310642bb993ec54c41f5ecc4ce2afeb24d1b9808dda0d2ac0fe972c3e9815"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_information_message_reception.py",
+   "kind": "ejemplo",
+   "sha256": "c236e6c97f0ba3bb7fb93db44b699fffa7582b89b11a9f35f007010432ce1f45"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_integral_engine_r45.py",
+   "kind": "ejemplo",
+   "sha256": "c0eaf25118ad5aeb2e60bb81d32a4d93cfb2324c7ad1515f7410e7949f198ed3"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_integrated_dictamination_r64.py",
+   "kind": "ejemplo",
+   "sha256": "850aa968b7ef78d1089593593c72814eb4037f6eab2568534eb66e86810dfb51"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_integrated_operational_policy_r53.py",
+   "kind": "ejemplo",
+   "sha256": "debec830d397b474896c8d1c8450639abbb580e1ce196daaf26b6ca69a0d0aaa"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_integration_decision_safety.py",
+   "kind": "ejemplo",
+   "sha256": "e252115a5750cafcee0196fe5383cd1331a44125f3ea3536ee104f458a4f4c92"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_liquidation_attribution.py",
+   "kind": "ejemplo",
+   "sha256": "c638e12eb6d8eb8bbd602cade1e6923bfecd72c7ba348ab5e66455a8b12a88b1"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_management_subject_and_receipt.py",
+   "kind": "ejemplo",
+   "sha256": "05661376fbac5b31e0de1aa18d0ed8a64024eb2376317215bc0f5b08fba8533a"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_medium_integration.py",
+   "kind": "ejemplo",
+   "sha256": "7705f2ed8f1e0bef90f40b5fbbee3ccd4a829fec07760318f16fa7f0f145e1ab"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_medium_review_r65.py",
+   "kind": "ejemplo",
+   "sha256": "ff1a5c116c441db984e0d400506c76ea2239a93205391bebdabc36ba4ad9762e"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_medium_settings_gui.py",
+   "kind": "ejemplo",
+   "sha256": "6b2ffc86a8f13ba4ab596f4483bad2dd7cef068afdee9163d1512424923eb008"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_message_context_r48.py",
+   "kind": "ejemplo",
+   "sha256": "39e64212655bf51f4b601e64255240319c598fae7136232ef987a3fa0a83909f"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_message_dialogue_r49.py",
+   "kind": "ejemplo",
+   "sha256": "1093e03db358ec4deaa511f7d622e534a50c4f26546bc4ade2ba05137553dc58"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_message_safety_r48.py",
+   "kind": "ejemplo",
+   "sha256": "dc85755c39350e3d7e8ec1cfea69cd8f3a55e26fdfeab19a5bda1c07ffdf038c"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_mora_payment_policy.py",
+   "kind": "ejemplo",
+   "sha256": "3e40e5905fef935fa328c07c4a83ec4c720fa9d0705bd1d730a9c2b760af4d2c"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_named_identity.py",
+   "kind": "ejemplo",
+   "sha256": "3ff8f34c79f90153f2050588b34654930ed4b960664144f43fb542e5df96aa11"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_named_message_recipient.py",
+   "kind": "ejemplo",
+   "sha256": "71abdfb6fabb58b3cf8f3f55426773478f04e99aeb81db3dd981faaa6de25029"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_new_project_program_r47.py",
+   "kind": "ejemplo",
+   "sha256": "441790a2c557c976fbe6df1c4803a97138ab44c956a5ce67a9c2c3ef95eb663c"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_nonpayment_report.py",
+   "kind": "ejemplo",
+   "sha256": "409b284532f7f5ec2b302d97a2f9889cb707dbfdf263bcc30094ba474346e565"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_normal_pipeline_partial_r58.py",
+   "kind": "ejemplo",
+   "sha256": "d71e3daf21357c7f95483835a476460df72dc1a9960a1b1d7bfb1452af855749"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_offline_accounts.py",
+   "kind": "ejemplo",
+   "sha256": "19e5dfa615870e786f0729844667580d229b0148c495b0513a7bd373e3e2fba9"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_offline_model_service.py",
+   "kind": "ejemplo",
+   "sha256": "fe0273009a7f2a4af13f972b6dafcde1b73132876758cefce9ac18302f3b654c"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_operational_script_r39.py",
+   "kind": "ejemplo",
+   "sha256": "9051a860c69ed8ecc1db211b7e3e3399f74c4dc4130cbb0f8ceacc07a76a34dd"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_ordinary_score_resolution.py",
+   "kind": "ejemplo",
+   "sha256": "bb467a7ed743cfb34e5efc3362bfa61076c80582f48af9b0be7bdec120842c9b"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_partial_criteria_r58.py",
+   "kind": "ejemplo",
+   "sha256": "7b62f8b3b74ca8e5a62cd0479b633f8d215c7d703d08a998b60877be7658827d"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_payment_intent_frames.py",
+   "kind": "ejemplo",
+   "sha256": "cfdb1be7de971c3781090ae2eca08c733f438c1848547a24a19a5fc707d2d84b"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_payment_lifecycle.py",
+   "kind": "ejemplo",
+   "sha256": "d089b4371aeeffce02dbcb05fb99b87f58dc62e9ecce33cb016b388d50db8d3b"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_payment_places_r40.py",
+   "kind": "ejemplo",
+   "sha256": "85415459f56dd3389ec9240f082cff40b59c9e990c14c8a2ed74e8c522b26738"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_payment_places_score_policy.py",
+   "kind": "ejemplo",
+   "sha256": "d3833688d99b7c73dcf75e6e8fd6acae6c56648b924d647e29d588d8a5c34a82"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_payment_resolution_complete.py",
+   "kind": "ejemplo",
+   "sha256": "b6b627da0c2fcd47571f9f605357e3c2e04540a463418ced9677aae6752cb4e8"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_payment_response_context.py",
+   "kind": "ejemplo",
+   "sha256": "e409a34f4079c51b42c6249364c0dc96306127da22e5cabfffec06316c35932d"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_pending_audio_rules.py",
+   "kind": "ejemplo",
+   "sha256": "dd2029926cbd5ac4e647c90e35e8f4f85f728a86ff0afddca5fa8132305163c8"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_pending_classification_r25.py",
+   "kind": "ejemplo",
+   "sha256": "774ee919a8b9f527483d79286e63b0200bbf12fc258ce683dbb629fd85d119e3"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_privacy_confirmation_window.py",
+   "kind": "ejemplo",
+   "sha256": "cdd5a0a989c83fea04ffa22b65fffa1072c1bca2db5b631c63e3140bff7fb830"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_privacy_disclosure_review.py",
+   "kind": "ejemplo",
+   "sha256": "6efd6125f44368a045f8b77fbdae216aada7a5649e330e46e88f5528d937b9f8"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_product_pipeline_negotiation.py",
+   "kind": "ejemplo",
+   "sha256": "ccc775d3c9a6c2f028d0eda3761646b9b3086c1e7d1a835022aa5adc16d2eef0"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_r66_listening_and_deadlines.py",
+   "kind": "ejemplo",
+   "sha256": "776142290acdd151f60c114dc2da27ced9a9c5cc3b576563ed864daec53be7af"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_r67_chronology_and_listening.py",
+   "kind": "ejemplo",
+   "sha256": "34dac5176e96b5f53f12722bf112a89b004bbc4f5d248ff486950bb7141161cf"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_r70_context_and_runtime.py",
+   "kind": "ejemplo",
+   "sha256": "8bc52408693fde1aaf86078a223780ee10f1c9bb105238e4074cb5938a9481e1"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_r71_operational_flow.py",
+   "kind": "ejemplo",
+   "sha256": "ea78f17406471284b639c81fbf6a928d9fe4d6bf872d61602bce1b8d6277a31f"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_r72_arco_listening.py",
+   "kind": "ejemplo",
+   "sha256": "50dce824e5d5954460cbb3f6050493546a57a01f88b603d1392e8224b896d41d"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_r72_candidate_entry.py",
+   "kind": "ejemplo",
+   "sha256": "29ea736d57532028354e51cd71c4635cebf1377a2e4673b596998e6a2f54c955"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_r72_inno_native.py",
+   "kind": "ejemplo",
+   "sha256": "6b33fcde161e43e2f009711696402b7d3cd2a1da851c8cd526e71a2ad93b59b2"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_r72_installed_runtime.py",
+   "kind": "ejemplo",
+   "sha256": "e13b31f40333d6d6e8cb8bb1dfe252015e08f6de01f7eaff509ca005337aec56"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_r72_packaging.py",
+   "kind": "ejemplo",
+   "sha256": "34cc07a91cd5699e981cb7cd9b88afcd014f791eabb7e359f9d8e491e5dd22de"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_r72_third_resume.py",
+   "kind": "ejemplo",
+   "sha256": "12abf2e5971f5d1b1587e60b85c303399a2364709792ad50ed0dcae608036386"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_r73_numeric_money_forms.py",
+   "kind": "ejemplo",
+   "sha256": "635d058c1f6b94ca74baa850f55f7791b44fa730dfb1073f2424a883320421ae"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_r73_payment_option_binding.py",
+   "kind": "ejemplo",
+   "sha256": "3ad2266b3ddde8350c7a719c0118dbeda5d7f120dea81146e3a87e6b321bb3a2"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_r73_recovered_support_facts.py",
+   "kind": "ejemplo",
+   "sha256": "37a66b7042452a62af469aecf5130830fad6830415b0b9124b577f462633f114"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_r73_semantic_storage.py",
+   "kind": "ejemplo",
+   "sha256": "37aacd77a6e183d65a783451c2586718496699c465c4365f7e6422336b76c8d1"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_r73_shared_facts.py",
+   "kind": "ejemplo",
+   "sha256": "001870c93bf3ba3c9e212441added7c26f429d0b7622d9444a32bdc4e2380a5f"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_r74_actor_objects.py",
+   "kind": "ejemplo",
+   "sha256": "8005a4f10272a05391c0a8758f89fe075070ea67ad255f5e365d32171685f38a"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_r74_checkpoint_and_medium.py",
+   "kind": "ejemplo",
+   "sha256": "da63d0a39f4875022c9ccf355a05a4f8c440bde655d28a6592e35525d03ce6a5"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_r74_connected_arrears.py",
+   "kind": "ejemplo",
+   "sha256": "a9a5b8f0944a945ccdb42da35e8a9a9940ee3a60d5087df80f00884b7ad859f2"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_r74_imported_model_package.py",
+   "kind": "ejemplo",
+   "sha256": "15cde2fac6d738b7881f2e5ac348f3da0724139615897cfd0edd16adfe327b0f"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_r74_recovery_dependencies.py",
+   "kind": "ejemplo",
+   "sha256": "c363f21939392443ec116dd9de7cf4da63158276572f07c70bd509ef526dbac2"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_r74_short_connection_scope.py",
+   "kind": "ejemplo",
+   "sha256": "8d9654ad8e04d4f04797fbb8fc1c73a9bd7d9d30657824889288feca08139a74"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_r75_conversation_core.py",
+   "kind": "ejemplo",
+   "sha256": "d7d3c296204cc3345669743f7fb538171867118a11407ba745d478b594ff6c9f"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_r75_hybrid.py",
+   "kind": "ejemplo",
+   "sha256": "392ba1d99f6820db4a6e451f269c81e81bf9f97f807b9dd70e467911901165ca"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_r75_notes.py",
+   "kind": "ejemplo",
+   "sha256": "0b54a94444ed5ab8fee36350eb0b97b2d4afe7b057703630353d62786010bca3"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_r75_roles.py",
+   "kind": "ejemplo",
+   "sha256": "c9c500c1408aa7c0af0dbc7b78c8fae4982d3595e7b2607db17c04e6810e4f97"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_reanalyze_excel_card_cli.py",
+   "kind": "ejemplo",
+   "sha256": "12d455670ea3f498514ca27dec562288ba74fdc124f8da1a9cc1bc7c100fbba1"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_recado_acceptance_review.py",
+   "kind": "ejemplo",
+   "sha256": "ae2c76de5cb2ef653b90eebc8dfdea46be95c44ba7b36816a31382de3a677fcd"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_recado_batch_review.py",
+   "kind": "ejemplo",
+   "sha256": "c7bbb6542abb76497dc53b01e91fde70ae469979dc9a8ea441696d0094aad85a"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_recado_context_r27.py",
+   "kind": "ejemplo",
+   "sha256": "a7d8092abfbe08474e20eb608bd87a4c45ea0b46c3d0f14bad150c7e7de9552b"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_recado_delivery_review.py",
+   "kind": "ejemplo",
+   "sha256": "8aca629eef67a34f5c928bb6a98183fde592f40f074f12c363c31a11b768389d"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_recado_sin_telefono_deduccion_20261121.py",
+   "kind": "ejemplo",
+   "sha256": "5cc1374813e7fe4282767c234887937d19f6b4a2e70572da06347eb2118721fd"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_receipt_asr_second_person_20261123.py",
+   "kind": "ejemplo",
+   "sha256": "5c00e26400d42e558fb2dee41c532ebfb13625e19d4614f9848fef4478cadf34"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_referent_threat_r38.py",
+   "kind": "ejemplo",
+   "sha256": "81919390e2adf511844ae12e392879ecba71400c7e01f6e9f19ac8895714eb91"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_regression_rules.py",
+   "kind": "ejemplo",
+   "sha256": "480e526275bc9d478aa6b44a8d57e5411498e2ee1245b8f08ff8233f0e8cd79a"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_release_recovery_invalidation_20261123.py",
+   "kind": "ejemplo",
+   "sha256": "5d7f2c951c0a0fc21385f0134f35f026487fbd7c845803a77dfa6a5ff15f33f6"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_reported_batch_regression.py",
+   "kind": "ejemplo",
+   "sha256": "f8afbd20fb8ce85fe208a48b79c85baf5c64e484450b8d17415ff339cd55efe2"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_review46_r43.py",
+   "kind": "ejemplo",
+   "sha256": "2f75ed4b24d0f45924cb1227014eb0f0b6463609979f58be92985d6d010b1d99"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_review59_r46.py",
+   "kind": "ejemplo",
+   "sha256": "36ddd831074115f6efe34172145f4e0f41abd82832d349f8a7e79149ad4457b3"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_review_backlog.py",
+   "kind": "ejemplo",
+   "sha256": "546ec0051f9cc4936dfe74a7775214bfb2e7dc1a2261fad34480d20da9fbcf20"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_scoped_payment_and_message.py",
+   "kind": "ejemplo",
+   "sha256": "536ce92ef78b8544650fe76b551bc10cbc19176000a1e7ab9df04ebd1a30144f"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_second_block_findings.py",
+   "kind": "ejemplo",
+   "sha256": "8cfc6d8c6cc5200f9dbe7fdea50c74e2963a89aecdb4078b817d3ae81dcded9c"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_second_listening_20261123.py",
+   "kind": "ejemplo",
+   "sha256": "09176a43279fc9ccfcfd469c15758710d1e5db38991818dc931bf536bbb1a414"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_short_batch_outputs_r53.py",
+   "kind": "ejemplo",
+   "sha256": "905a5fdd395f8394f13592dd69cb72d6f2e77168ab740d665c5bf521043204cd"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_startup_environment.py",
+   "kind": "ejemplo",
+   "sha256": "1640d9b7c8e98017cc941ec906cbfc5a557e139693a5f7accd864bcc34f3d39e"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_startup_windows.py",
+   "kind": "ejemplo",
+   "sha256": "478aec37a01101ecb75ad920c3a21003a49a5b404ee33ffad2da7e71540ac4e0"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_status_label_output_r45.py",
+   "kind": "ejemplo",
+   "sha256": "707a3b478e026a18d51484b5ad71c3b6d32716207cea8559dbbb8c140c25872b"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_status_resolution_r51.py",
+   "kind": "ejemplo",
+   "sha256": "367f23e3d18003b6ea98b27f95272281dd7ddcbe75d81dce88565ee5d6abd384"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_ten_audio_review.py",
+   "kind": "ejemplo",
+   "sha256": "a6ec9eda6559da931502142bea7d7405a93da6925f5ebe86589cc474ebb3b8a2"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_third_party_payment_report.py",
+   "kind": "ejemplo",
+   "sha256": "0048f06007cb46d787010909ff1929293cb9116793233f60417c06005c9b9b46"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_thirteen_errors.py",
+   "kind": "ejemplo",
+   "sha256": "27b7d240398bf47c6d95da6c287903199c85cb805d8d2ed0a22f1a584fa31842"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_treatment_context_r38.py",
+   "kind": "ejemplo",
+   "sha256": "765ef31f997e9a6bd086958df0a1f3938eca138d9ccb6d22bb2965bdd1c70399"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_user_decisions_20261121.py",
+   "kind": "ejemplo",
+   "sha256": "ba99c6da17880e554530f7db8076462768c8e8dd7a4dda3c31504d360c4c43d2"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_user_decisions_20261123.py",
+   "kind": "ejemplo",
+   "sha256": "0af3741273e1f983a70e08e147342209ab41e3d526b283601e3edfcc8187b6c5"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_user_decisions_round2_20261121.py",
+   "kind": "ejemplo",
+   "sha256": "656f712771b9bcb1b814a9ba495ee53cbf0301681a19810735401a5776f3a7c8"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_user_decisions_round3_20261121.py",
+   "kind": "ejemplo",
+   "sha256": "2e3c4bc506504c152748de0822bd18eac53374a53e7d87f11c468478c944ed83"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_user_decisions_round4_20261121.py",
+   "kind": "ejemplo",
+   "sha256": "32ee6d9145a87964841e0a4da795d7355a2697c2c4429017e419863a73109860"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_user_decisions_round5_20261121.py",
+   "kind": "ejemplo",
+   "sha256": "57164e231e1f53362fbac43d55128d7d605a542a8cbf44d26d78bf52ddd4f2cc"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_user_decisions_round6_20261121.py",
+   "kind": "ejemplo",
+   "sha256": "88f62b217d3364408bbdbc91c3e625c98e4387502a85b4abd605386caa3a45f6"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_whisper_architecture_r58.py",
+   "kind": "ejemplo",
+   "sha256": "b981dd2d1d14709438d4d370bd69336344ef49427f7dc9bf6c5c44eac93407b7"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tools/__init__.py",
+   "kind": "codigo",
+   "sha256": "9e911696426f9c09f95526fcdfddcaa4caf884f2a970dae4ad23f96a4bcf62b1"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tools/check_startup_environment.py",
+   "kind": "codigo",
+   "sha256": "1465cef09834b4d43918d876a116ee7e4c88b4edf3aea0200ff5962bcf5a8441"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tools/compare_recovery_checkpoints.py",
+   "kind": "codigo",
+   "sha256": "e3474aadb85c43af66c1c383258954e4e696062d7e9f02f93bd6db2c5b188318"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tools/confirm_privacy_disclosure.py",
+   "kind": "codigo",
+   "sha256": "cb1d98c8c25dc1cecdce3bc5d1cb0ebe2a0d1bfb5ecb6a6148f58018bc4a35b1"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tools/confirm_recado_acceptance.py",
+   "kind": "codigo",
+   "sha256": "3730bee874c5a140a95ffa575d2bf44cf970cb3167891aa6c10adfd7a2c09efc"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tools/confirm_recados_batch.py",
+   "kind": "codigo",
+   "sha256": "48891b85ece4b1c05e5ab68c35fe1f7767eac83c02d6d37c9cc925246bb4d8bb"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tools/import_audio_block_evidence.py",
+   "kind": "codigo",
+   "sha256": "425e716c00887fb0e01ac5623723ed9146f457258107bb0defa0d87d271361af"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tools/import_checkpoint_reviews.py",
+   "kind": "codigo",
+   "sha256": "f0a927dab2c531c12e836a1f40b7671c6279cfc70e7157a584a4f63edbdd98e4"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tools/operational_acceptance.py",
+   "kind": "codigo",
+   "sha256": "0c248cf6c17e4546ff3f6a90f7dc511bb36a509e5074b4f38832415e185d7123"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tools/reanalyze_checkpoint.py",
+   "kind": "codigo",
+   "sha256": "5f48113b5687dc52502ac204b46ea825cbeb2370a6a32fbe10a2fe75aabc7d7a"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tools/rebuild_checkpoint_base.py",
+   "kind": "codigo",
+   "sha256": "1df34524053be2d6c39af1f9da37b8a3614789c0cf1313b39bc97892247e7a3e"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tools/recover_checkpoint_amounts.py",
+   "kind": "codigo",
+   "sha256": "7ef450512b3377cab1dce86868885356c77af8a9d1e17d7daf2d27ddfba55b87"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tools/regression_checkpoints.py",
+   "kind": "codigo",
+   "sha256": "e0d777197e0dc52c06b7802be04fe6c8f0048c0035551134c4bd59bd7878f4ba"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tools/review_audio_block.py",
+   "kind": "codigo",
+   "sha256": "988a7ac6a7e2d74385b151fc182098e240c805f7c506bcaa9fc82347ff4e04fe"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tools/review_checkpoint_amounts.py",
+   "kind": "codigo",
+   "sha256": "3583be436b1485e2f64d81017152e7a2d303191c4de9b00db9b37c4aa6491360"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tools/run_conversation_core.py",
+   "kind": "codigo",
+   "sha256": "0d00b3824329b2cc04987df78ce03a492b31e787858eb407e7a087f74e97c6ba"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tools/run_hybrid.py",
+   "kind": "codigo",
+   "sha256": "b3d6582ed1988cb83fde2ff3dcb6bec591f40e2aecea30ce87413cf61bf24b94"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tools/run_specialist.py",
+   "kind": "codigo",
+   "sha256": "a8b458b8af82c0ff69c9bbee12b98d3edb678c4cdef411a87d70428b53715cce"
+  },
+  {
+   "path": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tools/smoke_gui.py",
+   "kind": "codigo",
+   "sha256": "33804c820b6112a8a588a00e815840a274eff37912a03060cfd08a9531d3d627"
+  },
+  {
+   "path": "validacion/r68-calendario-contextual/COMPARATIVO_22.csv",
+   "kind": "historico",
+   "sha256": "976d66c72505f098946a574fbd829d1f2d55cc6c91d247cdc2b8126ae9291f5f"
+  },
+  {
+   "path": "validacion/r68-calendario-contextual/PRUEBAS.json",
+   "kind": "historico",
+   "sha256": "d726aebf154fb721c41aec9bb93986fc95a3437141aace37029401e60d51c3a5"
+  },
+  {
+   "path": "validacion/r68-calendario-contextual/README.md",
+   "kind": "historico",
+   "sha256": "620baa7e52516ba1728aa6d0656c1ca8321f6ce17d250bbab9be2e54d08742ed"
+  },
+  {
+   "path": "validacion/r68-calendario-contextual/RESULTADO_22.json",
+   "kind": "historico",
+   "sha256": "fb8a76d207efe73db4aa8618ef5638d04fcc7a790a9dd9d74b7da3fa94b0983c"
+  },
+  {
+   "path": "validacion/r70-correccion-integral/ACEPTACION.json",
+   "kind": "historico",
+   "sha256": "06be822943debb282e59cc3cee2d67476007d041a71f03e30bd8a18870328da1"
+  },
+  {
+   "path": "validacion/r70-correccion-integral/COMPARATIVO_22.csv",
+   "kind": "historico",
+   "sha256": "fd219b43aa2d8d2b17f41c4177b821216e6064fb165f3e7956b39ca5ffe41195"
+  },
+  {
+   "path": "validacion/r70-correccion-integral/COMPARATIVO_22.json",
+   "kind": "historico",
+   "sha256": "b561cdd95d5a38881bba1a2209eb85de157ddfeb23698babd635bce13934d147"
+  },
+  {
+   "path": "validacion/r70-correccion-integral/FLUJO_REAL_ADICIONAL.json",
+   "kind": "historico",
+   "sha256": "7caff3f454e35c3c599fda6f6134dff6ec97164bf70435e249bd081d4066cf64"
+  },
+  {
+   "path": "validacion/r70-correccion-integral/PENDIENTES_20.json",
+   "kind": "historico",
+   "sha256": "144aaa5bed123ad96333a4828fe4e197f8be8c50d2d5dc38ec301a7b4ad98635"
+  },
+  {
+   "path": "validacion/r70-correccion-integral/PRUEBAS.json",
+   "kind": "historico",
+   "sha256": "42b4c635523df260f178336354a1e60102edd59b54768128895246a2ea595514"
+  },
+  {
+   "path": "validacion/r70-correccion-integral/README.md",
+   "kind": "historico",
+   "sha256": "ee45a2ece789bb764af5cc43c5d023fb4990a49d84492d6402116bd483d9986c"
+  },
+  {
+   "path": "validacion/r70-correccion-integral/SHA256_CODIGO.json",
+   "kind": "historico",
+   "sha256": "d086ee3e7ff7622810090916cc189f5dd46b5e98b53c5edbca082e85f4cdbdf6"
+  },
+  {
+   "path": "validacion/r71-validacion-operativa/CAMBIOS_PRODUCTIVOS.json",
+   "kind": "historico",
+   "sha256": "5a79cb3774c4c71caf25f8ca02ad17e25a9bf42634adea30528e4bd95591b66d"
+  },
+  {
+   "path": "validacion/r71-validacion-operativa/CODIGO_PROBADO_SHA256.json",
+   "kind": "historico",
+   "sha256": "f520ebd4c103f3c5c730665220af62d0ca28057770d6ac67f44e64ae0c7bd5c1"
+  },
+  {
+   "path": "validacion/r71-validacion-operativa/COMPARATIVO_22.csv",
+   "kind": "historico",
+   "sha256": "662ee6f62b9ea2aa9bee160ff04a98aa0b3520f899e6279a6b4a16ea14590672"
+  },
+  {
+   "path": "validacion/r71-validacion-operativa/COMPARATIVO_22.json",
+   "kind": "historico",
+   "sha256": "d80c67903e96fdab0303879033f8dee5b6a9bce7787456e5aa06144d8477e03a"
+  },
+  {
+   "path": "validacion/r71-validacion-operativa/EXPECTED_22.json",
+   "kind": "historico",
+   "sha256": "c601bb659b95d1c8f121a0ca4e368dd4a8db6e164457d4d4da58e54e1ceea022"
+  },
+  {
+   "path": "validacion/r71-validacion-operativa/PRUEBAS.json",
+   "kind": "historico",
+   "sha256": "05dc9e0cf4f35d168edffb7bec136a83a615f62d0c4d2b25005682071d785a74"
+  },
+  {
+   "path": "validacion/r71-validacion-operativa/README.md",
+   "kind": "historico",
+   "sha256": "8a1346063f067d3714dfe6cce23e0ca5d84362621316bea603a845dd7a066a3a"
+  },
+  {
+   "path": "validacion/r71-validacion-operativa/RESULTADO_Y_LIMITES.md",
+   "kind": "historico",
+   "sha256": "748b5f1639a2326959eeb6a1265ec537db2fd40d2fc31f3ff1963240a9d0ffef"
+  },
+  {
+   "path": "validacion/r72-candidato-20261209/CAMBIOS_Y_ALCANCE.md",
+   "kind": "historico",
+   "sha256": "c0d9a14d648e2ec16b94b91494826fe2bf7c0cb815665df915905022eade68f7"
+  },
+  {
+   "path": "validacion/r72-candidato-20261209/COMPARATIVO_22.json",
+   "kind": "historico",
+   "sha256": "67538c37690ad12bd2c4d39b8fc7aee839f7c8ccbd7b82a76e4a44a0c9d8e7cc"
+  },
+  {
+   "path": "validacion/r72-candidato-20261209/PRESERVACION_Y_COMPARATIVO_22.json",
+   "kind": "historico",
+   "sha256": "de39646be64f64894f0f58bdbb5bb87b9d15a8038df0c255bc4e9fdd8fe91b01"
+  },
+  {
+   "path": "validacion/r72-candidato-20261209/PRIVACIDAD.json",
+   "kind": "historico",
+   "sha256": "8156d248c950e9adff437f595513c1c135a06ee523f316ef9d0d77f15a5cb8ad"
+  },
+  {
+   "path": "validacion/r72-candidato-20261209/README.md",
+   "kind": "historico",
+   "sha256": "1dc08e1ad86d5eeea0167f23cdfc7b5d61c59ecfd5758632d3fedb5a7547185b"
+  },
+  {
+   "path": "validacion/r72-candidato-20261209/RESULTADOS.json",
+   "kind": "historico",
+   "sha256": "b17b7a80d340873697ee51337664c226a9b3777d1de9a00263e597e22d834af8"
+  },
+  {
+   "path": "validacion/r72-candidato-20261209/VALIDACION_FISICA.md",
+   "kind": "historico",
+   "sha256": "c0f661da055cf8372320683869ced52d802e545a9646802ce033e9b80546d2ab"
+  },
+  {
+   "path": "validacion/r72-cierre-empaquetado/ALCANCE_VALIDACION.csv",
+   "kind": "historico",
+   "sha256": "d6970c2c40c6bc0b465cbc22fe5c61d890ce2c44f0f78f57a4683c55406adead"
+  },
+  {
+   "path": "validacion/r72-cierre-empaquetado/CAMBIOS.md",
+   "kind": "historico",
+   "sha256": "30063820f9f5a8ddbbc6fa3e93965967265d43b7b8fc67c12bce098af3248337"
+  },
+  {
+   "path": "validacion/r72-cierre-empaquetado/COMPARATIVO_22.csv",
+   "kind": "historico",
+   "sha256": "4f9c0a63ccb0133494de7f76438de91e4854f8b4d53795b2dc83005daa1b3f38"
+  },
+  {
+   "path": "validacion/r72-cierre-empaquetado/COMPARATIVO_22.json",
+   "kind": "historico",
+   "sha256": "7d1d6a91d1d561d87fcebf1eb2e7b4246b767a3634e3f32cc1fbbade5dde2488"
+  },
+  {
+   "path": "validacion/r72-cierre-empaquetado/FUENTES_PROBADAS_SHA256.json",
+   "kind": "historico",
+   "sha256": "46a1f38dbce67fb5b135a6802599550d151ec4bdfdcdf57ce95b66ed4279ea4c"
+  },
+  {
+   "path": "validacion/r72-cierre-empaquetado/HUELLA_MOTOR.json",
+   "kind": "historico",
+   "sha256": "b2b205f37ff612881077806ab2001f6a9449231ac6eac545d6e51ea8a10ba7ff"
+  },
+  {
+   "path": "validacion/r72-cierre-empaquetado/INCIDENCIAS.md",
+   "kind": "historico",
+   "sha256": "9e595c6926799f31df1133a68954574b159a5bd531300d268f3b6dcd75d86634"
+  },
+  {
+   "path": "validacion/r72-cierre-empaquetado/LOTES_HISTORICOS.json",
+   "kind": "historico",
+   "sha256": "f054b4974a9e775b872ca6772d08749fbb11651170034e35df12127052f11c42"
+  },
+  {
+   "path": "validacion/r72-cierre-empaquetado/PRIVACIDAD.json",
+   "kind": "historico",
+   "sha256": "7ea234b23e5c4b93b13fa2802940e629a92c24984bdeb1cfb4daafcc61c7fdf5"
+  },
+  {
+   "path": "validacion/r72-cierre-empaquetado/PRUEBAS.json",
+   "kind": "historico",
+   "sha256": "d82f7524445e4c4fa023915b2e2b3cdb909fb440c60c7a6bd211337414959e01"
+  },
+  {
+   "path": "validacion/r72-cierre-empaquetado/PRUEBAS_FUNCIONALES.json",
+   "kind": "historico",
+   "sha256": "2a1857a1d521c04e2ddcbc1c5ce51154b7f03395ad1882b630520e82697c0ff6"
+  },
+  {
+   "path": "validacion/r72-cierre-empaquetado/README.md",
+   "kind": "historico",
+   "sha256": "bfed7e10c5a22834d481a2da7447db7fac349df1a5615ff29d7aa1de6a848cc6"
+  },
+  {
+   "path": "validacion/r73-nucleo-hechos-20261211/ACEPTACION_RESERVADA.csv",
+   "kind": "historico",
+   "sha256": "9f06d88ae4d68b70ee0e46301e1730f9750d0d67a854c048084959fc4ff6f667"
+  },
+  {
+   "path": "validacion/r73-nucleo-hechos-20261211/CODIGO_SHA256.json",
+   "kind": "historico",
+   "sha256": "02b34190931fc7be1e163b9ea5c2535e7f8b5085062cb345025cdf10eb402f4e"
+  },
+  {
+   "path": "validacion/r73-nucleo-hechos-20261211/COMPARATIVO_304.csv",
+   "kind": "historico",
+   "sha256": "7f2a34917f8c50feec1dabc02f78de0065cf078507981da82130a389516f7fa4"
+  },
+  {
+   "path": "validacion/r73-nucleo-hechos-20261211/README.md",
+   "kind": "historico",
+   "sha256": "220f07271ddbbbffbf2c70c70d692b35e02577256c81a78bbccb8704f7d23726"
+  },
+  {
+   "path": "validacion/r73-nucleo-hechos-20261211/RESULTADOS.json",
+   "kind": "historico",
+   "sha256": "1a5fd56558f4437c305a656d6caf8cf84a7036a6c17cde75d0edfab61f0c8865"
+  },
+  {
+   "path": "validacion/r73-semantica-local-20261211/ACEPTACION_RESERVADA.json",
+   "kind": "historico",
+   "sha256": "dc5b90ccb447c766e3f0513f4fce8ed4f82797300a767c27dd75b4128c7b6df9"
+  },
+  {
+   "path": "validacion/r73-semantica-local-20261211/CODIGO_SHA256.json",
+   "kind": "historico",
+   "sha256": "e1dc4f3a636dcd174f370e83d927e2662af22f247830b830e68b8b8a40f73c54"
+  },
+  {
+   "path": "validacion/r73-semantica-local-20261211/COMPARATIVO_304.csv",
+   "kind": "historico",
+   "sha256": "23b5c4dcd569e6523722cd354ca61605890b3a4c63c3ffb35442d374cba5e1d0"
+  },
+  {
+   "path": "validacion/r73-semantica-local-20261211/INFERENCIA_REAL.json",
+   "kind": "historico",
+   "sha256": "e559dcda062518a733e448cbca570a51a157523c05a4fb08cafc162a9d2a1ffb"
+  },
+  {
+   "path": "validacion/r73-semantica-local-20261211/MODELOS_LOCALES.json",
+   "kind": "historico",
+   "sha256": "2d742c8b16082003ced60ddb78f6397591f83294ae84096d8c3b52be4b4e8b92"
+  },
+  {
+   "path": "validacion/r73-semantica-local-20261211/PRUEBAS.json",
+   "kind": "historico",
+   "sha256": "c6ac136c9bdaebb1a15bf560fa51bb268dd3c95ef87d762bb0c3c39ff247d205"
+  },
+  {
+   "path": "validacion/r73-semantica-local-20261211/PRUEBAS_DETALLE.csv",
+   "kind": "historico",
+   "sha256": "4f3d7b0ac699778ae090e5a55d6a091f7173ff211426c0f3e956a7539fc06093"
+  },
+  {
+   "path": "validacion/r73-semantica-local-20261211/README.md",
+   "kind": "historico",
+   "sha256": "5c015251843326ebfa10723b053ef43762b7d1a5f2cc7598fd60f9c993acec33"
+  },
+  {
+   "path": "validacion/r73-semantica-local-20261211/RESULTADOS.json",
+   "kind": "historico",
+   "sha256": "519a3f17708b9fa3c4811256d28c7dc591565eda9feb918f9fd86727c38f9116"
+  },
+  {
+   "path": "validacion/r73-semantica-local-20261211/REVISION_PRIVACIDAD.json",
+   "kind": "historico",
+   "sha256": "4de42107e3c054a980671b953be9e1d20132a8e3e467c4c66a050639f5b1be78"
+  },
+  {
+   "path": "validacion/r74-estabilizacion-integral-20261212/ACEPTACION_INDEPENDIENTE.json",
+   "kind": "historico",
+   "sha256": "8ac60b5a26710e9432c3253da60025c1abdbb25af6b5eafacc1cbf1e957f7458"
+  },
+  {
+   "path": "validacion/r74-estabilizacion-integral-20261212/CAMBIOS_COMPROBADOS.csv",
+   "kind": "historico",
+   "sha256": "e1d33f4e141c79620ec41739db0366b120efd9df0b8e939c877ebd04f2684503"
+  },
+  {
+   "path": "validacion/r74-estabilizacion-integral-20261212/CODIGO_SHA256.json",
+   "kind": "historico",
+   "sha256": "dbed482b03b6e5980309d993f8bfa2347659c531c3531e27d40b5176e8948935"
+  },
+  {
+   "path": "validacion/r74-estabilizacion-integral-20261212/COMPARATIVO_707.csv",
+   "kind": "historico",
+   "sha256": "6fa6344ae92e1fbeb7b1d79e305d04ab25088bf9593454e4974105ac52d5c7b7"
+  },
+  {
+   "path": "validacion/r74-estabilizacion-integral-20261212/CONTROL_LIBERACION.json",
+   "kind": "historico",
+   "sha256": "377991735969a92feecc9006118e6cbed51c994eafadcb2d63dd8953390b1298"
+  },
+  {
+   "path": "validacion/r74-estabilizacion-integral-20261212/MANIFEST_ENTREGA.json",
+   "kind": "historico",
+   "sha256": "1d2239149ce4a6cfb26cea3a802ed09baf7f5626cdf81c3ee2fe676b9d3f7a94"
+  },
+  {
+   "path": "validacion/r74-estabilizacion-integral-20261212/MANIFEST_MOTOR.json",
+   "kind": "historico",
+   "sha256": "f0597ba8d4ba1554ac63d77ac3b01a5e8a7164d5a46b35e6b8b219ab111f0d99"
+  },
+  {
+   "path": "validacion/r74-estabilizacion-integral-20261212/PRUEBAS_LINUX.json",
+   "kind": "historico",
+   "sha256": "a73028e63a0ae0792c0173a6123f3f10adea8b67d5feff191589c8ead571a2c8"
+  },
+  {
+   "path": "validacion/r74-estabilizacion-integral-20261212/PRUEBAS_LINUX_DETALLE.csv",
+   "kind": "historico",
+   "sha256": "4335aff20621c31cbf7c1541d79a59974ce1ea6d5afbf33a6890b1d871b16f28"
+  },
+  {
+   "path": "validacion/r74-estabilizacion-integral-20261212/PRUEBAS_WINDOWS.json",
+   "kind": "historico",
+   "sha256": "9e5952b2b9d0e4912faf88a2511af9895c5ac2135e8e8cad9a14f4bf587dcffc"
+  },
+  {
+   "path": "validacion/r74-estabilizacion-integral-20261212/README.md",
+   "kind": "historico",
+   "sha256": "760f88097acd23780d45ae771539df83fdf6e75799f4f24ba1cbb2572e308ef3"
+  },
+  {
+   "path": "validacion/r74-estabilizacion-integral-20261212/RENDIMIENTO.json",
+   "kind": "historico",
+   "sha256": "90e902cd9cd33940b8dbf6e2b1ef17cf30bbebe27dbefcd866b61f7e5d836b07"
+  },
+  {
+   "path": "validacion/r74-estabilizacion-integral-20261212/RESULTADOS.json",
+   "kind": "historico",
+   "sha256": "a7fb14787d175c98d3dea53a119c3bbb42e442b75da8864fe36a73f7d07a0878"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/AJUSTE_FORMATO_POST_PRUEBAS.json",
+   "kind": "historico",
+   "sha256": "4cf55a9d355bd4f8a9a55a79b58fd2f01c90fb677a7da37c8e418fb1f6d96ca3"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/ARRANQUE_SIN_MODELO.json",
+   "kind": "historico",
+   "sha256": "240e9ef4ad8b79dcf1b523fc38e81afa5f36599bfef5e1d2699d09020130a1f9"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/CODIGO_SHA256.json",
+   "kind": "historico",
+   "sha256": "d7b082b0ea0918ae891d860a7b91a4dfa5461c6e45d131e75216fd6d99d631ed"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/COMPARATIVO_RESERVADO.json",
+   "kind": "historico",
+   "sha256": "07604edc6ea84360a028e1c504618a9cbbbd002b77f99c468bd5a7b9ad41a07e"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/DIARIZACION_REAL.json",
+   "kind": "historico",
+   "sha256": "3be957fd7f5ffeadfd8d91cab1e1d60f8702d6e92e3da36deb4ff0017bab61a2"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/EXPECTATIVAS_FIJADAS.json",
+   "kind": "historico",
+   "sha256": "f208580978b4ee73056f8d63d34257aac2e345a064fcd5806127ffdbfe811449"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/INFERENCIA_QWEN.md",
+   "kind": "historico",
+   "sha256": "c4280926dce07a912db2bc75064ec371dd3b91ffdda47beee23950b47c58944e"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/MANIFEST.json",
+   "kind": "historico",
+   "sha256": "ad1b0c3f459cae0c166e3e5059823cc7fd44db513c9ceff215c1b11ec4671c74"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/MODELOS.json",
+   "kind": "historico",
+   "sha256": "9ad0126779991dff1e0040daef0d5f8ef829ceabba16a7b8b261e8794aa0f603"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/PARTICIONES.json",
+   "kind": "historico",
+   "sha256": "534387de1401d474290cd594136e4aadc8ddc385a41c093f499aff2423fd9ce7"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/PILOTO_REAL.md",
+   "kind": "historico",
+   "sha256": "b4bbad24e6f387faa65cba254dc41e25b7ab6fe47e6bfd595a48ee2d0f89565e"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/PRUEBAS.json",
+   "kind": "historico",
+   "sha256": "c7c76ce447a96f667b56bf9437a4eb59bd308dc844b81dc0a7eeb52c50f27444"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/PRUEBAS_FOCALIZADAS_CONTINUACION.json",
+   "kind": "historico",
+   "sha256": "e8c2918f2a160375179eb9f28c7f15fb6b59b0cf042555e3ba92f4317639a2e6"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/README.md",
+   "kind": "historico",
+   "sha256": "9671dda6d55c530bdbf1cc4651ee9edab7f3a1149a10e687ddc235ca274b66c8"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/RECONOCIMIENTO_REAL.json",
+   "kind": "historico",
+   "sha256": "6f895cb6a6595cde2eabbf495cde03b8c26dc7a4a8217231c5a6e2e3d10d8eae"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/comparacion/METODO.md",
+   "kind": "historico",
+   "sha256": "99376e40c1934d92a87de16eb65ca70badd5fdda560a79c5e0c8bbcee49d495e"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/comparacion/README.md",
+   "kind": "historico",
+   "sha256": "8f53e6d707b244a45a6a5992df21957b464bd914954ff10601a846ed67473c55"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/comparacion/cobertura.py",
+   "kind": "codigo",
+   "sha256": "24aef941129b84a9dda14d5f03bee3dd73633286e69fdc4c966ffc9d48de3aed"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/comparacion/compacto.py",
+   "kind": "codigo",
+   "sha256": "65d0e031ed71b2471dc627d7e432d9c395793644ffff84b8a3f66f64e3cb11d0"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/comparacion/modelos.json",
+   "kind": "historico",
+   "sha256": "01de2bb6ba9b1eb0186b66c8c014580b427852f723a2effaa7a56679d7b542f4"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/comparacion/protocolo.json",
+   "kind": "historico",
+   "sha256": "2913dc9216c6a4ca073440a04f145830814ded61d0bbde06a8f6d8bb38eab2c5"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/comparacion/resumen.json",
+   "kind": "historico",
+   "sha256": "748700ed711d6b691b385f2f91a9c6033d0a12e199daa1dc41f527fa2c0fc90b"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/comparacion/resumen.py",
+   "kind": "codigo",
+   "sha256": "850e9ec76bc76de0fb78608f22b51554db46b7a0e5b88f67e96beb851b3e6c2c"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/comparacion/test_compacto.py",
+   "kind": "codigo",
+   "sha256": "005f479938dea6c88056d375b4e963815cfc10cfb554db37136c63a18127ba31"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/controles_qwen.py",
+   "kind": "codigo",
+   "sha256": "59a15354b36bfb535fb79acea5cc9c9119f3c212b97a0287e138d889fc861375"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/especializado/README.md",
+   "kind": "historico",
+   "sha256": "edae6f1f3c48ff0f3e63496175107abf334e163ee71653c38de94dbfb64411f5"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/especializado/REPRODUCIR.md",
+   "kind": "historico",
+   "sha256": "bbccc04229610a82862143cd8ac1abca88187762138f9b7b58d6b65341917748"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/especializado/datos.py",
+   "kind": "codigo",
+   "sha256": "2be0db405b3554da67e223986cc79a58b7add1a5d02627a7a8d21ef6a3962dd7"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/especializado/desarrollo.py",
+   "kind": "codigo",
+   "sha256": "583ee7fd268f8ef69acb976e7eb29e7415b7baaf05825181c9ccd5e489b35d75"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/especializado/ejemplos.py",
+   "kind": "codigo",
+   "sha256": "3fec7473062a10945f9986d94147bdd90f51b6c66bc5058a5e233e58337f1d3d"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/especializado/empaquetar.py",
+   "kind": "codigo",
+   "sha256": "44214c29244a8adf2aaa0ee67e9b5c83129a63e85a0ef7dd760628141726d556"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/especializado/entrenar.py",
+   "kind": "codigo",
+   "sha256": "0bfe60deb8864474e04a142b31cdbae1c7b7ca8195aa36d9b650e6c56289563b"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/especializado/evaluar.py",
+   "kind": "codigo",
+   "sha256": "75d90b847868ecc2f0131da7ead8e9af6f03dd95ec76f18161653ead4be4d3dd"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/especializado/heads.json",
+   "kind": "historico",
+   "sha256": "ca58b5b92988bceb4d4e59c5cf5bc1201f64e0890c323412d756dff96f389559"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/especializado/hipotesis.json",
+   "kind": "historico",
+   "sha256": "60087109c1ac944dbd3d5a93739d8b4565fa2973bf55bfc81a8ec1a17d6bf9f6"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/especializado/inventario.json",
+   "kind": "historico",
+   "sha256": "ff307b50aaf8631fa2300bd0f5ac7595fb43e874e856cb61533292024a36de55"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/especializado/pares.py",
+   "kind": "codigo",
+   "sha256": "a0332f6d6c82fbddc0b9d583287f2673b487029648b280732ae5d89e8590f23f"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/especializado/preparar.py",
+   "kind": "codigo",
+   "sha256": "ea1cf136d4c81438973de4ca5fb1f24f03e7d5d83e2a5a8d2670c59de9d6d0b1"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/especializado/protocolo.json",
+   "kind": "historico",
+   "sha256": "3e196c724bffafaa0f59fb4c86cef2622117c40958e80e8c32ed792fdc4bb586"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/especializado/requirements-train.txt",
+   "kind": "historico",
+   "sha256": "3b2f0dbc937546edd00682e417c9c9b8d7fbdc02fff408e56f72c6b601f40c67"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/especializado/resumen.json",
+   "kind": "historico",
+   "sha256": "8b4126c12bc07d4ec07bc7b5eade2bf8e273a55a89861ae03b8fb74fc99d33c2"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/especializado/resumen.py",
+   "kind": "codigo",
+   "sha256": "46be496891745fbbbb4a109ec864ae5fdddeaf684f89712205bf0c43bd46dad7"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/especializado/revisar.py",
+   "kind": "codigo",
+   "sha256": "f81667083c58400af298ba8c62f78a62bb56987b30867833a5735529bef40703"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/especializado/seleccion.json",
+   "kind": "historico",
+   "sha256": "dc1551b42f86175de36dde7aa8ff72278533122f2fc12af5ae64d3ca323d0ddf"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/especializado/test_especializado.py",
+   "kind": "codigo",
+   "sha256": "e4c54457453c523ea2f8e68bb574b988366a2caf71a9138fd8841fec3fe04f85"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/hibrido/README.md",
+   "kind": "historico",
+   "sha256": "a2888c563fb3bf598e64c8a7076fa2fa9262dbdfb8131fe02f1a2662d357337e"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/hibrido/auxiliar.py",
+   "kind": "codigo",
+   "sha256": "1ccc05fe7c10d2540cf2815ea5d7248859c5ad1ebea0cc8486f93a10365e7837"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/hibrido/cohort.py",
+   "kind": "codigo",
+   "sha256": "eaa9f9db0a89f55dbb06cefecf4d32d6eb2cb96c2648ea7767bdbfaa9e169c82"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/hibrido/control.py",
+   "kind": "codigo",
+   "sha256": "03eed8912c441cd18241fbcab8b1442522d5d4a3219969a8555f2b97a3b1f1a1"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/hibrido/evaluar.py",
+   "kind": "codigo",
+   "sha256": "475ce5e71bbeff465d00de2bca94e68e01c638ed10f0bb3a05265f26371106f7"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/hibrido/informe.py",
+   "kind": "codigo",
+   "sha256": "ce6231d7b7a8ad96e8e5142415fa057d61be4a51b3bdd745d2860fd48b8e59f7"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/hibrido/lote.py",
+   "kind": "codigo",
+   "sha256": "9956e50e57753c986c5440225140fa3259214803bef7aed8eca8304ecc8a3f26"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/hibrido/manifest.json",
+   "kind": "historico",
+   "sha256": "9ac5d9d70b491c540746cc5b2b43f656f92c91581b47dfcb6c6c29f6fa1b9095"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/hibrido/reproducir.md",
+   "kind": "historico",
+   "sha256": "3a25a81b2e8cb3428de4cc86e07e852209c9b1450de5ff4d8970b75bdb138ba1"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/hibrido/reserva.json",
+   "kind": "historico",
+   "sha256": "7fdbb55bfd40d2ba0b9a563c943c774f6d154552d2515135d73f5a6476bba145"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/hibrido/resumen.json",
+   "kind": "historico",
+   "sha256": "8891fccc1d0280898e26cf5416be7f46f249c87228355912376f532ab13018b8"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/hibrido/resumen_lote.json",
+   "kind": "historico",
+   "sha256": "628f32e5ecb8ac35bb7f18abdea0201d8ff025164b4af110b2cd77477e99af1c"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/hibrido/resumen_lote.py",
+   "kind": "codigo",
+   "sha256": "9605c5dbe5481f26fb500d15c02d2db32f4d5f4dc3850d93eade140fd68ed8ad"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/hibrido/verificar_cache.py",
+   "kind": "codigo",
+   "sha256": "a6386e5007a9d8e81b3124d071eab9987e24ab658ab2587b65ef9515b0f552a1"
+  },
+  {
+   "path": "validacion/r75-inteligencia-conversacional-20261213/piloto_real.py",
+   "kind": "codigo",
+   "sha256": "d5918bdd9d59ef1229bb5d4f6aa587dbda9eebc6b1aa14dfa28b9c495ab12c5f"
+  }
+ ]
+}

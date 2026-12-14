@@ -1,0 +1,22 @@
+{
+  "pagos": {
+    "criterios": [21,22,23,24,30,33,34,36,38,62,63,67,72,73,106,109,110,112,113,118,127],
+    "guia": "Separa un depósito hecho de una intención futura. Identifica de quién es el dinero. Aceptar enviar un comprobante no es aceptar pagar. Conserva la corrección de monto y su confirmación por separado."
+  },
+  "negociacion": {
+    "criterios": [17,18,21,24,25,26,28,29,62,64,66,67,105,106,107,108,110,112,118],
+    "guia": "¿Es una oferta, una pregunta sobre el medio o una respuesta al plan? Verifica de qué se hablaba al decir sí. Registra en citas distintas la negativa, una aceptación posterior y cualquier retractación."
+  },
+  "contacto": {
+    "criterios": [8,9,10,11,12,13,14,55,56,57,58,60,97,98,99,100,101,103,104,146],
+    "guia": "Distingue a quien pide transmitir el mensaje de quien lo recibe. Un agradecimiento del gestor no prueba recepción. Registra parentesco y cambios de respuesta sin deducirlos de la etiqueta del archivo."
+  },
+  "interlocutor": {
+    "criterios": [1,2,3,4,5,51,55,56,74,81,82,83,84,85,86,87,88,95,131,153,160],
+    "guia": "¿La respuesta identifica a la persona o solo confirma presencia? Distingue desconocimiento, ausencia y cambio de domicilio. Conserva el cambio de interlocutor y no extiendas una autorización a otra persona."
+  },
+  "privacidad": {
+    "criterios": [40,41,42,43,44,61,75,91,128,131,132,133,134,136,137,138,139,140,141,142,143,144,148,149,159],
+    "guia": "Separa aviso genérico de cantidad o meses de atraso. Atribuye cada frase a quien la pronunció. Distingue una queja previa, una amenaza actual y una solicitud ARCO. Si falta voz o tono, solicita audio."
+  }
+}

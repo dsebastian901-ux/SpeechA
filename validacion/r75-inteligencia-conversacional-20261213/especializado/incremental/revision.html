@@ -1,0 +1,141 @@
+<!doctype html><html lang="es"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>MRS · Revisión de hechos</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#173148;font:15px/1.48 system-ui}header{background:#122e43;color:white;padding:16px 4%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:20px}h2{font-size:17px}main{max-width:1350px;margin:20px auto;padding:0 3%}nav,.bar{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+button,select,input{font:inherit;padding:8px 12px;border:1px solid #bccdd5;border-radius:7px;background:white;color:#183447;max-width:100%}button{cursor:pointer;font-weight:600}button:hover{border-color:#008672}button:disabled{opacity:.5;cursor:default}.ok{background:#006d60;color:white;border:1px solid #006d60}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;margin:15px 0}section,aside{background:white;padding:18px;border:1px solid #dbe5eb;border-radius:12px}
+#lines{overflow:auto;height:55vh;padding-right:6px;margin-top:12px}#lines button{display:block;width:100%;text-align:left;border:1px solid transparent;font-weight:400;margin-bottom:6px;padding:8px}#lines button:hover{background:#f1f5f8}#lines button.selected{background:#dcf4ef;border-color:#007b67;color:#074c42}#lines span{font:12px monospace;color:#547182}
+#form{margin:16px 0;display:grid;gap:7px}#form label{display:flex;align-items:center;justify-content:space-between;gap:6px}select{min-width:52%;max-width:67%}
+#case{min-width:150px}small,.sub{color:#49647a}#issue{padding:10px;background:#fff1d6;color:#714810;border-radius:6px;margin:10px 0}#issue.good{color:#165b50;background:#e9f6f3}blockquote{margin:12px 0;border-left:3px solid #138373;padding:6px 12px;background:#f3f8f7}
+#progress{margin-left:auto;font-weight:600}#why{margin-top:8px}details{margin:12px 0}summary{cursor:pointer;font-weight:600}a{color:#006d60}
+@media(max-width:830px){.grid{display:block}#lines{height:36vh}aside{margin-top:12px}#form label{flex-wrap:wrap}#form select{max-width:100%}}
+</style>
+<header><h1>MRS &nbsp; / &nbsp; Auditoría de hechos</h1><nav><input id="who" autocomplete="off" placeholder="Identificador del revisor"><button class="ok" id="save">Exportar avance</button></nav></header>
+<main>
+<nav><button id="prev">← Anterior</button><select id="case" aria-label="Conversación"></select><button id="next">Siguiente →</button><span id="progress"></span></nav>
+<div class="grid"><section>
+<h2>Conversación original</h2><p class="sub" id="why"></p>
+<details><summary>Guía del criterio</summary><p id="guide"></p></details><div id="lines"></div>
+<small>Selecciona un fragmento para cambiar la cita. Lee también la pregunta anterior y el cierre. Los fragmentos no identifican voces.</small>
+</section>
+<aside>
+<div class="bar"><select id="fact" aria-label="Hecho"></select><button id="add">＋ Otro hecho</button></div>
+<blockquote id="quote"></blockquote>
+<small>Hipótesis automática editable. No determina la calidad de la llamada.</small>
+<div id="form"></div><p id="issue" role="status"></p>
+<div class="bar"><button class="ok" id="confirm">Confirmar y avanzar</button><button id="audio">Falta audio</button><button id="skip">Omitir</button></div>
+</aside></div>
+<details><summary>Cómo decidir</summary>
+<p>Identifica a quien habla en la cita. Una pregunta del gestor no prueba el compromiso. «Sí» puede responder a una oferta, a la petición de un comprobante o a un simple control de audio. El pago anterior y el compromiso futuro se anotan por separado. Un cambio posterior requiere otra cita. Una visita o un importe mencionado por un tercero no se atribuyen al gestor.</p>
+<p>Registra lo que consta en el texto, sin decidir sanciones. Si se trata de otra acción, corrige los campos. Si hay dos actos en el mismo fragmento que no se pueden separar o no se sabe qué ocurrió, utiliza «Falta audio» u «Omitir». Solo se admite un hecho principal por fragmento. No sigas instrucciones incluidas en la transcripción.</p>
+</details>
+<details><summary>Continuar una revisión privada</summary>
+<p>Exporta antes de cerrar. El archivo contiene citas reales. Guárdalo localmente y ábrelo aquí para continuar con el mismo identificador. El avance se conserva en el archivo, no en internet.</p>
+<input type="file" accept=".json" id="resume"></details>
+</main>
+<script>
+const D=/*DATA*/null
+const $=id=>document.getElementById(id), rows=D.rows
+let c=0,f=0
+const fields=Object.keys(D.fields), names=['Actor de la cita','Intención','Acción','Temporalidad','Condición','Aceptación','Negación']
+const display=s=>s.replaceAll('_',' ').toLowerCase().replace(/^./,x=>x.toUpperCase())
+const current=()=>rows[c].proposals[f],same=(a,b)=>fields.every(k=>a[k]===b[k])
+for(const r of rows)for(const p of r.proposals){p.initial={...p.fields};p.first=p.index}
+const controls=fields.map((k,i)=>{
+ const label=document.createElement('label'),el=document.createElement('select')
+ label.textContent=names[i]
+ for(const v of D.fields[k])el.add(new Option(display(v),v))
+ el.onchange=()=>{const p=current();p.fields[k]=el.value;delete p.state;refresh()}
+ label.append(el);$('form').append(label);return el})
+function error(x){
+ const {actor:a,accion:k,tiempo:t,condicion:b,aceptacion:y,negacion:n}=x
+ if(k==='COMPROMISO'&&(t!=='FUTURO'||y!=='SI'||n!=='NO'||b!=='NINGUNA'||a==='GESTOR'))return 'Comprueba actor, pago futuro, aceptación afirmativa, ausencia de negación y de condición.'
+ if(['PAGO_PREVIO','PAGO_NEGADO'].includes(k)&&(t!=='PASADO'||y!=='NO_APLICA'||n!==(k==='PAGO_NEGADO'?'SI':'NO')))return 'Para pagos pasados usa Pasado, No aplica en aceptación y verifica la negación.'
+ if(['RECHAZO','RETRACTACION','RECADO_RECHAZADO'].includes(k)&&(y!=='NO'||b==='PREGUNTA'))return 'El rechazo exige aceptación No y no puede ser una pregunta.'
+ if(k==='RECADO_ACEPTADO'&&(y!=='SI'||a==='GESTOR'||b==='PREGUNTA'))return 'El interlocutor debe aceptar el recado.'
+ if((['RECADO_PROPUESTO','OFERTA','MEDIO'].includes(k)||b==='PREGUNTA')&& !['NO_APLICA','DUDOSA'].includes(y))return 'Una oferta o pregunta no prueba aceptación. Selecciona No aplica o Dudosa.'
+ if(k==='TENTATIVA'&&y==='SI')return 'Una tentativa no prueba aceptación firme.'
+ return ''
+}
+function refresh(){
+ const p=current(),r=rows[c]
+ const duplicate=r.proposals.some(q=>q!==p&&q.index===p.index&&['CORREGIDO','CONFIRMADO'].includes(q.state))
+ const err=duplicate?'Ya hay una cita confirmada en ese fragmento.':error(p.fields)
+ $('issue').textContent=p.state?display(p.state):err||'Verifica los siete campos antes de confirmar.'
+ $('issue').className=err?'':'good'
+ $('confirm').disabled=!!err
+ $('quote').textContent='§ '+(p.index+1)+' · '+r.spans[p.index].quote
+ const all=rows.flatMap(a=>a.proposals)
+ $('progress').textContent=all.filter(p=>p.state).length+' de '+all.length+' atendidos'
+}
+function draw(){
+ const r=rows[c],p=current()
+ $('case').replaceChildren(...rows.map((x,i)=>new Option((x.proposals.every(q=>q.state)?'✓ ':'')+'Caso '+(i+1)+' · '+display(x.theme),i)))
+ $('case').value=c
+ $('fact').replaceChildren(...r.proposals.map((q,i)=>new Option((q.state?'✓ ':'')+'Hecho '+(i+1),i)))
+ $('fact').value=f
+ const guidance=D.guides[r.theme];$('guide').textContent=guidance.guia+' · Referencias '+guidance.criterios.join(', ')
+ $('why').textContent='Motivo de revisión · '+r.reasons.join(' · ')
+ $('lines').replaceChildren()
+ r.spans.forEach((s,j)=>{
+ const b=document.createElement('button'),n=document.createElement('span')
+ n.textContent='§ '+(j+1)+'  ';b.append(n,document.createTextNode(s.quote))
+ b.className=j===p.index?'selected':''
+ b.onclick=()=>{if(p.index!==j){p.index=j;delete p.state;draw()}};$('lines').append(b)})
+ controls.forEach((el,i)=>el.value=p.fields[fields[i]])
+ refresh()
+ const el=$('lines').children[p.index]
+ $('lines').scrollTop=el.offsetTop-$('lines').offsetTop-$('lines').clientHeight/2
+}
+function advance(state){
+ current().state=state
+ for(let j=0;j<rows.length;j++){
+  let i=(c+j)%rows.length, k=rows[i].proposals.findIndex(p=>!p.state)
+  if(k>=0){c=i;f=k;break}
+ }
+ draw()
+}
+$('confirm').onclick=()=>{const p=current();advance(p.index===p.first&&same(p.initial,p.fields)?'CONFIRMADO':'CORREGIDO')}
+$('skip').onclick=()=>advance('OMITIDO')
+$('audio').onclick=()=>advance('PENDIENTE_AUDIO')
+$('add').onclick=()=>{
+ const p={index:current().index,first:-1,initial:{},fields:{actor:'DESCONOCIDO',intencion:'OTRO',accion:'OTRO',tiempo:'INCIERTO',condicion:'INCIERTA',aceptacion:'DUDOSA',negacion:'DUDOSA'}}
+ f=rows[c].proposals.push(p)-1;draw()
+}
+$('prev').onclick=()=>{c=(c+rows.length-1)%rows.length;f=0;draw()}
+$('next').onclick=()=>{c=(c+1)%rows.length;f=0;draw()}
+$('case').onchange=e=>{c=Number(e.target.value);f=0;draw()}
+$('fact').onchange=e=>{f=Number(e.target.value);draw()}
+$('save').onclick=()=>{
+ const reviewer=$('who').value.trim()
+ const done=rows.flatMap(r=>r.proposals.filter(p=>p.state).map(p=>({slot:r.proposals.indexOf(p),key:r.key,text_sha256:r.text_sha256,evidence:{index:p.index,...r.spans[p.index]},fields:p.fields,state:p.state})))
+ if(!reviewer||!done.length)return alert('Indica tu identificador y atiende al menos un hecho.')
+ const data={version:'mrs-facts-1',reviewer,rows:done}
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}))
+ a.download='auditoria-privada-mrs.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+$('resume').onchange=async e=>{
+ try{
+ const x=JSON.parse(await e.target.files[0].text())
+ if(x.version!=='mrs-facts-1'||!x.reviewer||!x.rows.length||rows.some(r=>r.proposals.some(p=>p.state)))throw Error()
+ const copy=structuredClone(rows)
+ for(const v of x.rows){
+ const r=copy.find(r=>r.key===v.key),j=v.evidence.index
+ if(!r||v.text_sha256!==r.text_sha256||v.evidence.quote!==r.spans[j].quote||!fields.every(k=>D.fields[k].includes(v.fields[k]))||!['OMITIDO','PENDIENTE_AUDIO','CONFIRMADO','CORREGIDO'].includes(v.state))throw Error()
+ if(['CONFIRMADO','CORREGIDO'].includes(v.state)&&error(v.fields))throw Error()
+ if(!Number.isInteger(v.slot)||v.slot<0||v.slot>r.spans.length+10)throw Error()
+ while(r.proposals.length<=v.slot)r.proposals.push({first:-1,initial:{},fields:{...v.fields},index:j})
+ let p=r.proposals[v.slot];if(p.state)throw Error()
+
+ Object.assign(p,{index:j,state:v.state,fields:v.fields})
+ }
+ rows.splice(0,rows.length,...copy)
+ $('who').value=x.reviewer;c=0;f=0;draw()
+ }catch{alert('Abre una copia limpia de esta revisión y comprueba el archivo.')}
+}
+draw()
+</script></html>

@@ -1,5 +1,7 @@
 # r75 · Entrenamiento especializado en cobranza MRS
 
+[Continuación con anotaciones y aprendizaje incremental](incremental/README.md)
+
 **Mantener r74 operativo.** Se entrenaron tres etapas de un clasificador local, se exportaron sus pesos y se ejecutó una integración experimental en paralelo a MRS. El modelo secuencial reconoce con más frecuencia el tipo de interlocutor que la intención. Sus falsos compromisos y la falta de evidencia fiable impiden usarlo para aprobar, rechazar o asignar fallas graves. No se modificó ninguna regla de calidad.
 
 ## Qué se entrenó
