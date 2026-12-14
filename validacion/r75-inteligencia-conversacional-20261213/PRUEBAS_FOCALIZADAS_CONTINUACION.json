@@ -1,0 +1,30 @@
+{
+  "scope": "r75 continuing focused integration; not language-model accuracy",
+  "command": "python -m pytest -q --capture=sys tests/test_r75_conversation_core.py tests/test_r75_notes.py tests/test_r75_roles.py",
+  "passed": 41,
+  "failed": 0,
+  "elapsed_seconds": 1.28,
+  "platform": "Linux cloud",
+  "full_suite_repeated": false,
+  "language_weight_inferences": 0,
+  "windows_physical_tested": false,
+  "source_sha256": {
+    "app/conversation_core/compliance.py": "2f7e1555da535ef3a6bd63e19aa92d83fdefbfc28901964ec7a9ef1c4e8e1b7d",
+    "app/conversation_core/service.py": "3ba25ac8f1a908e0734594b6a26adfc9d9b6b5bac4f0380e2aca4d1937e0dc3a",
+    "app/conversation_core/roles.py": "f9b0b505b198b989ec18893bd5d2f5529ac3231fe7d4e05160774d4aa10c2d5c",
+    "tools/run_conversation_core.py": "0d00b3824329b2cc04987df78ce03a492b31e787858eb407e7a087f74e97c6ba",
+    "tests/test_r75_conversation_core.py": "d7d3c296204cc3345669743f7fb538171867118a11407ba745d478b594ff6c9f",
+    "tests/test_r75_notes.py": "0b54a94444ed5ab8fee36350eb0b97b2d4afe7b057703630353d62786010bca3",
+    "tests/test_r75_roles.py": "c9c500c1408aa7c0af0dbc7b78c8fae4982d3595e7b2607db17c04e6810e4f97"
+  },
+  "network_probe": {
+    "service": "huggingface.co",
+    "proxy_connect_status": 403,
+    "http_response_received": false,
+    "runtime_policy_revision": "12",
+    "runtime_custom_hosts": [],
+    "draft_has_requested_six_hosts": true,
+    "applied_access_verified": false
+  },
+  "customer_data_included": false
+}

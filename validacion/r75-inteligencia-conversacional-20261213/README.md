@@ -18,7 +18,7 @@ La vista semántica es un candidato experimental, nunca se hace pasar por Whispe
 
 ## Qué se ejecutó realmente
 
-**Regresión final: 4008 aprobadas, 11 omitidas por plataforma y cero fallos, de 4019 pruebas; 29 pertenecen al núcleo experimental.**
+**Regresión completa del núcleo inicial: 4008 aprobadas, 11 omitidas por plataforma y cero fallos, de 4019 pruebas; 29 pertenecen al núcleo experimental.** Las modificaciones posteriores tienen comprobaciones focalizadas separadas; no se presenta aquella suite como ejecutada sobre código posterior.
 
 [PRUEBAS.json](PRUEBAS.json) contiene la regresión Linux completa y sus huellas. Las pruebas nuevas de contrato/integración usan respuestas sintéticas **identificadas como fixtures**, además del compilador real de gramática llama.cpp: no son precisión de un modelo de lenguaje. Se corrigió una pérdida de atribución por incluir voces con solapamiento de duración cero. Se ejecutó la suite completa final después de reforzar entradas locales y validar los archivos de modelo; no se repitieron los lotes históricos completos por modificación.
 
@@ -48,7 +48,11 @@ Se agruparon 1659 registros con texto en 1641 grupos mediante identidad de fuent
 
 La solicitud HTTP a Hugging Face fue rechazada por el proxy (CONNECT403). El permiso temporal de red fue concedido, pero el entorno sigue con su lista de dominios sin el servicio. Se guardó el borrador de acceso a Hugging Face y sus dominios de descarga conservando las reglas actuales; aún requiere revisión, aplicación y publicación desde la configuración del entorno. No se sorteó el filtro mediante otro servidor ni se enviaron datos privados.
 
-También queda pendiente la coherencia de notas de gestión en texto libre; la comparación actual solo utiliza el estatus de Excel después de resolver la conversación. No está habilitada la resolución favorable general de bloqueos mediante hechos semánticos.
+La verificación de notas de gestión ya tiene una tarea local independiente: recibe la conversación original y la nota, sin la primera interpretación ni el dictamen esperado del Excel. Cada afirmación necesita citas verificables; no puede cambiar la conversación congelada ni aprobar una llamada. Comparte pesos y caché con separación por tarea; no constituye un segundo modelo independiente ni una escucha acústica. Su capacidad semántica sigue sin medirse por falta de pesos completos.
+
+La integración contextual distingue una atribución semántica de una identidad acústica confirmada. Una segmentación que divide o mezcla voces no elimina por sí sola una atribución contextual; se conservan las contradicciones textuales y se registran las discrepancias acústicas. El motor normativo consume esa vista conservando íntegra la transcripción original. La ejecución de referencia anterior queda limitada a la opción explícita `--compare-mrs`.
+
+[PRUEBAS_FOCALIZADAS_CONTINUACION.json](PRUEBAS_FOCALIZADAS_CONTINUACION.json) documenta **41 pruebas focalizadas superadas, cero fallos, en 1.28 segundos**, incluidos el aislamiento de notas, la caché, la interacción de roles y el consumo normativo. Son pruebas de contrato e integración con fixtures identificados; no resultados de precisión de Qwen, Gemma ni Llama. No está habilitada la resolución favorable general de bloqueos mediante hechos semánticos.
 
 Faltan inferencias reales y selección de modelo de lenguaje, evaluación integral de hechos de cumplimiento (incluida admisión financiera de parcialidades y evidencia alternativa de escuchas), aceptación independiente suficiente, benchmark completo/sostenido y validación física en ambos equipos Windows. Los límites de contexto producen un error explícito, nunca una conversación truncada silenciosamente.
 

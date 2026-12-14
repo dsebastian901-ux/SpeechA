@@ -7,6 +7,7 @@ from .resolution import resolve
 from .acoustics import contextual_voice_links, transcription_quality
 from .cache import RecordCache
 from .notes import NoteVerifier
+from .roles import assess_roles
 
 
 class ConversationCore:
@@ -44,6 +45,7 @@ class ConversationCore:
             'source_sha256':source.identity(),'facts':facts,'conversation_outcome':outcome,
             'transcription_quality':transcription_quality(transcription.segments),
             'acoustic':acoustic,'contextual_voice_links':contextual_voice_links(facts,acoustic),
+            'role_evidence':assess_roles(facts,acoustic),
             'semantic_runtime':metrics,'operational_promotion_allowed':False,
             'source_timing_limit':'ASR_CONTAINER_BOUNDS_NOT_CONFIRMED_WORD_OR_SPEAKER_TURNS'}
         t=perf_counter()

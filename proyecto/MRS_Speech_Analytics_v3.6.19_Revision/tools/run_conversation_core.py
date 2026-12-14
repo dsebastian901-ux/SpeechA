@@ -59,7 +59,7 @@ def main():
             if recognizer:t,recognition=recognizer.transcribe(item['audio'])
             else:t=transcription_with_saved_reviews(item)
             context=item.get('relation')or{}
-            output=core.analyze(t,context=context,compliance=MRSCompliance()if args.compare_mrs else None,
+            output=core.analyze(t,context=context,compliance=MRSCompliance(compare_baseline=True)if args.compare_mrs else None,
                 management_note=context.get(args.note_field))
             if recognition:output['recognition']=recognition
             row={'case':alias,'state':output['state'],'outcome':output['conversation_outcome']['status'],
