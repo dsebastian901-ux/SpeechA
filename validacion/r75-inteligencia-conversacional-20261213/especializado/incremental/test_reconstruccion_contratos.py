@@ -5,9 +5,10 @@ from pathlib import Path
 import tempfile
 import unittest
 import zipfile
+from unittest.mock import patch
 from hechos import HERE,sha
 from reconstruir_corpus import stage
-from respaldo_privado import verify
+from respaldo_privado import verify,backup
 
 
 class ReconstructionContracts(unittest.TestCase):
@@ -49,6 +50,19 @@ class ReconstructionContracts(unittest.TestCase):
             self.assertEqual((root/'restored/artifact.dat').read_bytes(),data)
             with self.assertRaisesRegex(ValueError,'alterado'):
                 verify(root/'bad.zip')
+
+    def test_restored_manifest_is_not_duplicated_in_new_backup(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base=Path(tmp);root=base/'private';root.mkdir()
+            (root/'artifact.dat').write_bytes(b'fictional backup payload')
+            (root/'MANIFEST_BACKUP.json').write_text('{"previous_manifest": true}')
+            (root/'SOURCE_COMMIT.txt').write_text('fictional-fixture')
+            with patch('respaldo_privado.sync_code'):
+                backup(root,base/'new.zip','contract')
+            spec=verify(base/'new.zip')
+            self.assertNotIn('MANIFEST_BACKUP.json',spec['files'])
+            with zipfile.ZipFile(base/'new.zip') as z:
+                self.assertEqual(z.namelist().count('MANIFEST_BACKUP.json'),1)
 
 
 if __name__=='__main__':

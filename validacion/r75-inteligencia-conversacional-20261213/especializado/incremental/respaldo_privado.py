@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import zipfile
 
 
@@ -16,17 +17,28 @@ def fingerprint(path):
 
 def sync_code(root):
     repo=Path(__file__).resolve().parents[4]
-    names=subprocess.check_output(['git','ls-files','--cached','--others','--exclude-standard'],cwd=repo,text=True).splitlines()
+    try:
+        names=subprocess.check_output(['git','ls-files','--cached','--others','--exclude-standard'],
+                                      cwd=repo,text=True,stderr=subprocess.DEVNULL).splitlines()
+        commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=repo,text=True).strip()
+        (root/'SOURCE_COMMIT.txt').write_text(commit+'\n',encoding='utf8')
+    except subprocess.CalledProcessError:
+        # Exported private backups deliberately have no .git directory. Their
+        # exact source files remain covered by the backup manifest's hashes.
+        if not (root/'SOURCE_COMMIT.txt').is_file():
+            raise ValueError('Falta procedencia del código restaurado')
+        names=[str(p.relative_to(repo)) for p in repo.rglob('*') if p.is_file()]
     for name in names:
         p=Path(name)
         if (p.parts[0]=='proyecto' or str(p).startswith('validacion/r75-inteligencia-conversacional-20261213') or
                 name in ['AGENTS.md','README.md','.gitignore']) and p.suffix in {'.py','.json','.jsonl','.txt','.md','.csv'}:
             target=root/'code'/p
             target.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
-            shutil.copyfile(repo/p,target)
-    env=subprocess.check_output([str(repo/'.venv/bin/python'),'-m','pip','freeze'],text=True) if (
-        subprocess.run([str(repo/'.venv/bin/python'),'-c','import pip'],capture_output=True).returncode==0) else subprocess.check_output(
-        ['uv','pip','freeze','--python',str(repo/'.venv/bin/python')],text=True,env=dict(os.environ,UV_CACHE_DIR='/workspace/.cache/uv'))
+            if (repo/p).resolve()!=target.resolve():
+                shutil.copyfile(repo/p,target)
+    env=subprocess.check_output([sys.executable,'-m','pip','freeze'],text=True) if (
+        subprocess.run([sys.executable,'-c','import pip'],capture_output=True).returncode==0) else subprocess.check_output(
+        ['uv','pip','freeze','--python',sys.executable],text=True,env=dict(os.environ,UV_CACHE_DIR='/workspace/.cache/uv'))
     (root/'requirements-restauracion.lock').write_text(env,encoding='utf8')
     (root/'RESTAURAR.txt').write_text('CONFIDENCIAL. No subir a GitHub.\nPython 3.12 Linux x64.\n'
         'Crear un venv e instalar requirements-restauracion.lock (wheelhouse cuando esté disponible).\n'
@@ -44,7 +56,9 @@ def backup(root,out,stage):
     files=[]
     for p in sorted(root.rglob('*')):
         rel=p.relative_to(root)
-        if any(x in {'cache','__pycache__','restauraciones'} for x in rel.parts):
+        if rel==Path('MANIFEST_BACKUP.json'):
+            continue  # A restored manifest describes the previous archive, not a payload file.
+        if any(x in {'cache','__pycache__','restauraciones','venv'} or x.startswith('.venv') for x in rel.parts):
             continue
         if p.is_symlink():
             raise ValueError('No respaldar enlaces indirectos')
@@ -54,7 +68,7 @@ def backup(root,out,stage):
             continue  # Do not snapshot an incomplete, concurrently written annotation stage.
         files.append(p)
     manifest=dict(schema='mrs-r75-private-backup-1',stage=stage,original_weights_reproduced=False,
-        source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=Path(__file__).resolve().parents[4],text=True).strip(),
+        source_commit=(root/'SOURCE_COMMIT.txt').read_text().strip(),
         files={str(p.relative_to(root)):dict(bytes=p.stat().st_size,sha256=fingerprint(p)) for p in files})
     out.parent.mkdir(mode=0o700,parents=True,exist_ok=True)
     tmp=out.with_suffix('.part')
@@ -62,9 +76,9 @@ def backup(root,out,stage):
         for p in files:
             z.write(p,str(p.relative_to(root)))
         z.writestr('MANIFEST_BACKUP.json',json.dumps(manifest,indent=2))
+    verify(tmp)
     os.replace(tmp,out)
     os.chmod(out,0o600)
-    verify(out)
     report=dict(stage=stage,file=out.name,bytes=out.stat().st_size,sha256=fingerprint(out),
                 files=len(files),zip_and_hashes_verified=True)
     out.with_suffix('.verification.json').write_text(json.dumps(report,indent=2),encoding='utf8')
@@ -94,6 +108,8 @@ def verify(archive,destination=None):
             for name,meta in spec['files'].items():
                 if fingerprint(destination/name)!=meta['sha256']:
                     raise ValueError('Restauración incorrecta')
+            if not (destination/'SOURCE_COMMIT.txt').exists():
+                (destination/'SOURCE_COMMIT.txt').write_text(spec.get('source_commit','UNKNOWN')+'\n',encoding='utf8')
     return spec
 
 
