@@ -1,0 +1,232 @@
+{
+  "base_commit": "c130fcaa7a15cdebc54807d86c84094ca84c024f",
+  "corpus": {
+    "source_files": 32,
+    "raw_rows": 9292,
+    "groups": 7402,
+    "with_text": 6350,
+    "partitions": {
+      "HISTORICAL_EXCLUDED": 2802,
+      "RESERVED_TEST": 657,
+      "VALIDATION": 737,
+      "DEVELOPMENT": 2149,
+      "RELATED": 5,
+      "VARIANTS": 0
+    },
+    "historical_inspection": "UNKNOWN",
+    "independent_validation_claimed": false
+  },
+  "annotations": {
+    "conversations": 1541,
+    "fragments": 3475,
+    "added": {
+      "IMPORTE": 512,
+      "MORA_DETALLADA": 32,
+      "DESCONOCIMIENTO": 54
+    },
+    "actions": {
+      "OFERTA": 1330,
+      "IMPORTE": 523,
+      "RECHAZO": 195,
+      "TENTATIVA": 384,
+      "COMPROMISO": 260,
+      "PAGO_PREVIO": 551,
+      "MORA_DETALLADA": 32,
+      "RECADO_ACEPTADO": 57,
+      "DESCONOCIMIENTO": 60,
+      "IDENTIDAD": 83
+    },
+    "origin": "RULE_ASSISTED_TEXT",
+    "human_verified": false,
+    "historical_labels_used": false,
+    "independent_ground_truth": false
+  },
+  "r74_exploratory": {
+    "round1": {
+      "calls": 24,
+      "counts": {
+        "calls": 24,
+        "role_n": 24,
+        "role_correct": 17,
+        "intent_n": 21,
+        "intent_correct": 9
+      },
+      "by_intent": {
+        "FIRME": [
+          0,
+          3
+        ],
+        "TENTATIVO": [
+          4,
+          8
+        ],
+        "REPORTADO": [
+          1,
+          2
+        ],
+        "RECHAZO": [
+          0,
+          2
+        ],
+        "RECADO": [
+          1,
+          1
+        ],
+        "DESCONOCE": [
+          2,
+          4
+        ],
+        "INCIERTO": [
+          1,
+          1
+        ]
+      },
+      "commitments": {
+        "tp": 0,
+        "tn": 18,
+        "fp": 0,
+        "fn": 3,
+        "unadjudicated": 3,
+        "unsupported": 0,
+        "precision": null,
+        "sensitivity": 0.0,
+        "accuracy": 0.8571428571428571,
+        "evaluated": 21,
+        "positive_evidence": false
+      },
+      "privacy": {
+        "tp": 0,
+        "tn": 0,
+        "fp": 0,
+        "fn": 0,
+        "unadjudicated": 1,
+        "unsupported": 23,
+        "precision": null,
+        "sensitivity": null,
+        "accuracy": null,
+        "evaluated": 0,
+        "positive_evidence": false
+      },
+      "total_s": 27.3589677089999,
+      "setup_s": 4.2200008465442806e-07,
+      "median_s": 1.0773080280000613,
+      "peak_mib": 55.078125,
+      "historical_independence": false,
+      "human_reference": false,
+      "audio_processed": false
+    },
+    "round2": {
+      "calls": 24,
+      "counts": {
+        "calls": 24,
+        "role_n": 24,
+        "role_correct": 16,
+        "intent_n": 21,
+        "intent_correct": 9
+      },
+      "by_intent": {
+        "TENTATIVO": [
+          2,
+          3
+        ],
+        "RECADO": [
+          3,
+          7
+        ],
+        "INCIERTO": [
+          1,
+          1
+        ],
+        "FIRME": [
+          0,
+          4
+        ],
+        "REPORTADO": [
+          2,
+          2
+        ],
+        "NORECADO": [
+          0,
+          1
+        ],
+        "DESCONOCE": [
+          1,
+          2
+        ],
+        "RECHAZO": [
+          0,
+          1
+        ]
+      },
+      "commitments": {
+        "tp": 0,
+        "tn": 17,
+        "fp": 0,
+        "fn": 4,
+        "unadjudicated": 3,
+        "unsupported": 0,
+        "precision": null,
+        "sensitivity": 0.0,
+        "accuracy": 0.8095238095238095,
+        "evaluated": 21,
+        "positive_evidence": false
+      },
+      "privacy": {
+        "tp": 4,
+        "tn": 17,
+        "fp": 1,
+        "fn": 0,
+        "unadjudicated": 2,
+        "unsupported": 0,
+        "precision": 0.8,
+        "sensitivity": 1.0,
+        "accuracy": 0.9545454545454546,
+        "evaluated": 22,
+        "positive_evidence": true
+      },
+      "total_s": 6.807939862000239,
+      "setup_s": 3.9800033846404403e-07,
+      "median_s": 0.28663125899993247,
+      "peak_mib": 54.5859375,
+      "historical_independence": false,
+      "human_reference": false,
+      "audio_processed": false
+    }
+  },
+  "normative_engine": {
+    "files_checked": 139,
+    "changed": []
+  },
+  "reconstruction": {
+    "trained_models": 0,
+    "complete_encoder_downloaded": false,
+    "original_weights_reproduced": false,
+    "functional_improvement_demonstrated": false,
+    "installer_generated": false
+  },
+  "network": {
+    "domain": "us.aws.cdn.hf.co",
+    "draft_contains_domain": true,
+    "live_proxy_contains_domain": false,
+    "huggingface_redirect_http": 302,
+    "proxy_connect_http": 403,
+    "active_revision": "4",
+    "error": "CONNECT tunnel failed, response 403"
+  },
+  "restoration": {
+    "source_zip_verified": true,
+    "dependencies_installed_offline_in_isolated_environment": true,
+    "trained_model_restoration_verified": false,
+    "platform": "Linux x64 / Python 3.12, same host"
+  },
+  "full_audio_throughput_verified": false,
+  "checks": {
+    "passed_tests": 45,
+    "failed_tests": 0,
+    "subtests_passed": 7,
+    "real_annotation_admission_verified": true,
+    "admitted_conversations": 1541,
+    "admitted_fragments": 3475,
+    "neural_training_executed": false
+  }
+}

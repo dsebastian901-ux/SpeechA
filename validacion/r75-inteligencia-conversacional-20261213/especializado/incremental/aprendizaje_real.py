@@ -18,7 +18,7 @@ def private_destination(out):
     require(not out.exists(), 'La salida ya existe')
 
 
-def admit(folder, annotations):
+def admit(folder, annotations, allowed_origins=('BLIND_TEXT_HYPOTHESIS',)):
     """Validate every source before creating a candidate or modifying any matrix."""
     development=load(folder,'DEVELOPMENT')
     data={r['key']:r['text'] for r in development}
@@ -28,9 +28,12 @@ def admit(folder, annotations):
     grouped=defaultdict(list)
     seen=set()
     for item in rows(annotations):
-        require(item.get('origin')=='BLIND_TEXT_HYPOTHESIS' and item.get('human_verified') is False
+        require(item.get('origin') in allowed_origins and item.get('human_verified') is False
                 and item.get('part')=='DEVELOPMENT', 'Solo anotaciones asistidas separadas')
-        require(set(item)<= {'key','text_sha256','fields','evidence','origin','part','human_verified'},
+        allowed={'key','text_sha256','fields','evidence','origin','part','human_verified'}
+        if item['origin']=='RULE_ASSISTED_TEXT':
+            allowed.add('method')
+        require(set(item)<=allowed,
                 'Campos externos o predicciones no autorizados')
         key=item['key']
         require(key in data,'Muestra ajena a desarrollo')

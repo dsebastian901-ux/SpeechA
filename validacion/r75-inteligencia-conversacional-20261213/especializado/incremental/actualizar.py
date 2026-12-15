@@ -14,9 +14,16 @@ torch.set_num_threads(1)
 
 
 class Relation(nn.Module):
-    def __init__(self,base):
+    def __init__(self,base,reconstruction=None):
         super().__init__()
-        require(sha_file(base)==BASE_SHA,'Incorrect sequential backbone')
+        expected=BASE_SHA
+        if reconstruction is not None:
+            spec=json.loads(Path(reconstruction).read_text())
+            require(spec['schema']=='mrs-r75-reconstructed-backbone-1' and
+                    spec['architecture']=='MiniLM384-Sequential64-Relation192' and
+                    spec['original_weights_reproduced'] is False,'Reconstrucción no declarada')
+            expected=spec['backbone_sha256']
+        require(sha_file(base)==expected,'Incorrect sequential backbone')
         graph=load(str(base)).graph
         weights={w.name:numpy_helper.to_array(w).copy() for w in graph.initializer}
         for name in ['project','relation']:

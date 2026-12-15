@@ -86,6 +86,8 @@ def train(model,data,epochs,contrastive):
             optimizer.step()
             total+=float(loss.detach())*len(x)
         losses.append(round(total/len(data),5))
+    model.training_checkpoint=dict(optimizer=optimizer.state_dict(),torch_rng=torch.get_rng_state(),
+                                   epochs_completed=epochs,contrastive=contrastive)
     return losses
 
 

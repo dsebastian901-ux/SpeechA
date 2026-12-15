@@ -41,3 +41,7 @@ Comparar con comparativa_cuarta.json y evidencia_resolucion.json. El primero com
 ## Continuación desde 96694ad
 
 Se conserva íntegra la evidencia anterior. [CONTINUACION_REAL.md](CONTINUACION_REAL.md) documenta la representación financiera estructurada adicional, el rastreo direccional de privacidad, la admisión de conversaciones completas y la congelación de otra reserva. [CONTINUACION_COMPROBADA.json](CONTINUACION_COMPROBADA.json) registra 42 pruebas focalizadas y 187 operativas correctas, cinco omitidas y los 139 archivos normativos sin cambios. Estas comprobaciones no son evidencia de aprendizaje ni generalización reales. No se localizaron en el repositorio, su historial o sus artefactos accesibles los activos privados requeridos para continuar el entrenamiento; se pidió su enlace exacto. No se sustituyó el modelo ni se generó instalador.
+
+## Reconstrucción autorizada con el corpus aportado
+
+La usuaria autorizó reconstruir los activos y aportó el corpus histórico privado. [RECONSTRUCCION_ESTADO.md](RECONSTRUCCION_ESTADO.md) y [RECONSTRUCCION_COMPROBADA.json](RECONSTRUCCION_COMPROBADA.json) documentan las particiones reconstruidas, 3,475 anotaciones provisionales de 1,541 conversaciones reales, dos controles exploratorios r74 y la restauración de fuentes/dependencias. La identidad de inspecciones anteriores sigue sin acreditarse. Los entrenamientos y la restauración de modelos nuevos permanecen pendientes de que la política efectiva permita descargar MiniLM. No se afirma equivalencia con los pesos originales ni mejora funcional del modelo.

@@ -451,7 +451,8 @@ def run(t,context,model=None,note=None,*,paired=False):
     facts=meta['conversation_facts']['facts']
     spans=units(t.text)
     if model is None:
-        return dict(result=base,evidence=evidence_indices(t.text,spans,facts))
+        return dict(result=base,evidence=evidence_indices(t.text,spans,facts),
+                    privacy=deepcopy(meta.get('privacy_validation') or {}))
     features=model.features(t.text)
     prior=(meta.get('negotiation_validation') or {}).get('prior_payment_evidence') or []
     trace=interpret(model,t.text,facts,features,prior)

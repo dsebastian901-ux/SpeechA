@@ -28,11 +28,21 @@ class Detector:
         self.runtime=session(path)
         self.model_id=meta[path.name]
         self.privacy=None
+        reconstructed=None
+        if 'reconstruction_sha256' in meta:
+            spec=version/'reconstruction.json'
+            require(hashlib.sha256(spec.read_bytes()).hexdigest()==meta['reconstruction_sha256'],
+                    'Registro de reconstrucción alterado')
+            reconstructed=json.loads(spec.read_text())
+            require(reconstructed['schema']=='mrs-r75-reconstructed-backbone-1' and
+                    reconstructed['original_weights_reproduced'] is False,'Origen de reconstrucción inválido')
         if (version/'privacy').is_dir():
             from types import SimpleNamespace
             prior=version/'privacy'/'hechos.int8.onnx'
             digest_prior=hashlib.sha256(prior.read_bytes()).hexdigest()
-            require(digest_prior==json.loads((HERE/'alertas.json').read_text())['third']['assisted']['model'],'Privacidad incompatible')
+            expected=(reconstructed['privacy_sha256'] if reconstructed else
+                      json.loads((HERE/'alertas.json').read_text())['third']['assisted']['model'])
+            require(digest_prior==expected,'Privacidad incompatible')
             self.privacy=SimpleNamespace(runtime=session(prior),model_id=digest_prior)
 
     def infer(self,text):
