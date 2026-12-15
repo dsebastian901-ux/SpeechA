@@ -217,11 +217,15 @@
     "source_zip_verified": true,
     "dependencies_installed_offline_in_isolated_environment": true,
     "trained_model_restoration_verified": false,
-    "platform": "Linux x64 / Python 3.12, same host"
+    "platform": "Linux x64 / Python 3.12, same host",
+    "restored_source_files": 809,
+    "restored_conversations": 1541,
+    "restored_annotations": 3475,
+    "backup_from_exported_code_without_git_verified": true
   },
   "full_audio_throughput_verified": false,
   "checks": {
-    "passed_tests": 45,
+    "passed_tests": 46,
     "failed_tests": 0,
     "subtests_passed": 7,
     "real_annotation_admission_verified": true,
