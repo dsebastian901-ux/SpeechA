@@ -250,3 +250,33 @@ transcripciones, audios, referencias, predicciones, pesos ni respaldos.
 Pruebas: `test_validar.py` (12) con fixtures y motor falso; suite completa
 lanzador + respaldo + validación: 51 ejecutadas, 50 correctas, 1 omitida
 (inferencia ONNX real del venv Windows).
+
+## r77 — integración efectiva y diagnóstico (rama experimental)
+
+Resultados reales de validación (1,394 conversaciones, referencias asistidas
+`human_verified=false`): interlocutores 92.0%→98.2%, intenciones
+49.1%→65.4%, negativas correctas 5→54, convenios correctos 2→9, convenios
+omitidos 143→136, compromisos falsos 0→5, falsas alertas de divulgación
+280→318, REVISAR 1,203→1,203 y distribución de calidad idéntica.
+
+Causa raíz en código: el validador ejecutaba ambas versiones con contexto
+operativo vacío (sin Excel) y duración cero, y `integral.decision()` copiaba
+la clasificación de calidad r74 salvo una ruta crítica estrecha, así que la
+evidencia aprendida no llegaba a la puerta de calidad. Además, divulgación
+contaba atribución/receptor pendientes como falsas alertas y el receptor
+inicial era el rol r74, no el interlocutor resuelto.
+
+Correcciones r77 sin tocar reglas ni ponderaciones: la evidencia aprendida
+con vínculo entra a la misma puerta `shared_quality_decision`; convenios
+aceptan aceptación elíptica vinculada y planes multiparte
+(parcialidades/reestructuras) con actor titular y sin condiciones ni
+retractación posterior; privacidad actualiza el receptor con quien negocia
+y solo `POSIBLE_DIVULGACION_DEL_GESTOR` cuenta como alerta de divulgación
+(pendientes se cuentan aparte y siguen en REVISAR).
+
+`DIAGNOSTICAR_R76.cmd` (doble clic) usa solo VALIDATION, detecta directorio
+privado, Excel operativo y Whisper operativo, genera
+`informe_diagnostico_r76.json` anonimizado con causas de REVISAR/convenios/
+privacidad, muestra humana estratificada privada y registro de una nueva
+muestra final independiente. RESERVED_TEST no se usa para ajustar. Sin
+instalador hasta demostrar mejora con referencias humanas.

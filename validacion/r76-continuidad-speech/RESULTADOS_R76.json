@@ -4,7 +4,7 @@
   "backup_commit_r74": "69b68d84b5e4a591436ddd12ca33b0bf9f61e660",
   "base_branch": "codex/r75-inteligencia-conversacional",
   "base_commit": "073f830c4aab49f507749e0c801bc8b563e4c08c",
-  "branch": "muse/r76-continuidad-speech",
+  "branch": "muse/r77-integracion-efectiva",
   "delivered": [
     "ENTRENAR_R76.cmd",
     "VALIDAR_R76.cmd",
@@ -19,7 +19,12 @@
     "validacion/r76-continuidad-speech/test_lanzador.py",
     "validacion/r76-continuidad-speech/test_respaldo_r76.py",
     "validacion/r76-continuidad-speech/test_validar.py",
-    "validacion/r76-continuidad-speech/validar.py"
+    "validacion/r76-continuidad-speech/validar.py",
+    "DIAGNOSTICAR_R76.cmd",
+    "validacion/r76-continuidad-speech/diagnostico.py",
+    "validacion/r76-continuidad-speech/test_diagnostico.py",
+    "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/integral.py",
+    "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/privacidad.py"
   ],
   "documents_located": [
     "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/RECONSTRUCCION_ESTADO.md",
@@ -110,13 +115,64 @@
   "improvement_over_r74_claimed": false,
   "launcher_tests": {
     "failed": 0,
-    "passed": 50,
-    "run": 51,
-    "skip_reason": "Inferencia ONNX real omitida en la suite Linux por no tener torch/onnxruntime del venv Windows; la misma prueba de humo se ejecuto aparte en un venv Linux con onnxruntime 1.32.0, onnx 1.19.1, numpy 2.5.5, tokenizers 0.23.3 y jsonschema 4.23.0 (torch sustituido por stub solo para esa comprobacion) y la inferencia CPU fue correcta.",
+    "passed": 63,
+    "run": 64,
+    "skip_reason": "Inferencia ONNX real del venv Windows omitida en suite Linux.",
     "skipped": 1
   },
   "minilm_downloaded": false,
   "private_data_published": false,
+  "r77_effective_integration": {
+    "fixes": [
+      "evidencia aprendida vinculada entra a shared_quality_decision sin cambiar reglas/ponderaciones",
+      "aceptacion eliptica vinculada y planes multiparte de parcialidades/reestructuras con titular, sin condiciones ni retractacion",
+      "privacidad actualiza receptor con quien negocia; solo POSIBLE_DIVULGACION_DEL_GESTOR cuenta como alerta, pendientes aparte y en REVISAR",
+      "DIAGNOSTICAR_R76.cmd solo VALIDATION, Excel operativo, Whisper operativo, muestra humana estratificada y registro de nueva muestra final independiente"
+    ],
+    "improvement_demonstrated": false,
+    "installer_generated": false,
+    "reported_validation_numbers": {
+      "calls": 1394,
+      "compromisos_falsos": [
+        0,
+        5
+      ],
+      "convenios_correctos": [
+        2,
+        9
+      ],
+      "convenios_omitidos": [
+        143,
+        136
+      ],
+      "falsas_alertas_divulgacion": [
+        280,
+        318
+      ],
+      "human_verified": false,
+      "intent_accuracy": [
+        0.491,
+        0.654
+      ],
+      "negativas_correctas": [
+        5,
+        54
+      ],
+      "quality_distribution_identical": true,
+      "revisar": [
+        1203,
+        1203
+      ],
+      "role_accuracy": [
+        0.92,
+        0.982
+      ]
+    },
+    "reserved_test_used_for_tuning": false,
+    "root_cause": "Validador con contexto operativo vacio y duracion cero; integral.decision copiaba la clasificacion r74 salvo ruta critica estrecha; divulgacion mezclaba atribucion/receptor pendientes con posible divulgacion y receptor inicial era el rol r74.",
+    "tests": "test_diagnostico.py 13/13; suite lanzador+respaldo+validacion+diagnostico 64 ejecutadas, 63 correctas, 1 omitida (inferencia ONNX real del venv Windows).",
+    "training_repeated": false
+  },
   "rules_or_weights_changed": false,
   "schema": "mrs-r76-resultados-anonimizados-1",
   "synthetic_data_as_real_substitute": false,

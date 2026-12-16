@@ -396,9 +396,16 @@ def project_prediction(output: dict, system: str) -> dict:
             aprobado=quality.startswith("APROBADO"),
             requiere_revision=quality == "REVISAR",
             fallas_graves=quality == "FALLA_GRAVE")
+    privacy_states = {}
     if system == "r76":
         privacy = trace.get("privacy") or {}
-        categories["divulgacion"] = bool(privacy.get("possible_disclosures"))
+        flags = privacy.get("possible_disclosures") or []
+        # Solo una posible divulgación del gestor a tercero es alerta de
+        # divulgación; atribución/receptor pendientes son incertidumbre y
+        # se cuentan aparte, sin relajar el control (siguen en REVISAR).
+        categories["divulgacion"] = any(
+            f.get("state") == "POSIBLE_DIVULGACION_DEL_GESTOR" for f in flags)
+        privacy_states = dict(Counter(f.get("state") for f in flags))
         events = trace.get("events") or []
         categories["pagos_condicionados"] = any(
             e.get("coherent") and e["fields"]["accion"] == "TENTATIVA"
@@ -414,7 +421,7 @@ def project_prediction(output: dict, system: str) -> dict:
     memory = trace.get("memory") or {}
     return {"role": result.get("role"), "intent": intent,
             "quality": quality, "firm": result.get("firm"),
-            "categories": categories,
+            "categories": categories, "privacy_states": privacy_states,
             "integration": {
                 "events": len(trace.get("events") or []),
                 "memory_plans": len(memory.get("plans") or []),
