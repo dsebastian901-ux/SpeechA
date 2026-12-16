@@ -1,1 +1,65 @@
-{"audio_throughput_500_in_8h_verified":false,"backup_branch_r74":"codex/r74-estabilizacion-integral","backup_commit_r74":"69b68d84b5e4a591436ddd12ca33b0bf9f61e660","base_branch":"codex/r75-inteligencia-conversacional","base_commit":"073f830c4aab49f507749e0c801bc8b563e4c08c","branch":"muse/r76-continuidad-speech","delivered":["ENTRENAR_R76.cmd","validacion/r76-continuidad-speech/lanzador.py","validacion/r76-continuidad-speech/test_lanzador.py","validacion/r76-continuidad-speech/README.md","validacion/r76-continuidad-speech/RESULTADOS_R76.json"],"documents_located":["validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/RECONSTRUCCION_ESTADO.md","validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/RECONSTRUCCION_COMPROBADA.json","validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/CONTINUACION_REAL.md","validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/RESOLUCION.md","validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/CORPUS_REAL.md","validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/minilm_manual/INSTALACION.md","validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/minilm_manual/verificar_importar.py"],"expected_private_counts":{"DEVELOPMENT":2149,"RESERVED_TEST":657,"VALIDATION":737,"annotated_conversations":1541,"assisted_fragments":3475,"human_verified":false},"improvement_over_r74_claimed":false,"launcher_tests":{"failed":0,"passed":7,"run":7},"minilm_downloaded":false,"private_data_published":false,"rules_or_weights_changed":false,"schema":"mrs-r76-resultados-anonimizados-1","synthetic_data_as_real_substitute":false,"training_executed_here":false,"training_reason":"Corpus privado y MiniLM están en la computadora de Daniela; el lanzador ejecuta el entrenador r75 existente en Windows."}
+{
+  "audio_throughput_500_in_8h_verified": false,
+  "backup_branch_r74": "codex/r74-estabilizacion-integral",
+  "backup_commit_r74": "69b68d84b5e4a591436ddd12ca33b0bf9f61e660",
+  "base_branch": "codex/r75-inteligencia-conversacional",
+  "base_commit": "073f830c4aab49f507749e0c801bc8b563e4c08c",
+  "branch": "muse/r76-continuidad-speech",
+  "delivered": [
+    "ENTRENAR_R76.cmd",
+    "validacion/r76-continuidad-speech/lanzador.py",
+    "validacion/r76-continuidad-speech/test_lanzador.py",
+    "validacion/r76-continuidad-speech/README.md",
+    "validacion/r76-continuidad-speech/RESULTADOS_R76.json"
+  ],
+  "documents_located": [
+    "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/RECONSTRUCCION_ESTADO.md",
+    "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/RECONSTRUCCION_COMPROBADA.json",
+    "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/CONTINUACION_REAL.md",
+    "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/RESOLUCION.md",
+    "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/CORPUS_REAL.md",
+    "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/minilm_manual/INSTALACION.md",
+    "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/minilm_manual/verificar_importar.py"
+  ],
+  "expected_private_counts": {
+    "DEVELOPMENT": 2149,
+    "RESERVED_TEST": 657,
+    "VALIDATION": 737,
+    "annotated_conversations": 1541,
+    "assisted_fragments": 3475,
+    "human_verified": false
+  },
+  "fix_launcher_private_dir": {
+    "automatic_continuation": "MiniLM y entrenamiento tras preparar archivos",
+    "cmd_pause": "siempre al terminar, también con respuesta N",
+    "error_reported": "No se localizó el directorio privado restaurado (corpus/ + annotations/).",
+    "exit_codes": {
+      "2": "configuración/etapa",
+      "3": "dependencias",
+      "4": "archivo faltante",
+      "5": "datos no válidos"
+    },
+    "reconstruction_scripts_existing": [
+      "reconstruir_corpus.py",
+      "anotar_reconstruccion.py",
+      "reforzar_reconstruccion.py"
+    ],
+    "root_cause": "El lanzador exigía el directorio ya restaurado y no aceptaba directamente MRS_Corpus_Historico_Privado.zip ni reconstruía particiones/anotaciones.",
+    "safe_zip": "validación anti zip-slip antes de extraer/leer; extracción idempotente sin sobrescribir",
+    "training_executed_here": false,
+    "zip_selection": "argumento .zip en ENTRENAR_R76.cmd / --corpus-zip, arrastre, búsqueda en Descargas/Documentos/Escritorio y prompt de ruta"
+  },
+  "improvement_over_r74_claimed": false,
+  "launcher_tests": {
+    "failed": 0,
+    "passed": 15,
+    "run": 15
+  },
+  "minilm_downloaded": false,
+  "private_data_published": false,
+  "rules_or_weights_changed": false,
+  "schema": "mrs-r76-resultados-anonimizados-1",
+  "synthetic_data_as_real_substitute": false,
+  "training_executed_here": false,
+  "training_reason": "Corpus privado y MiniLM están en la computadora de Daniela; el lanzador ejecuta el entrenador r75 existente en Windows."
+}

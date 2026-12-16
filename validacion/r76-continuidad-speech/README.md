@@ -10,7 +10,9 @@ operativas ni ponderaciones MRS.
 `ENTRENAR_R76.cmd` (raíz del repositorio) ejecuta `lanzador.py`, que orquesta
 las piezas ya existentes en r75 sin crear una arquitectura nueva:
 
-1. Localiza o restaura el directorio privado fuera de Git y verifica conteos:
+1. Localiza el directorio privado, el ZIP histórico o el respaldo, prepara
+   automáticamente `corpus/` + `annotations/` fuera de Git (reconstrucción
+   con los scripts existentes si faltan) y verifica conteos:
    DEVELOPMENT 2,149, VALIDATION 737, RESERVED_TEST 657; anotaciones asistidas
    3,475 fragmentos en 1,541 conversaciones, `RULE_ASSISTED_TEXT`,
    `human_verified=false`. Si los conteos difieren, se detiene: no reconstruye
@@ -48,27 +50,46 @@ referencias independientes adjudicadas.
 
 1. Actualizar el repositorio a la rama `muse/r76-continuidad-speech` y cerrar
    el programa MRS.
-2. Tener fuera del repositorio, en una ruta corta, el directorio privado
-   restaurado (con `corpus/` y `annotations/`) y la carpeta MiniLM descargada.
-   Si solo tiene el ZIP privado, restaurarlo primero:
+2. Ejecutar seleccionando directamente el ZIP del corpus histórico y la
+   carpeta MiniLM ya descargada (también puede arrastrar ambos, en ese
+   orden, sobre `ENTRENAR_R76.cmd`):
 
    ```bat
-   python validacion\r76-continuidad-speech\lanzador.py --respaldo "C:\ruta\MRS_R75_Continuidad_XX.zip" --destino-restauracion "C:\MRS_privado" --minilm "C:\ruta\MiniLM" --solo-verificar
+   ENTRENAR_R76.cmd "C:\ruta\MRS_Corpus_Historico_Privado.zip" "C:\ruta\MiniLM"
    ```
 
-3. Ejecutar, con doble clic o desde CMD:
+   Opcionalmente, un tercer argumento fija dónde preparar el directorio
+   privado (por defecto `Documentos\mrs-r76-privado`):
 
    ```bat
-   ENTRENAR_R76.cmd "C:\MRS_privado" "C:\ruta\MiniLM"
+   ENTRENAR_R76.cmd "C:\ruta\MRS_Corpus_Historico_Privado.zip" "C:\ruta\MiniLM" "C:\MRS_privado"
    ```
 
-   También puede arrastrar sobre `ENTRENAR_R76.cmd`, en ese orden, la carpeta
-   privada y la carpeta MiniLM. Sin argumentos busca nombres conocidos en
-   Descargas/Documentos/Escritorio.
-4. Si faltan dependencias Python (`numpy`, `onnxruntime`, `tokenizers`,
-   `torch`, `onnx`), el CMD pregunta antes de instalar solo las versiones
-   fijadas en `requirements-hybrid.txt` y `requirements-train.txt`.
-5. Al terminar, conservar en privado `informe_r76.json`, la carpeta
+   Sin argumentos busca `MRS_Corpus_Historico_Privado.zip` y MiniLM en
+   Descargas, Documentos y Escritorio (y un nivel de subcarpetas); si no
+   localiza el ZIP, pide su ruta en la ventana. También sigue aceptando el
+   directorio privado ya restaurado como primer argumento.
+3. La preparación es automática e idempotente: si falta el directorio
+   privado, reconstruye las particiones reales con
+   `reconstruir_corpus.py` y las anotaciones asistidas con
+   `anotar_reconstruccion.py` + `reforzar_reconstruccion.py` (scripts
+   existentes r75; `RULE_ASSISTED_TEXT`, `human_verified=false`, sin
+   etiquetas históricas). Si solo faltan las anotaciones, reconstruye solo
+   esa parte. Un ZIP de respaldo con `MANIFEST_BACKUP.json` se restaura con
+   `respaldo_privado.py`. Todo ZIP se valida contra rutas fuera del destino
+   (zip-slip) antes de extraer o leer miembros. Nada se borra: lo parcial
+   se aparta con sufijo `-parcial-…`.
+4. Preparados los archivos, continúa solo: importa MiniLM con
+   `verificar_importar.py` (sin descargarlo) y ejecuta el entrenamiento por
+   fases, la comprobación de restauración, la evaluación de rondas selladas
+   si existen y el respaldo privado final.
+5. Errores diferenciados y ventana siempre abierta al terminar (también si
+   responde N): código **3** = dependencias Python (solo ahí el CMD ofrece
+   instalar las versiones fijadas), **4** = archivo faltante (ZIP, corpus,
+   anotaciones o MiniLM), **5** = datos/conteos no válidos, **2** = otra
+   configuración o etapa. `MRS_R76_SIN_PAUSA=1` omite la pausa para
+   automatización.
+6. Al terminar, conservar en privado `informe_r76.json`, la carpeta
    `mrs-r75-respaldos/` y `MRS_R76_Final_<fecha>.zip`. **No subir a GitHub**
    corpus, transcripciones, audios, notas, pesos ni respaldos.
 

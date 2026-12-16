@@ -28,10 +28,36 @@ EXPECTED_FRAGMENTS = 3475
 EXPECTED_PARTITIONS = {"DEVELOPMENT": 2149, "VALIDATION": 737, "RESERVED_TEST": 657}
 MINILM_FILES = ("config.json", "tokenizer.json", "model_quint8_avx2.onnx")
 REQUIRED_MODULES = ("numpy", "onnxruntime", "tokenizers", "torch", "onnx")
+CORPUS_ZIP_NAME = "MRS_Corpus_Historico_Privado.zip"
+# Códigos de salida diferenciados (el CMD solo ofrece instalar con el 3):
+#   2 configuración/validación, 3 dependencias, 4 archivo faltante, 5 datos.
+EXIT_CONFIG = 2
+EXIT_DEPENDENCY = 3
+EXIT_MISSING_FILE = 4
+EXIT_DATA = 5
 
 
 class LauncherError(RuntimeError):
-    pass
+    exit_code = EXIT_CONFIG
+    kind = "configuración"
+
+
+class DependencyError(LauncherError):
+    """Falta Python o un paquete (numpy/onnxruntime/torch/onnx/tokenizers)."""
+    exit_code = EXIT_DEPENDENCY
+    kind = "dependencias"
+
+
+class MissingFileError(LauncherError):
+    """Falta un archivo local: ZIP del corpus, corpus, anotaciones o MiniLM."""
+    exit_code = EXIT_MISSING_FILE
+    kind = "archivo faltante"
+
+
+class DataError(LauncherError):
+    """Los archivos existen pero su contenido/conteos no son los esperados."""
+    exit_code = EXIT_DATA
+    kind = "datos no válidos"
 
 
 def repo_root() -> Path:
@@ -54,7 +80,7 @@ def is_inside(path: Path, parent: Path) -> bool:
 
 def count_jsonl(path: Path) -> int:
     if not path.is_file():
-        raise LauncherError(f"Falta el archivo privado requerido: {path.name}")
+        raise MissingFileError(f"Falta el archivo privado requerido: {path.name}")
     with path.open(encoding="utf-8") as stream:
         return sum(1 for line in stream if line.strip())
 
@@ -70,14 +96,14 @@ def validate_private_root(private: Path, root: Path,
             "El directorio privado está dentro del repositorio. "
             "Muévalo fuera de Git antes de continuar; no se entrenará ahí.")
     if not private.is_dir():
-        raise LauncherError(f"No existe el directorio privado: {private}")
+        raise MissingFileError(f"No existe el directorio privado: {private}")
 
     partitions = {}
     for name, expected in (expected_partitions or EXPECTED_PARTITIONS).items():
         found = count_jsonl(private / "corpus" / f"{name}.jsonl")
         partitions[name] = found
         if found != expected:
-            raise LauncherError(
+            raise DataError(
                 f"Partición {name}: se esperaban {expected} conversaciones "
                 f"y se encontraron {found}. No se entrena con un corpus distinto.")
 
@@ -86,7 +112,7 @@ def validate_private_root(private: Path, root: Path,
         # Algunas copias restauradas conservan el nombre de la etapa reforzada.
         candidates = sorted(private.glob("annotations*/training.jsonl"))
         if len(candidates) != 1:
-            raise LauncherError(
+            raise MissingFileError(
                 "No se localizó annotations/training.jsonl en el respaldo privado.")
         annotations = candidates[0]
 
@@ -99,18 +125,18 @@ def validate_private_root(private: Path, root: Path,
             item = json.loads(line)
             fragments += 1
             if item.get("human_verified") is not False:
-                raise LauncherError(
+                raise DataError(
                     "Una anotación asistida no declara human_verified=false. "
                     "Se detiene para no mezclarla con referencias humanas.")
             if item.get("origin") not in ("RULE_ASSISTED_TEXT", "BLIND_TEXT_HYPOTHESIS"):
-                raise LauncherError(
+                raise DataError(
                     "Origen de anotación no admitido para esta etapa: "
                     f"{item.get('origin')!r}. No se mezcla con confirmaciones humanas.")
             if item.get("part") not in (None, "DEVELOPMENT"):
-                raise LauncherError("Anotación fuera de DEVELOPMENT; posible fuga de reserva.")
+                raise DataError("Anotación fuera de DEVELOPMENT; posible fuga de reserva.")
             keys.add(str(item.get("key", "")))
     if fragments != expected_fragments or len(keys) != expected_conversations:
-        raise LauncherError(
+        raise DataError(
             f"Anotaciones: se esperaban {expected_fragments} fragmentos en "
             f"{expected_conversations} conversaciones y se encontraron "
             f"{fragments} en {len(keys)}. No se reconstruyen ni se sustituyen.")
@@ -147,7 +173,7 @@ def find_minilm(explicit: Path | None) -> Path:
     if explicit:
         if has_minilm(explicit):
             return explicit.resolve()
-        raise LauncherError(
+        raise MissingFileError(
             "La carpeta MiniLM indicada no contiene config.json, tokenizer.json "
             "y model_quint8_avx2.onnx (o sus cinco partes .part000-.part004).")
     env = os.environ.get("MRS_R76_MINILM")
@@ -157,7 +183,7 @@ def find_minilm(explicit: Path | None) -> Path:
         for candidate in [base, *[p for p in base.iterdir() if p.is_dir()]]:
             if has_minilm(candidate):
                 return candidate.resolve()
-    raise LauncherError(
+    raise MissingFileError(
         "No se localizaron los archivos MiniLM ya descargados. Indique su carpeta "
         "con --minilm \"C:\\ruta\\carpeta\" o arrástrela sobre ENTRENAR_R76.cmd. "
         "Este lanzador no descarga MiniLM.")
@@ -181,24 +207,256 @@ def find_private_root(explicit: Path | None, root: Path) -> Path:
             candidate = base / name
             if looks_like_private_root(candidate):
                 return candidate.resolve()
-    raise LauncherError(
-        "No se localizó el directorio privado restaurado (corpus/ + annotations/). "
-        "Indíquelo con --privado \"C:\\ruta\\privada\" o restaure primero el ZIP "
-        "privado con --respaldo. No se crea un corpus nuevo ni sintético.")
+    raise MissingFileError(
+        "No se localizó el directorio privado restaurado (corpus/ + annotations/) "
+        f"ni el archivo {CORPUS_ZIP_NAME} en Descargas/Documentos/Escritorio. "
+        "Seleccione el ZIP directamente: ENTRENAR_R76.cmd "
+        f'\"C:\\ruta\\{CORPUS_ZIP_NAME}\" \"C:\\ruta\\MiniLM\". '
+        "No se crea un corpus nuevo ni sintético.")
+
+
+def validate_zip_members(archive: Path) -> list[str]:
+    """Rechaza ZIP con rutas absolutas, '..' o miembros repetidos (zip-slip)."""
+    if not archive.is_file():
+        raise MissingFileError(f"No existe el archivo ZIP indicado: {archive}")
+    try:
+        with zipfile.ZipFile(archive) as bundle:
+            bad = bundle.testzip()
+            names = bundle.namelist()
+    except zipfile.BadZipFile as error:
+        raise DataError(f"El archivo no es un ZIP válido: {archive.name}") from error
+    if bad is not None:
+        raise DataError(f"El ZIP está dañado en el miembro: {bad}")
+    if len(names) != len(set(names)):
+        raise DataError("El ZIP contiene miembros repetidos; no se extrae.")
+    for name in names:
+        normalized = name.replace("\\", "/")
+        parts = [part for part in normalized.split("/") if part not in ("", ".")]
+        if normalized.startswith("/") or ".." in parts or (
+                len(normalized) > 1 and normalized[1] == ":"):
+            raise DataError(
+                f"El ZIP contiene una ruta no permitida ({name!r}); "
+                "no se extrae nada fuera del directorio privado.")
+    return names
+
+
+def classify_zip(archive: Path) -> str:
+    """'respaldo' (con manifiesto), 'historico' (corpus real) o 'directo'."""
+    names = set(validate_zip_members(archive))
+    if "MANIFEST_BACKUP.json" in names:
+        return "respaldo"
+    if {"inventario.json", "corpus_no_verificado.jsonl"}.issubset(names):
+        return "historico"
+    if any(name.endswith("corpus/DEVELOPMENT.jsonl") for name in names):
+        return "directo"
+    raise DataError(
+        f"{archive.name} no es el corpus histórico ({CORPUS_ZIP_NAME}), ni un "
+        "respaldo privado con MANIFEST_BACKUP.json, ni contiene "
+        "corpus/DEVELOPMENT.jsonl. Seleccione el ZIP correcto.")
+
+
+def extract_zip_safely(archive: Path, destination: Path, root: Path) -> Path:
+    """Extrae un ZIP directo validando cada destino (sin zip-slip)."""
+    if is_inside(destination, root):
+        raise LauncherError("El directorio privado debe estar fuera del repositorio.")
+    names = validate_zip_members(archive)
+    # Quitar una única carpeta envolvente si contiene corpus/.
+    prefix = ""
+    tops = {name.split("/")[0] for name in names if "/" in name}
+    if len(tops) == 1:
+        top = next(iter(tops))
+        if f"{top}/corpus/DEVELOPMENT.jsonl" in names:
+            prefix = top + "/"
+    destination.mkdir(parents=True, exist_ok=True)
+    base = destination.resolve()
+    with zipfile.ZipFile(archive) as bundle:
+        for info in bundle.infolist():
+            name = info.filename.replace("\\", "/")
+            if prefix and name.startswith(prefix):
+                name = name[len(prefix):]
+            if not name or name.endswith("/"):
+                continue
+            target = (base / name).resolve()
+            if base not in target.parents:
+                raise DataError(f"Ruta del ZIP fuera del destino: {info.filename!r}")
+            if target.exists():
+                continue  # idempotente: nunca sobrescribir datos del usuario
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with bundle.open(info) as source, target.open("xb") as sink:
+                shutil.copyfileobj(source, sink)
+    return destination
+
+
+def find_corpus_zip(explicit: Path | None) -> Path | None:
+    """ZIP explícito, variable de entorno o búsqueda en rutas habituales."""
+    if explicit:
+        if not explicit.is_file():
+            raise MissingFileError(f"No existe el ZIP indicado: {explicit}")
+        return explicit.resolve()
+    env = os.environ.get("MRS_R76_CORPUS_ZIP")
+    if env:
+        return find_corpus_zip(Path(env))
+    for base in search_roots():
+        candidate = base / CORPUS_ZIP_NAME
+        if candidate.is_file():
+            return candidate.resolve()
+        try:
+            children = [p for p in base.iterdir() if p.is_dir()]
+        except OSError:
+            continue
+        for child in children:  # un nivel; no se escanea todo el disco
+            candidate = child / CORPUS_ZIP_NAME
+            if candidate.is_file():
+                return candidate.resolve()
+    return None
+
+
+def prompt_for_corpus_zip() -> Path | None:
+    """Pide la ruta del ZIP solo en consola interactiva (Windows)."""
+    if not sys.stdin.isatty():
+        return None
+    print(f"\nNo se localizó {CORPUS_ZIP_NAME} en Descargas/Documentos/Escritorio.")
+    print("Arrastre el archivo a esta ventana o pegue su ruta completa.")
+    answer = input(f"Ruta de {CORPUS_ZIP_NAME} (Enter para cancelar): ").strip().strip('"')
+    if not answer:
+        return None
+    return find_corpus_zip(Path(answer))
+
+
+def reconstruct_annotations(private: Path, root: Path) -> None:
+    """Anotaciones asistidas con los scripts existentes r75, si faltan.
+
+    anotar_reconstruccion.py produce la base y reforzar_reconstruccion.py
+    añade el complemento de privacidad/desconocimiento. Ambas salidas son
+    RULE_ASSISTED_TEXT con human_verified=false; no se leen etiquetas
+    históricas ni se mezclan con referencias humanas.
+    """
+    if (private / "annotations" / "training.jsonl").is_file():
+        return
+    inc = incremental_dir(root)
+    corpus = private / "corpus"
+    if not (corpus / "DEVELOPMENT.jsonl").is_file():
+        raise MissingFileError(
+            "Falta corpus/DEVELOPMENT.jsonl; seleccione primero "
+            f"{CORPUS_ZIP_NAME} para reconstruir las particiones.")
+    base_annotations = private / "annotations-base"
+    if not (base_annotations / "training.jsonl").is_file():
+        if base_annotations.exists():
+            move_partial(base_annotations)
+        print("Reconstruyendo anotaciones asistidas (anotar_reconstruccion.py)…")
+        run([sys.executable, str(inc / "anotar_reconstruccion.py"),
+             str(corpus), str(base_annotations)], cwd=inc)
+    if (private / "annotations").exists():
+        move_partial(private / "annotations")
+    print("Reforzando anotaciones asistidas (reforzar_reconstruccion.py)…")
+    run([sys.executable, str(inc / "reforzar_reconstruccion.py"),
+         str(corpus), str(base_annotations / "training.jsonl"),
+         str(private / "annotations")], cwd=inc)
+
+
+def prepare_private(private_arg: Path | None, corpus_zip_arg: Path | None,
+                    backup_arg: Path | None, destination_arg: Path | None,
+                    root: Path) -> tuple[Path, dict]:
+    """Deja listo corpus/ + annotations/ fuera del repo, automáticamente.
+
+    Acepta, en este orden: directorio privado ya restaurado, directorio con
+    solo corpus (reconstruye anotaciones), ZIP de respaldo con manifiesto,
+    ZIP histórico MRS_Corpus_Historico_Privado.zip (reconstruye particiones
+    y anotaciones con los scripts existentes) o ZIP directo con corpus/.
+    Es idempotente y reanudable: lo ya preparado no se repite ni se borra.
+    """
+    info: dict = {"prepared_automatically": False, "source": None}
+    # --privado puede apuntar directamente al ZIP.
+    if private_arg and private_arg.suffix.lower() == ".zip" and not corpus_zip_arg:
+        corpus_zip_arg, private_arg = private_arg, None
+    archive = backup_arg or corpus_zip_arg
+    private = private_arg.resolve() if private_arg else None
+    if private is None and destination_arg:
+        private = destination_arg.resolve()
+    if private is not None and is_inside(private, root):
+        raise LauncherError(
+            "El directorio privado está dentro del repositorio. "
+            "Muévalo fuera de Git antes de continuar; no se entrenará ahí.")
+
+    if archive is None and private is None:
+        # Directorio conocido ya restaurado o solo con corpus.
+        for base in search_roots():
+            for name in ("mrs-r76-privado", "mrs-r75-reconstruccion",
+                         "MRS_R75_Reconstruccion", "MRS_Speech_Privado"):
+                candidate = base / name
+                if (candidate / "corpus" / "DEVELOPMENT.jsonl").is_file():
+                    private = candidate.resolve()
+                    break
+            if private is not None:
+                break
+    if private is not None and (private / "corpus" / "DEVELOPMENT.jsonl").is_file():
+        info["source"] = "directorio-privado-existente"
+        if not (private / "annotations" / "training.jsonl").is_file():
+            reconstruct_annotations(private, root)
+            info["prepared_automatically"] = True
+            info["annotations_reconstructed"] = True
+        return private, info
+
+    if archive is None:
+        archive = find_corpus_zip(None) or prompt_for_corpus_zip()
+    else:
+        archive = find_corpus_zip(archive)
+    if archive is None:
+        raise MissingFileError(
+            "No se localizó el directorio privado restaurado (corpus/ + "
+            f"annotations/) ni el archivo {CORPUS_ZIP_NAME}. Seleccione el ZIP "
+            f'directamente: ENTRENAR_R76.cmd "C:\\ruta\\{CORPUS_ZIP_NAME}" '
+            '"C:\\ruta\\MiniLM". No se crea un corpus nuevo ni sintético.')
+    if private is None:
+        private = (Path.home() / "Documents" / "mrs-r76-privado").resolve()
+        if is_inside(private, root):
+            private = (root.parent / "mrs-r76-privado").resolve()
+    kind = classify_zip(archive)
+    info.update({"source": kind, "archive": str(archive),
+                 "prepared_automatically": True})
+    print(f"Preparando directorio privado en {private} desde {archive.name}…")
+    if kind == "respaldo":
+        if (private / "corpus" / "DEVELOPMENT.jsonl").is_file():
+            pass  # ya restaurado en una corrida anterior
+        elif private.exists() and any(private.iterdir()):
+            raise LauncherError(
+                f"El destino {private} ya existe con otros archivos; "
+                "indique otro con --privado. No se sobrescribe nada.")
+        else:
+            restore_backup(archive, private, root)
+    elif kind == "historico":
+        if not (private / "corpus" / "DEVELOPMENT.jsonl").is_file():
+            if (private / "corpus").exists():
+                move_partial(private / "corpus")
+            private.mkdir(parents=True, exist_ok=True)
+            print("Reconstruyendo particiones reales (reconstruir_corpus.py)…")
+            run([sys.executable,
+                 str(incremental_dir(root) / "reconstruir_corpus.py"),
+                 str(archive), str(private)], cwd=incremental_dir(root))
+            info["partitions_reconstructed"] = True
+    else:  # directo
+        extract_zip_safely(archive, private, root)
+    if not (private / "annotations" / "training.jsonl").is_file():
+        reconstruct_annotations(private, root)
+        info["annotations_reconstructed"] = True
+    return private, info
 
 
 def restore_backup(archive: Path, destination: Path, root: Path) -> Path:
     """Verifica y restaura el ZIP privado usando respaldo_privado.py de r75."""
     if is_inside(destination, root):
         raise LauncherError("El destino de restauración debe estar fuera del repositorio.")
-    if destination.exists():
-        raise LauncherError(f"El destino ya existe; no se sobrescribe: {destination}")
+    if destination.exists() and any(destination.iterdir()):
+        raise LauncherError(f"El destino ya existe y no está vacío; no se sobrescribe: {destination}")
+    if destination.exists() and not any(destination.iterdir()):
+        destination.rmdir()  # respaldo_privado.py crea el destino
+    validate_zip_members(archive)
     with zipfile.ZipFile(archive) as bundle:
         names = set(bundle.namelist())
     required = {"MANIFEST_BACKUP.json", "corpus/DEVELOPMENT.jsonl",
                 "annotations/training.jsonl"}
     if not required.issubset(names):
-        raise LauncherError(
+        raise DataError(
             "El ZIP no parece el respaldo privado r75: faltan "
             + ", ".join(sorted(required - names)))
     script = incremental_dir(root) / "respaldo_privado.py"
@@ -207,15 +465,48 @@ def restore_backup(archive: Path, destination: Path, root: Path) -> Path:
     return destination.resolve()
 
 
+DEPENDENCY_MARKERS = ("ModuleNotFoundError", "ImportError", "No module named",
+                      "DLL load failed", "onnxruntime", "torch")
+
+
 def run(command: list[str], cwd: Path | None = None) -> None:
+    """Ejecuta una etapa existente transmitiendo su salida.
+
+    Si la etapa falla por un paquete ausente se clasifica como error de
+    dependencias (código 3); cualquier otro fallo es de configuración/datos
+    de la etapa (código 2), nunca se confunde con un archivo faltante (4),
+    que el lanzador detecta antes de invocar la etapa.
+    """
     print("\n> " + " ".join(f'"{part}"' if " " in part else part for part in command),
           flush=True)
-    completed = subprocess.run(command, cwd=cwd)
-    if completed.returncode != 0:
+    try:
+        process = subprocess.Popen(command, cwd=cwd, stdout=subprocess.PIPE,
+                                   stderr=subprocess.STDOUT, text=True,
+                                   encoding="utf-8", errors="replace")
+    except FileNotFoundError as error:
+        raise DependencyError(
+            f"No se pudo ejecutar {command[0]}: falta Python o el intérprete "
+            "indicado. Instale Python 3.11/3.12 x64 o active el entorno MRS.") from error
+    tail: list[str] = []
+    assert process.stdout is not None
+    for line in process.stdout:
+        print(line, end="", flush=True)
+        tail.append(line)
+        del tail[:-40]
+    returncode = process.wait()
+    if returncode != 0:
+        output = "".join(tail)
+        if any(marker in output for marker in DEPENDENCY_MARKERS) and (
+                "ModuleNotFoundError" in output or "ImportError" in output
+                or "No module named" in output or "DLL load failed" in output):
+            raise DependencyError(
+                "Una etapa existente falló por dependencias Python ausentes o "
+                "incompatibles (vea el mensaje anterior). Acepte instalar solo "
+                "las dependencias fijadas o use el entorno MRS existente.")
         raise LauncherError(
-            f"La etapa terminó con código {completed.returncode}. "
+            f"La etapa terminó con código {returncode}. "
             "Corrija la causa y vuelva a ejecutar ENTRENAR_R76.cmd; "
-            "las etapas completadas se omiten y no se repite el entrenamiento hecho.")
+            "las etapas completadas se omiten y no se repite el trabajo hecho.")
 
 
 def check_dependencies(root: Path, install: bool) -> dict:
@@ -225,7 +516,7 @@ def check_dependencies(root: Path, install: bool) -> dict:
     if not missing:
         return report
     if not install:
-        raise LauncherError(
+        raise DependencyError(
             "Faltan dependencias en este Python: " + ", ".join(missing) + ". "
             "Vuelva a ejecutar y acepte instalarlas, o use el entorno MRS existente. "
             "No se descargó MiniLM.")
@@ -236,7 +527,7 @@ def check_dependencies(root: Path, install: bool) -> dict:
          "-r", str(app / "requirements-hybrid.txt"), "-r", str(train_req)])
     still = [name for name in REQUIRED_MODULES if importlib.util.find_spec(name) is None]
     if still:
-        raise LauncherError("Siguen faltando dependencias tras instalar: " + ", ".join(still))
+        raise DependencyError("Siguen faltando dependencias tras instalar: " + ", ".join(still))
     report["installed"] = True
     return report
 
@@ -336,6 +627,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="Carpeta con MiniLM ya descargado o sus cinco partes")
     parser.add_argument("--respaldo", type=Path,
                         help="ZIP privado r75 a verificar y restaurar")
+    parser.add_argument("--corpus-zip", type=Path,
+                        help=f"Archivo {CORPUS_ZIP_NAME} seleccionado directamente")
     parser.add_argument("--destino-restauracion", type=Path,
                         help="Destino nuevo para --respaldo, fuera del repositorio")
     parser.add_argument("--instalar-dependencias", action="store_true",
@@ -351,17 +644,15 @@ def main(argv: list[str] | None = None) -> int:
     if not (inc / "reconstruccion_entrenar.py").is_file():
         raise LauncherError("No se encontró el entrenador r75; ejecute desde la rama r76.")
 
-    if args.respaldo:
-        destination = args.destino_restauracion or (
-            Path.home() / "Documents" / "mrs-r75-reconstruccion")
-        private = restore_backup(args.respaldo.resolve(), destination.resolve(), root)
-    else:
-        private = find_private_root(args.privado, root)
+    private, preparation = prepare_private(
+        args.privado, args.corpus_zip, args.respaldo,
+        args.destino_restauracion, root)
 
     report: dict = {"schema": "mrs-r76-launcher-1", "training_executed": False,
                     "minilm_downloaded": False, "synthetic_substitute_used": False,
                     "rules_or_weights_changed": False,
                     "audio_throughput_500_in_8h_verified": False}
+    report["preparation"] = preparation
     report["corpus"] = validate_private_root(private, root)
     print(f"Corpus privado verificado: {report['corpus']['annotated_conversations']} "
           f"conversaciones anotadas, {report['corpus']['fragments']} fragmentos "
@@ -448,5 +739,6 @@ if __name__ == "__main__":
     try:
         raise SystemExit(main())
     except LauncherError as error:
-        print(f"\nDETENIDO: {error}", file=sys.stderr)
-        raise SystemExit(2)
+        print(f"\nDETENIDO [{error.kind}, código {error.exit_code}]: {error}",
+              file=sys.stderr)
+        raise SystemExit(error.exit_code)
