@@ -187,3 +187,66 @@ restauración, manifiesto antiguo Windows, miembros con separadores
 invertidos, inventario/SHA/tamaño alterados, rutas inseguras y duplicados,
 `.part` válido/inválido, reutilización y reanudación tras interrupción;
 suite completa del lanzador: 39 ejecutadas, 38 correctas, 1 omitida.
+
+## Validación r76 tras el entrenamiento (VALIDAR_R76.cmd)
+
+El entrenamiento local finalizó correctamente en Windows (1,541
+conversaciones, 3,475 fragmentos, MiniLM verificado, backbone/seeds/real
+completados, restauración verificada, cinco respaldos por etapa y respaldo
+final). **No se repite el entrenamiento.**
+
+Doble clic en `VALIDAR_R76.cmd` (raíz del repositorio), sin pedir rutas:
+detecta el directorio privado ya entrenado, reutiliza el entorno Python
+r76 ya instalado (`mrs-r76-venv-py312` si existe) y genera
+`informe_validacion_r76.json` anonimizado en la carpeta privada. La ventana
+queda abierta al terminar o ante error; códigos 3 dependencias, 4 archivo
+faltante, 5 datos/modelos no válidos.
+
+Qué hace `validar.py`:
+
+1. **Aprendizaje:** inventario con SHA-256 de modelos, etapas verificadas
+   por hashes, estados incrementales (`gram`/`rhs`), contenedores de
+   optimizador/RNG, aportaciones de `registro.json`/`learning.json`,
+   respaldos privados e inferencia real de humo. Sin textos en el informe.
+2. **Muestras y referencias:** usa las 737 conversaciones de VALIDATION y
+   las 657 de RESERVED_TEST (solo clave y texto; las etiquetas de gestores
+   nunca entran). Construye referencias con
+   `anotar_reconstruccion.annotate` y las sella con SHA-256 antes de
+   predecir, en `evaluation/r76-validacion/<partición>/` del directorio
+   privado.
+3. **Comparación pareada:** control r74 (`integral.run` sin modelo
+   aprendido) contra candidato r76 (`Detector` real01) con las mismas
+   entradas. Métricas agregadas por partición y sistema: interlocutores,
+   intenciones, convenios, pagos condicionados, negativas, recados,
+   desconocimiento, divulgación, cambios de interlocutor, dictaminación
+   (distribución de calidad), convenios omitidos, compromisos falsos,
+   fallas graves omitidas, falsos aprobados y REVISAR innecesarios, con
+   conteos evaluados/no adjudicados/no soportados y tiempos.
+4. **Integración:** comprueba que los eventos aprendidos alimentan memoria
+   conversacional (planes), memoria financiera y motor de resolución, sin
+   cambiar reglas ni ponderaciones MRS.
+5. **Audio:** si localiza audios reales y un modelo Whisper local
+   (`MRS_R76_WHISPER` o `models/whisper`), mide ASR + semántica +
+   normativa por audio y proyecta el objetivo de 500 audios en 8 horas
+   desde la mediana; si falta algo, lo declara sin inventar cifras.
+
+### Limitaciones de las referencias (leer antes de concluir)
+
+Las referencias automáticas son `RULE_ASSISTED_TEXT`,
+`human_verified=false`: salen de extractores heredados MRS que comparten
+familia de reglas con el control r74, y el historial de inspección de
+VALIDATION/RESERVED_TEST es desconocido. **No acreditan independencia ni
+mejora funcional**, y parcialidades, reestructuras, fallas graves y
+dictaminación quedan sin adjudicar. Cada partición genera
+`plantilla_adjudicacion.jsonl` privada; si una persona la completa como
+`referencias_humanas.jsonl` con `origin=HUMAN_CONFIRMED` y
+`human_verified=true` para todas las claves, la siguiente ejecución la usa
+y la etiqueta como humana. Sin eso no se declara mejora ni se genera
+instalador.
+
+Compartir solo `informe_validacion_r76.json`. No subir a GitHub corpus,
+transcripciones, audios, referencias, predicciones, pesos ni respaldos.
+
+Pruebas: `test_validar.py` (12) con fixtures y motor falso; suite completa
+lanzador + respaldo + validación: 51 ejecutadas, 50 correctas, 1 omitida
+(inferencia ONNX real del venv Windows).
