@@ -7,11 +7,16 @@
   "branch": "muse/r76-continuidad-speech",
   "delivered": [
     "ENTRENAR_R76.cmd",
+    "validacion/r75-inteligencia-conversacional-20261213/especializado/entrenar.py",
+    "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/reconstruccion_entrenar.py",
+    "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/respaldo_privado.py",
+    "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/restaurar_reconstruccion.py",
     "validacion/r76-continuidad-speech/README.md",
     "validacion/r76-continuidad-speech/RESULTADOS_R76.json",
     "validacion/r76-continuidad-speech/lanzador.py",
     "validacion/r76-continuidad-speech/requirements-win64.txt",
-    "validacion/r76-continuidad-speech/test_lanzador.py"
+    "validacion/r76-continuidad-speech/test_lanzador.py",
+    "validacion/r76-continuidad-speech/test_respaldo_r76.py"
   ],
   "documents_located": [
     "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/RECONSTRUCCION_ESTADO.md",
@@ -90,11 +95,11 @@
   },
   "improvement_over_r74_claimed": false,
   "launcher_tests": {
+    "run": 39,
+    "passed": 38,
+    "skipped": 1,
     "failed": 0,
-    "passed": 25,
-    "run": 26,
-    "skip_reason": "Inferencia ONNX real omitida en la suite Linux por no tener torch/onnxruntime del venv Windows; la misma prueba de humo se ejecuto aparte en un venv Linux con onnxruntime 1.32.0, onnx 1.19.1, numpy 2.5.5, tokenizers 0.23.3 y jsonschema 4.23.0 (torch sustituido por stub solo para esa comprobacion) y la inferencia CPU fue correcta.",
-    "skipped": 1
+    "skip_reason": "Inferencia ONNX real omitida en la suite Linux por no tener torch/onnxruntime del venv Windows; la misma prueba de humo se ejecuto aparte en un venv Linux con onnxruntime 1.32.0, onnx 1.19.1, numpy 2.5.5, tokenizers 0.23.3 y jsonschema 4.23.0 (torch sustituido por stub solo para esa comprobacion) y la inferencia CPU fue correcta."
   },
   "minilm_downloaded": false,
   "private_data_published": false,
@@ -102,5 +107,16 @@
   "schema": "mrs-r76-resultados-anonimizados-1",
   "synthetic_data_as_real_substitute": false,
   "training_executed_here": false,
-  "training_reason": "Corpus privado y MiniLM están en la computadora de Daniela; el lanzador ejecuta el entrenador r75 existente en Windows."
+  "training_reason": "Corpus privado y MiniLM están en la computadora de Daniela; el lanzador ejecuta el entrenador r75 existente en Windows.",
+  "fix_backup_windows_posix": {
+    "error_reported": "ValueError: Inventario del respaldo incorrecto (respaldo_privado.py, verify)",
+    "root_cause": "Claves del manifiesto con str(relative_to) generaban separadores invertidos en Windows y los miembros ZIP usan POSIX; verify comparaba conjuntos distintos.",
+    "fix": "Manifiesto y miembros ZIP con Path.as_posix(); manifiestos antiguos con separadores invertidos normalizados al leer sin invalidar respaldos; SHA-256, tamanos, inventario y anti zip-slip conservados; restauracion miembro a miembro validando destino; sync_code con rutas POSIX en Windows/Linux.",
+    "part_files": "recover-parts: .part que verifica completo se promueve a .zip; incompleto/alterado se aparta con sufijo trazable; respaldos validos nunca se borran.",
+    "resume": "Lanzador inventaria/verifica pesos y estados previos y reporta recovery/resume_from en informe_r76.json sin apartar modelos recuperables; entrenador reanuda backbone por sub-etapa cargando pesos, optimizador y RNG, y reutiliza semillas/real01 tras verificar hashes; solo etapa incompleta no verificable se aparta y se reentrena esa etapa.",
+    "corpus_rebuilt": false,
+    "minilm_downloaded": false,
+    "training_executed_here": false,
+    "tests": "test_respaldo_r76.py 13/13; suite lanzador+respaldo 39 ejecutadas, 38 correctas, 1 omitida (inferencia ONNX real del venv Windows)."
+  }
 }

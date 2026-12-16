@@ -155,3 +155,35 @@ python -m unittest test_lanzador -v
 
 Las pruebas usan fixtures temporales de conteo/procedencia; no son corpus, no
 entrenan y no evidencian comprensión semántica.
+
+## Corrección de respaldo Windows/POSIX y reanudación
+
+El respaldo por etapa fallaba en Windows con
+`ValueError: Inventario del respaldo incorrecto`: las claves del manifiesto
+se generaban con `str(p.relative_to(root))` (separadores invertidos) mientras
+los miembros ZIP usan separadores POSIX. Ahora manifiesto y miembros se
+escriben con `Path.as_posix()` y, al leer, los manifiestos antiguos con
+separadores invertidos se normalizan sin invalidar respaldos ya creados.
+Se conservan SHA-256, tamaños, inventario exacto y rechazo de rutas
+absolutas, de unidad, `..` y duplicados tras normalizar. La restauración
+extrae miembro a miembro validando cada destino (sin zip-slip) en Windows y
+Linux, y `sync_code` filtra rutas POSIX igual en ambos sistemas.
+
+Reanudación sin reiniciar: antes de entrenar, el lanzador inventaría y
+verifica pesos/estados ya generados, gestiona los `.part` de respaldos
+fallidos (promueve el que verifica completo; aparta con sufijo trazable el
+incompleto; nunca borra un respaldo válido) y reporta en
+`informe_r76.json` la recuperación y la etapa desde la que se reanuda. El
+lanzador ya no aparta modelos parciales recuperables: el entrenador verifica
+cada sub-etapa backbone (`media`/`secuencia`/`contraste`) y, si está
+completa, carga pesos, estado del optimizador y RNG para continuar con la
+siguiente; semillas y real01 completos se reutilizan tras verificar hashes
+de `estado.npz`/`registro.json`/`hechos.int8.onnx`. Solo una etapa
+incompleta no verificable se aparta con sufijo `-parcial-…` y se reentrena
+esa etapa, sin reconstruir el corpus ni descargar MiniLM.
+
+Pruebas: `test_respaldo_r76.py` (13) cubre creación/verificación/
+restauración, manifiesto antiguo Windows, miembros con separadores
+invertidos, inventario/SHA/tamaño alterados, rutas inseguras y duplicados,
+`.part` válido/inválido, reutilización y reanudación tras interrupción;
+suite completa del lanzador: 39 ejecutadas, 38 correctas, 1 omitida.

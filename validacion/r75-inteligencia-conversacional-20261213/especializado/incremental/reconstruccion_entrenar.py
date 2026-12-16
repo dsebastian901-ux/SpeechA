@@ -10,19 +10,69 @@ import shutil
 import time
 import re
 from hechos import HERE,Path,json,rows,require,save,sha,digest,FIELDS,checked
-from respaldo_privado import backup,fingerprint
+from respaldo_privado import backup,fingerprint,verify as verify_backup,recover_parts
 import numpy as np
 
 
 def checkpoint(root,stage):
     folder=root.parent/'mrs-r75-respaldos'
-    numbers=[int(m[1]) for p in folder.glob('MRS_R75_Continuidad_*.zip')
+    folder.mkdir(parents=True,exist_ok=True)
+    # .part de una corrida interrumpida: promover si verifica, apartar si no.
+    for action in recover_parts(folder):
+        print(json.dumps(dict(part_recovery=action)),flush=True)
+    for existing in sorted(folder.glob(f'MRS_R75_Continuidad_*_{stage}.zip')):
+        try:
+            spec=verify_backup(existing)
+        except Exception:
+            continue  # backup() lo apartará si se reutiliza su nombre
+        if spec.get('stage')==stage:
+            report=dict(stage=stage,file=existing.name,reused=True,
+                        bytes=existing.stat().st_size,sha256=fingerprint(existing),
+                        files=len(spec['files']),zip_and_hashes_verified=True)
+            print(json.dumps(dict(backup=report)),flush=True)
+            return report
+    numbers=[int(m[1]) for p in folder.glob('MRS_R75_Continuidad_*')
              if (m:=re.search(r'Continuidad_(\d+)_',p.name))]
     number=max(numbers,default=-1)+1
     out=folder/f'MRS_R75_Continuidad_{number:02d}_{stage}.zip'
     report=backup(root,out,stage)
     print(json.dumps(dict(backup=report)),flush=True)
     return report
+
+
+def apart_incomplete(folder):
+    """Aparta una etapa incompleta tras intentar verificarla; nunca borra."""
+    folder=Path(folder)
+    if not folder.exists():
+        return None
+    import datetime
+    stamp=datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
+    target=folder.with_name(folder.name+f'-parcial-{stamp}')
+    counter=1
+    while target.exists():
+        counter+=1
+        target=folder.with_name(folder.name+f'-parcial-{stamp}-{counter}')
+    shutil.move(str(folder),str(target))
+    print(json.dumps(dict(incomplete_stage_aparted=str(target))),flush=True)
+    return target
+
+
+def completed_export(folder):
+    """version.json presente y hashes de estado/registro/int8 íntegros."""
+    folder=Path(folder)
+    version=folder/'version.json'
+    if not version.is_file():
+        return None
+    try:
+        metadata=json.loads(version.read_text(encoding='utf8'))
+        for filename in ('estado.npz','registro.json','hechos.int8.onnx'):
+            if fingerprint(folder/filename)!=metadata[filename]:
+                return None
+        if not (folder/'hechos.onnx').is_file():
+            return None
+    except Exception:
+        return None
+    return metadata
 
 
 def encoder(root):
@@ -58,15 +108,70 @@ def backbone(root,annotations):
         lo=r['text'].rindex(r['evidence'])
         idx=next(i for i,s in enumerate(spans) if s['lo']==lo)
         dataset.append((x,LABELS.index(r['label']),ROLES.index(r['role']),r['flags'],idx,1.))
-    save(root/'annotations/head_targets.jsonl',weak)
+    targets_path=root/'annotations/head_targets.jsonl'
+    if targets_path.is_file():
+        existing=[json.loads(line) for line in targets_path.read_text(encoding='utf8').splitlines() if line.strip()]
+        require(existing==weak,'head_targets existente no coincide con el corpus/anotaciones actuales')
+    else:
+        save(targets_path,weak)
     folder=root/'models/heads'
-    folder.mkdir(mode=0o700)
+    folder.mkdir(mode=0o700,parents=True,exist_ok=True)
     model=Head();model.temporal=False
     records=[]
+    heads_meta=folder/'heads.json'
+    if heads_meta.is_file():
+        try:
+            records=json.loads(heads_meta.read_text(encoding='utf8')).get('models',[])
+        except Exception:
+            records=[]
+    done={rec.get('name'):rec for rec in records if isinstance(rec,dict)}
+    metadata=None
+    resume_optimizer=None
     for name,epochs,con in [('media',10,False),('secuencia',10,False),('contraste',6,True)]:
+        pt=folder/(name+'.pt');onnx_file=folder/(name+'.onnx')
+        if name not in done and pt.is_file() and onnx_file.is_file() and (folder/(name+'.int8.onnx')).is_file():
+            # Interrupción tras exportar y antes de heads.json: recuperar el
+            # registro desde los pesos verificables en vez de reentrenar.
+            try:
+                probe=torch.load(pt,map_location='cpu',weights_only=True)
+                if 'model' in probe and 'training' in probe:
+                    rec=dict(name=name,sha256=fingerprint(folder/(name+'.int8.onnx')),
+                             fp_bytes=onnx_file.stat().st_size,
+                             int8_bytes=(folder/(name+'.int8.onnx')).stat().st_size,
+                             recovered=True)
+                    records.append(rec);done[name]=rec
+            except Exception:
+                pass
+        if name in done and pt.is_file() and onnx_file.is_file():
+            # Sub-etapa ya generada antes de la interrupción: verificar y
+            # cargar pesos + optimizador + RNG para continuar la siguiente
+            # sin reentrenar esta.
+            ckpt=torch.load(pt,map_location='cpu',weights_only=True)
+            require('model' in ckpt and 'training' in ckpt,'Checkpoint sin estado: '+name)
+            model.load_state_dict(ckpt['model']);model.temporal=ckpt['temporal']
+            resume_optimizer=ckpt['training'].get('optimizer')
+            if ckpt['training'].get('torch_rng') is not None:
+                torch.set_rng_state(ckpt['training']['torch_rng'])
+            print(json.dumps(dict(backbone_stage_reused=name,
+                optimizer_state=resume_optimizer is not None)),flush=True)
+            if name=='secuencia' and not (root/'models/reconstruction.json').is_file():
+                spec=dict(schema='mrs-r75-reconstructed-backbone-1',architecture='MiniLM384-Sequential64-Relation192',
+                          original_weights_reproduced=False,backbone_sha256=fingerprint(folder/'secuencia.onnx'),
+                          encoder=features.version,privacy_sha256=None)
+                (root/'models/reconstruction.json').write_text(json.dumps(spec,indent=2),encoding='utf8')
+            checkpoint(root,'proyeccion_'+name)
+            continue
+        if pt.exists() or onnx_file.exists():
+            # Parcial no verificable como completa: apartar solo sus archivos
+            # (no borrar) y reentrenar esta sub-etapa desde el estado previo.
+            for partial in (pt,onnx_file,folder/(name+'.int8.onnx')):
+                if partial.exists():
+                    apart_incomplete(partial)
+            records=[r for r in records if r.get('name')!=name]
         model.temporal=name!='media';model.train()
         start=time.perf_counter()
-        losses=train(model,dataset,epochs,con)
+        losses=train(model,dataset,epochs,con,resume_optimizer=resume_optimizer)
+        resume_optimizer=None
         # Preserve optimizer and RNG state, not just inference artifacts.
         torch.save(dict(model=model.state_dict(),training=model.training_checkpoint,
                         temporal=model.temporal,seed=SEED),folder/(name+'.pt'))
@@ -87,6 +192,12 @@ def backbone(root,annotations):
 
 
 def seed_readout(root):
+    folder=root/'models/incremental/semillas'
+    existing=completed_export(folder)
+    if existing is not None and (folder/'reconstruction.json').is_file():
+        print(json.dumps(dict(seeds_stage_reused=True)),flush=True)
+        checkpoint(root,'lectura_semillas')
+        return existing
     from actualizar import Relation,WIDTH,SIZE,target,export,torch
     features=encoder(root)
     spec=root/'models/reconstruction.json'
@@ -100,7 +211,8 @@ def seed_readout(root):
         v=net.vectors(torch.from_numpy(x))[r['evidence']['index']].numpy().astype(float)
         gram+=np.outer(v,v);rhs+=np.outer(v,target(r['fields']))
         ledger['seed:'+r['text_sha256']]=dict(fields=r['fields'],text_sha256=r['text_sha256'],weight=1.,origin='synthetic',reviewer=None)
-    folder=root/'models/incremental/semillas'
+    if folder.exists():
+        apart_incomplete(folder)
     report=export(net,folder,None,digest(['reconstructed',fingerprint(spec)]),features.version,
                   gram,rhs,ledger,len(seeds),0,0)
     shutil.copyfile(spec,folder/'reconstruction.json')
@@ -111,6 +223,14 @@ def seed_readout(root):
 
 
 def real_readout(root,annotations,previous,name):
+    folder=root/'models/incremental'/name
+    existing=completed_export(folder)
+    if existing is not None and (folder/'learning.json').is_file() and (folder/'reconstruction.json').is_file():
+        print(json.dumps(dict(real_stage_reused=name)),flush=True)
+        checkpoint(root,name)
+        return json.loads((folder/'learning.json').read_text(encoding='utf8'))
+    if folder.exists():
+        apart_incomplete(folder)
     from actualizar import Relation,target,export,torch
     from aprendizaje_real import admit
     data,grouped=admit(root/'corpus',annotations,allowed_origins=('RULE_ASSISTED_TEXT','BLIND_TEXT_HYPOTHESIS'))
@@ -147,13 +267,12 @@ def real_readout(root,annotations,previous,name):
             methods[item.get('method',item['origin'])]+=1
         if n%100==0:print(json.dumps(dict(real_projected=n,added=added,changed=changed)),flush=True)
     require(added+changed>0,'Sin hechos nuevos ni corregidos')
-    folder=root/'models/incremental'/name
     report=export(net,folder,previous,digest(['reconstructed-real',fingerprint(annotations)]),features.version,
                   gram,rhs,ledger,added,changed,skipped)
     rec=json.loads(spec.read_text())
     privacy=previous/'privacy/hechos.int8.onnx'
     if not privacy.exists():privacy=previous/'hechos.int8.onnx'
-    (folder/'privacy').mkdir(mode=0o700)
+    (folder/'privacy').mkdir(mode=0o700,exist_ok=True)
     shutil.copyfile(privacy,folder/'privacy/hechos.int8.onnx')
     rec['privacy_sha256']=fingerprint(privacy)
     (folder/'reconstruction.json').write_text(json.dumps(rec,indent=2),encoding='utf8')

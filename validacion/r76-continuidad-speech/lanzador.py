@@ -273,17 +273,23 @@ def validate_zip_members(archive: Path) -> list[str]:
         raise DataError(f"El archivo no es un ZIP válido: {archive.name}") from error
     if bad is not None:
         raise DataError(f"El ZIP está dañado en el miembro: {bad}")
-    if len(names) != len(set(names)):
-        raise DataError("El ZIP contiene miembros repetidos; no se extrae.")
+    normalized_names = []
     for name in names:
+        if name.endswith(("/", "\\")):
+            continue  # entradas de directorio, sin payload
         normalized = name.replace("\\", "/")
         parts = [part for part in normalized.split("/") if part not in ("", ".")]
-        if normalized.startswith("/") or ".." in parts or (
+        if normalized.startswith("/") or ".." in parts or not parts or (
                 len(normalized) > 1 and normalized[1] == ":"):
             raise DataError(
                 f"El ZIP contiene una ruta no permitida ({name!r}); "
                 "no se extrae nada fuera del directorio privado.")
-    return names
+        normalized_names.append("/".join(parts))
+    if len(normalized_names) != len(set(normalized_names)):
+        raise DataError(
+            "El ZIP contiene miembros repetidos tras normalizar separadores "
+            "Windows/POSIX; no se extrae.")
+    return normalized_names
 
 
 def classify_zip(archive: Path) -> str:
@@ -915,16 +921,128 @@ def move_partial(path: Path) -> Path | None:
     return target
 
 
-def stage_state(private: Path) -> dict:
+def completed_export(folder: Path) -> bool:
+    """version.json presente y hashes estado/registro/int8 íntegros."""
+    version = folder / "version.json"
+    if not version.is_file():
+        return False
+    try:
+        metadata = json.loads(version.read_text(encoding="utf-8"))
+        return all((folder / name).is_file()
+                   and sha256(folder / name) == metadata[name]
+                   for name in ("estado.npz", "registro.json",
+                                "hechos.int8.onnx")) \
+            and (folder / "hechos.onnx").is_file()
+    except Exception:
+        return False
+
+
+def backbone_substages(private: Path) -> dict:
     heads = private / "models" / "heads"
+    records = set()
+    meta = heads / "heads.json"
+    if meta.is_file():
+        try:
+            records = {rec.get("name") for rec in
+                       json.loads(meta.read_text(encoding="utf-8")).get("models", [])
+                       if isinstance(rec, dict)}
+        except Exception:
+            records = set()
+    return {name: (name in records
+                   and (heads / f"{name}.pt").is_file()
+                   and (heads / f"{name}.onnx").is_file()
+                   and (heads / f"{name}.int8.onnx").is_file())
+            for name in ("media", "secuencia", "contraste")}
+
+
+def stage_state(private: Path) -> dict:
     seeds = private / "models" / "incremental" / "semillas"
     real = private / "models" / "incremental" / "real01"
     return {
-        "backbone": (heads / "secuencia.onnx").is_file()
+        "backbone": all(backbone_substages(private).values())
                     and (private / "models" / "reconstruction.json").is_file(),
-        "seeds": (seeds / "version.json").is_file(),
-        "real": (real / "learning.json").is_file(),
+        "seeds": completed_export(seeds)
+                 and (seeds / "reconstruction.json").is_file(),
+        "real": completed_export(real)
+                and (real / "learning.json").is_file()
+                and (real / "reconstruction.json").is_file(),
     }
+
+
+def recover_existing(private: Path, root: Path) -> dict:
+    """Recupera/verifica pesos y estados previos y gestiona .part.
+
+    Nunca aparta modelos parciales recuperables: solo inventaría, verifica
+    contenedores/hashes y promueve o aparta .part de respaldos mediante
+    respaldo_privado.py (que verifica inventario y SHA-256 antes de tocar).
+    El entrenador reanuda desde la última sub-etapa verificable.
+    """
+    folder = private.parent / "mrs-r75-respaldos"
+    part_actions = []
+    if folder.is_dir() and any(folder.glob("*.part")):
+        script = incremental_dir(root) / "respaldo_privado.py"
+        proc = subprocess.run(
+            [sys.executable, str(script), "recover-parts", str(folder)],
+            capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if proc.returncode == 0:
+            try:
+                part_actions = json.loads(proc.stdout).get("part_files", [])
+            except Exception:
+                part_actions = []
+        else:
+            part_actions = [{"action": "error-gestion-part",
+                             "detail": (proc.stderr or proc.stdout)[-500:]}]
+        for action in part_actions:
+            print(f"Respaldo .part {action.get('file')}: {action.get('action')}"
+                  + (f" -> {action.get('moved_to')}" if action.get("moved_to") else ""))
+    weights = []
+    heads = private / "models" / "heads"
+    for name in ("media", "secuencia", "contraste"):
+        for suffix in (".pt", ".onnx", ".int8.onnx"):
+            path = heads / f"{name}{suffix}"
+            if path.is_file():
+                entry = {"file": path.relative_to(private).as_posix(),
+                         "bytes": path.stat().st_size, "sha256": sha256(path)}
+                if suffix == ".pt":
+                    try:
+                        with zipfile.ZipFile(path) as bundle:
+                            entry["optimizer_rng_container"] = any(
+                                item.endswith("data.pkl")
+                                for item in bundle.namelist())
+                    except Exception:
+                        entry["optimizer_rng_container"] = False
+                weights.append(entry)
+    states = []
+    for label in ("semillas", "real01"):
+        folder_inc = private / "models" / "incremental" / label
+        estado = folder_inc / "estado.npz"
+        if estado.is_file():
+            entry = {"file": estado.relative_to(private).as_posix(),
+                     "bytes": estado.stat().st_size, "sha256": sha256(estado),
+                     "export_verified": completed_export(folder_inc)}
+            try:
+                with zipfile.ZipFile(estado) as bundle:
+                    names = set(bundle.namelist())
+                entry["gram_rhs_present"] = {"gram.npy", "rhs.npy"}.issubset(names)
+            except Exception:
+                entry["gram_rhs_present"] = False
+            states.append(entry)
+    substages = backbone_substages(private)
+    state = stage_state(private)
+    resume_from = ("completo" if all(state.values()) else
+                   "real" if state["seeds"] else
+                   "seeds" if state["backbone"] else
+                   "backbone:" + next((n for n, ok in substages.items() if not ok),
+                                      "cierre"))
+    recovery = {"part_files": part_actions, "weights": weights,
+                "incremental_states": states, "backbone_substages": substages,
+                "stages_verified": state, "resume_from": resume_from,
+                "partial_models_aparted_by_launcher": False}
+    if weights or states or part_actions:
+        print(f"Recuperación previa: {len(weights)} archivos de pesos, "
+              f"{len(states)} estados incrementales; reanudar desde "
+              f"{resume_from} sin apartar modelos recuperables.")
+    return recovery
 
 
 def backups(private: Path) -> list[Path]:
@@ -1044,20 +1162,19 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     annotations = Path(report["corpus"]["annotations"])
+    report["recovery"] = recover_existing(private, root)
     state = stage_state(private)
     trainer = inc / "reconstruccion_entrenar.py"
     if not state["backbone"]:
-        move_partial(private / "models" / "heads")
-        move_partial(private / "annotations" / "head_targets.jsonl")
+        # No apartar heads/head_targets: el entrenador verifica y reanuda
+        # por sub-etapa con pesos, optimizador y RNG ya generados.
         run([stage_python(), str(trainer), "backbone", str(private),
              "--annotations", str(annotations)], cwd=inc)
         report["training_executed"] = True
     if not stage_state(private)["seeds"]:
-        move_partial(private / "models" / "incremental" / "semillas")
         run([stage_python(), str(trainer), "seeds", str(private)], cwd=inc)
         report["training_executed"] = True
     if not stage_state(private)["real"]:
-        move_partial(private / "models" / "incremental" / "real01")
         run([stage_python(), str(trainer), "real", str(private),
              "--annotations", str(annotations),
              "--previous", str(private / "models" / "incremental" / "semillas"),

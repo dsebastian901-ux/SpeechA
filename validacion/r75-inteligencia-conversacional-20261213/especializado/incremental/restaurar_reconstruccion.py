@@ -27,12 +27,15 @@ def probe(root):
             outputs=runtime.run(None,inputs)
             require(all(np.isfinite(v).all() for v in outputs),'Salida no finita')
             values.append([hashlib.sha256(v.tobytes()).hexdigest() for v in outputs])
-        records.append(dict(model=str(path.relative_to(root)),sha256=fingerprint(path),outputs=values))
+        records.append(dict(model=path.relative_to(root).as_posix(),sha256=fingerprint(path),outputs=values))
     return dict(models=records,probes=[dict(key=r['key'],text_sha256=hashlib.sha256(r['text'].encode()).hexdigest()) for r in texts])
 
 
 def restored(root):
     expected=json.loads((root/'restoration_probe.json').read_text())
+    # Sondas antiguas de Windows traen separadores invertidos en 'model'.
+    for record in expected.get('models',[]):
+        record['model']=record['model'].replace('\\','/')
     actual=probe(root)
     require(expected==actual,'Las inferencias restauradas no coinciden')
     import onnx

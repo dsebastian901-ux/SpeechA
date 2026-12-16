@@ -57,8 +57,11 @@ def contrast(z,y):
     return -(logs*positives).sum()/positives.sum().clamp(min=1)
 
 
-def train(model,data,epochs,contrastive):
+def train(model,data,epochs,contrastive,resume_optimizer=None):
     optimizer=torch.optim.AdamW(model.parameters(),lr=.002,weight_decay=.02)
+    if resume_optimizer is not None:
+        # Reanudación: mismo optimizador (momentos y paso) de la etapa previa.
+        optimizer.load_state_dict(resume_optimizer)
     losses=[]
     for epoch in range(epochs):
         order=torch.randperm(len(data)).tolist()
