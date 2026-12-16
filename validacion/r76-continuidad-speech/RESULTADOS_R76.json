@@ -24,7 +24,10 @@
     "validacion/r76-continuidad-speech/diagnostico.py",
     "validacion/r76-continuidad-speech/test_diagnostico.py",
     "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/integral.py",
-    "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/privacidad.py"
+    "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/privacidad.py",
+    "PROBAR_R77.cmd",
+    "validacion/r76-continuidad-speech/prueba_r77.py",
+    "validacion/r76-continuidad-speech/test_prueba_r77.py"
   ],
   "documents_located": [
     "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/RECONSTRUCCION_ESTADO.md",
@@ -114,11 +117,11 @@
   },
   "improvement_over_r74_claimed": false,
   "launcher_tests": {
+    "run": 73,
+    "passed": 72,
     "failed": 0,
-    "passed": 63,
-    "run": 64,
-    "skip_reason": "Inferencia ONNX real del venv Windows omitida en suite Linux.",
-    "skipped": 1
+    "skipped": 1,
+    "skip_reason": "Inferencia ONNX real del venv Windows omitida en suite Linux."
   },
   "minilm_downloaded": false,
   "private_data_published": false,
@@ -204,5 +207,29 @@
       "VALIDATION": 737
     },
     "tests": "test_validar.py 12/12 con fixtures y motor falso; suite lanzador+respaldo+validacion 51 ejecutadas, 50 correctas, 1 omitida (inferencia ONNX real del venv Windows)."
+  },
+  "r77_operational_test": {
+    "diagnostic_reported": {
+      "calls": 737,
+      "revisar": 639,
+      "falta_integracion_aprendizaje": 334,
+      "interpretacion_diferente_calidad_identica": 363,
+      "errores_propagacion_evidencias": 63,
+      "excel_records_matched": 0,
+      "whisper_found": false,
+      "audios_found": 0
+    },
+    "root_cause": "Diagnostico relacionaba Excel por clave historica anonimizada (no es identificador del Excel) y buscaba Whisper junto al directorio privado, no en data/models del programa operativo.",
+    "fixes": [
+      "Excel con RelationService operativo, selector manual, mapeo audio/checkpoint por nombre o id_llamada, cero coincidencias rechazado con error claro",
+      "Whisper small/medium en C:\\MRS_Desarrollo\\SpeechA\\proyecto\\MRS_Speech_Analytics_v3.6.19_Revision\\data\\models y variantes, respetando WHISPER_MODEL, sin descargar",
+      "selector de carpeta/ZIP de audios y Excel; comparacion triple r74/r76 guardado/r77 mismas entradas con trazabilidad de hashes y transiciones",
+      "Excel privado de revision humana ciega de 140 conversaciones sin predicciones, clave separada",
+      "PROBAR_R77.cmd con informe_prueba_r77.json anonimizado, causas REVISAR y tiempos reales"
+    ],
+    "tests": "test_prueba_r77.py 9/9; suite completa 73 ejecutadas, 72 correctas, 1 omitida (inferencia ONNX real del venv Windows).",
+    "operational_objective_met": false,
+    "installer_generated": false,
+    "training_repeated": false
   }
 }

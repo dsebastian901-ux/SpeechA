@@ -280,3 +280,46 @@ privado, Excel operativo y Whisper operativo, genera
 privacidad, muestra humana estratificada privada y registro de una nueva
 muestra final independiente. RESERVED_TEST no se usa para ajustar. Sin
 instalador hasta demostrar mejora con referencias humanas.
+
+### Prueba operativa r77 (PROBAR_R77.cmd)
+
+El diagnóstico local (737 conversaciones, 639 en REVISAR, 334 con falta de
+integración, 363 con interpretación diferente y calidad idéntica, 63 con
+errores de propagación) no cumplió el objetivo operativo: Excel localizado
+con cero registros relacionados, Whisper no localizado y cero audios. Causas:
+el diagnóstico buscaba el Excel junto al directorio privado y relacionaba por
+clave histórica anonimizada, que no es identificador del Excel; y buscaba
+Whisper junto al privado, no en `data/models` del programa operativo.
+
+`PROBAR_R77.cmd` (doble clic, misma rama r77) corrige eso sin repetir el
+entrenamiento ni modificar el programa operativo:
+
+1. **Excel operativo** con el lector existente
+   `app.services.relation_service.RelationService` (hoja `Relacion_Audios`,
+   columnas `archivo_original/gestor/estatus_grabacion/nombre_final` y
+   opcionales reales de MRS). Selector manual si la detección automática no
+   relaciona; mapeo explícito audio/checkpoint↔Excel por nombre de audio o
+   `id_llamada`, con ambigüedades reportadas. Un Excel con cero coincidencias
+   se rechaza con error claro y opción de elegir otro; nunca se acepta en
+   silencio ni se asume que la clave histórica sea el identificador.
+2. **Whisper y audios**: localiza `small`/`medium` existentes en
+   `C:\MRS_Desarrollo\SpeechA\proyecto\MRS_Speech_Analytics_v3.6.19_Revision\data\models`
+   (y variantes), respeta `WHISPER_MODEL` de la configuración operativa y
+   permite elegir modelo, carpeta/ZIP de audios y Excel. No descarga modelos.
+3. **Comparación triple** r74/r76/r77 sobre las mismas entradas de
+   VALIDATION: r76 desde sus predicciones reales guardadas (no emulado),
+   trazabilidad por hashes del modelo entrenado y transiciones de calidad,
+   midiendo por separado comprensión, dictaminación y calidad.
+4. **Muestra humana ciega**: las 140 conversaciones seleccionadas se
+   convierten en Excel privado de revisión con evidencias y campos de
+   confirmación/corrección, sin predicción de ninguna versión; la clave de
+   correspondencia va en archivo privado separado. Nunca se publica.
+5. Genera `informe_prueba_r77.json` anonimizado con resultados comparativos,
+   causas de REVISAR y tiempos reales ASR + semántica/normativa por audio.
+
+Pruebas: `test_prueba_r77.py` (9) con fixtures de Excel operativo, cero
+coincidencias, mapeo audio-checkpoint-Excel, Whisper small/medium, ZIP
+seguro, comparación triple y Excel ciego sin fuga de predicción; suite
+completa 73 ejecutadas, 72 correctas, 1 omitida (inferencia ONNX real del
+venv Windows). Compartir solo `informe_prueba_r77.json`. Objetivo operativo
+todavía no demostrado; sin instalador definitivo.

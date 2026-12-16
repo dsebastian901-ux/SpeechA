@@ -344,8 +344,15 @@ def find_operative_whisper(private: Path, root: Path) -> Path | None:
     env = os.environ.get("MRS_WHISPER") or os.environ.get("WHISPER_MODEL")
     if env and Path(env).exists():
         return Path(env)
-    names = ("whisper", "models/whisper", "modelo_whisper", "faster-whisper")
-    bases = [private, private.parent, root, root.parent]
+    names = ("whisper", "models/whisper", "modelo_whisper", "faster-whisper",
+             "small", "medium", "models/small", "models/medium")
+    # Ruta operativa real reportada por Daniela: los modelos small/medium
+    # viven en data/models del programa, no junto al directorio privado.
+    bases = [Path(r"C:\MRS_Desarrollo\SpeechA\proyecto"
+                  r"\MRS_Speech_Analytics_v3.6.19_Revision\data\models"),
+             root / "proyecto" / "MRS_Speech_Analytics_v3.6.19_Revision"
+             / "data" / "models",
+             private, private.parent, root, root.parent]
     bases.extend(L.search_roots())
     for base in bases:
         if not base.is_dir():
@@ -484,6 +491,14 @@ def main(argv: list[str] | None = None) -> int:
         if index % 100 == 0:
             print(f"  diagnóstico VALIDATION: {index}/{len(inputs)}")
 
+    if excel_path and matched_excel == 0:
+        # Nunca silencioso: las claves históricas anonimizadas no son
+        # identificadores del Excel. La relación real se hace por nombre
+        # de audio/checkpoint en PROBAR_R77.cmd con selector manual.
+        print("AVISO: el Excel localizado relacionó CERO conversaciones "
+              "históricas. No se asume que las claves anonimizadas sean "
+              "identificadores del Excel; use PROBAR_R77.cmd para "
+              "seleccionar el lote de audios y su Excel correspondiente.")
     sample = stratified_human_sample(rows)
     sample_path = (private / "evaluation" / "r77-diagnostico"
                    / "muestra_humana_estratificada.jsonl")
