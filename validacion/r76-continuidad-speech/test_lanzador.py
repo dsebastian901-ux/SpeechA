@@ -1,5 +1,7 @@
 """Pruebas del lanzador r76. Fixtures temporales; no son corpus ni entrenamiento."""
+import importlib.util
 import json
+import sys
 import tempfile
 import unittest
 import zipfile
@@ -201,11 +203,17 @@ class PreparationTests(unittest.TestCase):
         self.assertEqual(ctx.exception.exit_code, 4)
 
     def test_dependency_vs_missing_file_vs_data_codes(self):
-        with mock.patch.object(lanzador, "REQUIRED_MODULES",
-                               ("modulo_que_no_existe_r76",)):
+        base = {"version": [3, 10, 11], "version_tuple": (3, 10),
+                "machine": "AMD64", "bits": 64,
+                "executable": "C:\\Python310\\python.exe"}
+        with mock.patch.object(lanzador, "select_base_python",
+                               return_value=base):
             with self.assertRaises(lanzador.DependencyError) as ctx:
-                lanzador.check_dependencies(self.repo, install=False)
+                lanzador.ensure_training_environment(
+                    self.repo, self.private, install=False)
         self.assertEqual(ctx.exception.exit_code, 3)
+        # Sin autorizacion no se crea el venv ni se toca el corpus.
+        self.assertFalse(lanzador.venv_dir_for(self.private, (3, 10)).exists())
         with self.assertRaises(lanzador.MissingFileError) as ctx:
             lanzador.find_minilm(self.base / "sin-minilm")
         self.assertEqual(ctx.exception.exit_code, 4)
@@ -272,6 +280,213 @@ class PreparationTests(unittest.TestCase):
         self.assertEqual(scripts[0], "verificar_importar.py")
         self.assertIn("restaurar_reconstruccion.py", scripts)
         self.assertTrue((self.private / "informe_r76.json").is_file())
+
+
+class DependencyEnvironmentTests(unittest.TestCase):
+    """Correccion r76: compatibilidad integral de dependencias Windows x64."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.base = Path(self.tmp.name)
+        self.repo = self.base / "repo"
+        self.repo.mkdir()
+        self.private = self.base / "privado"
+        write_jsonl(self.private / "corpus" / "DEVELOPMENT.jsonl",
+                    [{"key": "a"}])
+        write_jsonl(self.private / "annotations" / "training.jsonl", [
+            {"key": "a", "origin": "RULE_ASSISTED_TEXT",
+             "human_verified": False, "part": "DEVELOPMENT"}])
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def base_info(self, version=(3, 10), machine="AMD64", bits=64):
+        return {"version": [*version, 11], "version_tuple": version,
+                "machine": machine, "bits": bits,
+                "executable": f"C:\\Python{version[0]}{version[1]}\\python.exe",
+                "command": ["python"]}
+
+    def make_venv_python(self, version=(3, 10)):
+        venv = lanzador.venv_dir_for(self.private, version)
+        vpython = lanzador.venv_python_path(venv)
+        vpython.parent.mkdir(parents=True, exist_ok=True)
+        vpython.write_text("", encoding="utf-8")
+        return venv, vpython
+
+    def test_dependency_sets_per_python(self):
+        original = {"onnxruntime==1.32.0", "tokenizers==0.23.3",
+                    "numpy==2.5.5", "jsonschema==4.23.0", "torch==2.6.0",
+                    "onnx==1.19.1"}
+        self.assertEqual(set(lanzador.DEPENDENCY_SETS), {(3, 10), (3, 11),
+                                                         (3, 12), (3, 13)})
+        # 3.12/3.13 conservan el conjunto original r75 completo.
+        self.assertEqual(set(lanzador.dependency_candidates((3, 12))[0]),
+                         original)
+        self.assertEqual(set(lanzador.dependency_candidates((3, 13))[0]),
+                         original)
+        # 3.11: solo cambia numpy; 3.10: onnxruntime y numpy.
+        py311 = set(lanzador.dependency_candidates((3, 11))[0])
+        self.assertIn("numpy==2.4.6", py311)
+        self.assertIn("onnxruntime==1.32.0", py311)
+        py310 = set(lanzador.dependency_candidates((3, 10))[0])
+        self.assertIn("onnxruntime==1.23.2", py310)
+        self.assertIn("numpy==2.2.6", py310)
+        for pins in (py311, py310):
+            self.assertTrue({"tokenizers==0.23.3", "jsonschema==4.23.0",
+                             "torch==2.6.0", "onnx==1.19.1"} <= pins)
+        with self.assertRaises(lanzador.DependencyError):
+            lanzador.dependency_candidates((3, 14))
+        req = Path(__file__).with_name("requirements-win64.txt")
+        if req.is_file():
+            text = req.read_text(encoding="utf-8")
+            for pin in ("onnxruntime==1.23.2", "numpy==2.2.6",
+                        "numpy==2.4.6", "numpy==2.5.5", "torch==2.6.0"):
+                self.assertIn(pin, text)
+            self.assertIn('platform_machine == "AMD64"', text)
+
+    def test_select_base_python_prefers_312_x64(self):
+        infos = {("py310",): self.base_info((3, 10)),
+                 ("py312",): self.base_info((3, 12)),
+                 ("py311",): self.base_info((3, 11))}
+        with mock.patch.object(lanzador, "probe_python",
+                               side_effect=lambda cmd: infos.get(tuple(cmd))):
+            chosen = lanzador.select_base_python(
+                [["py310"], ["py311"], ["py312"]])
+        self.assertEqual(chosen["version_tuple"], (3, 12))
+
+    def test_select_base_python_rejects_32bit_and_314(self):
+        infos = {("a",): self.base_info((3, 12), machine="x86", bits=32),
+                 ("b",): self.base_info((3, 14))}
+        with mock.patch.object(lanzador, "probe_python",
+                               side_effect=lambda cmd: infos.get(tuple(cmd))):
+            with self.assertRaises(lanzador.DependencyError) as ctx:
+                lanzador.select_base_python([["a"], ["b"]])
+        self.assertEqual(ctx.exception.exit_code, 3)
+        self.assertIn("3.12 x64", str(ctx.exception))
+
+    def test_venv_is_independent_and_versioned(self):
+        venv = lanzador.venv_dir_for(self.private, (3, 10))
+        self.assertEqual(venv.name, "mrs-r76-venv-py310")
+        self.assertEqual(venv.parent, self.private.parent)
+        self.assertFalse(lanzador.is_inside(venv, self.repo))
+        self.assertFalse(lanzador.is_inside(venv, self.private))
+
+    def test_corpus_preserved_without_reconstruction(self):
+        with mock.patch.object(lanzador, "run") as run:
+            _, info = lanzador.prepare_private(
+                self.private, None, None, None, self.repo)
+        run.assert_not_called()
+        self.assertTrue(info["corpus_preserved"])
+        self.assertTrue(info["reconstruction_skipped"])
+
+    def test_dry_run_before_install_with_fallback_set(self):
+        venv, vpython = self.make_venv_python((3, 12))
+        commands = []
+
+        def fake_capture(command, timeout=1800):
+            commands.append(command)
+            if "--dry-run" in command and "onnxruntime==1.32.0" in command:
+                return 1, "ERROR: No matching distribution found"
+            return 0, "ok"
+
+        with mock.patch.object(lanzador, "select_base_python",
+                               return_value=self.base_info((3, 12))), \
+             mock.patch.object(lanzador, "probe_python",
+                               return_value=self.base_info((3, 12))), \
+             mock.patch.object(lanzador, "probe_imports",
+                               side_effect=[(False, {"missing": ["torch"]}),
+                                            (True, {"versions": {}})]), \
+             mock.patch.object(lanzador, "_pip_supports_dry_run",
+                               return_value=True), \
+             mock.patch.object(lanzador, "onnx_cpu_smoke",
+                               return_value={"onnx_cpu_smoke": True}), \
+             mock.patch.object(lanzador, "run_capture",
+                               side_effect=fake_capture):
+            report = lanzador.ensure_training_environment(
+                self.repo, self.private, install=True)
+        kinds = ["dry-run" if "--dry-run" in c else "install"
+                 for c in commands]
+        self.assertEqual(kinds, ["dry-run", "dry-run", "install"])
+        # El conjunto que resolvio es el de respaldo definido para 3.12.
+        self.assertIn("onnxruntime==1.23.2", report["pins"])
+        self.assertTrue(report["availability_verified_with_dry_run"])
+        self.assertEqual(lanzador.stage_python(), str(vpython))
+
+    def test_valid_venv_reused_without_installing(self):
+        venv, vpython = self.make_venv_python((3, 10))
+        with mock.patch.object(lanzador, "select_base_python",
+                               return_value=self.base_info((3, 10))), \
+             mock.patch.object(lanzador, "probe_python",
+                               return_value=self.base_info((3, 10))), \
+             mock.patch.object(lanzador, "probe_imports",
+                               return_value=(True, {"versions": {}})), \
+             mock.patch.object(lanzador, "onnx_cpu_smoke",
+                               return_value={"onnx_cpu_smoke": True}), \
+             mock.patch.object(lanzador, "run_capture") as capture:
+            report = lanzador.ensure_training_environment(
+                self.repo, self.private, install=False)
+        capture.assert_not_called()
+        self.assertTrue(report["venv_reused"])
+        self.assertEqual(lanzador.stage_python(), str(vpython))
+
+    def test_corrupt_venv_moved_aside_not_deleted(self):
+        venv = lanzador.venv_dir_for(self.private, (3, 10))
+        venv.mkdir(parents=True)
+        (venv / "roto.txt").write_text("x", encoding="utf-8")
+
+        def fake_capture(command, timeout=1800):
+            if "venv" in command:
+                vpython = lanzador.venv_python_path(Path(command[-1]))
+                vpython.parent.mkdir(parents=True, exist_ok=True)
+                vpython.write_text("", encoding="utf-8")
+            return 0, "ok"
+
+        with mock.patch.object(lanzador, "select_base_python",
+                               return_value=self.base_info((3, 10))), \
+             mock.patch.object(lanzador, "probe_imports",
+                               return_value=(True, {"versions": {}})), \
+             mock.patch.object(lanzador, "_pip_supports_dry_run",
+                               return_value=True), \
+             mock.patch.object(lanzador, "onnx_cpu_smoke",
+                               return_value={"onnx_cpu_smoke": True}), \
+             mock.patch.object(lanzador, "run_capture",
+                               side_effect=fake_capture):
+            lanzador.ensure_training_environment(
+                self.repo, self.private, install=True)
+        partials = list(self.base.glob("mrs-r76-venv-py310-parcial-*"))
+        self.assertEqual(len(partials), 1)
+        self.assertTrue((partials[0] / "roto.txt").is_file())
+        # El corpus reconstruido sigue intacto.
+        self.assertTrue((self.private / "corpus" / "DEVELOPMENT.jsonl").is_file())
+        self.assertTrue(
+            (self.private / "annotations" / "training.jsonl").is_file())
+
+    def test_onnx_smoke_code_is_cpu_and_local(self):
+        code = lanzador.ONNX_SMOKE_CODE
+        self.assertIn("CPUExecutionProvider", code)
+        self.assertIn("InferenceSession", code)
+        self.assertNotIn("http", code)
+        self.assertNotIn("download", code.lower())
+
+    @unittest.skipUnless(
+        all(importlib.util.find_spec(m) for m in
+            ("numpy", "onnx", "onnxruntime", "tokenizers", "torch",
+             "jsonschema")),
+        "onnxruntime/torch no estan en este entorno; la inferencia real "
+        "corre en el venv Windows de Daniela")
+    def test_onnx_cpu_smoke_real(self):
+        result = lanzador.onnx_cpu_smoke(sys.executable)
+        self.assertTrue(result["onnx_cpu_smoke"])
+
+    def test_cmd_mentions_independent_venv_and_pause(self):
+        cmd = (Path(__file__).resolve().parents[2] / "ENTRENAR_R76.cmd")
+        if not cmd.is_file():
+            self.skipTest("CMD no presente en staging aislado")
+        text = cmd.read_text(encoding="utf-8")
+        self.assertIn("mrs-r76-venv-pyXX", text)
+        self.assertIn("venv independiente r76", text)
+        self.assertIn("pause", text)
+        self.assertIn('if /i not "%ANSWER%"=="S"', text)
 
 
 if __name__ == "__main__":

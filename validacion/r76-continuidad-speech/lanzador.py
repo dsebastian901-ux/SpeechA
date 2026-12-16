@@ -15,7 +15,9 @@ import hashlib
 import importlib.util
 import json
 import os
+import platform
 import shutil
+import struct
 import subprocess
 import sys
 import time
@@ -27,7 +29,51 @@ EXPECTED_CONVERSATIONS = 1541
 EXPECTED_FRAGMENTS = 3475
 EXPECTED_PARTITIONS = {"DEVELOPMENT": 2149, "VALIDATION": 737, "RESERVED_TEST": 657}
 MINILM_FILES = ("config.json", "tokenizer.json", "model_quint8_avx2.onnx")
-REQUIRED_MODULES = ("numpy", "onnxruntime", "tokenizers", "torch", "onnx")
+REQUIRED_MODULES = ("numpy", "onnxruntime", "tokenizers", "torch", "onnx",
+                    "jsonschema")
+# Conjuntos compatibles verificados contra PyPI (requires_python + wheel
+# win_amd64 de cada pin) el 2026-12-16. El conjunto original de r75
+# (onnxruntime 1.32.0, tokenizers 0.23.3, numpy 2.5.5, jsonschema 4.23.0,
+# torch 2.6.0, onnx 1.19.1) solo coexiste en Python 3.12/3.13 x64:
+# numpy 2.5.5 exige >=3.12 y torch 2.6.0/onnx 1.19.1 no tienen wheel
+# cp314. En 3.11 numpy baja a 2.4.6 (ultima con wheel cp311); en 3.10
+# onnxruntime baja a 1.23.2 (ultima con wheel cp310; es el maximo que el
+# entorno de Daniela encontraba) y numpy a 2.2.6 (ultima cp310). El resto
+# de pines se conserva en todos los conjuntos. Cada lista es de candidatos
+# en orden: si la resolucion completa (pip --dry-run) del primero falla,
+# se prueba el siguiente sin dar por buena una instalacion a medias.
+DEPENDENCY_SETS: dict[tuple[int, int], list[list[str]]] = {
+    (3, 12): [
+        ["onnxruntime==1.32.0", "tokenizers==0.23.3", "numpy==2.5.5",
+         "jsonschema==4.23.0", "torch==2.6.0", "onnx==1.19.1"],
+        ["onnxruntime==1.23.2", "tokenizers==0.23.3", "numpy==2.4.6",
+         "jsonschema==4.23.0", "torch==2.6.0", "onnx==1.19.1"],
+    ],
+    (3, 13): [
+        ["onnxruntime==1.32.0", "tokenizers==0.23.3", "numpy==2.5.5",
+         "jsonschema==4.23.0", "torch==2.6.0", "onnx==1.19.1"],
+        ["onnxruntime==1.23.2", "tokenizers==0.23.3", "numpy==2.4.6",
+         "jsonschema==4.23.0", "torch==2.6.0", "onnx==1.19.1"],
+    ],
+    (3, 11): [
+        ["onnxruntime==1.32.0", "tokenizers==0.23.3", "numpy==2.4.6",
+         "jsonschema==4.23.0", "torch==2.6.0", "onnx==1.19.1"],
+        ["onnxruntime==1.23.2", "tokenizers==0.23.3", "numpy==2.2.6",
+         "jsonschema==4.23.0", "torch==2.6.0", "onnx==1.19.1"],
+    ],
+    (3, 10): [
+        ["onnxruntime==1.23.2", "tokenizers==0.23.3", "numpy==2.2.6",
+         "jsonschema==4.23.0", "torch==2.6.0", "onnx==1.19.1"],
+    ],
+}
+# Se prefiere el Python que conserva los pines originales r75.
+PREFERRED_PYTHON = ((3, 12), (3, 13), (3, 11), (3, 10))
+_STAGE_PYTHON = sys.executable
+
+
+def stage_python() -> str:
+    """Interprete del venv r76 para MiniLM/entrenamiento (tras prepararlo)."""
+    return _STAGE_PYTHON
 CORPUS_ZIP_NAME = "MRS_Corpus_Historico_Privado.zip"
 # Códigos de salida diferenciados (el CMD solo ofrece instalar con el 3):
 #   2 configuración/validación, 3 dependencias, 4 archivo faltante, 5 datos.
@@ -391,6 +437,10 @@ def prepare_private(private_arg: Path | None, corpus_zip_arg: Path | None,
                 break
     if private is not None and (private / "corpus" / "DEVELOPMENT.jsonl").is_file():
         info["source"] = "directorio-privado-existente"
+        info["corpus_preserved"] = True
+        if (private / "annotations" / "training.jsonl").is_file():
+            # Corpus y anotaciones ya reconstruidos: no se reconstruye nada.
+            info["reconstruction_skipped"] = True
         if not (private / "annotations" / "training.jsonl").is_file():
             reconstruct_annotations(private, root)
             info["prepared_automatically"] = True
@@ -425,6 +475,10 @@ def prepare_private(private_arg: Path | None, corpus_zip_arg: Path | None,
         else:
             restore_backup(archive, private, root)
     elif kind == "historico":
+        if (private / "corpus" / "DEVELOPMENT.jsonl").is_file():
+            # Ya reconstruido en una corrida anterior: se conserva tal cual.
+            info["corpus_preserved"] = True
+            info["reconstruction_skipped"] = True
         if not (private / "corpus" / "DEVELOPMENT.jsonl").is_file():
             if (private / "corpus").exists():
                 move_partial(private / "corpus")
@@ -509,27 +563,341 @@ def run(command: list[str], cwd: Path | None = None) -> None:
             "las etapas completadas se omiten y no se repite el trabajo hecho.")
 
 
-def check_dependencies(root: Path, install: bool) -> dict:
-    missing = [name for name in REQUIRED_MODULES
-               if importlib.util.find_spec(name) is None]
-    report = {"python": sys.version.split()[0], "missing": missing}
-    if not missing:
-        return report
+_PROBE_CODE = (
+    "import json,platform,struct,sys;"
+    "print(json.dumps({'version':list(sys.version_info[:3]),"
+    "'machine':platform.machine(),'bits':struct.calcsize('P')*8,"
+    "'executable':sys.executable}))"
+)
+
+_IMPORT_PROBE_CODE = (
+    "import importlib,json,sys;"
+    "mods=['numpy','onnxruntime','tokenizers','torch','onnx','jsonschema'];"
+    "out={};missing=[];"
+    "exec(\"for m in mods:\\n try:\\n  mod=importlib.import_module(m);"
+    "out[m]=getattr(mod,'__version__','ok')\\n except Exception as e:\\n  "
+    "missing.append(m+': '+type(e).__name__)\");"
+    "print(json.dumps({'versions':out,'missing':missing}));"
+    "sys.exit(1 if missing else 0)"
+)
+
+# Inferencia ONNX CPU de humo: modelo minimo generado en memoria, sin
+# descargar MiniLM y sin datos reales. Valida importaciones nativas.
+ONNX_SMOKE_CODE = """
+import json
+import numpy as np
+import onnx
+import onnxruntime as ort
+import tokenizers  # noqa: F401
+import torch  # noqa: F401
+import jsonschema  # noqa: F401
+from onnx import TensorProto, helper
+
+graph = helper.make_graph(
+    [helper.make_node("Relu", ["x"], ["y"])],
+    "r76-smoke",
+    [helper.make_tensor_value_info("x", TensorProto.FLOAT, [2])],
+    [helper.make_tensor_value_info("y", TensorProto.FLOAT, [2])],
+)
+model = helper.make_model(graph, producer_name="mrs-r76-smoke",
+                          opset_imports=[helper.make_opsetid("", 13)])
+model.ir_version = 8
+session = ort.InferenceSession(model.SerializeToString(),
+                               providers=["CPUExecutionProvider"])
+result = session.run(None, {"x": np.array([-1.0, 2.0], dtype=np.float32)})[0]
+assert result.tolist() == [0.0, 2.0], result
+print(json.dumps({"onnx_cpu_smoke": True,
+                  "onnxruntime": ort.__version__,
+                  "providers": session.get_providers()}))
+"""
+
+
+def run_capture(command: list[str], timeout: int = 1800) -> tuple[int, str]:
+    """Ejecuta capturando salida (para sondas, pip y la prueba de humo)."""
+    print("\n> " + " ".join(f'"{part}"' if " " in part else part
+                             for part in command), flush=True)
+    try:
+        process = subprocess.run(command, stdout=subprocess.PIPE,
+                                 stderr=subprocess.STDOUT, text=True,
+                                 encoding="utf-8", errors="replace",
+                                 timeout=timeout)
+    except (FileNotFoundError, subprocess.TimeoutExpired) as error:
+        return 127, str(error)
+    if process.stdout:
+        print(process.stdout, end="" if process.stdout.endswith("\n") else "\n",
+              flush=True)
+    return process.returncode, process.stdout or ""
+
+
+def probe_python(command: list[str]) -> dict | None:
+    """Version, arquitectura y bits de un interprete candidato."""
+    try:
+        process = subprocess.run([*command, "-c", _PROBE_CODE],
+                                 stdout=subprocess.PIPE,
+                                 stderr=subprocess.DEVNULL, text=True,
+                                 encoding="utf-8", errors="replace", timeout=30)
+    except (FileNotFoundError, subprocess.TimeoutExpired):
+        return None
+    if process.returncode != 0:
+        return None
+    try:
+        info = json.loads(process.stdout.strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        return None
+    info["command"] = command
+    info["version_tuple"] = tuple(info["version"][:2])
+    return info
+
+
+def python_candidates() -> list[list[str]]:
+    """Interpretes a considerar: MRS_PYTHON, actual, py launcher y PATH."""
+    candidates: list[list[str]] = []
+    env = os.environ.get("MRS_PYTHON")
+    if env:
+        candidates.append([env])
+    candidates.append([sys.executable])
+    py_launcher = shutil.which("py")
+    if py_launcher:
+        for version in PREFERRED_PYTHON:
+            candidates.append([py_launcher, f"-{version[0]}.{version[1]}"])
+    for name in ("python", "python3"):
+        found = shutil.which(name)
+        if found:
+            candidates.append([found])
+    seen, unique = set(), []
+    for candidate in candidates:
+        key = tuple(candidate)
+        if key not in seen:
+            seen.add(key)
+            unique.append(candidate)
+    return unique
+
+
+def is_supported_python(info: dict) -> bool:
+    return (info.get("version_tuple") in DEPENDENCY_SETS
+            and info.get("bits") == 64
+            and str(info.get("machine", "")).lower() in
+            ("amd64", "x86_64", "x64"))
+
+
+def select_base_python(candidates: list[list[str]] | None = None) -> dict:
+    """Elige el Python x64 compatible preferido; no instala Python."""
+    detected = []
+    for command in (candidates if candidates is not None
+                    else python_candidates()):
+        info = probe_python(command)
+        if info:
+            detected.append(info)
+    usable = [info for info in detected if is_supported_python(info)]
+    if not usable:
+        found = "; ".join(
+            f"{'.'.join(map(str, i['version']))} {i.get('machine')} "
+            f"{i.get('bits')} bits ({i.get('executable')})" for i in detected)
+        raise DependencyError(
+            "No se encontro un Python compatible para el entrenamiento r76 "
+            "(se requiere Windows x64 con Python 3.10, 3.11, 3.12 o 3.13; "
+            "se prefiere 3.12). Detectado: " + (found or "ninguno") + ". "
+            "Instale Python 3.12 x64 desde python.org marcando el py launcher "
+            "y vuelva a ejecutar; este lanzador no instala Python ni toca el "
+            "programa operativo. El corpus reconstruido se conserva.")
+    usable.sort(key=lambda i: PREFERRED_PYTHON.index(i["version_tuple"]))
+    return usable[0]
+
+
+def dependency_candidates(version: tuple[int, int]) -> list[list[str]]:
+    try:
+        return DEPENDENCY_SETS[version]
+    except KeyError:
+        raise DependencyError(
+            f"Python {version[0]}.{version[1]} no tiene conjunto de "
+            "dependencias r76 verificado para Windows x64; use 3.12 x64.") from None
+
+
+def venv_dir_for(private: Path, version: tuple[int, int]) -> Path:
+    """Venv independiente junto al directorio privado, fuera del programa."""
+    return private.parent / f"mrs-r76-venv-py{version[0]}{version[1]}"
+
+
+def venv_python_path(venv: Path) -> Path:
+    if sys.platform.startswith("win"):
+        return venv / "Scripts" / "python.exe"
+    return venv / "bin" / "python"
+
+
+def probe_imports(python_exe: str) -> tuple[bool, dict]:
+    code, output = run_capture([python_exe, "-c", _IMPORT_PROBE_CODE],
+                               timeout=300)
+    try:
+        data = json.loads(output.strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        return False, {"missing": list(REQUIRED_MODULES), "raw": output[-500:]}
+    return code == 0 and not data.get("missing"), data
+
+
+def onnx_cpu_smoke(python_exe: str) -> dict:
+    code, output = run_capture([python_exe, "-c", ONNX_SMOKE_CODE],
+                               timeout=300)
+    if code != 0:
+        raise DependencyError(
+            "Las dependencias se importaron pero la inferencia ONNX CPU de "
+            "humo fallo en el venv r76 (vea el mensaje anterior). No se "
+            "continua al entrenamiento con un entorno no validado.")
+    try:
+        return json.loads(output.strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        return {"onnx_cpu_smoke": True}
+
+
+def _pip_supports_dry_run(python_exe: str) -> bool:
+    code, output = run_capture([python_exe, "-m", "pip", "--version"],
+                               timeout=120)
+    if code != 0:
+        return False
+    try:
+        version = tuple(int(part) for part in
+                        output.split()[1].split(".")[:2])
+    except (IndexError, ValueError):
+        return False
+    return version >= (22, 2)
+
+
+def ensure_training_environment(root: Path, private: Path,
+                                install: bool) -> dict:
+    """Venv r76 independiente con conjunto compatible verificado.
+
+    Detecta Python/arquitectura, elige el conjunto de pines para ese
+    Python en Windows x64, verifica disponibilidad real con
+    `pip install --dry-run` antes de instalar, instala solo dentro del
+    venv (nunca en el Python del sistema ni en el programa operativo) y
+    valida importaciones + inferencia ONNX CPU de humo. Sin `install`
+    no crea ni modifica nada: si falta algo, codigo 3 para que el CMD
+    pida autorizacion. El corpus/anotaciones no se tocan aqui.
+    """
+    global _STAGE_PYTHON
+    base = select_base_python()
+    version = base["version_tuple"]
+    candidates = dependency_candidates(version)
+    venv = venv_dir_for(private, version)
+    vpython = venv_python_path(venv)
+    report = {
+        "base_python": {"version": ".".join(map(str, base["version"])),
+                        "machine": base.get("machine"),
+                        "bits": base.get("bits"),
+                        "executable": base.get("executable")},
+        "venv": str(venv),
+        "venv_reused": False,
+        "corpus_touched": False,
+        "operative_program_touched": False,
+    }
+    print(f"Python base: {report['base_python']['version']} "
+          f"{base.get('machine')} {base.get('bits')} bits "
+          f"({base.get('executable')})")
+    print(f"Entorno virtual independiente r76: {venv}")
+
+    if venv.exists() and not vpython.is_file():
+        if not install:
+            raise DependencyError(
+                f"El venv r76 existe pero esta incompleto: {venv}. Vuelva a "
+                "ejecutar y acepte instalar para apartarlo (sin borrarlo) y "
+                "recrearlo. El corpus reconstruido se conserva.")
+        move_partial(venv)
+    if vpython.is_file():
+        info = probe_python([str(vpython)])
+        if not info or info["version_tuple"] != version:
+            if not install:
+                raise DependencyError(
+                    f"El venv r76 no corresponde a Python "
+                    f"{version[0]}.{version[1]}: {venv}. Vuelva a ejecutar y "
+                    "acepte instalar para apartarlo y recrearlo.")
+            move_partial(venv)
+    if vpython.is_file():
+        ok, imports = probe_imports(str(vpython))
+        if ok:
+            report["imports"] = imports
+            report["smoke"] = onnx_cpu_smoke(str(vpython))
+            report["venv_reused"] = True
+            report["pins"] = candidates[0]
+            _STAGE_PYTHON = str(vpython)
+            print("Venv r76 reutilizado: importaciones e inferencia ONNX "
+                  "CPU de humo correctas.")
+            return report
+        report["missing_before_install"] = imports.get("missing", [])
     if not install:
         raise DependencyError(
-            "Faltan dependencias en este Python: " + ", ".join(missing) + ". "
-            "Vuelva a ejecutar y acepte instalarlas, o use el entorno MRS existente. "
-            "No se descargó MiniLM.")
-    app = root / "proyecto" / "MRS_Speech_Analytics_v3.6.19_Revision"
-    train_req = (root / "validacion" / "r75-inteligencia-conversacional-20261213"
-                 / "especializado" / "requirements-train.txt")
-    run([sys.executable, "-m", "pip", "install",
-         "-r", str(app / "requirements-hybrid.txt"), "-r", str(train_req)])
-    still = [name for name in REQUIRED_MODULES if importlib.util.find_spec(name) is None]
-    if still:
-        raise DependencyError("Siguen faltando dependencias tras instalar: " + ", ".join(still))
-    report["installed"] = True
-    return report
+            "Faltan dependencias en el entorno independiente r76 "
+            f"(Python {version[0]}.{version[1]} x64, venv {venv}). Vuelva a "
+            "ejecutar y acepte instalarlas ahi; no se instalara nada en el "
+            "Python del sistema ni en el programa operativo, y el corpus ya "
+            "reconstruido (1,541 conversaciones, 3,475 fragmentos) se "
+            "conserva sin reconstruir. No se descargo MiniLM.")
+
+    if not vpython.is_file():
+        code, _ = run_capture([base["executable"], "-m", "venv", str(venv)],
+                              timeout=600)
+        if code != 0 or not vpython.is_file():
+            raise DependencyError(
+                f"No se pudo crear el venv independiente en {venv} con "
+                f"{base.get('executable')} (vea el mensaje anterior).")
+    if not _pip_supports_dry_run(str(vpython)):
+        print("pip del venv es anterior a 22.2; se actualiza solo dentro "
+              "del venv para poder verificar disponibilidad con --dry-run.")
+        run_capture([str(vpython), "-m", "pip", "install", "--upgrade",
+                     "pip"], timeout=600)
+
+    failures = []
+    for pins in candidates:
+        print("Verificando disponibilidad real del conjunto compatible "
+              f"para Python {version[0]}.{version[1]} x64: "
+              + ", ".join(pins))
+        code, output = run_capture(
+            [str(vpython), "-m", "pip", "install", "--dry-run",
+             "--only-binary=:all:", *pins])
+        if code != 0:
+            failures.append({"pins": pins, "stage": "dry-run",
+                             "tail": output[-800:]})
+            print("Ese conjunto no resuelve en el indice; se prueba el "
+                  "siguiente conjunto compatible definido.")
+            continue
+        code, output = run_capture(
+            [str(vpython), "-m", "pip", "install",
+             "--only-binary=:all:", *pins])
+        if code != 0:
+            failures.append({"pins": pins, "stage": "install",
+                             "tail": output[-800:]})
+            continue
+        ok, imports = probe_imports(str(vpython))
+        if not ok:
+            failures.append({"pins": pins, "stage": "imports",
+                             "missing": imports.get("missing", [])})
+            continue
+        try:
+            smoke = onnx_cpu_smoke(str(vpython))
+        except DependencyError as error:
+            failures.append({"pins": pins, "stage": "onnx-smoke",
+                             "tail": str(error)})
+            continue
+        report.update({"pins": pins, "imports": imports, "smoke": smoke,
+                       "installed_in_venv": True,
+                       "availability_verified_with_dry_run": True})
+        _STAGE_PYTHON = str(vpython)
+        print("Dependencias r76 instaladas y validadas en el venv "
+              "independiente; continua MiniLM y entrenamiento.")
+        return report
+    raise DependencyError(
+        "Ningun conjunto compatible r76 pudo verificarse/instalarse para "
+        f"Python {version[0]}.{version[1]} x64 en el venv {venv} (vea los "
+        "mensajes anteriores; puede ser red o indice). No se dejo una "
+        "instalacion a medias como exito, no se toco el programa operativo "
+        "y el corpus reconstruido se conserva. Detalle: "
+        + json.dumps(failures, ensure_ascii=False)[:1200])
+
+
+def check_dependencies(root: Path, install: bool,
+                       private: Path | None = None) -> dict:
+    """Compatibilidad: delega en el entorno venv independiente r76."""
+    if private is None:
+        private = root.parent / "mrs-r76-privado"
+    return ensure_training_environment(root, private, install)
 
 
 def move_partial(path: Path) -> Path | None:
@@ -565,8 +933,11 @@ def backups(private: Path) -> list[Path]:
 
 
 def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
     with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def evaluate_rounds(private: Path, root: Path) -> list[dict]:
@@ -599,7 +970,7 @@ def evaluate_rounds(private: Path, root: Path) -> list[dict]:
             if not summary.is_file():
                 if (round_dir / arm).exists():
                     move_partial(round_dir / arm)
-                command = [sys.executable, "-c", bootstrap, str(private),
+                command = [stage_python(), "-c", bootstrap, str(private),
                            round_dir.name, arm]
                 if version is not None:
                     command += ["--version", str(version)]
@@ -657,10 +1028,11 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Corpus privado verificado: {report['corpus']['annotated_conversations']} "
           f"conversaciones anotadas, {report['corpus']['fragments']} fragmentos "
           "asistidos (human_verified=false).")
-    report["dependencies"] = check_dependencies(root, args.instalar_dependencias)
+    report["dependencies"] = check_dependencies(
+        root, args.instalar_dependencias, private)
 
     minilm_source = find_minilm(args.minilm)
-    run([sys.executable, str(inc / "minilm_manual" / "verificar_importar.py"),
+    run([stage_python(), str(inc / "minilm_manual" / "verificar_importar.py"),
          str(minilm_source), str(private / "models"), "--compatibilidad"])
     report["minilm"] = {"source": str(minilm_source),
                         "installed": str(private / "models" / "mini"),
@@ -677,16 +1049,16 @@ def main(argv: list[str] | None = None) -> int:
     if not state["backbone"]:
         move_partial(private / "models" / "heads")
         move_partial(private / "annotations" / "head_targets.jsonl")
-        run([sys.executable, str(trainer), "backbone", str(private),
+        run([stage_python(), str(trainer), "backbone", str(private),
              "--annotations", str(annotations)], cwd=inc)
         report["training_executed"] = True
     if not stage_state(private)["seeds"]:
         move_partial(private / "models" / "incremental" / "semillas")
-        run([sys.executable, str(trainer), "seeds", str(private)], cwd=inc)
+        run([stage_python(), str(trainer), "seeds", str(private)], cwd=inc)
         report["training_executed"] = True
     if not stage_state(private)["real"]:
         move_partial(private / "models" / "incremental" / "real01")
-        run([sys.executable, str(trainer), "real", str(private),
+        run([stage_python(), str(trainer), "real", str(private),
              "--annotations", str(annotations),
              "--previous", str(private / "models" / "incremental" / "semillas"),
              "--name", "real01"], cwd=inc)
@@ -696,9 +1068,9 @@ def main(argv: list[str] | None = None) -> int:
         raise LauncherError("Alguna etapa no produjo su salida esperada; revise el registro.")
 
     # Restauración e inferencia de comprobación con los pesos ya generados.
-    run([sys.executable, str(inc / "restaurar_reconstruccion.py"),
+    run([stage_python(), str(inc / "restaurar_reconstruccion.py"),
          "probe", str(private)], cwd=inc)
-    run([sys.executable, str(inc / "restaurar_reconstruccion.py"),
+    run([stage_python(), str(inc / "restaurar_reconstruccion.py"),
          "verify", str(private)], cwd=inc)
     report["restore_probe_and_verify"] = True
 
@@ -712,7 +1084,7 @@ def main(argv: list[str] | None = None) -> int:
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     final_backup = (private.parent / "mrs-r75-respaldos"
                     / f"MRS_R76_Final_{stamp}.zip")
-    run([sys.executable, str(inc / "respaldo_privado.py"), "backup",
+    run([stage_python(), str(inc / "respaldo_privado.py"), "backup",
          str(private), str(final_backup), "r76_final"], cwd=inc)
     report["final_private_backup"] = {"file": str(final_backup),
                                       "sha256": sha256(final_backup),

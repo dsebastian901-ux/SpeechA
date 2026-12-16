@@ -17,17 +17,16 @@ rem carpeta MiniLM, en ese orden. Sin argumentos busca el ZIP y MiniLM en
 rem Descargas, Documentos y Escritorio, y prepara solo el directorio
 rem privado (particiones y anotaciones) fuera del repositorio.
 rem No descarga MiniLM. El corpus y los pesos quedan fuera del repositorio.
+rem Dependencias: detecta Python/arquitectura, elige el conjunto compatible
+rem Windows x64 para ese Python y lo instala solo en un venv independiente
+rem mrs-r76-venv-pyXX junto a la carpeta privada; no toca el Python del
+rem sistema ni el programa operativo, y no reconstruye un corpus ya valido.
 rem Codigos: 3 = dependencias, 4 = archivo faltante, 5 = datos no validos.
 rem La ventana se mantiene abierta al terminar, tambien si responde N.
 
+rem Arranque: cualquier Python 3.10-3.13 x64 sirve para el lanzador, que
+rem detecta version/arquitectura y prefiere 3.12 para el venv r76.
 if defined MRS_PYTHON if exist "%MRS_PYTHON%" set "PYEXE=%MRS_PYTHON%"
-if not defined PYEXE if defined VIRTUAL_ENV if exist "%VIRTUAL_ENV%\Scripts\python.exe" set "PYEXE=%VIRTUAL_ENV%\Scripts\python.exe"
-if not defined PYEXE if exist "%~dp0.venv\Scripts\python.exe" set "PYEXE=%~dp0.venv\Scripts\python.exe"
-if not defined PYEXE if exist "%~dp0venv\Scripts\python.exe" set "PYEXE=%~dp0venv\Scripts\python.exe"
-if not defined PYEXE (
-  where python >nul 2>&1
-  if not errorlevel 1 set "PYEXE=python"
-)
 if not defined PYEXE (
   where py >nul 2>&1
   if not errorlevel 1 (
@@ -36,8 +35,14 @@ if not defined PYEXE (
   )
 )
 if not defined PYEXE (
+  where python >nul 2>&1
+  if not errorlevel 1 set "PYEXE=python"
+)
+if not defined PYEXE if defined VIRTUAL_ENV if exist "%VIRTUAL_ENV%\Scripts\python.exe" set "PYEXE=%VIRTUAL_ENV%\Scripts\python.exe"
+if not defined PYEXE if exist "%~dp0.venv\Scripts\python.exe" set "PYEXE=%~dp0.venv\Scripts\python.exe"
+if not defined PYEXE (
   echo [dependencias, codigo 3] No se encontro Python 3 local.
-  echo Instale Python 3.11 o 3.12 x64 o active el entorno MRS y vuelva a ejecutar.
+  echo Instale Python 3.12 x64 desde python.org y vuelva a ejecutar.
   set "CODE=3"
   goto :pause_exit
 )
@@ -60,13 +65,16 @@ if not "%CODE%"=="3" goto :done
 
 rem Solo el codigo 3 es de dependencias: ahi si se ofrece instalar.
 echo.
-echo Faltan dependencias Python. Los archivos del corpus y MiniLM ya
-echo quedaron localizados o preparados; no es un error de archivos.
-set /p "ANSWER=Intentar instalar solo las dependencias Python fijadas? [S/N] "
+echo Faltan dependencias Python. El corpus ya reconstruido se conserva y
+echo no se reconstruira; no es un error de archivos.
+echo Se creara un entorno virtual independiente r76 y se verificara la
+echo disponibilidad del conjunto compatible con su Python x64 antes de
+echo instalar. No se tocara el Python del sistema ni el programa operativo.
+set /p "ANSWER=Instalar las dependencias en el venv independiente r76? [S/N] "
 if /i not "%ANSWER%"=="S" (
   echo.
   echo No se instalaron dependencias. El proceso no continuo.
-  echo Puede usar el entorno MRS existente o volver a ejecutar y aceptar.
+  echo Vuelva a ejecutar y acepte para crear el venv independiente r76.
   set "CODE=3"
   goto :pause_exit
 )

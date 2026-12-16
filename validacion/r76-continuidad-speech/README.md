@@ -46,6 +46,43 @@ conserva tal cual; esta entrega no repite esos desarrollos ni los promueve a
 producción. El candidato sigue siendo asistido hasta contrastarlo con
 referencias independientes adjudicadas.
 
+
+## Dependencias: conjunto compatible por Python y venv independiente
+
+El conjunto original r75 (`onnxruntime==1.32.0`, `tokenizers==0.23.3`,
+`numpy==2.5.5`, `jsonschema==4.23.0`, `torch==2.6.0`, `onnx==1.19.1`)
+solo coexiste en **Python 3.12/3.13 x64**: `numpy 2.5.5` exige
+Python >=3.12, `onnxruntime 1.32.0` no tiene wheel cp310 y
+`torch 2.6.0`/`onnx 1.19.1` no tienen wheel cp314. Verificado contra PyPI
+(`requires_python` + wheel `win_amd64` de cada pin) el 2026-12-16; los
+conjuntos están en `requirements-win64.txt` con marcadores de entorno:
+
+| Python x64 | onnxruntime | numpy | Resto de pines |
+|---|---|---|---|
+| 3.12 / 3.13 | 1.32.0 | 2.5.5 | tokenizers 0.23.3, jsonschema 4.23.0, torch 2.6.0, onnx 1.19.1 |
+| 3.11 | 1.32.0 | 2.4.6 | iguales |
+| 3.10 | 1.23.2 | 2.2.6 | iguales |
+
+El lanzador detecta versión y arquitectura de los Python instalados
+(`MRS_PYTHON`, intérprete actual, py launcher `py -3.12/-3.13/-3.11/-3.10`
+y PATH), prefiere 3.12 x64 y **no instala Python**. Crea o reutiliza un
+entorno virtual independiente `mrs-r76-venv-pyXX` junto a la carpeta
+privada (fuera del repositorio y del programa operativo; un venv corrupto
+se aparta con sufijo `-parcial-…`, no se borra). Antes de instalar verifica
+la disponibilidad real del conjunto completo con
+`pip install --dry-run --only-binary=:all:`; si ese conjunto no resuelve,
+prueba el siguiente conjunto compatible definido y nunca da por buena una
+instalación a medias. Después valida las importaciones de todas las
+dependencias y una inferencia ONNX CPU de humo con un modelo mínimo
+generado en memoria (sin descargar MiniLM ni usar datos reales), y continúa
+automáticamente con la importación de MiniLM y el entrenamiento por fases
+usando el Python del venv.
+
+Si el corpus ya está reconstruido (1,541 conversaciones y 3,475
+fragmentos), la preparación lo detecta y **no lo reconstruye**: conserva
+corpus y anotaciones tal cual. Sin autorización de instalación (respuesta
+N) no se crea ni modifica el venv y la ventana queda abierta.
+
 ## Qué debe ejecutar Daniela en Windows
 
 1. Actualizar el repositorio a la rama `muse/r76-continuidad-speech` y cerrar
@@ -85,7 +122,7 @@ referencias independientes adjudicadas.
    si existen y el respaldo privado final.
 5. Errores diferenciados y ventana siempre abierta al terminar (también si
    responde N): código **3** = dependencias Python (solo ahí el CMD ofrece
-   instalar las versiones fijadas), **4** = archivo faltante (ZIP, corpus,
+   instalar el conjunto compatible en el venv independiente r76), **4** = archivo faltante (ZIP, corpus,
    anotaciones o MiniLM), **5** = datos/conteos no válidos, **2** = otra
    configuración o etapa. `MRS_R76_SIN_PAUSA=1` omite la pausa para
    automatización.

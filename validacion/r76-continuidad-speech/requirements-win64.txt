@@ -1,0 +1,24 @@
+# MRS Speech Analytics r76 - dependencias de entrenamiento, Windows x64.
+#
+# Conjuntos verificados contra PyPI el 2026-12-16 (requires_python y wheel
+# win_amd64 de cada pin). El conjunto original r75 solo coexiste en Python
+# 3.12/3.13 x64: numpy 2.5.5 exige Python >=3.12, onnxruntime 1.32.0 no
+# tiene wheel cp310 y torch 2.6.0 / onnx 1.19.1 no tienen wheel cp314.
+# Sustituciones por compatibilidad (el resto de pines se conserva):
+#   Python 3.11: numpy 2.5.5 -> 2.4.6 (ultima con wheel cp311 win_amd64).
+#   Python 3.10: onnxruntime 1.32.0 -> 1.23.2 (ultima con wheel cp310
+#                win_amd64) y numpy 2.5.5 -> 2.2.6 (ultima cp310).
+# El lanzador (lanzador.py) selecciona el conjunto segun el Python x64
+# detectado, verifica disponibilidad con `pip install --dry-run` e instala
+# solo dentro del venv independiente mrs-r76-venv-pyXX, nunca en el Python
+# del sistema ni en el programa operativo. Este archivo documenta los
+# mismos conjuntos con marcadores de entorno.
+onnxruntime==1.32.0; sys_platform == "win32" and platform_machine == "AMD64" and python_version >= "3.11" and python_version < "3.14"
+onnxruntime==1.23.2; sys_platform == "win32" and platform_machine == "AMD64" and python_version == "3.10"
+tokenizers==0.23.3; sys_platform == "win32" and platform_machine == "AMD64" and python_version >= "3.10" and python_version < "3.14"
+numpy==2.5.5; sys_platform == "win32" and platform_machine == "AMD64" and python_version >= "3.12" and python_version < "3.14"
+numpy==2.4.6; sys_platform == "win32" and platform_machine == "AMD64" and python_version == "3.11"
+numpy==2.2.6; sys_platform == "win32" and platform_machine == "AMD64" and python_version == "3.10"
+jsonschema==4.23.0; sys_platform == "win32" and platform_machine == "AMD64" and python_version >= "3.10" and python_version < "3.14"
+torch==2.6.0; sys_platform == "win32" and platform_machine == "AMD64" and python_version >= "3.10" and python_version < "3.14"
+onnx==1.19.1; sys_platform == "win32" and platform_machine == "AMD64" and python_version >= "3.10" and python_version < "3.14"
