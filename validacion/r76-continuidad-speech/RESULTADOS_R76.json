@@ -227,9 +227,19 @@
       "Excel privado de revision humana ciega de 140 conversaciones sin predicciones, clave separada",
       "PROBAR_R77.cmd con informe_prueba_r77.json anonimizado, causas REVISAR y tiempos reales"
     ],
-    "tests": "test_prueba_r77.py 9/9; suite completa 73 ejecutadas, 72 correctas, 1 omitida (inferencia ONNX real del venv Windows).",
+    "tests": "test_prueba_r77.py 15/15; suite completa 79 ejecutadas, 78 correctas, 1 omitida (inferencia ONNX real del venv Windows).",
     "operational_objective_met": false,
     "installer_generated": false,
-    "training_repeated": false
+    "training_repeated": false,
+    "excel_sheet_detection_fix": {
+      "error_reported": "ValueError: El Excel debe contener la hoja 'Relacion_Audios' en prueba real de 50 audios",
+      "formats_recognized": [
+        ".xlsx",
+        ".xlsm"
+      ],
+      "detection": "hoja por encabezados normalizados y contenido, cualquier nombre de pestana, titulos previos admitidos, seleccion manual si varias compatibles, columnas faltantes por hoja",
+      "retry": "Excel incompatible o cero coincidencias permite elegir otro sin reseleccionar audios ni Whisper",
+      "tests": "test_prueba_r77.py 15/15; suite completa 79 ejecutadas, 78 correctas, 1 omitida"
+    }
   }
 }

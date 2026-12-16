@@ -220,3 +220,128 @@ class CmdTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def make_book(path: Path, sheets: dict) -> Path:
+    """sheets: nombre -> lista de filas (listas de valores)."""
+    from openpyxl import Workbook
+    book = Workbook()
+    book.remove(book.active)
+    for title, rows in sheets.items():
+        sheet = book.create_sheet(title)
+        for row in rows:
+            sheet.append(row)
+    book.save(path)
+    return path
+
+
+HEADERS = ["archivo_original", "gestor", "estatus_grabacion", "nombre_final"]
+ROW = ["llamada1.wav", "Gestor A", "CONVENIO", "final1.wav"]
+
+
+class HojasExcelTest(unittest.TestCase):
+    def test_nombre_distinto_mismos_encabezados(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            excel = make_book(Path(tmp) / "lote.xlsx",
+                              {"Datos del lote": [HEADERS, ROW],
+                               "Notas": [["texto libre"]]})
+            loaded = P.load_relation_records(
+                excel, Path(tmp), service_factory=FakeRelationService)
+            self.assertEqual(loaded["selected_sheet"], "Datos del lote")
+            self.assertEqual(loaded["summary"]["total_registros"], 1)
+            self.assertEqual(loaded["records"][0]["archivo_original"],
+                             "llamada1.wav")
+
+    def test_acentos_mayusculas_espacios_y_titulo_previo(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            headers = ["Archivo Original", "GESTOR", "Estatus de Grabación",
+                       "Nombre-Final"]
+            # estatus_de_grabacion no es la columna operativa; se usa la
+            # forma con acentos/espacios de estatus_grabacion:
+            headers[2] = "Estatus Grabación"
+            excel = make_book(Path(tmp) / "lote.xlsm", {
+                "Hoja1": [["Relación de audios del lote"], [],
+                          headers, ROW]})
+            loaded = P.load_relation_records(
+                excel, Path(tmp), service_factory=FakeRelationService)
+            self.assertEqual(loaded["header_row"], 3)
+            self.assertEqual(loaded["summary"]["total_registros"], 1)
+            self.assertIn(".xlsm", loaded["excel_formats_recognized"])
+
+    def test_varias_compatibles_seleccion_manual_y_solicitada(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            excel = make_book(Path(tmp) / "lote.xlsx", {
+                "Primera": [HEADERS, ROW],
+                "Segunda": [HEADERS,
+                            ["otra.wav", "Gestor B", "BUZON", ""]],
+                "Catalogos": [["estatus_autorizado"], ["CONVENIO"]]})
+            loaded = P.load_relation_records(
+                excel, Path(tmp), service_factory=FakeRelationService,
+                interactive=True, input_fn=lambda prompt: "2",
+                print_fn=lambda *a: None)
+            self.assertEqual(loaded["selected_sheet"], "Segunda")
+            self.assertEqual(loaded["sheet_selection_mode"], "manual")
+            self.assertEqual(loaded["records"][0]["archivo_original"],
+                             "otra.wav")
+            by_name = P.load_relation_records(
+                excel, Path(tmp), service_factory=FakeRelationService,
+                sheet="Primera")
+            self.assertEqual(by_name["selected_sheet"], "Primera")
+            deterministic = P.load_relation_records(
+                excel, Path(tmp), service_factory=FakeRelationService)
+            self.assertEqual(deterministic["sheet_selection_mode"],
+                             "determinista_mayor_puntaje")
+
+    def test_incompatible_reporta_columnas_faltantes_por_hoja(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            excel = make_book(Path(tmp) / "malo.xlsx", {
+                "Resumen": [["archivo_original", "gestor"], ROW[:2]],
+                "Otra": [["columna"], ["x"]]})
+            with self.assertRaises(L.DataError) as caught:
+                P.load_relation_records(
+                    excel, Path(tmp), service_factory=FakeRelationService)
+            message = str(caught.exception)
+            self.assertIn("Resumen", message)
+            self.assertIn("estatus_grabacion", message)
+            self.assertIn("nombre_final", message)
+            self.assertIn("archivo_original", message)  # faltante en Otra
+
+    def test_reintento_segundo_excel_sin_reseleccionar_audios(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            bad = make_book(root / "malo.xlsx",
+                            {"Hoja1": [["sin", "columnas"], ["a", "b"]]})
+            zero = make_excel(root / "cero.xlsx",
+                              [record(audio="distinto.wav")])
+            good = make_book(root / "bueno.xlsx",
+                             {"Lote 50": [HEADERS, ROW]})
+            audios = [Path("llamada1.wav")]
+            chosen = iter([zero, good])
+            selector_calls = []
+
+            def selector(kind, title):
+                selector_calls.append((kind, title))
+                return next(chosen)
+
+            result = P.load_excel_with_retry(
+                bad, audios, [], [], root, interactive=True,
+                selector=selector, service_factory=FakeRelationService,
+                print_fn=lambda *a: None)
+            self.assertEqual(result["attempts"], 3)
+            self.assertEqual(result["excel_path"], good)
+            self.assertEqual(result["match"]["counts"]["audios_matched"], 1)
+            self.assertEqual(audios, [Path("llamada1.wav")])
+            self.assertTrue(all(kind == "excel"
+                                for kind, _ in selector_calls))
+
+    def test_cancelar_reintento_cierra_limpio(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = make_book(Path(tmp) / "malo.xlsx",
+                            {"Hoja1": [["x"], ["y"]]})
+            with self.assertRaises(L.MissingFileError) as caught:
+                P.load_excel_with_retry(
+                    bad, [Path("llamada1.wav")], [], [], Path(tmp),
+                    interactive=True, selector=lambda k, t: None,
+                    service_factory=FakeRelationService,
+                    print_fn=lambda *a: None)
+            self.assertIn("cancelada", str(caught.exception))

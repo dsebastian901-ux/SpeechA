@@ -295,13 +295,23 @@ Whisper junto al privado, no en `data/models` del programa operativo.
 entrenamiento ni modificar el programa operativo:
 
 1. **Excel operativo** con el lector existente
-   `app.services.relation_service.RelationService` (hoja `Relacion_Audios`,
-   columnas `archivo_original/gestor/estatus_grabacion/nombre_final` y
-   opcionales reales de MRS). Selector manual si la detección automática no
-   relaciona; mapeo explícito audio/checkpoint↔Excel por nombre de audio o
-   `id_llamada`, con ambigüedades reportadas. Un Excel con cero coincidencias
-   se rechaza con error claro y opción de elegir otro; nunca se acepta en
-   silencio ni se asume que la clave histórica sea el identificador.
+   `app.services.relation_service.RelationService`. Formatos admitidos por
+   Speech Analytics: libros `.xlsx`/`.xlsm` con una hoja de relación de
+   columnas obligatorias `archivo_original/gestor/estatus_grabacion/
+   nombre_final` (opcionales reales de MRS y hoja de catálogo de estatus
+   opcional). La hoja se detecta por encabezados y contenido, con cualquier
+   nombre de pestaña: normaliza acentos, mayúsculas, espacios y guiones,
+   admite títulos antes de la fila de encabezados y, si hay varias hojas
+   compatibles, permite elegirla por número o nombre (`--hoja-excel` en
+   modo no interactivo; sin elección, la de mayor puntaje de forma
+   determinista). Si ninguna hoja es compatible, muestra las columnas
+   obligatorias faltantes por hoja. Selector manual si la detección
+   automática no relaciona; mapeo explícito audio/checkpoint↔Excel por
+   nombre de audio o `id_llamada`, con ambigüedades reportadas. Un Excel
+   incompatible o con cero coincidencias se rechaza con error claro y
+   permite elegir otro sin cerrar el proceso ni reseleccionar audios ni
+   Whisper; nunca se acepta en silencio ni se asume que la clave histórica
+   sea el identificador. El Excel original nunca se modifica.
 2. **Whisper y audios**: localiza `small`/`medium` existentes en
    `C:\MRS_Desarrollo\SpeechA\proyecto\MRS_Speech_Analytics_v3.6.19_Revision\data\models`
    (y variantes), respeta `WHISPER_MODEL` de la configuración operativa y
@@ -317,9 +327,11 @@ entrenamiento ni modificar el programa operativo:
 5. Genera `informe_prueba_r77.json` anonimizado con resultados comparativos,
    causas de REVISAR y tiempos reales ASR + semántica/normativa por audio.
 
-Pruebas: `test_prueba_r77.py` (9) con fixtures de Excel operativo, cero
+Pruebas: `test_prueba_r77.py` (15) con fixtures de Excel operativo, cero
 coincidencias, mapeo audio-checkpoint-Excel, Whisper small/medium, ZIP
-seguro, comparación triple y Excel ciego sin fuga de predicción; suite
-completa 73 ejecutadas, 72 correctas, 1 omitida (inferencia ONNX real del
-venv Windows). Compartir solo `informe_prueba_r77.json`. Objetivo operativo
+seguro, comparación triple, Excel ciego sin fuga de predicción y hojas con
+nombres distintos, encabezados con acentos/mayúsculas/espacios, varias
+hojas compatibles con selección, columnas faltantes por hoja y reintento
+con otro Excel sin reseleccionar audios; suite completa 79 ejecutadas, 78
+correctas, 1 omitida (inferencia ONNX real del venv Windows). Compartir solo `informe_prueba_r77.json`. Objetivo operativo
 todavía no demostrado; sin instalador definitivo.

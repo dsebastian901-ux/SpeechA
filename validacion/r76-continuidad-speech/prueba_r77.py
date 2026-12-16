@@ -14,7 +14,9 @@ import os
 import re
 import statistics
 import sys
+import tempfile
 import time
+import unicodedata
 import zipfile
 from collections import Counter, defaultdict
 from datetime import datetime
@@ -50,9 +52,239 @@ def operative_project(root: Path) -> Path:
     return root / OPERATIVE_PROJECT_REL
 
 
+# Formatos que el programa operativo realmente admite para la relación
+# Audios + Excel (RelationService.load_excel): libros .xlsx/.xlsm con una
+# hoja de relación de columnas obligatorias abajo y, opcionalmente, una
+# hoja de catálogo de estatus. El nombre de la pestaña NO es el formato:
+# la hoja se reconoce por encabezados y contenido.
+EXCEL_SUFFIXES = (".xlsx", ".xlsm")
+RELATION_REQUIRED_COLUMNS = (
+    "archivo_original", "gestor", "estatus_grabacion", "nombre_final")
+RELATION_OPTIONAL_COLUMNS = (
+    "id_llamada", "campana", "fecha", "supervisor", "numero_de_tarjeta",
+    "fecha_asignacion", "corte", "vencimiento", "asignacion", "mora",
+    "estatus_autorizado", "validacion_negociacion", "validacion_fila",
+    "pago_minimo", "saldo_total")
+CATALOG_HEADERS = {"estatus", "estatus_grabacion", "estatus_autorizado",
+                   "estatus_autorizados"}
+HEADER_SCAN_ROWS = 20
+
+
+def normalize_header(value) -> str:
+    """Igual que RelationService: sin acentos, minúsculas, separadores '_'."""
+    text = unicodedata.normalize("NFKD", str(value or ""))
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    text = re.sub(r"\s+", " ", text).strip().casefold()
+    return re.sub(r"[^a-z0-9]+", "_", text).strip("_")
+
+
+def _open_workbook(excel: Path):
+    if not Path(excel).is_file():
+        raise L.MissingFileError(f"No existe el archivo Excel: {excel}")
+    if Path(excel).suffix.lower() not in EXCEL_SUFFIXES:
+        raise L.DataError(
+            f"El Excel {Path(excel).name} no es un formato admitido por "
+            "Speech Analytics: debe ser .xlsx o .xlsm.")
+    try:
+        from openpyxl import load_workbook
+    except ImportError as error:
+        raise L.DependencyError(
+            "Falta openpyxl para leer el Excel operativo; use el venv "
+            "r76 py312.") from error
+    try:
+        return load_workbook(excel, data_only=True, read_only=True)
+    except Exception as error:
+        raise L.DataError(
+            f"No se pudo abrir el Excel {Path(excel).name} "
+            f"({type(error).__name__}: {error}). Seleccione otro Excel "
+            "operativo del lote.") from error
+
+
+def inspect_excel_sheets(excel: Path, required=RELATION_REQUIRED_COLUMNS,
+                         optional=RELATION_OPTIONAL_COLUMNS) -> list[dict]:
+    """Puntúa cada hoja por encabezados y contenido, no por su nombre.
+
+    Busca la fila de encabezados en las primeras filas (títulos previos
+    admitidos), normaliza acentos/mayúsculas/espacios/guiones y verifica
+    contenido tipo audio/gestor/estatus en las filas de datos.
+    """
+    book = _open_workbook(Path(excel))
+    candidates = []
+    try:
+        for sheet in book.worksheets:
+            rows = [tuple(row) for row in sheet.iter_rows(values_only=True)]
+            best = None
+            for header_index in range(min(HEADER_SCAN_ROWS, len(rows))):
+                headers = [normalize_header(v) for v in rows[header_index]]
+                present = [h for h in headers if h]
+                if not present:
+                    continue
+                found_required = [c for c in required if c in headers]
+                found_optional = [c for c in optional if c in headers]
+                data_rows = [r for r in rows[header_index + 1:]
+                             if any(v is not None and str(v).strip()
+                                    for v in r)]
+                content = 0.0
+                if data_rows and "archivo_original" in headers:
+                    col = headers.index("archivo_original")
+                    sample = data_rows[:50]
+                    audio_like = sum(
+                        1 for r in sample
+                        if col < len(r) and Path(
+                            str(r[col] or "").replace("\\", "/")
+                        ).suffix.lower() in V.AUDIO_SUFFIXES)
+                    content += 3.0 * audio_like / len(sample)
+                    for name in ("gestor", "estatus_grabacion"):
+                        if name in headers:
+                            c = headers.index(name)
+                            content += sum(
+                                1 for r in sample
+                                if c < len(r) and str(r[c] or "").strip()
+                            ) / len(sample)
+                score = (10 * len(found_required) + 2 * len(found_optional)
+                         + content)
+                candidate = {
+                    "sheet": sheet.title,
+                    "header_row": header_index + 1,
+                    "headers": headers,
+                    "columns_detected": present,
+                    "required_found": found_required,
+                    "optional_found": found_optional,
+                    "missing_columns": [c for c in required
+                                        if c not in headers],
+                    "data_rows": len(data_rows),
+                    "score": round(score, 3),
+                    "compatible": len(found_required) == len(required),
+                    "is_catalog": bool(CATALOG_HEADERS.intersection(headers))
+                    and len(found_required) < len(required),
+                }
+                if best is None or (len(found_required), score) > (
+                        len(best["required_found"]), best["score"]):
+                    best = candidate
+            if best is None:
+                best = {"sheet": sheet.title, "header_row": 1, "headers": [],
+                        "columns_detected": [], "required_found": [],
+                        "optional_found": [],
+                        "missing_columns": list(required), "data_rows": 0,
+                        "score": 0.0, "compatible": False,
+                        "is_catalog": False}
+            candidates.append(best)
+    finally:
+        book.close()
+    return candidates
+
+
+def _sheet_summary(candidate: dict) -> dict:
+    return {key: candidate[key] for key in (
+        "sheet", "header_row", "data_rows", "columns_detected",
+        "missing_columns", "compatible", "score")}
+
+
+def choose_excel_sheet(candidates: list[dict], requested: str | None = None,
+                       interactive: bool = False, input_fn=input,
+                       print_fn=print) -> dict:
+    compatible = [c for c in candidates if c["compatible"]]
+    if requested:
+        for candidate in candidates:
+            if candidate["sheet"].casefold() == requested.casefold():
+                if not candidate["compatible"]:
+                    raise L.DataError(
+                        f"La hoja '{candidate['sheet']}' no es compatible: "
+                        "faltan columnas obligatorias: "
+                        + ", ".join(candidate["missing_columns"]) + ".")
+                return {**candidate, "selection_mode": "solicitada"}
+        raise L.DataError(
+            f"El Excel no contiene la hoja '{requested}'. Hojas: "
+            + ", ".join(c["sheet"] for c in candidates) + ".")
+    if not compatible:
+        detail = "; ".join(
+            f"'{c['sheet']}' (faltan: "
+            + (", ".join(c["missing_columns"]) or "ninguna") + ")"
+            for c in candidates) or "sin hojas"
+        raise L.DataError(
+            "Ninguna hoja del Excel es compatible con la relación "
+            "Audios + Excel de Speech Analytics. Columnas obligatorias: "
+            + ", ".join(RELATION_REQUIRED_COLUMNS)
+            + f". Revisión por hoja: {detail}. Seleccione otro Excel "
+            "operativo del lote.")
+    if len(compatible) == 1:
+        return {**compatible[0], "selection_mode": "unica_compatible"}
+    if interactive:
+        print_fn("Hojas compatibles con la relación Audios + Excel:")
+        for number, candidate in enumerate(compatible, 1):
+            print_fn(f"  {number}. {candidate['sheet']} "
+                     f"({candidate['data_rows']} filas, encabezados en la "
+                     f"fila {candidate['header_row']}, columnas: "
+                     + ", ".join(candidate["columns_detected"]) + ")")
+        while True:
+            answer = str(input_fn(
+                "Seleccione la hoja por número o nombre: ")).strip()
+            if answer.isdigit() and 1 <= int(answer) <= len(compatible):
+                return {**compatible[int(answer) - 1],
+                        "selection_mode": "manual"}
+            for candidate in compatible:
+                if candidate["sheet"].casefold() == answer.casefold():
+                    return {**candidate, "selection_mode": "manual"}
+            print_fn("Selección no válida; escriba el número o el nombre "
+                     "exacto de una hoja de la lista.")
+    ranked = sorted(
+        compatible,
+        key=lambda c: (-c["score"],
+                       normalize_header(c["sheet"]) != "relacion_audios",
+                       candidates.index(c)))
+    return {**ranked[0],
+            "selection_mode": "determinista_mayor_puntaje"}
+
+
+def _prepare_for_relation_service(excel: Path, candidate: dict,
+                                  candidates: list[dict]) -> Path | None:
+    """Copia temporal normalizada solo si la hoja/fila difiere de la plantilla.
+
+    RelationService exige la pestaña Relacion_Audios con encabezados en la
+    primera fila; el Excel original de Daniela nunca se modifica. La hoja
+    de catálogo de estatus, si existe, se conserva.
+    """
+    if candidate["sheet"] == "Relacion_Audios" \
+            and candidate["header_row"] == 1:
+        return None
+    from openpyxl import Workbook, load_workbook
+    source = load_workbook(excel, data_only=True, read_only=True)
+    try:
+        target = Workbook()
+        sheet = target.active
+        sheet.title = "Relacion_Audios"
+        rows = list(source[candidate["sheet"]].iter_rows(values_only=True))
+        for row in rows[candidate["header_row"] - 1:]:
+            sheet.append(list(row))
+        for other in candidates:
+            if other["sheet"] == candidate["sheet"]:
+                continue
+            if normalize_header(other["sheet"]) == "catalogos" \
+                    or other.get("is_catalog"):
+                catalog = target.create_sheet("Catalogos")
+                for row in source[other["sheet"]].iter_rows(values_only=True):
+                    catalog.append(list(row))
+                break
+        handle = tempfile.NamedTemporaryFile(
+            prefix="mrs-r77-excel-", suffix=".xlsx", delete=False)
+        handle.close()
+        target.save(handle.name)
+        return Path(handle.name)
+    finally:
+        source.close()
+
+
 def load_relation_records(excel: Path, root: Path,
-                          service_factory=None) -> dict:
-    """Usa RelationService del programa operativo; nunca un lector paralelo."""
+                          service_factory=None, sheet: str | None = None,
+                          interactive: bool = False, input_fn=input,
+                          print_fn=print) -> dict:
+    """Usa RelationService del programa operativo; nunca un lector paralelo.
+
+    La hoja de relación se detecta por encabezados y contenido, con
+    cualquier nombre de pestaña; RelationService sigue validando columnas,
+    filas y estatus sobre la hoja elegida.
+    """
+    excel = Path(excel)
     if service_factory is None:
         project = operative_project(root)
         if not (project / "app" / "services" / "relation_service.py").is_file():
@@ -70,16 +302,36 @@ def load_relation_records(excel: Path, root: Path,
                 f"({type(error).__name__}: {error}). Use el venv r76 "
                 "py312 con openpyxl instalado.") from error
         service_factory = RelationService
+    required = tuple(getattr(service_factory, "REQUIRED_COLUMNS",
+                             RELATION_REQUIRED_COLUMNS))
+    optional = tuple(getattr(service_factory, "OPTIONAL_COLUMNS",
+                             RELATION_OPTIONAL_COLUMNS)) + ("mora",)
+    candidates = inspect_excel_sheets(excel, required, optional)
+    chosen = choose_excel_sheet(candidates, requested=sheet,
+                                interactive=interactive, input_fn=input_fn,
+                                print_fn=print_fn)
+    prepared = _prepare_for_relation_service(excel, chosen, candidates)
     service = service_factory()
-    summary = service.load_excel(excel)
+    try:
+        summary = service.load_excel(prepared or excel)
+    except ValueError as error:
+        raise L.DataError(
+            f"El Excel {excel.name}, hoja '{chosen['sheet']}', no es "
+            f"compatible: {error} Seleccione otro Excel operativo del "
+            "lote.") from error
+    finally:
+        if prepared is not None:
+            prepared.unlink(missing_ok=True)
     records = [record.to_dict() if hasattr(record, "to_dict") else dict(record)
                for record in service.records]
     return {"records": records, "summary": summary,
             "reader": "app.services.relation_service.RelationService",
-            "required_columns": list(getattr(
-                service, "REQUIRED_COLUMNS",
-                ("archivo_original", "gestor", "estatus_grabacion",
-                 "nombre_final")))}
+            "required_columns": list(required),
+            "selected_sheet": chosen["sheet"],
+            "header_row": chosen["header_row"],
+            "sheet_selection_mode": chosen["selection_mode"],
+            "sheet_candidates": [_sheet_summary(c) for c in candidates],
+            "excel_formats_recognized": list(EXCEL_SUFFIXES)}
 
 
 def _name_key(value) -> str:
@@ -179,8 +431,61 @@ def require_matches(match: dict, excel: Path) -> None:
             "lote o revise archivo_original/nombre_final/id_llamada.")
     if counts["excel_records"] == 0:
         raise L.DataError(
-            f"El Excel {excel.name} no contiene registros válidos en "
-            "Relacion_Audios. Seleccione el Excel operativo del lote.")
+            f"El Excel {excel.name} no contiene registros válidos en la "
+            "hoja de relación detectada. Seleccione el Excel operativo "
+            "del lote.")
+
+
+
+def load_excel_with_retry(initial: Path | None, audios: list[Path],
+                          checkpoints: list[dict],
+                          historical_keys: list[str], root: Path,
+                          interactive: bool = False, selector=None,
+                          service_factory=None, sheet: str | None = None,
+                          input_fn=input, print_fn=print) -> dict:
+    """Reintenta solo el Excel; audios y Whisper ya elegidos se conservan."""
+    excel_path = initial
+    attempts = 0
+    while True:
+        if excel_path is None and interactive and selector is not None:
+            excel_path = selector(
+                "excel", "Seleccione el Excel operativo del lote")
+        if excel_path is None or not Path(excel_path).is_file():
+            raise L.MissingFileError(
+                "No se seleccionó el Excel operativo del lote. Ejecute de "
+                "nuevo y elija el Excel de relación Audios + Excel.")
+        attempts += 1
+        try:
+            loaded = load_relation_records(
+                Path(excel_path), root, service_factory=service_factory,
+                sheet=sheet, interactive=interactive, input_fn=input_fn,
+                print_fn=print_fn)
+            match = match_operational(
+                audios, checkpoints, loaded["records"], historical_keys)
+            print_fn(
+                f"Excel {Path(excel_path).name} "
+                f"(hoja '{loaded['selected_sheet']}'): "
+                f"{match['counts']['excel_records']} registros, "
+                f"{match['counts']['audios_matched']}/{len(audios)} audios "
+                "relacionados, "
+                f"{match['counts']['checkpoints_matched']} checkpoints "
+                "relacionados.")
+            require_matches(match, Path(excel_path))
+            return {"excel_path": Path(excel_path), "loaded": loaded,
+                    "match": match, "attempts": attempts}
+        except (L.DataError, L.MissingFileError) as error:
+            if not interactive or selector is None:
+                raise
+            print_fn(f"\nExcel no compatible: {error}")
+            print_fn("Seleccione otro Excel; los audios y el modelo "
+                     "Whisper ya elegidos se conservan.")
+            excel_path = selector(
+                "excel", "Seleccione OTRO Excel operativo del lote")
+            if excel_path is None:
+                raise L.MissingFileError(
+                    "Selección de Excel cancelada. La ventana queda "
+                    "abierta; vuelva a ejecutar PROBAR_R77.cmd cuando "
+                    "tenga el Excel operativo del lote.") from error
 
 
 def operational_context(record: dict) -> dict:
@@ -501,6 +806,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--audios", type=Path,
                         help="Carpeta, ZIP o audio del lote de prueba")
     parser.add_argument("--excel", type=Path, help="Excel operativo del lote")
+    parser.add_argument("--hoja-excel",
+                        help="Nombre de la hoja de relación si el Excel "
+                             "tiene varias compatibles")
     parser.add_argument("--whisper", help="small, medium o ruta del modelo")
     parser.add_argument("--limite-audios", type=int, default=50)
     parser.add_argument("--limite", type=int,
@@ -540,39 +848,16 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Audios del lote: {len(audios)}")
 
     excel_path = args.excel or D.find_operational_excel(private, root)
-    records, reader_info = [], {}
-    match = None
-    while True:
-        if excel_path is None and interactive:
-            excel_path = _select(
-                "excel", "Seleccione el Excel operativo del lote")
-        if excel_path is None or not Path(excel_path).is_file():
-            raise L.MissingFileError(
-                "No se seleccionó el Excel operativo del lote. Ejecute de "
-                "nuevo y elija el Excel de relación Audios + Excel.")
-        loaded = load_relation_records(Path(excel_path), root)
-        records, reader_info = loaded["records"], loaded
-        checkpoints = find_checkpoints(private)
-        historical = [r["key"] for r in V.read_corpus_partition(
-            private, "VALIDATION")]
-        match = match_operational(audios, checkpoints, records, historical)
-        print(f"Excel {Path(excel_path).name}: "
-              f"{match['counts']['excel_records']} registros, "
-              f"{match['counts']['audios_matched']}/{len(audios)} audios "
-              "relacionados, "
-              f"{match['counts']['checkpoints_matched']} checkpoints "
-              "relacionados.")
-        try:
-            require_matches(match, Path(excel_path))
-            break
-        except L.DataError:
-            if not interactive:
-                raise
-            print("Ese Excel no relaciona con el lote. Elija otro Excel.")
-            excel_path = _select(
-                "excel", "Seleccione OTRO Excel operativo del lote")
-            if excel_path is None:
-                raise
+    checkpoints = find_checkpoints(private)
+    historical = [r["key"] for r in V.read_corpus_partition(
+        private, "VALIDATION")]
+    selected_excel = load_excel_with_retry(
+        excel_path, audios, checkpoints, historical, root,
+        interactive=interactive, selector=_select, sheet=args.hoja_excel)
+    excel_path = selected_excel["excel_path"]
+    reader_info = selected_excel["loaded"]
+    records = reader_info["records"]
+    match = selected_excel["match"]
 
     engine = V.RealEngine(private, root)
     prepared = V.prepare_references(private, "VALIDATION", engine.annotator())
@@ -677,6 +962,14 @@ def main(argv: list[str] | None = None) -> int:
             "audios_found": 0},
         "excel": {"reader": reader_info.get("reader"),
                   "required_columns": reader_info.get("required_columns"),
+                  "selected_sheet": reader_info.get("selected_sheet"),
+                  "header_row": reader_info.get("header_row"),
+                  "sheet_selection_mode": reader_info.get(
+                      "sheet_selection_mode"),
+                  "sheet_candidates": reader_info.get("sheet_candidates"),
+                  "formats_recognized": reader_info.get(
+                      "excel_formats_recognized"),
+                  "selection_attempts": selected_excel["attempts"],
                   "match_counts": match["counts"],
                   "historical_keys_assumed_equal_to_excel_ids": False},
         "whisper": {"models_found": sorted(models),
