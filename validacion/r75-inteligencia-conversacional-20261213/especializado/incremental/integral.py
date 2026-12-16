@@ -323,10 +323,15 @@ def resolve(trace,meta,base):
         elif latest=='ACCEPTANCE':
             # Never manufacture terms from a courtesy, channel, past receipt or an isolated yes.
             confirmed=not conflict and not later and not last.get('conditional') and not contact_scope
-            complete=scoped and plan['state']=='ACEPTADO' and when in plan['history']
-            aligned=any(action(e)=='COMPROMISO' and e['index']==when for e in payer)
+            # Parcialidades/reestructuras: un plan aceptado puede tener
+            # varios importes/fechas; lo estructural es que existan
+            # términos, la aceptación esté vinculada a la oferta y el
+            # actor sea el titular. Una aceptación elíptica («sí») no
+            # necesita que el clasificador la etiquete COMPROMISO.
+            terms=bool(plan and plan['amounts'] and plan['dates'])
+            complete=scoped and terms and plan['state']=='ACEPTADO' and when in plan['history']
             bound=complete and last.get('response_to') in plan['history']
-            if confirmed and complete and (base['firm'] or aligned and bound):
+            if confirmed and complete and bound and actor(last)=='TITULAR':
                 intent='FIRME'
                 reason='ACEPTACION_CON_TERMINOS'
             else:
@@ -379,10 +384,10 @@ def resolve(trace,meta,base):
     if intent!='FIRME':
         if latest!='ACCEPTANCE':
             blockers.append('ACEPTACION_NO_VIGENTE')
-        if not plan or len(plan['amounts'])!=1:
-            blockers.append('IMPORTE_NO_UNICO')
-        if not plan or len(plan['dates'])!=1:
-            blockers.append('FECHA_NO_UNICA')
+        if not plan or not plan['amounts']:
+            blockers.append('IMPORTE_AUSENTE')
+        if not plan or not plan['dates']:
+            blockers.append('FECHA_AUSENTE')
         if plan and plan['conditions']:
             blockers.append('CONDICIONES_PENDIENTES')
         if conflict:
@@ -412,9 +417,26 @@ def decision(trace,meta,context,duration,base):
                    counts=[],evidence=plan['history'])
     policy=evaluate_plan(dict(active_plan=typed,uncertainties=[]),meta,operational(context))
     decision=meta['shared_classification']
-    if policy.get('critical'):
+    # Integración efectiva: la evidencia aprendida (rol, intención y
+    # estatus resueltos con evidencia vinculada) entra a la misma puerta
+    # de calidad MRS en vez de copiar la clasificación r74. No se alteran
+    # reglas ni ponderaciones: los demás bloqueos normativos del metadata
+    # (privacidad, ARCO, tarjeta, trato, escuchas) siguen aplicando, y
+    # sin evidencia suficiente o con contradicción no se propaga nada.
+    if resolution['evidence'] and intent!='INCIERTO' and not resolution['conflict']:
         combined=deepcopy(meta)
-        combined.update(negotiation_validation=policy['negotiation_input'],quality_contact_type='TITULAR')
+        if policy.get('negotiation_input'):
+            combined['negotiation_validation']=policy['negotiation_input']
+        if role in ('TITULAR','FAMILIAR','TERCERO'):
+            combined['quality_contact_type']=role
+        status_validation=dict(combined.get('status_validation') or {})
+        if status:
+            status_validation.update(detected_status=status,
+                evidence_method='APRENDIZAJE_R77')
+            if status_validation.get('excel_status') in (None,'',status):
+                status_validation['matches']=True
+                status_validation['valid']=True
+            combined['status_validation']=status_validation
         decision=AnalyticsService.shared_quality_decision(combined,decision['score'],
             duration_seconds=duration)
     return dict(quality=decision['clasificacion'],intent=intent,role=role,firm=intent=='FIRME',status=status,policy=policy['state'],
@@ -459,8 +481,13 @@ def run(t,context,model=None,note=None,*,paired=False):
     if getattr(model,'privacy',None):
         trace['privacy_events']=interpret(model.privacy,t.text,facts,features)['events']
     from privacidad import disclosures
-    trace['privacy']=disclosures(trace.get('privacy_events',trace['events']),base['role'])
     outcome=decision(trace,meta,context,t.duration_seconds,base)
+    # El receptor inicial es el interlocutor resuelto con aprendizaje, no
+    # solo el rol r74: si no, importes dichos al titular se contaban como
+    # atribución pendiente y se inflaban las falsas alertas.
+    trace['privacy']=disclosures(trace.get('privacy_events',trace['events']),
+                                 outcome['role'] if outcome['role'] in
+                                 ('TITULAR','FAMILIAR','TERCERO') else base['role'])
     outcome['principal']=trace['resolution']['principal']
     outcome.update(score=base['score'],mrs_status=base['status'],
                    disagreement=outcome['status']!=base['status'],promotion=False)

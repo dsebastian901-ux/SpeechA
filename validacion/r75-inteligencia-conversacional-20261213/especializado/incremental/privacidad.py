@@ -31,7 +31,12 @@ def disclosures(events, initial_role='DESCONOCIDO'):
         if action == 'TRANSFERENCIA' and trusted and not question:
             recipient, anchor = 'DESCONOCIDO', i
         elif trusted and not question and actor in THIRD | {'TITULAR'} and action in {
-                'IDENTIDAD', 'AUSENCIA', 'DESCONOCIMIENTO', 'RECADO_ACEPTADO', 'RECADO_RECHAZADO'}:
+                'IDENTIDAD', 'AUSENCIA', 'DESCONOCIMIENTO', 'RECADO_ACEPTADO', 'RECADO_RECHAZADO',
+                # Quien negocia, acepta, rechaza o reporta un pago es el
+                # interlocutor vigente: sin esto, importes dichos después
+                # al titular quedaban como receptor pendiente.
+                'COMPROMISO', 'RECHAZO', 'TENTATIVA', 'PAGO_PREVIO',
+                'PAGO_NEGADO', 'RETRACTACION'}:
             recipient, anchor = actor, i
         # A directed per-event observation takes precedence over call-wide role.
         target = e.get('recipient_role', recipient if actor == 'GESTOR' else 'GESTOR')
