@@ -345,13 +345,52 @@ entrenamiento ni modificar el programa operativo:
    atómicamente `informe_prueba_r77_parcial.json` anonimizado; Ctrl+C deja
    el avance recuperable.
 
-Pruebas: `test_prueba_r77.py` (23) con fixtures de Excel operativo, cero
+7. **Rendimiento, recuperación completa y validación operativa** (equipo
+   objetivo Intel Core Ultra 7, 32 GB RAM; objetivo 500 audios en ocho
+   horas sin sacrificar calidad): se eliminó la limitación fija
+   `cpu_threads=4`. Se detectan núcleos físicos/lógicos y RAM y se derivan
+   configuraciones de trabajadores concurrentes x hilos por instancia con
+   presupuesto total de hilos (reserva 2 para SO/operativo) y de RAM
+   (reserva 8 GB); una configuración pedida con `--trabajadores`/`--hilos`
+   se valida contra esos presupuestos. Estrategias `--estrategia
+   small|medium|hibrida` (híbrida = Small + segunda escucha focalizada con
+   Medium solo ante segmentos de baja confianza o impacto normativo
+   REVISAR/FALLA_GRAVE/convenio-recado sin confirmar, con activaciones
+   registradas). `--comparar-rendimiento` mide las configuraciones
+   candidatas con una muestra breve de audios reales sin caché ASR y elige
+   por tiempo de pared; sin medición se usa la configuración conservadora
+   documentada (2 trabajadores si caben). Una instancia precargada por
+   trabajador se reutiliza en todo el lote. Se miden tiempo total de pared
+   y por etapa, duración de audios, factor de tiempo real, RAM pico/promedio
+   muestreada y rendimiento por lote/configuración; el objetivo 500/8 h se
+   proyecta desde el tiempo total real y solo se declara verificado con
+   500 audios completados en <= 8 h. Checkpoints atómicos también para las
+   737 conversaciones históricas (no se repiten comparaciones verificadas),
+   identidad con hashes completos del modelo aprendido, motor, versiones y
+   configuración, y caché de transcripción separada de la evaluación
+   normativa (reanalizar no retranscribe; solo invalida si cambia audio,
+   modelo Whisper o configuración ASR). r74 y r77 usan la misma
+   transcripción por audio; r76 se compara en el histórico con sus
+   predicciones guardadas y en audio nuevo se declara no disponible, no se
+   emula. El informe separa audios relacionados con Excel de los sin
+   relación y reporta convenios, negativas, recados, fallas graves,
+   falsos aprobados (histórico pareado; en audio sin referencia humana
+   quedan no adjudicados) y REVISAR. `revision_humana_ciega.xlsx` nunca se
+   sobrescribe perdiendo adjudicaciones: se conservan por id, se completa
+   solo lo faltante y un cambio de estructura deja respaldo previo.
+   Corregida la advertencia de openpyxl sobre `alignment.copy`.
+
+Pruebas: `test_prueba_r77.py` (32) con fixtures de Excel operativo, cero
 coincidencias, mapeo audio-checkpoint-Excel, Whisper small/medium, ZIP
 seguro, comparación triple, Excel ciego sin fuga de predicción, hojas con
 nombres distintos y reintento de Excel, dependencia faltante detectada
 antes del lote con instalación compatible, precarga única y reutilización,
 checkpoint/reanudación, cambio de lote sin mezcla, parcial atómico tras
-error e interrupción recuperable; suite completa 87 ejecutadas, 86
-correctas, 1 omitida (inferencia ONNX real del venv Windows). Compartir
+error e interrupción recuperable, recursos/presupuestos Ultra 7 32 GB,
+benchmark por pared real, concurrencia con instancias reutilizadas,
+caché ASR separada, híbrida con segunda escucha registrada, histórico
+737 con checkpoints sin repetir ni mezclar, hashes completos, resumen
+operativo separado por Excel y revisión humana sin sobrescribir
+adjudicaciones; suite completa 96 ejecutadas, 95 correctas, 1 omitida (inferencia ONNX real del venv Windows). Compartir
 solo `informe_prueba_r77.json`. Objetivo operativo todavía no demostrado;
 sin instalador definitivo.

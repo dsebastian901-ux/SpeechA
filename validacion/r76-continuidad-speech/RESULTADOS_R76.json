@@ -1,273 +1,283 @@
 {
- "audio_throughput_500_in_8h_verified": false,
- "backup_branch_r74": "codex/r74-estabilizacion-integral",
- "backup_commit_r74": "69b68d84b5e4a591436ddd12ca33b0bf9f61e660",
- "base_branch": "codex/r75-inteligencia-conversacional",
- "base_commit": "073f830c4aab49f507749e0c801bc8b563e4c08c",
- "branch": "muse/r77-integracion-efectiva",
- "delivered": [
-  "ENTRENAR_R76.cmd",
-  "VALIDAR_R76.cmd",
-  "validacion/r75-inteligencia-conversacional-20261213/especializado/entrenar.py",
-  "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/reconstruccion_entrenar.py",
-  "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/respaldo_privado.py",
-  "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/restaurar_reconstruccion.py",
-  "validacion/r76-continuidad-speech/README.md",
-  "validacion/r76-continuidad-speech/RESULTADOS_R76.json",
-  "validacion/r76-continuidad-speech/lanzador.py",
-  "validacion/r76-continuidad-speech/requirements-win64.txt",
-  "validacion/r76-continuidad-speech/test_lanzador.py",
-  "validacion/r76-continuidad-speech/test_respaldo_r76.py",
-  "validacion/r76-continuidad-speech/test_validar.py",
-  "validacion/r76-continuidad-speech/validar.py",
-  "DIAGNOSTICAR_R76.cmd",
-  "validacion/r76-continuidad-speech/diagnostico.py",
-  "validacion/r76-continuidad-speech/test_diagnostico.py",
-  "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/integral.py",
-  "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/privacidad.py",
-  "PROBAR_R77.cmd",
-  "validacion/r76-continuidad-speech/prueba_r77.py",
-  "validacion/r76-continuidad-speech/test_prueba_r77.py"
- ],
- "documents_located": [
-  "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/RECONSTRUCCION_ESTADO.md",
-  "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/RECONSTRUCCION_COMPROBADA.json",
-  "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/CONTINUACION_REAL.md",
-  "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/RESOLUCION.md",
-  "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/CORPUS_REAL.md",
-  "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/minilm_manual/INSTALACION.md",
-  "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/minilm_manual/verificar_importar.py"
- ],
- "expected_private_counts": {
-  "DEVELOPMENT": 2149,
-  "RESERVED_TEST": 657,
-  "VALIDATION": 737,
-  "annotated_conversations": 1541,
-  "assisted_fragments": 3475,
-  "human_verified": false
- },
- "fix_backup_windows_posix": {
-  "corpus_rebuilt": false,
-  "error_reported": "ValueError: Inventario del respaldo incorrecto (respaldo_privado.py, verify)",
-  "fix": "Manifiesto y miembros ZIP con Path.as_posix(); manifiestos antiguos con separadores invertidos normalizados al leer sin invalidar respaldos; SHA-256, tamanos, inventario y anti zip-slip conservados; restauracion miembro a miembro validando destino; sync_code con rutas POSIX en Windows/Linux.",
+  "audio_throughput_500_in_8h_verified": false,
+  "backup_branch_r74": "codex/r74-estabilizacion-integral",
+  "backup_commit_r74": "69b68d84b5e4a591436ddd12ca33b0bf9f61e660",
+  "base_branch": "codex/r75-inteligencia-conversacional",
+  "base_commit": "073f830c4aab49f507749e0c801bc8b563e4c08c",
+  "branch": "muse/r77-integracion-efectiva",
+  "delivered": [
+    "ENTRENAR_R76.cmd",
+    "VALIDAR_R76.cmd",
+    "validacion/r75-inteligencia-conversacional-20261213/especializado/entrenar.py",
+    "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/reconstruccion_entrenar.py",
+    "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/respaldo_privado.py",
+    "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/restaurar_reconstruccion.py",
+    "validacion/r76-continuidad-speech/README.md",
+    "validacion/r76-continuidad-speech/RESULTADOS_R76.json",
+    "validacion/r76-continuidad-speech/lanzador.py",
+    "validacion/r76-continuidad-speech/requirements-win64.txt",
+    "validacion/r76-continuidad-speech/test_lanzador.py",
+    "validacion/r76-continuidad-speech/test_respaldo_r76.py",
+    "validacion/r76-continuidad-speech/test_validar.py",
+    "validacion/r76-continuidad-speech/validar.py",
+    "DIAGNOSTICAR_R76.cmd",
+    "validacion/r76-continuidad-speech/diagnostico.py",
+    "validacion/r76-continuidad-speech/test_diagnostico.py",
+    "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/integral.py",
+    "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/privacidad.py",
+    "PROBAR_R77.cmd",
+    "validacion/r76-continuidad-speech/prueba_r77.py",
+    "validacion/r76-continuidad-speech/test_prueba_r77.py"
+  ],
+  "documents_located": [
+    "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/RECONSTRUCCION_ESTADO.md",
+    "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/RECONSTRUCCION_COMPROBADA.json",
+    "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/CONTINUACION_REAL.md",
+    "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/RESOLUCION.md",
+    "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/CORPUS_REAL.md",
+    "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/minilm_manual/INSTALACION.md",
+    "validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/minilm_manual/verificar_importar.py"
+  ],
+  "expected_private_counts": {
+    "DEVELOPMENT": 2149,
+    "RESERVED_TEST": 657,
+    "VALIDATION": 737,
+    "annotated_conversations": 1541,
+    "assisted_fragments": 3475,
+    "human_verified": false
+  },
+  "fix_backup_windows_posix": {
+    "corpus_rebuilt": false,
+    "error_reported": "ValueError: Inventario del respaldo incorrecto (respaldo_privado.py, verify)",
+    "fix": "Manifiesto y miembros ZIP con Path.as_posix(); manifiestos antiguos con separadores invertidos normalizados al leer sin invalidar respaldos; SHA-256, tamanos, inventario y anti zip-slip conservados; restauracion miembro a miembro validando destino; sync_code con rutas POSIX en Windows/Linux.",
+    "minilm_downloaded": false,
+    "part_files": "recover-parts: .part que verifica completo se promueve a .zip; incompleto/alterado se aparta con sufijo trazable; respaldos validos nunca se borran.",
+    "resume": "Lanzador inventaria/verifica pesos y estados previos y reporta recovery/resume_from en informe_r76.json sin apartar modelos recuperables; entrenador reanuda backbone por sub-etapa cargando pesos, optimizador y RNG, y reutiliza semillas/real01 tras verificar hashes; solo etapa incompleta no verificable se aparta y se reentrena esa etapa.",
+    "root_cause": "Claves del manifiesto con str(relative_to) generaban separadores invertidos en Windows y los miembros ZIP usan POSIX; verify comparaba conjuntos distintos.",
+    "tests": "test_respaldo_r76.py 13/13; suite lanzador+respaldo 39 ejecutadas, 38 correctas, 1 omitida (inferencia ONNX real del venv Windows).",
+    "training_executed_here": false
+  },
+  "fix_dependencies": {
+    "availability_check": "pip install --dry-run --only-binary=:all: del conjunto completo antes de instalar; si no resuelve, siguiente conjunto compatible definido",
+    "corpus_preserved": "corpus y anotaciones ya reconstruidos (1541 conversaciones, 3475 fragmentos) se detectan y no se reconstruyen",
+    "error_reported": "ERROR: No matching distribution found for onnxruntime==1.32.0 (el entorno encontraba hasta onnxruntime 1.23.2)",
+    "python_detection": "MRS_PYTHON, interprete actual, py launcher y PATH; prefiere 3.12 x64, luego 3.13/3.11/3.10; rechaza 32 bits y 3.14+ con instruccion de instalar 3.12 x64; no instala Python",
+    "root_cause": "El conjunto original r75 solo coexiste en Python 3.12/3.13 x64: numpy 2.5.5 exige >=3.12, onnxruntime 1.32.0 no tiene wheel cp310 y torch 2.6.0/onnx 1.19.1 no tienen wheel cp314. El lanzador instalaba requirements-hybrid.txt + requirements-train.txt en el Python que lo ejecutaba, sin detectar version/arquitectura ni aislar un venv.",
+    "sets_by_python_x64": {
+      "3.10": [
+        "onnxruntime==1.23.2",
+        "tokenizers==0.23.3",
+        "numpy==2.2.6",
+        "jsonschema==4.23.0",
+        "torch==2.6.0",
+        "onnx==1.19.1"
+      ],
+      "3.11": [
+        "onnxruntime==1.32.0",
+        "tokenizers==0.23.3",
+        "numpy==2.4.6",
+        "jsonschema==4.23.0",
+        "torch==2.6.0",
+        "onnx==1.19.1"
+      ],
+      "3.12/3.13": [
+        "onnxruntime==1.32.0",
+        "tokenizers==0.23.3",
+        "numpy==2.5.5",
+        "jsonschema==4.23.0",
+        "torch==2.6.0",
+        "onnx==1.19.1"
+      ]
+    },
+    "substitutions": "3.11: numpy 2.5.5->2.4.6 (ultima wheel cp311). 3.10: onnxruntime 1.32.0->1.23.2 (ultima wheel cp310) y numpy 2.5.5->2.2.6 (ultima cp310). Resto de pines conservado.",
+    "training_executed_here": false,
+    "validation": "importaciones de numpy/onnxruntime/tokenizers/torch/onnx/jsonschema + inferencia ONNX CPU de humo con modelo minimo en memoria, sin descargar MiniLM ni datos reales",
+    "venv": "mrs-r76-venv-pyXX junto al directorio privado, fuera del repo y del programa operativo; reutilizable, corrupto apartado sin borrar",
+    "verified_against": "PyPI requires_python y wheels win_amd64 de cada pin, 2026-12-16; pip install --dry-run --no-deps --only-binary=:all: --platform win_amd64 para Python 3.10/3.11/3.12/3.13 resolvio los cuatro conjuntos"
+  },
+  "fix_launcher_private_dir": {
+    "automatic_continuation": "MiniLM y entrenamiento tras preparar archivos",
+    "cmd_pause": "siempre al terminar, también con respuesta N",
+    "error_reported": "No se localizó el directorio privado restaurado (corpus/ + annotations/).",
+    "exit_codes": {
+      "2": "configuración/etapa",
+      "3": "dependencias",
+      "4": "archivo faltante",
+      "5": "datos no válidos"
+    },
+    "reconstruction_scripts_existing": [
+      "reconstruir_corpus.py",
+      "anotar_reconstruccion.py",
+      "reforzar_reconstruccion.py"
+    ],
+    "root_cause": "El lanzador exigía el directorio ya restaurado y no aceptaba directamente MRS_Corpus_Historico_Privado.zip ni reconstruía particiones/anotaciones.",
+    "safe_zip": "validación anti zip-slip antes de extraer/leer; extracción idempotente sin sobrescribir",
+    "training_executed_here": false,
+    "zip_selection": "argumento .zip en ENTRENAR_R76.cmd / --corpus-zip, arrastre, búsqueda en Descargas/Documentos/Escritorio y prompt de ruta"
+  },
+  "improvement_over_r74_claimed": false,
+  "launcher_tests": {
+    "run": 73,
+    "passed": 72,
+    "failed": 0,
+    "skipped": 1,
+    "skip_reason": "Inferencia ONNX real del venv Windows omitida en suite Linux."
+  },
   "minilm_downloaded": false,
-  "part_files": "recover-parts: .part que verifica completo se promueve a .zip; incompleto/alterado se aparta con sufijo trazable; respaldos validos nunca se borran.",
-  "resume": "Lanzador inventaria/verifica pesos y estados previos y reporta recovery/resume_from en informe_r76.json sin apartar modelos recuperables; entrenador reanuda backbone por sub-etapa cargando pesos, optimizador y RNG, y reutiliza semillas/real01 tras verificar hashes; solo etapa incompleta no verificable se aparta y se reentrena esa etapa.",
-  "root_cause": "Claves del manifiesto con str(relative_to) generaban separadores invertidos en Windows y los miembros ZIP usan POSIX; verify comparaba conjuntos distintos.",
-  "tests": "test_respaldo_r76.py 13/13; suite lanzador+respaldo 39 ejecutadas, 38 correctas, 1 omitida (inferencia ONNX real del venv Windows).",
-  "training_executed_here": false
- },
- "fix_dependencies": {
-  "availability_check": "pip install --dry-run --only-binary=:all: del conjunto completo antes de instalar; si no resuelve, siguiente conjunto compatible definido",
-  "corpus_preserved": "corpus y anotaciones ya reconstruidos (1541 conversaciones, 3475 fragmentos) se detectan y no se reconstruyen",
-  "error_reported": "ERROR: No matching distribution found for onnxruntime==1.32.0 (el entorno encontraba hasta onnxruntime 1.23.2)",
-  "python_detection": "MRS_PYTHON, interprete actual, py launcher y PATH; prefiere 3.12 x64, luego 3.13/3.11/3.10; rechaza 32 bits y 3.14+ con instruccion de instalar 3.12 x64; no instala Python",
-  "root_cause": "El conjunto original r75 solo coexiste en Python 3.12/3.13 x64: numpy 2.5.5 exige >=3.12, onnxruntime 1.32.0 no tiene wheel cp310 y torch 2.6.0/onnx 1.19.1 no tienen wheel cp314. El lanzador instalaba requirements-hybrid.txt + requirements-train.txt en el Python que lo ejecutaba, sin detectar version/arquitectura ni aislar un venv.",
-  "sets_by_python_x64": {
-   "3.10": [
-    "onnxruntime==1.23.2",
-    "tokenizers==0.23.3",
-    "numpy==2.2.6",
-    "jsonschema==4.23.0",
-    "torch==2.6.0",
-    "onnx==1.19.1"
-   ],
-   "3.11": [
-    "onnxruntime==1.32.0",
-    "tokenizers==0.23.3",
-    "numpy==2.4.6",
-    "jsonschema==4.23.0",
-    "torch==2.6.0",
-    "onnx==1.19.1"
-   ],
-   "3.12/3.13": [
-    "onnxruntime==1.32.0",
-    "tokenizers==0.23.3",
-    "numpy==2.5.5",
-    "jsonschema==4.23.0",
-    "torch==2.6.0",
-    "onnx==1.19.1"
-   ]
+  "private_data_published": false,
+  "r77_effective_integration": {
+    "fixes": [
+      "evidencia aprendida vinculada entra a shared_quality_decision sin cambiar reglas/ponderaciones",
+      "aceptacion eliptica vinculada y planes multiparte de parcialidades/reestructuras con titular, sin condiciones ni retractacion",
+      "privacidad actualiza receptor con quien negocia; solo POSIBLE_DIVULGACION_DEL_GESTOR cuenta como alerta, pendientes aparte y en REVISAR",
+      "DIAGNOSTICAR_R76.cmd solo VALIDATION, Excel operativo, Whisper operativo, muestra humana estratificada y registro de nueva muestra final independiente"
+    ],
+    "improvement_demonstrated": false,
+    "installer_generated": false,
+    "reported_validation_numbers": {
+      "calls": 1394,
+      "compromisos_falsos": [
+        0,
+        5
+      ],
+      "convenios_correctos": [
+        2,
+        9
+      ],
+      "convenios_omitidos": [
+        143,
+        136
+      ],
+      "falsas_alertas_divulgacion": [
+        280,
+        318
+      ],
+      "human_verified": false,
+      "intent_accuracy": [
+        0.491,
+        0.654
+      ],
+      "negativas_correctas": [
+        5,
+        54
+      ],
+      "quality_distribution_identical": true,
+      "revisar": [
+        1203,
+        1203
+      ],
+      "role_accuracy": [
+        0.92,
+        0.982
+      ]
+    },
+    "reserved_test_used_for_tuning": false,
+    "root_cause": "Validador con contexto operativo vacio y duracion cero; integral.decision copiaba la clasificacion r74 salvo ruta critica estrecha; divulgacion mezclaba atribucion/receptor pendientes con posible divulgacion y receptor inicial era el rol r74.",
+    "tests": "test_diagnostico.py 13/13; suite lanzador+respaldo+validacion+diagnostico 64 ejecutadas, 63 correctas, 1 omitida (inferencia ONNX real del venv Windows).",
+    "training_repeated": false
   },
-  "substitutions": "3.11: numpy 2.5.5->2.4.6 (ultima wheel cp311). 3.10: onnxruntime 1.32.0->1.23.2 (ultima wheel cp310) y numpy 2.5.5->2.2.6 (ultima cp310). Resto de pines conservado.",
+  "rules_or_weights_changed": false,
+  "schema": "mrs-r76-resultados-anonimizados-1",
+  "synthetic_data_as_real_substitute": false,
+  "training_completed_on_windows": {
+    "annotated_conversations": 1541,
+    "backbone": true,
+    "confirmed_by": "informe_r76.json reportado por Danny 2026-12-16",
+    "final_backup": true,
+    "fragments": 3475,
+    "minilm_verified": true,
+    "real": true,
+    "restore_verified": true,
+    "seeds": true,
+    "stage_backups": 5,
+    "training_repeated": false
+  },
   "training_executed_here": false,
-  "validation": "importaciones de numpy/onnxruntime/tokenizers/torch/onnx/jsonschema + inferencia ONNX CPU de humo con modelo minimo en memoria, sin descargar MiniLM ni datos reales",
-  "venv": "mrs-r76-venv-pyXX junto al directorio privado, fuera del repo y del programa operativo; reutilizable, corrupto apartado sin borrar",
-  "verified_against": "PyPI requires_python y wheels win_amd64 de cada pin, 2026-12-16; pip install --dry-run --no-deps --only-binary=:all: --platform win_amd64 para Python 3.10/3.11/3.12/3.13 resolvio los cuatro conjuntos"
- },
- "fix_launcher_private_dir": {
-  "automatic_continuation": "MiniLM y entrenamiento tras preparar archivos",
-  "cmd_pause": "siempre al terminar, también con respuesta N",
-  "error_reported": "No se localizó el directorio privado restaurado (corpus/ + annotations/).",
-  "exit_codes": {
-   "2": "configuración/etapa",
-   "3": "dependencias",
-   "4": "archivo faltante",
-   "5": "datos no válidos"
+  "training_reason": "Corpus privado y MiniLM están en la computadora de Daniela; el lanzador ejecuta el entrenador r75 existente en Windows.",
+  "validation_phase": {
+    "audio": "harness Whisper local + semantica + normativa con proyeccion 500 audios/8 h desde mediana medida; sin audios/Whisper declara no medido",
+    "comparison": "r74 control integral.run sin modelo vs r76 Detector real01, mismas entradas, metricas agregadas por particion/sistema sin textos ni claves en el informe",
+    "improvement_demonstrated": false,
+    "installer_generated": false,
+    "integration": "eventos aprendidos -> memoria conversacional (planes), memoria financiera y resolucion; reglas/ponderaciones sin tocar",
+    "launcher": "VALIDAR_R76.cmd doble clic, sin pedir rutas; detecta directorio privado entrenado y reutiliza venv r76 py312",
+    "references": "RULE_ASSISTED_TEXT human_verified=false selladas con SHA-256 antes de predecir; extractores heredados comparten familia de reglas con r74 e historial de inspeccion desconocido: no acreditan independencia ni mejora. referencias_humanas.jsonl HUMAN_CONFIRMED completa las sustituye; plantilla de adjudicacion generada por particion.",
+    "samples": {
+      "RESERVED_TEST": 657,
+      "VALIDATION": 737
+    },
+    "tests": "test_validar.py 12/12 con fixtures y motor falso; suite lanzador+respaldo+validacion 51 ejecutadas, 50 correctas, 1 omitida (inferencia ONNX real del venv Windows)."
   },
-  "reconstruction_scripts_existing": [
-   "reconstruir_corpus.py",
-   "anotar_reconstruccion.py",
-   "reforzar_reconstruccion.py"
-  ],
-  "root_cause": "El lanzador exigía el directorio ya restaurado y no aceptaba directamente MRS_Corpus_Historico_Privado.zip ni reconstruía particiones/anotaciones.",
-  "safe_zip": "validación anti zip-slip antes de extraer/leer; extracción idempotente sin sobrescribir",
-  "training_executed_here": false,
-  "zip_selection": "argumento .zip en ENTRENAR_R76.cmd / --corpus-zip, arrastre, búsqueda en Descargas/Documentos/Escritorio y prompt de ruta"
- },
- "improvement_over_r74_claimed": false,
- "launcher_tests": {
-  "run": 73,
-  "passed": 72,
-  "failed": 0,
-  "skipped": 1,
-  "skip_reason": "Inferencia ONNX real del venv Windows omitida en suite Linux."
- },
- "minilm_downloaded": false,
- "private_data_published": false,
- "r77_effective_integration": {
-  "fixes": [
-   "evidencia aprendida vinculada entra a shared_quality_decision sin cambiar reglas/ponderaciones",
-   "aceptacion eliptica vinculada y planes multiparte de parcialidades/reestructuras con titular, sin condiciones ni retractacion",
-   "privacidad actualiza receptor con quien negocia; solo POSIBLE_DIVULGACION_DEL_GESTOR cuenta como alerta, pendientes aparte y en REVISAR",
-   "DIAGNOSTICAR_R76.cmd solo VALIDATION, Excel operativo, Whisper operativo, muestra humana estratificada y registro de nueva muestra final independiente"
-  ],
-  "improvement_demonstrated": false,
-  "installer_generated": false,
-  "reported_validation_numbers": {
-   "calls": 1394,
-   "compromisos_falsos": [
-    0,
-    5
-   ],
-   "convenios_correctos": [
-    2,
-    9
-   ],
-   "convenios_omitidos": [
-    143,
-    136
-   ],
-   "falsas_alertas_divulgacion": [
-    280,
-    318
-   ],
-   "human_verified": false,
-   "intent_accuracy": [
-    0.491,
-    0.654
-   ],
-   "negativas_correctas": [
-    5,
-    54
-   ],
-   "quality_distribution_identical": true,
-   "revisar": [
-    1203,
-    1203
-   ],
-   "role_accuracy": [
-    0.92,
-    0.982
-   ]
-  },
-  "reserved_test_used_for_tuning": false,
-  "root_cause": "Validador con contexto operativo vacio y duracion cero; integral.decision copiaba la clasificacion r74 salvo ruta critica estrecha; divulgacion mezclaba atribucion/receptor pendientes con posible divulgacion y receptor inicial era el rol r74.",
-  "tests": "test_diagnostico.py 13/13; suite lanzador+respaldo+validacion+diagnostico 64 ejecutadas, 63 correctas, 1 omitida (inferencia ONNX real del venv Windows).",
-  "training_repeated": false
- },
- "rules_or_weights_changed": false,
- "schema": "mrs-r76-resultados-anonimizados-1",
- "synthetic_data_as_real_substitute": false,
- "training_completed_on_windows": {
-  "annotated_conversations": 1541,
-  "backbone": true,
-  "confirmed_by": "informe_r76.json reportado por Danny 2026-12-16",
-  "final_backup": true,
-  "fragments": 3475,
-  "minilm_verified": true,
-  "real": true,
-  "restore_verified": true,
-  "seeds": true,
-  "stage_backups": 5,
-  "training_repeated": false
- },
- "training_executed_here": false,
- "training_reason": "Corpus privado y MiniLM están en la computadora de Daniela; el lanzador ejecuta el entrenador r75 existente en Windows.",
- "validation_phase": {
-  "audio": "harness Whisper local + semantica + normativa con proyeccion 500 audios/8 h desde mediana medida; sin audios/Whisper declara no medido",
-  "comparison": "r74 control integral.run sin modelo vs r76 Detector real01, mismas entradas, metricas agregadas por particion/sistema sin textos ni claves en el informe",
-  "improvement_demonstrated": false,
-  "installer_generated": false,
-  "integration": "eventos aprendidos -> memoria conversacional (planes), memoria financiera y resolucion; reglas/ponderaciones sin tocar",
-  "launcher": "VALIDAR_R76.cmd doble clic, sin pedir rutas; detecta directorio privado entrenado y reutiliza venv r76 py312",
-  "references": "RULE_ASSISTED_TEXT human_verified=false selladas con SHA-256 antes de predecir; extractores heredados comparten familia de reglas con r74 e historial de inspeccion desconocido: no acreditan independencia ni mejora. referencias_humanas.jsonl HUMAN_CONFIRMED completa las sustituye; plantilla de adjudicacion generada por particion.",
-  "samples": {
-   "RESERVED_TEST": 657,
-   "VALIDATION": 737
-  },
-  "tests": "test_validar.py 12/12 con fixtures y motor falso; suite lanzador+respaldo+validacion 51 ejecutadas, 50 correctas, 1 omitida (inferencia ONNX real del venv Windows)."
- },
- "r77_operational_test": {
-  "diagnostic_reported": {
-   "calls": 737,
-   "revisar": 639,
-   "falta_integracion_aprendizaje": 334,
-   "interpretacion_diferente_calidad_identica": 363,
-   "errores_propagacion_evidencias": 63,
-   "excel_records_matched": 0,
-   "whisper_found": false,
-   "audios_found": 0
-  },
-  "root_cause": "Diagnostico relacionaba Excel por clave historica anonimizada (no es identificador del Excel) y buscaba Whisper junto al directorio privado, no en data/models del programa operativo.",
-  "fixes": [
-   "Excel con RelationService operativo, selector manual, mapeo audio/checkpoint por nombre o id_llamada, cero coincidencias rechazado con error claro",
-   "Whisper small/medium en C:\\MRS_Desarrollo\\SpeechA\\proyecto\\MRS_Speech_Analytics_v3.6.19_Revision\\data\\models y variantes, respetando WHISPER_MODEL, sin descargar",
-   "selector de carpeta/ZIP de audios y Excel; comparacion triple r74/r76 guardado/r77 mismas entradas con trazabilidad de hashes y transiciones",
-   "Excel privado de revision humana ciega de 140 conversaciones sin predicciones, clave separada",
-   "PROBAR_R77.cmd con informe_prueba_r77.json anonimizado, causas REVISAR y tiempos reales"
-  ],
-  "tests": "test_prueba_r77.py 23/23; suite completa 87 ejecutadas, 86 correctas, 1 omitida (inferencia ONNX real del venv Windows).",
-  "operational_objective_met": false,
-  "installer_generated": false,
-  "training_repeated": false,
-  "excel_sheet_detection_fix": {
-   "error_reported": "ValueError: El Excel debe contener la hoja 'Relacion_Audios' en prueba real de 50 audios",
-   "formats_recognized": [
-    ".xlsx",
-    ".xlsm"
-   ],
-   "detection": "hoja por encabezados normalizados y contenido, cualquier nombre de pestana, titulos previos admitidos, seleccion manual si varias compatibles, columnas faltantes por hoja",
-   "retry": "Excel incompatible o cero coincidencias permite elegir otro sin reseleccionar audios ni Whisper",
-   "tests": "test_prueba_r77.py 15/15; suite completa 79 ejecutadas, 78 correctas, 1 omitida"
-  },
-  "fix_faster_whisper_dependencies": {
-   "error_reported": "ModuleNotFoundError: No module named 'faster_whisper' en prueba real de 50 audios",
-   "root_cause": "El venv r76 solo tenia el conjunto de entrenamiento; faster_whisper y openpyxl nunca se verificaron ni instalaron, y cada audio creaba un WhisperRecognizer nuevo recargando el modelo.",
-   "dependency_inventory": [
-    "faster-whisper",
-    "ctranslate2",
-    "av",
-    "huggingface-hub",
-    "tokenizers",
-    "onnxruntime",
-    "numpy",
-    "openpyxl",
-    "jsonschema",
-    "onnx",
-    "torch"
-   ],
-   "compatible_pins_verified_win64_py310_313": [
-    "faster-whisper==1.2.1",
-    "ctranslate2==4.9.3",
-    "av==15.1.0",
-    "openpyxl==3.1.5"
-   ],
-   "verification": "antes del lote, con oferta de instalacion solo en el venv r76 independiente y resolucion completa pip --dry-run previa; errores diferenciados con lista exacta de faltantes",
-   "whisper_preload": "importacion y carga unica del modelo local small/medium existente, reutilizado en todo el lote, sin descargar",
-   "checkpoints": "por audio bajo identidad del lote (hashes audios + Excel + modelo + configuracion); reanudacion salta completados validos y no mezcla lotes incompatibles",
-   "partial_results": "informe_prueba_r77_parcial.json anonimizado guardado atomicamente tras cada audio; error por audio no pierde el lote; interrupcion recuperable",
-   "tests": "test_prueba_r77.py 23/23; suite completa 87 ejecutadas, 86 correctas, 1 omitida"
+  "r77_operational_test": {
+    "diagnostic_reported": {
+      "calls": 737,
+      "revisar": 639,
+      "falta_integracion_aprendizaje": 334,
+      "interpretacion_diferente_calidad_identica": 363,
+      "errores_propagacion_evidencias": 63,
+      "excel_records_matched": 0,
+      "whisper_found": false,
+      "audios_found": 0
+    },
+    "root_cause": "Diagnostico relacionaba Excel por clave historica anonimizada (no es identificador del Excel) y buscaba Whisper junto al directorio privado, no en data/models del programa operativo.",
+    "fixes": [
+      "Excel con RelationService operativo, selector manual, mapeo audio/checkpoint por nombre o id_llamada, cero coincidencias rechazado con error claro",
+      "Whisper small/medium en C:\\MRS_Desarrollo\\SpeechA\\proyecto\\MRS_Speech_Analytics_v3.6.19_Revision\\data\\models y variantes, respetando WHISPER_MODEL, sin descargar",
+      "selector de carpeta/ZIP de audios y Excel; comparacion triple r74/r76 guardado/r77 mismas entradas con trazabilidad de hashes y transiciones",
+      "Excel privado de revision humana ciega de 140 conversaciones sin predicciones, clave separada",
+      "PROBAR_R77.cmd con informe_prueba_r77.json anonimizado, causas REVISAR y tiempos reales"
+    ],
+    "tests": "test_prueba_r77.py 23/23; suite completa 87 ejecutadas, 86 correctas, 1 omitida (inferencia ONNX real del venv Windows).",
+    "operational_objective_met": false,
+    "installer_generated": false,
+    "training_repeated": false,
+    "excel_sheet_detection_fix": {
+      "error_reported": "ValueError: El Excel debe contener la hoja 'Relacion_Audios' en prueba real de 50 audios",
+      "formats_recognized": [
+        ".xlsx",
+        ".xlsm"
+      ],
+      "detection": "hoja por encabezados normalizados y contenido, cualquier nombre de pestana, titulos previos admitidos, seleccion manual si varias compatibles, columnas faltantes por hoja",
+      "retry": "Excel incompatible o cero coincidencias permite elegir otro sin reseleccionar audios ni Whisper",
+      "tests": "test_prueba_r77.py 15/15; suite completa 79 ejecutadas, 78 correctas, 1 omitida"
+    },
+    "fix_faster_whisper_dependencies": {
+      "error_reported": "ModuleNotFoundError: No module named 'faster_whisper' en prueba real de 50 audios",
+      "root_cause": "El venv r76 solo tenia el conjunto de entrenamiento; faster_whisper y openpyxl nunca se verificaron ni instalaron, y cada audio creaba un WhisperRecognizer nuevo recargando el modelo.",
+      "dependency_inventory": [
+        "faster-whisper",
+        "ctranslate2",
+        "av",
+        "huggingface-hub",
+        "tokenizers",
+        "onnxruntime",
+        "numpy",
+        "openpyxl",
+        "jsonschema",
+        "onnx",
+        "torch"
+      ],
+      "compatible_pins_verified_win64_py310_313": [
+        "faster-whisper==1.2.1",
+        "ctranslate2==4.9.3",
+        "av==15.1.0",
+        "openpyxl==3.1.5"
+      ],
+      "verification": "antes del lote, con oferta de instalacion solo en el venv r76 independiente y resolucion completa pip --dry-run previa; errores diferenciados con lista exacta de faltantes",
+      "whisper_preload": "importacion y carga unica del modelo local small/medium existente, reutilizado en todo el lote, sin descargar",
+      "checkpoints": "por audio bajo identidad del lote (hashes audios + Excel + modelo + configuracion); reanudacion salta completados validos y no mezcla lotes incompatibles",
+      "partial_results": "informe_prueba_r77_parcial.json anonimizado guardado atomicamente tras cada audio; error por audio no pierde el lote; interrupcion recuperable",
+      "tests": "test_prueba_r77.py 23/23; suite completa 87 ejecutadas, 86 correctas, 1 omitida"
+    },
+    "fix_performance_recovery_validation": {
+      "target_equipment": "Intel Core Ultra 7, 32 GB RAM",
+      "objective": "500 audios en ocho horas sin sacrificar calidad; no declarado sin medicion real",
+      "performance": "sin cpu_threads=4 fijo; deteccion de nucleos fisicos/logicos y RAM; candidatos trabajadores x hilos con presupuesto total (reserva 2 hilos y 8 GB); estrategias small/medium/hibrida con segunda escucha focalizada registrada; --comparar-rendimiento mide muestra real y elige por pared; instancia por trabajador reutilizada; metricas tiempo total/etapas, duracion, factor tiempo real, RAM pico/promedio, rendimiento por lote y configuracion",
+      "recovery": "checkpoints atomicos tambien para las 737 historicas sin repetir comparaciones verificadas; identidad con hashes completos de modelo aprendido, motor, versiones y configuracion; cache de transcripcion separada de evaluacion normativa",
+      "operational_validation": "misma transcripcion por audio para r74/r77; r76 historico guardado y audio no emulado; calidad/dictaminacion, convenios, negativas, recados, fallas graves, falsos aprobados y REVISAR; separacion Excel relacionados/sin relacion; 500/8h desde tiempo total real, verificado solo con 500 completados en <=8h",
+      "human_work": "revision_humana_ciega.xlsx nunca sobrescrito perdiendo adjudicaciones; completar solo faltante, respaldo si cambia estructura",
+      "openpyxl_alignment_copy_warning_fixed": true,
+      "tests": "test_prueba_r77.py 32/32; suite completa 96 ejecutadas, 95 correctas, 1 omitida"
+    }
   }
- }
 }

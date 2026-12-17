@@ -578,3 +578,315 @@ class DependenciasWhisperCheckpointsTest(unittest.TestCase):
             self.assertEqual(resumed["recovered_from_checkpoint"], 1)
             self.assertEqual(resumed["completed"], 3)
             self.assertNotIn("llamada0.wav", second.calls)
+
+
+class RendimientoRecuperacionValidacionTest(unittest.TestCase):
+    """A-E: rendimiento adaptativo, recuperación, validación y humano."""
+
+    def _model(self, base: Path, name="small") -> Path:
+        model = base / name
+        model.mkdir(parents=True, exist_ok=True)
+        for filename in P.WHISPER_FILES:
+            (model / filename).write_bytes(b"x" * 32)
+        return model
+
+    def _audios(self, base: Path, count=4):
+        audios = []
+        for index in range(count):
+            audio = base / f"llamada{index}.wav"
+            audio.write_bytes(b"wav-" + bytes([index]))
+            audios.append(audio)
+        return audios
+
+    def test_recursos_y_presupuestos_ultra7_32gb(self):
+        resources = P.detect_resources(logical=16, physical=14, ram_gb=32)
+        self.assertEqual(resources["logical_cores"], 16)
+        candidates = P.performance_candidates(resources, "hibrida")
+        self.assertTrue(candidates)
+        for candidate in candidates:
+            self.assertLessEqual(candidate["total_threads"], 14)
+            self.assertLessEqual(candidate["estimated_ram_gb"], 24)
+            self.assertNotEqual(
+                (candidate["workers"], candidate["cpu_threads"]), (1, 4)
+                if candidate["workers"] == 1 else None)
+        conservative = P.conservative_config(resources, "small")
+        self.assertEqual(conservative["workers"], 2)
+        self.assertGreater(conservative["cpu_threads"], 4)
+        with self.assertRaises(L.DataError):
+            P.validate_config(resources, "medium", workers=4, cpu_threads=8)
+        with self.assertRaises(L.DataError):
+            P.validate_config(
+                P.detect_resources(logical=4, physical=4, ram_gb=8),
+                "medium", workers=4, cpu_threads=1)
+
+    def test_precarga_recibe_hilos_adaptativos(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            model = self._model(Path(tmp))
+            seen = {}
+
+            class Recognizer:
+                def __init__(self, path, threads=None):
+                    seen["threads"] = threads
+                    self._model = None
+                    self.loads = 0
+
+            preloaded = P.preload_whisper(
+                ("small", model), recognizer_factory=Recognizer,
+                model_loader=lambda src, threads, workers:
+                seen.update(loader_threads=threads, workers=workers)
+                or object(),
+                cpu_threads=7, num_workers=2)
+            self.assertEqual(seen["threads"], 7)
+            self.assertEqual(seen["loader_threads"], 7)
+            self.assertEqual(preloaded["cpu_threads"], 7)
+
+    def test_benchmark_mide_y_elige_por_pared_real(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            audios = self._audios(base, 4)
+            resources = P.detect_resources(logical=16, physical=14,
+                                           ram_gb=32)
+            candidates = P.performance_candidates(resources, "small")[:2]
+            loads = []
+
+            class Recognizer:
+                def transcribe(self, audio):
+                    return {"text": "x", "duration_seconds": 60}, {}
+
+            def make(config):
+                loads.append(config["workers"])
+                return Recognizer()
+
+            result = P.benchmark_configurations(
+                audios, candidates, make,
+                durations={a.name: 60 for a in audios},
+                ram_monitor=P.RamMonitor(sampler=lambda: 512.0))
+            self.assertEqual(len(result["measurements"]), 2)
+            self.assertIsNotNone(result["selected"])
+            self.assertEqual(
+                result["selected"]["selection"], "medicion_local_muestra")
+            for measurement in result["measurements"]:
+                self.assertIsNotNone(measurement["real_time_factor"])
+                self.assertEqual(measurement["ram_peak_mib"], 512.0)
+
+    def test_concurrencia_reutiliza_instancias_y_cache_asr_separada(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            audios = self._audios(base, 6)
+            model = self._model(base)
+            identity = P.batch_identity(audios, None, ("small", model), {})
+            asr_id = P.asr_cache_identity(("small", model), {})
+            calls = []
+            lock = __import__("threading").Lock()
+
+            class Recognizer:
+                def __init__(self, tag):
+                    self.tag = tag
+
+                def transcribe(self, audio):
+                    with lock:
+                        calls.append((self.tag, Path(audio).name))
+                    return {"text": "hola", "duration_seconds": 120,
+                            "segments": [{"end": 120,
+                                          "avg_logprob": -0.2}]}, {}
+
+            recognizers = [Recognizer(1), Recognizer(2)]
+            batch = P.run_audio_batch(
+                audios, recognizers,
+                lambda a, payload: {"r77": {"quality": "APROBADO",
+                                            "intent": "COMPROMISO",
+                                            "firm": True}},
+                base / "ck", identity, base / "parcial.json", workers=2,
+                transcription_cache=base / "cache", asr_identity=asr_id,
+                ram_monitor=P.RamMonitor(sampler=lambda: 256.0))
+            self.assertEqual(batch["completed"], 6)
+            self.assertEqual(len(calls), 6)
+            self.assertEqual({tag for tag, _ in calls}, {1, 2})
+            report = P.performance_report(batch, batch["wall_time_s"], 1.0)
+            self.assertEqual(report["audio_duration_total_s"], 720)
+            self.assertIsNotNone(report["real_time_factor_asr"])
+            self.assertIsNotNone(
+                report["projected_hours_for_500_from_total_wall_time"])
+            self.assertFalse(report["target_500_in_8h_verified"])
+            # Reanálisis con otra identidad de lote: caché ASR evita
+            # retranscribir aunque cambie la evaluación.
+            identity2 = P.batch_identity(
+                audios, None, ("small", model), {"evaluacion": "v2"})
+            calls.clear()
+            batch2 = P.run_audio_batch(
+                audios, recognizers, lambda a, payload: {"r77": {}},
+                base / "ck", identity2, base / "parcial2.json", workers=2,
+                transcription_cache=base / "cache", asr_identity=asr_id)
+            self.assertEqual(calls, [])
+            self.assertEqual(batch2["completed"], 6)
+            self.assertTrue(all(r["transcription_from_cache"]
+                                for r in batch2["results"]))
+            # Cambio de configuración ASR invalida la caché.
+            asr_id2 = P.asr_cache_identity(("small", model),
+                                           {"beam": 5})
+            identity3 = P.batch_identity(
+                audios, None, ("small", model), {"evaluacion": "v3"})
+            P.run_audio_batch(
+                audios, recognizers, lambda a, payload: {},
+                base / "ck", identity3, base / "parcial3.json", workers=2,
+                transcription_cache=base / "cache", asr_identity=asr_id2)
+            self.assertEqual(len(calls), 6)
+
+    def test_hibrida_segunda_escucha_focalizada_registrada(self):
+        reasons = P.second_listen_reasons(
+            {"segments": [{"avg_logprob": -1.4, "end": 5}]},
+            {"r77": {"quality": "REVISAR", "intent": "COMPROMISO",
+                     "firm": None}})
+        self.assertTrue(any("baja_confianza" in r for r in reasons))
+        self.assertTrue(any("impacto_normativo" in r for r in reasons))
+        self.assertEqual(P.second_listen_reasons(
+            {"segments": [{"avg_logprob": -0.1}]},
+            {"r77": {"quality": "APROBADO", "firm": True}}), [])
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            audios = self._audios(base, 2)
+            model = self._model(base)
+            identity = P.batch_identity(audios, None, ("small", model), {})
+            medium_calls = []
+
+            class Small:
+                def transcribe(self, audio):
+                    return {"text": "dudoso", "duration_seconds": 60,
+                            "segments": [{"end": 60,
+                                          "avg_logprob": -1.2}]}, {}
+
+            class Medium:
+                def transcribe(self, audio):
+                    medium_calls.append(Path(audio).name)
+                    return {"text": "claro", "duration_seconds": 60,
+                            "segments": [{"end": 60,
+                                          "avg_logprob": -0.1}]}, {}
+
+            batch = P.run_audio_batch(
+                audios, Small(),
+                lambda a, payload: {"r77": {
+                    "quality": "APROBADO" if payload["text"] == "claro"
+                    else "REVISAR", "firm": payload["text"] == "claro"}},
+                base / "ck", identity, base / "p.json",
+                second_listen=Medium())
+            self.assertEqual(len(medium_calls), 2)
+            self.assertTrue(all(r["second_listen"]["used"]
+                                for r in batch["results"]))
+            self.assertTrue(all(
+                r["summary"]["r77"]["quality"] == "APROBADO"
+                for r in batch["results"]))
+
+    def test_historico_737_checkpoints_no_repite_y_no_mezcla(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            inputs = [{"key": f"k{i}", "text": f"texto {i}"}
+                      for i in range(737)]
+            prepared = {"inputs_sha256": "a" * 64,
+                        "references_sha256": "b" * 64,
+                        "origin": "RULE_ASSISTED_TEXT"}
+            identity = P.historical_identity(
+                prepared, {"engine_id": "e1", "trained_model_sha256": {}})
+            calls = []
+
+            def evaluate(row):
+                calls.append(row["key"])
+                return {"predictions": {"r74": {"key": row["key"]},
+                                        "r77": {"key": row["key"]}},
+                        "diagnostic": {"key": row["key"]}}
+
+            first = P.run_historical_comparison(
+                inputs, evaluate, base / "ck", identity,
+                base / "parcial.json")
+            self.assertEqual(first["completed"], 737)
+            self.assertEqual(len(calls), 737)
+            calls.clear()
+            second = P.run_historical_comparison(
+                inputs, evaluate, base / "ck", identity,
+                base / "parcial.json")
+            self.assertEqual(calls, [])
+            self.assertEqual(second["recovered_from_checkpoint"], 737)
+            changed = P.historical_identity(
+                prepared, {"engine_id": "e2", "trained_model_sha256": {}})
+            self.assertNotEqual(changed["identity_id"],
+                                identity["identity_id"])
+            third = P.run_historical_comparison(
+                inputs[:3], evaluate, base / "ck", changed)
+            self.assertEqual(third["recovered_from_checkpoint"], 0)
+            self.assertEqual(len(calls), 3)
+
+    def test_identidad_hashes_completos_modelo_y_motor(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            audios = self._audios(base, 1)
+            model = self._model(base)
+            first = P.batch_identity(audios, None, ("small", model), {},
+                                     engine={"engine_id": "a"})
+            (model / "model.bin").write_bytes(b"y" * 32)
+            second = P.batch_identity(audios, None, ("small", model), {},
+                                      engine={"engine_id": "a"})
+            self.assertNotEqual(first["batch_id"], second["batch_id"])
+            self.assertEqual(
+                len(first["whisper"]["files"]["model.bin"]["sha256"]), 64)
+
+    def test_resumen_operativo_separa_excel_y_no_inventa_falsos(self):
+        results = [
+            {"status": "completed", "audio_name": "a.wav",
+             "summary": {"r77": {"quality": "APROBADO", "intent": "COMPROMISO",
+                                 "firm": True}}},
+            {"status": "completed", "audio_name": "b.wav",
+             "summary": {"r77": {"quality": "REVISAR", "intent": "RECHAZO",
+                                 "firm": False}}},
+            {"status": "completed", "audio_name": "c.wav",
+             "summary": {"r77": {"quality": "FALLA_GRAVE",
+                                 "intent": "RECADO", "firm": False}}},
+        ]
+        summary = P.summarize_audio_results(results, {"a.wav"})
+        self.assertEqual(summary["excel_relacionados"]["audios"], 1)
+        self.assertEqual(summary["sin_relacion_excel"]["audios"], 2)
+        self.assertEqual(
+            summary["sin_relacion_excel"]["negativas_detectadas"], 1)
+        self.assertEqual(summary["sin_relacion_excel"]["fallas_graves"], 1)
+        self.assertIsNone(summary["excel_relacionados"]["falsos_aprobados"])
+
+    def test_revision_humana_no_sobrescribe_adjudicaciones(self):
+        import warnings
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            destination = base / "revision_humana_ciega.xlsx"
+            key = base / "clave.jsonl"
+            sample = [{"key": "k1", "stratum": "s"},
+                      {"key": "k2", "stratum": "s"}]
+            texts = {"k1": "uno", "k2": "dos"}
+            with warnings.catch_warnings():
+                warnings.simplefilter("error")
+                first = P.write_blind_review(sample, texts, {},
+                                             destination, key)
+            self.assertEqual(first["rows"], 2)
+            from openpyxl import load_workbook
+            book = load_workbook(destination)
+            sheet = book["Revision_humana"]
+            headers = [c.value for c in sheet[1]]
+            sheet.cell(row=2, column=headers.index("convenio_confirmado") + 1,
+                       value="SI")
+            sheet.cell(row=2, column=headers.index("observaciones") + 1,
+                       value="adjudicado por Daniela")
+            book.save(destination)
+            book.close()
+            with warnings.catch_warnings():
+                warnings.simplefilter("error")
+                second = P.write_blind_review(
+                    sample + [{"key": "k3", "stratum": "s"}],
+                    {**texts, "k3": "tres"}, {}, destination, key)
+            self.assertTrue(second["existing_file_preserved"])
+            self.assertEqual(second["adjudicated_rows_preserved"], 1)
+            book = load_workbook(destination, data_only=True)
+            sheet = book["Revision_humana"]
+            rows = list(sheet.iter_rows(values_only=True))
+            headers = list(rows[0])
+            self.assertEqual(
+                rows[1][headers.index("convenio_confirmado")], "SI")
+            self.assertEqual(
+                rows[1][headers.index("observaciones")],
+                "adjudicado por Daniela")
+            self.assertEqual(len(rows), 4)  # encabezado + 3, sin perder
+            book.close()

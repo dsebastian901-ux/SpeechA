@@ -13,14 +13,18 @@ import importlib
 import importlib.metadata
 import json
 import os
+import platform
+import queue
 import re
 import statistics
 import sys
 import tempfile
+import threading
 import time
 import unicodedata
 import zipfile
 from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from pathlib import Path
 
@@ -773,7 +777,8 @@ def ensure_prueba_dependencies(interactive: bool = True, ask=input,
 
 
 def preload_whisper(chosen: tuple[str, Path], recognizer_factory=None,
-                    model_loader=None) -> dict:
+                    model_loader=None, cpu_threads: int | None = None,
+                    num_workers: int = 1) -> dict:
     """Importa faster_whisper y carga el modelo local una sola vez.
 
     Devuelve el reconocedor listo para reutilizar en todo el lote. No
@@ -792,7 +797,14 @@ def preload_whisper(chosen: tuple[str, Path], recognizer_factory=None,
     if recognizer_factory is None:
         from integral import WhisperRecognizer
         recognizer_factory = WhisperRecognizer
-    recognizer = recognizer_factory(path)
+    if cpu_threads is None:
+        cpu_threads = conservative_config(detect_resources(),
+                                          name)["cpu_threads"]
+    cpu_threads = max(1, int(cpu_threads))
+    try:
+        recognizer = recognizer_factory(path, threads=cpu_threads)
+    except TypeError:
+        recognizer = recognizer_factory(path)
     if getattr(recognizer, "_model", None) is None:
         if model_loader is None:
             try:
@@ -808,19 +820,28 @@ def preload_whisper(chosen: tuple[str, Path], recognizer_factory=None,
                 source = local_model_source(str(path))
             except Exception:
                 source = str(path)
-            model_loader = lambda src: WhisperModel(  # noqa: E731
-                src, device="cpu", compute_type="int8", cpu_threads=4,
-                local_files_only=True)
+            def model_loader(src, threads=cpu_threads,
+                             workers=num_workers):
+                return WhisperModel(
+                    src, device="cpu", compute_type="int8",
+                    cpu_threads=threads, num_workers=max(1, workers),
+                    local_files_only=True)
             recognizer._model = model_loader(source)
         else:
-            recognizer._model = model_loader(str(path))
+            try:
+                recognizer._model = model_loader(
+                    str(path), cpu_threads, num_workers)
+            except TypeError:
+                recognizer._model = model_loader(str(path))
         if hasattr(recognizer, "loads"):
             recognizer.loads += 1
     load_s = time.perf_counter() - started
-    print(f"Whisper {name} precargado una sola vez en {load_s:.1f} s; "
-          "la misma instancia transcribe todo el lote.")
+    print(f"Whisper {name} precargado una sola vez en {load_s:.1f} s "
+          f"(cpu_threads={cpu_threads}, num_workers={num_workers}); "
+          "la instancia se reutiliza en todo el lote.")
     return {"recognizer": recognizer, "model": name, "path": path,
-            "load_s": round(load_s, 3),
+            "load_s": round(load_s, 3), "cpu_threads": cpu_threads,
+            "num_workers": num_workers,
             "loads": getattr(recognizer, "loads", 1)}
 
 
@@ -834,18 +855,26 @@ def _sha256_file(path: Path) -> str:
 
 def batch_identity(audios: list[Path], excel_path: Path | None,
                    whisper: tuple[str, Path] | None,
-                   config: dict | None = None) -> dict:
-    """Identidad del lote: audios + Excel + modelo + configuración."""
+                   config: dict | None = None,
+                   engine: dict | None = None) -> dict:
+    """Identidad del lote con hashes completos.
+
+    Audios + Excel + archivos completos del modelo Whisper + modelo
+    aprendido/motor/versiones (engine) + configuración completa. Cualquier
+    cambio incompatible produce otra identidad y nunca mezcla checkpoints.
+    """
     manifest = {
         "audios": [{"name": a.name, "size": a.stat().st_size,
                     "sha256": _sha256_file(a)} for a in audios],
         "excel_sha256": _sha256_file(excel_path)
         if excel_path and excel_path.is_file() else None,
         "whisper": {"name": whisper[0],
-                    "files": {f: (whisper[1] / f).stat().st_size
+                    "files": {f: {"size": (whisper[1] / f).stat().st_size,
+                                  "sha256": _sha256_file(whisper[1] / f)}
                               for f in WHISPER_FILES
                               if (whisper[1] / f).is_file()}}
         if whisper else None,
+        "engine": engine or {},
         "config": config or {},
     }
     canonical = json.dumps(manifest, sort_keys=True, ensure_ascii=False)
@@ -864,15 +893,22 @@ def _atomic_write_json(path: Path, data: dict) -> None:
 
 def run_audio_batch(audios: list[Path], recognizer, process,
                     checkpoint_root: Path, identity: dict,
-                    partial_report: Path) -> dict:
-    """Transcribe el lote reutilizando el modelo, con checkpoints.
+                    partial_report: Path, workers: int = 1,
+                    transcription_cache: Path | None = None,
+                    asr_identity: dict | None = None,
+                    second_listen=None,
+                    ram_monitor: RamMonitor | None = None) -> dict:
+    """Lote concurrente reutilizando modelos, con recuperación completa.
 
-    Checkpoint por audio en carpeta privada bajo la identidad del lote:
-    al reejecutar se saltan los completados válidos; un lote distinto usa
-    otra carpeta y nunca mezcla checkpoints incompatibles. Tras cada audio
-    se guarda atómicamente el parcial anonimizado (sin nombres ni textos).
-    Un error por audio se registra y el lote continúa; Ctrl+C deja el
-    parcial recuperable y marca la interrupción.
+    - Una instancia por trabajador, cargada antes y reutilizada; nunca se
+      recarga por audio. Concurrencia acotada por la configuración segura.
+    - Caché de transcripción separada de la evaluación: reanalizar no
+      retranscribe; solo invalida si cambia audio/modelo/config ASR.
+    - Checkpoint atómico por audio bajo la identidad completa del lote;
+      parcial anonimizado atómico tras cada audio.
+    - Segunda escucha focalizada con Medium si second_listen (reconocedor)
+      está presente y el criterio estructural lo justifica; se registra.
+    - r74/r76/r77 reciben la MISMA transcripción vía process(audio, payload).
     """
     batch_dir = checkpoint_root / identity["batch_id"][:16]
     manifest_path = batch_dir / "manifiesto_lote.json"
@@ -884,27 +920,71 @@ def run_audio_batch(audios: list[Path], recognizer, process,
                 "mezclan avances incompatibles.")
     else:
         _atomic_write_json(manifest_path, identity)
+    recognizers = recognizer if isinstance(recognizer, (list, tuple)) \
+        else [recognizer]
+    workers = max(1, min(int(workers), len(recognizers), len(audios) or 1))
+    pool: queue.Queue = queue.Queue()
+    for item in recognizers:
+        pool.put(item)
+    monitor = ram_monitor or RamMonitor()
+    monitor.sample()
     results: list[dict] = []
     recovered = errors = 0
     interrupted = False
+    lock = threading.Lock()
+    wall_started = time.perf_counter()
 
     def save_partial() -> None:
         done = [r for r in results if r["status"] == "completed"]
         _atomic_write_json(partial_report, {
-            "schema": "mrs-r77-prueba-parcial-1",
+            "schema": "mrs-r77-prueba-parcial-2",
             "batch_id": identity["batch_id"][:16],
             "audios_total": len(audios), "completed": len(done),
             "errors": errors, "recovered_from_checkpoint": recovered,
             "interrupted": interrupted,
-            "median_total_s": round(statistics.median(
-                [r["total_s"] for r in done]), 3) if done else None,
+            "wall_time_s": round(time.perf_counter() - wall_started, 3),
+            "total_processing_s": round(
+                sum(r["total_s"] for r in done), 3),
+            "audio_duration_total_s": round(sum(
+                r["duration_s"] for r in done if r.get("duration_s")), 3)
+            or None,
             "results": [{k: r[k] for k in
                          ("index", "status", "asr_s", "semantic_s",
-                          "total_s", "recovered") if k in r}
+                          "total_s", "duration_s", "recovered",
+                          "transcription_from_cache") if k in r}
                         for r in results],
             "anonymized": True})
 
-    for index, audio in enumerate(audios, 1):
+    def transcribe_cached(audio: Path, audio_sha: str, rec):
+        """Devuelve (payload, acoustic, desde_caché, segundos_asr)."""
+        cache_file = None
+        if transcription_cache is not None and asr_identity:
+            cache_file = (transcription_cache / asr_identity["asr_id"][:16]
+                          / f"{audio_sha}.json")
+            if cache_file.is_file():
+                try:
+                    cached = json.loads(
+                        cache_file.read_text(encoding="utf-8"))
+                except ValueError:
+                    cached = {}
+                if (cached.get("asr_id") == asr_identity["asr_id"]
+                        and cached.get("audio_sha256") == audio_sha
+                        and cached.get("payload") is not None):
+                    return cached["payload"], cached.get("acoustic"), True, 0.0
+        start = time.perf_counter()
+        transcription, acoustic = rec.transcribe(audio)
+        asr_s = time.perf_counter() - start
+        payload = transcription_payload(transcription)
+        if cache_file is not None:
+            _atomic_write_json(cache_file, {
+                "asr_id": asr_identity["asr_id"], "audio_sha256": audio_sha,
+                "payload": payload,
+                "acoustic": acoustic if isinstance(acoustic, dict) else None,
+                "duration_s": transcription_duration(payload, acoustic)})
+        return payload, acoustic, False, asr_s
+
+    def work(index: int, audio: Path) -> dict:
+        audio_sha = identity["audios"][index - 1]["sha256"]
         checkpoint = batch_dir / f"audio-{index:04d}.json"
         if checkpoint.is_file():
             try:
@@ -913,59 +993,724 @@ def run_audio_batch(audios: list[Path], recognizer, process,
                 saved = {}
             if (saved.get("batch_id") == identity["batch_id"]
                     and saved.get("status") == "completed"
-                    and saved.get("audio_sha256")
-                    == identity["audios"][index - 1]["sha256"]):
-                results.append({**saved, "recovered": True})
-                recovered += 1
-                print(f"  audio {index}/{len(audios)}: recuperado de "
-                      "checkpoint, sin reprocesar")
-                save_partial()
-                continue
+                    and saved.get("audio_sha256") == audio_sha):
+                return {**saved, "recovered": True}
+        rec = pool.get()
         try:
+            payload, acoustic, from_cache, asr_s = transcribe_cached(
+                audio, audio_sha, rec)
             start = time.perf_counter()
-            transcription, _acoustic = recognizer.transcribe(audio)
-            asr_s = time.perf_counter() - start
-            start = time.perf_counter()
-            summary = process(audio, transcription) or {}
+            summary = process(audio, payload) or {}
             semantic_s = time.perf_counter() - start
+            listen = {"used": False, "reasons": []}
+            if second_listen is not None:
+                reasons = second_listen_reasons(payload, summary)
+                if reasons:
+                    # Segunda escucha Medium: no pisa la caché Small.
+                    medium_start = time.perf_counter()
+                    transcription2, acoustic2 = second_listen.transcribe(audio)
+                    medium_asr_s = time.perf_counter() - medium_start
+                    payload = transcription_payload(transcription2)
+                    acoustic = acoustic2
+                    start = time.perf_counter()
+                    summary = process(audio, payload) or {}
+                    semantic_s += time.perf_counter() - start
+                    asr_s += medium_asr_s
+                    listen = {"used": True, "reasons": reasons,
+                              "medium_asr_s": round(medium_asr_s, 3),
+                              "same_transcription_for_systems": True}
+            duration = transcription_duration(payload, acoustic)
             entry = {"index": index, "status": "completed",
                      "batch_id": identity["batch_id"],
-                     "audio_sha256": identity["audios"][index - 1]["sha256"],
+                     "audio_sha256": audio_sha, "audio_name": audio.name,
                      "asr_s": round(asr_s, 3),
                      "semantic_s": round(semantic_s, 3),
                      "total_s": round(asr_s + semantic_s, 3),
+                     "duration_s": round(duration, 3) if duration else None,
+                     "real_time_factor": round(asr_s / duration, 4)
+                     if duration else None,
+                     "transcription_from_cache": from_cache,
+                     "second_listen": listen,
                      "recovered": False, "summary": summary}
             _atomic_write_json(checkpoint, entry)
+            return entry
+        finally:
+            pool.put(rec)
+            monitor.sample()
+
+    pending = list(enumerate(audios, 1))
+    if workers == 1:
+        for index, audio in pending:
+            try:
+                entry = work(index, audio)
+            except KeyboardInterrupt:
+                interrupted = True
+                print("\nInterrupción recibida: avance guardado en "
+                      "checkpoints y parcial; reejecute PROBAR_R77.cmd "
+                      "con el mismo lote para continuar sin reprocesar "
+                      "los completados.")
+                with lock:
+                    save_partial()
+                break
+            except Exception as error:  # un audio no pierde el lote
+                errors += 1
+                entry = {"index": index, "status": "error",
+                         "batch_id": identity["batch_id"],
+                         "audio_sha256":
+                             identity["audios"][index - 1]["sha256"],
+                         "audio_name": audio.name,
+                         "error": f"{type(error).__name__}: {error}",
+                         "recovered": False}
+                _atomic_write_json(
+                    batch_dir / f"audio-{index:04d}.json", entry)
+                print(f"  audio {index}/{len(audios)}: ERROR "
+                      f"{entry['error']} (el lote continúa)")
+            else:
+                if entry.get("recovered"):
+                    recovered += 1
+                    print(f"  audio {index}/{len(audios)}: recuperado de "
+                          "checkpoint, sin reprocesar")
+                else:
+                    print(f"  audio {index}/{len(audios)}: ASR "
+                          f"{entry['asr_s']:.1f} s + semántica/normativa "
+                          f"{entry['semantic_s']:.1f} s")
             results.append(entry)
-            print(f"  audio {index}/{len(audios)}: ASR {asr_s:.1f} s + "
-                  f"semántica/normativa {semantic_s:.1f} s")
-        except KeyboardInterrupt:
-            interrupted = True
-            print("\nInterrupción recibida: avance guardado en checkpoints "
-                  "y parcial; reejecute PROBAR_R77.cmd con el mismo lote "
-                  "para continuar sin reprocesar los completados.")
-            save_partial()
-            break
-        except Exception as error:  # un audio no pierde el lote
-            errors += 1
-            entry = {"index": index, "status": "error",
-                     "batch_id": identity["batch_id"],
-                     "audio_sha256": identity["audios"][index - 1]["sha256"],
-                     "error": f"{type(error).__name__}: {error}",
-                     "recovered": False}
-            _atomic_write_json(checkpoint, entry)
-            results.append(entry)
-            print(f"  audio {index}/{len(audios)}: ERROR "
-                  f"{entry['error']} (el lote continúa)")
-        save_partial()
+            with lock:
+                save_partial()
+    else:
+        with ThreadPoolExecutor(max_workers=workers) as executor:
+            futures = {executor.submit(work, index, audio): (index, audio)
+                       for index, audio in pending}
+            try:
+                for future in as_completed(futures):
+                    index, audio = futures[future]
+                    try:
+                        entry = future.result()
+                    except Exception as error:
+                        errors += 1
+                        entry = {"index": index, "status": "error",
+                                 "batch_id": identity["batch_id"],
+                                 "audio_sha256":
+                                     identity["audios"][index - 1]["sha256"],
+                                 "audio_name": audio.name,
+                                 "error": f"{type(error).__name__}: {error}",
+                                 "recovered": False}
+                        _atomic_write_json(
+                            batch_dir / f"audio-{index:04d}.json", entry)
+                    else:
+                        if entry.get("recovered"):
+                            recovered += 1
+                    results.append(entry)
+                    results.sort(key=lambda r: r["index"])
+                    with lock:
+                        save_partial()
+                    print(f"  audio {index}/{len(audios)}: "
+                          f"{entry['status']}"
+                          + (" (checkpoint)" if entry.get("recovered")
+                             else ""))
+            except KeyboardInterrupt:
+                interrupted = True
+                executor.shutdown(wait=False, cancel_futures=True)
+                print("\nInterrupción recibida: avance guardado en "
+                      "checkpoints y parcial; reejecute con el mismo lote "
+                      "para continuar.")
+                with lock:
+                    save_partial()
+    results.sort(key=lambda r: r["index"])
     done = [r for r in results if r["status"] == "completed"]
+    monitor.sample()
     return {"results": results, "completed": len(done), "errors": errors,
             "recovered_from_checkpoint": recovered,
             "interrupted": interrupted, "batch_dir": batch_dir,
+            "wall_time_s": round(time.perf_counter() - wall_started, 3),
+            "workers": workers, "ram": monitor.summary(),
             "totals": [r["total_s"] for r in done],
             "asr_times": [r["asr_s"] for r in done],
             "semantic_times": [r["semantic_s"] for r in done]}
 
+
+
+# ---------------------------------------------------------------------------
+# B3. Rendimiento adaptativo, recuperación completa y validación operativa
+#
+# Equipo objetivo: Intel Core Ultra 7, 32 GB RAM; objetivo 500 audios en
+# ocho horas sin sacrificar calidad. Nada de esto declara rendimiento: el
+# mecanismo mide en el equipo real y el informe separa medición de
+# proyección. Sin cpu_threads fijo: hilos y trabajadores salen de los
+# recursos detectados con presupuesto total y reserva para SO/operativo.
+# ---------------------------------------------------------------------------
+
+# Memoria estimada por instancia int8 cargada + búferes de transcripción.
+WHISPER_RAM_GB = {"small": 1.2, "medium": 2.8, "personalizado": 2.8}
+RAM_RESERVE_GB = 8.0       # SO + programa operativo + evaluación normativa
+CPU_RESERVE_THREADS = 2    # SO + operativo + interfaz
+SECOND_LISTEN_LOGPROB = -0.8
+SECOND_LISTEN_NO_SPEECH = 0.6
+
+
+def _total_ram_gb() -> float | None:
+    try:
+        import psutil
+        return psutil.virtual_memory().total / 1024 ** 3
+    except Exception:
+        pass
+    try:  # Windows sin psutil
+        import ctypes
+
+        class _MemoryStatus(ctypes.Structure):
+            _fields_ = [("dwLength", ctypes.c_ulong),
+                        ("dwMemoryLoad", ctypes.c_ulong),
+                        ("ullTotalPhys", ctypes.c_ulonglong),
+                        ("ullAvailPhys", ctypes.c_ulonglong),
+                        ("ullTotalPageFile", ctypes.c_ulonglong),
+                        ("ullAvailPageFile", ctypes.c_ulonglong),
+                        ("ullTotalVirtual", ctypes.c_ulonglong),
+                        ("ullAvailVirtual", ctypes.c_ulonglong),
+                        ("ullAvailExtendedVirtual", ctypes.c_ulonglong)]
+
+        status = _MemoryStatus()
+        status.dwLength = ctypes.sizeof(_MemoryStatus)
+        if ctypes.windll.kernel32.GlobalMemoryStatusEx(  # type: ignore
+                ctypes.byref(status)):
+            return status.ullTotalPhys / 1024 ** 3
+    except Exception:
+        pass
+    try:  # Linux
+        for line in Path("/proc/meminfo").read_text().splitlines():
+            if line.startswith("MemTotal:"):
+                return int(line.split()[1]) / 1024 ** 2
+    except Exception:
+        pass
+    return None
+
+
+def _physical_cores(logical: int) -> int:
+    try:
+        import psutil
+        physical = psutil.cpu_count(logical=False)
+        if physical:
+            return int(physical)
+    except Exception:
+        pass
+    return max(1, logical // 2) if logical > 4 else logical
+
+
+def detect_resources(logical: int | None = None,
+                     physical: int | None = None,
+                     ram_gb: float | None = None) -> dict:
+    """Recursos reales del equipo; parámetros inyectables para pruebas."""
+    logical = int(logical or os.cpu_count() or 4)
+    physical = int(physical or _physical_cores(logical))
+    ram = ram_gb if ram_gb is not None else _total_ram_gb()
+    return {"processor": platform.processor() or platform.machine(),
+            "logical_cores": logical, "physical_cores": physical,
+            "ram_total_gb": round(ram, 1) if ram else None,
+            "cpu_reserve_threads": CPU_RESERVE_THREADS,
+            "ram_reserve_gb": RAM_RESERVE_GB}
+
+
+def _strategy_ram_gb(strategy: str, workers: int) -> float:
+    if strategy == "hibrida":
+        # Small por trabajador + un Medium compartido de segunda escucha.
+        return workers * WHISPER_RAM_GB["small"] + WHISPER_RAM_GB["medium"]
+    return workers * WHISPER_RAM_GB.get(strategy, WHISPER_RAM_GB["medium"])
+
+
+def performance_candidates(resources: dict,
+                           strategy: str = "small") -> list[dict]:
+    """Configuraciones seguras: presupuesto de hilos y RAM con reserva."""
+    logical = resources["logical_cores"]
+    physical = resources["physical_cores"]
+    ram = resources.get("ram_total_gb") or 16.0
+    thread_budget = max(1, logical - CPU_RESERVE_THREADS)
+    ram_budget = max(1.0, ram - RAM_RESERVE_GB)
+    candidates = []
+    for workers in (1, 2, 3, 4):
+        threads = max(1, min(physical, thread_budget // workers))
+        total_threads = workers * threads
+        estimated_ram = _strategy_ram_gb(strategy, workers)
+        if total_threads > thread_budget or estimated_ram > ram_budget:
+            continue
+        candidates.append({
+            "strategy": strategy, "workers": workers,
+            "cpu_threads": threads, "total_threads": total_threads,
+            "thread_budget": thread_budget,
+            "estimated_ram_gb": round(estimated_ram, 1),
+            "ram_budget_gb": round(ram_budget, 1),
+            "safe": True})
+    if not candidates:  # equipo mínimo: una instancia, hilos acotados
+        candidates.append({
+            "strategy": strategy, "workers": 1,
+            "cpu_threads": max(1, min(physical, thread_budget)),
+            "total_threads": max(1, min(physical, thread_budget)),
+            "thread_budget": thread_budget,
+            "estimated_ram_gb": round(_strategy_ram_gb(strategy, 1), 1),
+            "ram_budget_gb": round(ram_budget, 1), "safe": True})
+    return candidates
+
+
+def conservative_config(resources: dict, strategy: str = "small") -> dict:
+    """Sin medición previa: 2 trabajadores si caben; si no, 1.
+
+    Documentado y seguro para Ultra 7/32 GB; --comparar-rendimiento mide
+    las candidatas en el equipo real y elige por factor de tiempo real.
+    """
+    candidates = performance_candidates(resources, strategy)
+    for candidate in candidates:
+        if candidate["workers"] == 2:
+            return {**candidate, "selection": "conservadora_sin_medicion"}
+    return {**candidates[0], "selection": "conservadora_sin_medicion"}
+
+
+def validate_config(resources: dict, strategy: str, workers: int,
+                    cpu_threads: int) -> dict:
+    """Valida una configuración pedida contra los presupuestos seguros."""
+    thread_budget = max(
+        1, resources["logical_cores"] - CPU_RESERVE_THREADS)
+    ram_budget = max(1.0, (resources.get("ram_total_gb") or 16.0)
+                     - RAM_RESERVE_GB)
+    estimated = _strategy_ram_gb(strategy, workers)
+    if workers < 1 or cpu_threads < 1:
+        raise L.DataError("Trabajadores e hilos deben ser >= 1.")
+    if workers * cpu_threads > thread_budget:
+        raise L.DataError(
+            f"Configuración insegura: {workers} trabajadores x "
+            f"{cpu_threads} hilos = {workers * cpu_threads} supera el "
+            f"presupuesto de {thread_budget} hilos "
+            f"({resources['logical_cores']} lógicos menos reserva "
+            f"{CPU_RESERVE_THREADS}). Saturaría CPU y el programa "
+            "operativo.")
+    if estimated > ram_budget:
+        raise L.DataError(
+            f"Configuración insegura: RAM estimada {estimated:.1f} GB "
+            f"supera el presupuesto {ram_budget:.1f} GB (total menos "
+            f"reserva {RAM_RESERVE_GB:.0f} GB).")
+    return {"strategy": strategy, "workers": workers,
+            "cpu_threads": cpu_threads,
+            "total_threads": workers * cpu_threads,
+            "thread_budget": thread_budget,
+            "estimated_ram_gb": round(estimated, 1),
+            "ram_budget_gb": round(ram_budget, 1), "safe": True,
+            "selection": "solicitada_validada"}
+
+
+def process_rss_mib() -> float | None:
+    try:
+        import psutil
+        return round(psutil.Process().memory_info().rss / 1024 ** 2, 1)
+    except Exception:
+        return V.peak_memory_mib()
+
+
+class RamMonitor:
+    """Muestrea RSS del proceso: pico y promedio medidos, no estimados."""
+
+    def __init__(self, sampler=process_rss_mib):
+        self.sampler = sampler
+        self.samples: list[float] = []
+        self._lock = threading.Lock()
+
+    def sample(self) -> float | None:
+        value = self.sampler()
+        if value:
+            with self._lock:
+                self.samples.append(float(value))
+        return value
+
+    def summary(self) -> dict:
+        if not self.samples:
+            return {"ram_measured": False, "ram_peak_mib": None,
+                    "ram_mean_mib": None, "ram_samples": 0}
+        return {"ram_measured": True,
+                "ram_peak_mib": round(max(self.samples), 1),
+                "ram_mean_mib": round(statistics.fmean(self.samples), 1),
+                "ram_samples": len(self.samples)}
+
+
+def transcription_payload(transcription) -> dict:
+    """Serializa la transcripción para la caché ASR privada."""
+    if isinstance(transcription, dict):
+        return transcription
+    payload = {}
+    for field in ("text", "duration_seconds", "duration", "language"):
+        value = getattr(transcription, field, None)
+        if value is not None:
+            payload[field] = value
+    segments = getattr(transcription, "segments", None)
+    if segments:
+        payload["segments"] = [
+            {field: getattr(segment, field, None)
+             for field in ("start", "end", "text", "avg_logprob",
+                           "no_speech_prob", "speaker", "role")
+             if getattr(segment, field, None) is not None}
+            if not isinstance(segment, dict) else segment
+            for segment in segments]
+    if not payload:
+        payload = {"text": str(transcription)}
+    return payload
+
+
+def transcription_duration(payload: dict, acoustic=None) -> float | None:
+    for source in (payload or {}, acoustic or {}):
+        if isinstance(source, dict):
+            for field in ("duration_seconds", "duration", "audio_duration_s"):
+                value = source.get(field)
+                if value:
+                    return float(value)
+            segments = source.get("segments") or []
+            ends = [float(s["end"]) for s in segments
+                    if isinstance(s, dict) and s.get("end")]
+            if ends:
+                return max(ends)
+    return None
+
+
+def asr_cache_identity(whisper: tuple[str, Path] | None,
+                       config: dict | None = None) -> dict:
+    """Identidad SOLO de transcripción: audio + modelo Whisper + ASR.
+
+    Cambiar la evaluación normativa no invalida la caché; cambiar audio,
+    modelo o configuración ASR sí.
+    """
+    manifest = {
+        "whisper": {"name": whisper[0],
+                    "files": {f: _sha256_file(whisper[1] / f)
+                              for f in WHISPER_FILES
+                              if (whisper[1] / f).is_file()}}
+        if whisper else None,
+        "asr_config": config or {},
+    }
+    manifest["asr_id"] = hashlib.sha256(json.dumps(
+        manifest, sort_keys=True).encode("utf-8")).hexdigest()
+    return manifest
+
+
+def engine_identity(private: Path, root: Path,
+                    config: dict | None = None) -> dict:
+    """Hashes completos del modelo aprendido, motor y versiones."""
+    trained = {}
+    for relative in ("models/incremental/real01/estado.npz",
+                     "models/incremental/real01/hechos.int8.onnx",
+                     "models/incremental/real01/registro.json"):
+        path = private / relative
+        if path.is_file():
+            trained[relative] = _sha256_file(path)
+    code = {}
+    here = Path(__file__).resolve().parent
+    for name in ("prueba_r77.py", "validar.py", "diagnostico.py"):
+        if (here / name).is_file():
+            code[name] = _sha256_file(here / name)
+    try:
+        integral = L.incremental_dir(root) / "integral.py"
+        if integral.is_file():
+            code["integral.py"] = _sha256_file(integral)
+    except Exception:
+        pass
+    versions = {}
+    for distribution in ("faster-whisper", "ctranslate2", "onnxruntime",
+                         "numpy", "openpyxl", "tokenizers"):
+        try:
+            versions[distribution] = importlib.metadata.version(distribution)
+        except Exception:
+            versions[distribution] = None
+    manifest = {"trained_model_sha256": trained, "engine_code_sha256": code,
+                "versions": versions, "python": sys.version.split()[0],
+                "config": config or {}}
+    manifest["engine_id"] = hashlib.sha256(json.dumps(
+        manifest, sort_keys=True).encode("utf-8")).hexdigest()
+    return manifest
+
+
+def second_listen_reasons(payload: dict, summary: dict | None) -> list[str]:
+    """Criterio estructural de segunda escucha focalizada con Medium.
+
+    Incertidumbre ASR (segmentos con baja confianza) o impacto normativo
+    (REVISAR/FALLA_GRAVE o convenio dudoso en la primera escucha). No es
+    una regla MRS ni memoriza casos: solo decide re-escuchar con Medium.
+    """
+    reasons = []
+    segments = (payload or {}).get("segments") or []
+    weak = [s for s in segments if isinstance(s, dict) and (
+        (s.get("avg_logprob") is not None
+         and float(s["avg_logprob"]) < SECOND_LISTEN_LOGPROB)
+        or (s.get("no_speech_prob") is not None
+            and float(s["no_speech_prob"]) > SECOND_LISTEN_NO_SPEECH))]
+    if weak:
+        reasons.append(f"segmentos_baja_confianza:{len(weak)}")
+    summary = summary or {}
+    r77 = summary.get("r77") or summary
+    quality = r77.get("quality")
+    if quality in ("REVISAR", "FALLA_GRAVE"):
+        reasons.append(f"impacto_normativo:{quality}")
+    if r77.get("firm") is None and r77.get("intent") in (
+            "COMPROMISO", "RECADO", "NORECADO"):
+        reasons.append(f"convenio_o_recado_sin_confirmar:{r77.get('intent')}")
+    return reasons
+
+
+def operational_counts(summary: dict) -> dict:
+    """Conteos operativos reales desde el resumen pareado con referencia."""
+    categories = summary.get("categories", {})
+    derived = summary.get("derived", {})
+
+    def cell(category, field):
+        return categories.get(category, {}).get(field)
+
+    return {
+        "convenios_correctos": cell("convenios", "tp"),
+        "convenios_omitidos": derived.get("convenios_omitidos"),
+        "compromisos_falsos": derived.get("compromisos_falsos"),
+        "negativas_correctas": cell("negativas", "tp"),
+        "negativas_omitidas": derived.get("negativas_omitidas"),
+        "recados_aceptados_correctos": cell("recados_aceptados", "tp"),
+        "recados_aceptados_omitidos": derived.get(
+            "recados_aceptados_omitidos"),
+        "recados_rechazados_correctos": cell("recados_rechazados", "tp"),
+        "fallas_graves": cell("fallas_graves", "tp"),
+        "fallas_graves_omitidas": derived.get("fallas_graves_omitidas"),
+        "falsos_aprobados": derived.get("falsos_aprobados"),
+        "revisar": summary.get("quality_distribution", {}).get("REVISAR", 0),
+        "revisar_innecesarios": derived.get("revisar_innecesarios"),
+        "calidad_distribucion": summary.get("quality_distribution", {}),
+    }
+
+
+def summarize_audio_results(results: list[dict],
+                            matched_names: set[str]) -> dict:
+    """Calidad/dictaminación del lote, separando relación con Excel.
+
+    Sin referencia adjudicada por audio, falsos aprobados y omisiones se
+    reportan como no adjudicados (null), nunca inventados.
+    """
+    groups: dict[str, list[dict]] = {"excel_relacionados": [],
+                                     "sin_relacion_excel": []}
+    for result in results:
+        if result.get("status") != "completed":
+            continue
+        key = ("excel_relacionados"
+               if str(result.get("audio_name", "")).casefold()
+               in matched_names else "sin_relacion_excel")
+        groups[key].append(result)
+
+    def describe(rows: list[dict]) -> dict:
+        summaries = [(r.get("summary") or {}).get("r77")
+                     or (r.get("summary") or {}) for r in rows]
+        qualities = Counter(s.get("quality") for s in summaries)
+        intents = Counter(s.get("intent") for s in summaries)
+        return {
+            "audios": len(rows),
+            "calidad_distribucion": dict(sorted(
+                qualities.items(), key=lambda kv: str(kv[0]))),
+            "dictaminacion_revisar": qualities.get("REVISAR", 0),
+            "fallas_graves": qualities.get("FALLA_GRAVE", 0),
+            "aprobados": sum(v for k, v in qualities.items()
+                             if str(k).startswith("APROBADO")),
+            "convenios_detectados": sum(
+                1 for s in summaries if s.get("firm")),
+            "negativas_detectadas": intents.get("RECHAZO", 0),
+            "recados_aceptados": intents.get("RECADO", 0),
+            "recados_rechazados": intents.get("NORECADO", 0),
+            "falsos_aprobados": None,
+            "convenios_omitidos": None,
+            "referencia_adjudicada_por_audio": False,
+            "nota": ("Falsos aprobados y omisiones exigen referencia "
+                     "humana por audio; sin ella quedan no adjudicados."),
+        }
+
+    return {name: describe(rows) for name, rows in groups.items()}
+
+
+def performance_report(batch: dict, wall_s: float,
+                       load_s: float = 0.0) -> dict:
+    """Objetivo 500/8 h desde el tiempo TOTAL real, no solo la mediana."""
+    done = [r for r in batch["results"] if r["status"] == "completed"]
+    durations = [r["duration_s"] for r in done if r.get("duration_s")]
+    asr_total = sum(r["asr_s"] for r in done)
+    semantic_total = sum(r["semantic_s"] for r in done)
+    total_processing = sum(r["total_s"] for r in done)
+    projected = (wall_s / len(done) * V.TARGET_AUDIOS
+                 if done else None)
+    return {
+        "measured": bool(done),
+        "audios_completed": len(done),
+        "wall_time_s": round(wall_s, 3),
+        "model_load_s": round(load_s, 3),
+        "total_processing_s": round(total_processing, 3),
+        "asr_total_s": round(asr_total, 3),
+        "semantic_normative_total_s": round(semantic_total, 3),
+        "audio_duration_total_s": round(sum(durations), 3)
+        if durations else None,
+        "real_time_factor_asr": round(asr_total / sum(durations), 4)
+        if durations else None,
+        "real_time_factor_total": round(wall_s / sum(durations), 4)
+        if durations else None,
+        "throughput_audios_per_hour": round(len(done) / wall_s * 3600, 2)
+        if done and wall_s else None,
+        "median_total_s_per_audio": round(statistics.median(
+            [r["total_s"] for r in done]), 3) if done else None,
+        "mean_total_s_per_audio": round(
+            total_processing / len(done), 3) if done else None,
+        "budget_s_per_audio": V.TARGET_HOURS * 3600 / V.TARGET_AUDIOS,
+        "projected_hours_for_500_from_total_wall_time": round(
+            projected / 3600, 3) if projected else None,
+        "projection_basis": ("tiempo total real de pared del lote / "
+                             "audios completados x 500; incluye carga, "
+                             "ASR, semántica/normativa y concurrencia"),
+        "target_500_in_8h_projected": bool(
+            projected and projected <= V.TARGET_HOURS * 3600),
+        "target_500_in_8h_verified": bool(
+            len(done) >= V.TARGET_AUDIOS
+            and wall_s <= V.TARGET_HOURS * 3600),
+        "second_listen_activations": sum(
+            1 for r in done if (r.get("second_listen") or {}).get("used")),
+        "transcriptions_from_cache": sum(
+            1 for r in done if r.get("transcription_from_cache")),
+        **batch.get("ram", {"ram_measured": False}),
+    }
+
+
+def benchmark_configurations(sample_audios: list[Path], candidates: list[dict],
+                             make_recognizer, durations: dict | None = None,
+                             ram_monitor: RamMonitor | None = None) -> dict:
+    """Mide candidatas en el equipo real con una muestra breve y segura.
+
+    make_recognizer(config) -> reconocedor cargado (se reutiliza en la
+    muestra). No usa la caché ASR del lote: cada configuración transcribe
+    de verdad. La elección es por menor tiempo de pared de la muestra.
+    """
+    measurements = []
+    for config in candidates:
+        recognizers = [make_recognizer(config)
+                       for _ in range(config["workers"])]
+        pool: queue.Queue = queue.Queue()
+        for recognizer in recognizers:
+            pool.put(recognizer)
+        monitor = ram_monitor or RamMonitor()
+        monitor.sample()
+
+        def transcribe(audio):
+            recognizer = pool.get()
+            try:
+                return recognizer.transcribe(audio)
+            finally:
+                pool.put(recognizer)
+                monitor.sample()
+
+        started = time.perf_counter()
+        errors = 0
+        with ThreadPoolExecutor(max_workers=config["workers"]) as executor:
+            futures = [executor.submit(transcribe, audio)
+                       for audio in sample_audios]
+            for future in as_completed(futures):
+                try:
+                    future.result()
+                except Exception:
+                    errors += 1
+        wall = time.perf_counter() - started
+        total_duration = sum((durations or {}).get(a.name, 0)
+                             for a in sample_audios)
+        measurements.append({
+            **config, "sample_audios": len(sample_audios),
+            "errors": errors, "wall_time_s": round(wall, 3),
+            "real_time_factor": round(wall / total_duration, 4)
+            if total_duration else None,
+            "throughput_audios_per_hour": round(
+                len(sample_audios) / wall * 3600, 2) if wall else None,
+            **monitor.summary()})
+    valid = [m for m in measurements if m["errors"] == 0]
+    selected = min(valid or measurements,
+                   key=lambda m: m["wall_time_s"]) if measurements else None
+    if selected is not None:
+        selected = {key: selected[key] for key in (
+            "strategy", "workers", "cpu_threads", "total_threads",
+            "thread_budget", "estimated_ram_gb", "ram_budget_gb", "safe")}
+        selected["selection"] = "medicion_local_muestra"
+    return {"measurements": measurements, "selected": selected,
+            "note": ("Medición real en este equipo sobre la muestra; no "
+                     "declara el objetivo 500/8 h sin el lote completo.")}
+
+
+def run_historical_comparison(inputs: list[dict], evaluate_one,
+                              checkpoint_root: Path, identity: dict,
+                              partial_report: Path | None = None) -> dict:
+    """Checkpoints atómicos también para las 737 conversaciones históricas.
+
+    No repite comparaciones completadas y verificadas bajo la misma
+    identidad (entradas/referencias + modelo aprendido + motor +
+    configuración). Un cambio incompatible usa otra carpeta.
+    """
+    folder = checkpoint_root / identity["identity_id"][:16]
+    manifest_path = folder / "manifiesto_historico.json"
+    if manifest_path.is_file():
+        saved = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if saved.get("identity_id") != identity["identity_id"]:
+            raise L.DataError(
+                "La carpeta de checkpoints históricos pertenece a otra "
+                "identidad; no se mezclan avances incompatibles.")
+    else:
+        _atomic_write_json(manifest_path, identity)
+    rows: list[dict] = []
+    recovered = 0
+    interrupted = False
+    started = time.perf_counter()
+
+    def save_partial():
+        if partial_report is not None:
+            _atomic_write_json(partial_report, {
+                "schema": "mrs-r77-historico-parcial-1",
+                "identity_id": identity["identity_id"][:16],
+                "conversations_total": len(inputs),
+                "completed": len(rows),
+                "recovered_from_checkpoint": recovered,
+                "interrupted": interrupted, "anonymized": True})
+
+    for index, row in enumerate(inputs, 1):
+        checkpoint = folder / f"conv-{index:04d}.json"
+        text_sha = hashlib.sha256(row["text"].encode()).hexdigest()
+        if checkpoint.is_file():
+            try:
+                saved = json.loads(checkpoint.read_text(encoding="utf-8"))
+            except ValueError:
+                saved = {}
+            if (saved.get("identity_id") == identity["identity_id"]
+                    and saved.get("key") == row["key"]
+                    and saved.get("text_sha256") == text_sha
+                    and saved.get("status") == "completed"):
+                rows.append({**saved, "recovered": True})
+                recovered += 1
+                save_partial()
+                continue
+        try:
+            evaluated = evaluate_one(row) or {}
+        except KeyboardInterrupt:
+            interrupted = True
+            save_partial()
+            break
+        entry = {"index": index, "key": row["key"],
+                 "text_sha256": text_sha, "status": "completed",
+                 "identity_id": identity["identity_id"],
+                 "recovered": False, **evaluated}
+        _atomic_write_json(checkpoint, entry)
+        rows.append(entry)
+        if index % 100 == 0:
+            print(f"  comparación VALIDATION: {index}/{len(inputs)} "
+                  f"({recovered} recuperadas de checkpoint)")
+        save_partial()
+    return {"rows": rows, "completed": len(rows),
+            "recovered_from_checkpoint": recovered,
+            "interrupted": interrupted, "folder": folder,
+            "wall_time_s": round(time.perf_counter() - started, 3)}
+
+
+def historical_identity(prepared: dict, engine: dict,
+                        config: dict | None = None) -> dict:
+    manifest = {"inputs_sha256": prepared.get("inputs_sha256"),
+                "references_sha256": prepared.get("references_sha256"),
+                "reference_origin": prepared.get("origin"),
+                "engine": engine, "config": config or {}}
+    manifest["identity_id"] = hashlib.sha256(json.dumps(
+        manifest, sort_keys=True).encode("utf-8")).hexdigest()
+    return manifest
 
 # ---------------------------------------------------------------------------
 # C/D. Comparación triple r74/r76/r77 con trazabilidad
@@ -1033,6 +1778,9 @@ def compare_triple(references: list[dict],
         "calls_with_learned_evidence_events_r77": learned_evidence_calls,
         "revisar": {system: summaries[system]["quality_distribution"].get(
             "REVISAR", 0) for system in predictions},
+        "operational_counts": {
+            system: operational_counts(summaries[system])
+            for system in predictions},
         "reference_origin": "RULE_ASSISTED_TEXT",
         "human_verified": False,
         "improvement_demonstrated": False,
@@ -1053,14 +1801,47 @@ def review_causes(rows: list[dict]) -> dict:
 def write_blind_review(sample: list[dict], texts: dict[str, str],
                        predictions: dict[str, dict], destination: Path,
                        key_destination: Path) -> dict:
-    """Excel práctico sin predicción alguna; la clave va en archivo aparte."""
+    """Excel ciego sin predicciones; NUNCA sobrescribe trabajo humano.
+
+    Si revision_humana_ciega.xlsx ya existe, conserva todas las
+    adjudicaciones por id_revision, completa solo filas/columnas
+    faltantes y, si la estructura difiere, deja respaldo atómico previo.
+    La clave separada también se fusiona sin borrar correspondencias.
+    """
     try:
-        from openpyxl import Workbook
+        from openpyxl import Workbook, load_workbook
+        from openpyxl.styles import Alignment
+        from openpyxl.utils import get_column_letter
         from openpyxl.worksheet.datavalidation import DataValidation
     except ImportError as error:
         raise L.DependencyError(
             "Falta openpyxl para generar el Excel de revisión humana; "
             "use el venv r76 py312.") from error
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    existing: dict[str, dict] = {}
+    structure_changed = False
+    backup = None
+    if destination.is_file():
+        book = load_workbook(destination)
+        try:
+            sheet = book["Revision_humana"] \
+                if "Revision_humana" in book.sheetnames else book.active
+            rows = list(sheet.iter_rows(values_only=True))
+            headers = [str(h) for h in rows[0]] if rows else []
+            structure_changed = headers != list(REVIEW_COLUMNS)
+            for row in rows[1:]:
+                record = dict(zip(headers, row))
+                if record.get("id_revision"):
+                    existing[str(record["id_revision"])] = record
+        finally:
+            book.close()
+        if structure_changed:
+            stamp = datetime.now().strftime("%Y%m%d%H%M%S")
+            backup = destination.with_name(
+                f"{destination.stem}.respaldo-{stamp}.xlsx")
+            temporary = backup.with_suffix(".xlsx.tmp")
+            temporary.write_bytes(destination.read_bytes())
+            os.replace(temporary, backup)
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = "Revision_humana"
@@ -1069,18 +1850,26 @@ def write_blind_review(sample: list[dict], texts: dict[str, str],
     widths = {"id_revision": 14, "estrato": 22, "evidencia_conversacion": 110,
               "correccion": 40, "observaciones": 40}
     for index, column in enumerate(REVIEW_COLUMNS, 1):
-        from openpyxl.utils import get_column_letter
         sheet.column_dimensions[get_column_letter(index)].width = widths.get(
             column, 24)
+    adjudication_columns = REVIEW_COLUMNS[3:]
+    preserved = adjudicated = 0
     key_rows = []
+    seen_ids = set()
     for number, item in enumerate(sample, 1):
         review_id = f"REV-{number:03d}"
+        seen_ids.add(review_id)
+        prior = existing.get(review_id, {})
+        if prior:
+            preserved += 1
+        values = [prior.get(column) for column in adjudication_columns]
+        if any(v not in (None, "") for v in values):
+            adjudicated += 1
         sheet.append([review_id, item.get("stratum"),
-                      texts.get(item["key"], "")] +
-                     [None] * (len(REVIEW_COLUMNS) - 3))
+                      texts.get(item["key"], "")] + values)
         row = sheet.max_row
-        sheet.cell(row=row, column=3).alignment = sheet.cell(
-            row=row, column=3).alignment.copy(wrap_text=True, vertical="top")
+        sheet.cell(row=row, column=3).alignment = Alignment(
+            wrap_text=True, vertical="top")
         sheet.row_dimensions[row].height = 90
         key_rows.append({
             "id_revision": review_id, "key": item["key"],
@@ -1089,6 +1878,16 @@ def write_blind_review(sample: list[dict], texts: dict[str, str],
                 field: predictions.get(system, {}).get(item["key"], {}).get(field)
                 for field in ("role", "intent", "quality", "firm")}
                 for system in ("r74", "r76", "r77")}})
+    # Filas humanas fuera de la muestra actual: se conservan íntegras.
+    extra_preserved = 0
+    for review_id, prior in existing.items():
+        if review_id in seen_ids:
+            continue
+        sheet.append([prior.get(column) for column in REVIEW_COLUMNS])
+        extra_preserved += 1
+        if any(prior.get(c) not in (None, "")
+               for c in adjudication_columns):
+            adjudicated += 1
     validations = {
         "interlocutor_confirmado": '"TITULAR,FAMILIAR,TERCERO,DESCONOCIDO"',
         "convenio_confirmado": '"SI,NO,NO_APLICA"',
@@ -1099,8 +1898,7 @@ def write_blind_review(sample: list[dict], texts: dict[str, str],
         "falla_grave_confirmada": '"SI,NO"',
     }
     for column, options in validations.items():
-        letter = sheet.cell(
-            row=1, column=REVIEW_COLUMNS.index(column) + 1).column_letter
+        letter = get_column_letter(REVIEW_COLUMNS.index(column) + 1)
         validation = DataValidation(type="list", formula1=options,
                                     allow_blank=True)
         sheet.add_data_validation(validation)
@@ -1108,14 +1906,32 @@ def write_blind_review(sample: list[dict], texts: dict[str, str],
     instructions = workbook.create_sheet("Instrucciones")
     instructions.append(["Revise cada conversación y complete los campos de "
                          "confirmación. No se muestra la predicción de "
-                         "ninguna versión durante la adjudicación."])
+                         "ninguna versión durante la adjudicación. "
+                         "Este archivo conserva las adjudicaciones ya "
+                         "realizadas; puede cerrarlo y continuar después."])
     instructions.column_dimensions["A"].width = 120
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    workbook.save(destination)
-    V._write_jsonl(key_destination, key_rows)
+    temporary = destination.with_suffix(".xlsx.tmp")
+    workbook.save(temporary)
+    os.replace(temporary, destination)
+    # Clave: fusionar sin borrar correspondencias previas.
+    merged_keys = {}
+    if key_destination.is_file():
+        for row in V._read_jsonl(key_destination):
+            merged_keys[row["id_revision"]] = row
+    for row in key_rows:
+        merged_keys[row["id_revision"]] = row
+    V._write_jsonl(key_destination,
+                   [merged_keys[k] for k in sorted(merged_keys)])
     return {"rows": len(sample), "blind": True,
             "prediction_columns_present": False,
-            "key_file_separate_private": True}
+            "key_file_separate_private": True,
+            "existing_file_preserved": bool(existing),
+            "rows_preserved": preserved,
+            "extra_rows_preserved": extra_preserved,
+            "adjudicated_rows_preserved": adjudicated,
+            "structure_backup": backup.name if backup else None,
+            "overwritten_without_preservation": False}
+
 
 
 # ---------------------------------------------------------------------------
@@ -1138,6 +1954,21 @@ def main(argv: list[str] | None = None) -> int:
                         help="Limitar conversaciones VALIDATION (prueba rápida)")
     parser.add_argument("--sin-interfaz", action="store_true",
                         help="No abrir selectores; usar solo argumentos")
+    parser.add_argument("--estrategia",
+                        choices=("auto", "small", "medium", "hibrida"),
+                        default="auto",
+                        help="auto = modelo de la configuración operativa; "
+                             "hibrida = Small + segunda escucha Medium")
+    parser.add_argument("--hilos", type=int,
+                        help="cpu_threads por instancia (validado contra "
+                             "el presupuesto seguro del equipo)")
+    parser.add_argument("--trabajadores", type=int,
+                        help="Trabajadores concurrentes (validado)")
+    parser.add_argument("--comparar-rendimiento", action="store_true",
+                        help="Medir configuraciones candidatas con una "
+                             "muestra breve real y elegir la más rápida")
+    parser.add_argument("--muestra-rendimiento", type=int, default=3,
+                        help="Audios de la muestra de rendimiento")
     args = parser.parse_args(argv)
     started = time.perf_counter()
     root = L.repo_root()
@@ -1160,9 +1991,27 @@ def main(argv: list[str] | None = None) -> int:
             "Escriba small o medium (Enter = configuración operativa): "
         ).strip()
         requested = answer or None
+    strategy = args.estrategia
+    if strategy in ("small", "medium"):
+        requested = strategy
+    elif strategy == "hibrida":
+        requested = "small"
+        if "small" not in models or "medium" not in models:
+            raise L.MissingFileError(
+                "La estrategia híbrida exige Small y Medium locales "
+                f"existentes; localizados: {sorted(models) or 'ninguno'}. "
+                "No se descarga ningún modelo.")
     chosen = choose_whisper(models, requested, configured)
+    if strategy == "auto" and chosen:
+        strategy = chosen[0]
     print(f"Whisper localizados: {sorted(models) or 'ninguno'}; "
-          f"seleccionado: {chosen[0] if chosen else 'ninguno'}")
+          f"seleccionado: {chosen[0] if chosen else 'ninguno'}; "
+          f"estrategia: {strategy}")
+    resources = detect_resources()
+    print(f"Equipo: {resources['processor']}, "
+          f"{resources['physical_cores']} núcleos físicos / "
+          f"{resources['logical_cores']} lógicos, "
+          f"RAM {resources['ram_total_gb']} GB")
 
     # Audios y Excel: selección manual si la automática no relaciona.
     audio_source = args.audios
@@ -1191,14 +2040,20 @@ def main(argv: list[str] | None = None) -> int:
     if args.limite:
         inputs, references = inputs[:args.limite], references[:args.limite]
     stored_r76 = load_stored_predictions(private, "r76")
-    predictions: dict[str, list[dict]] = {"r74": [], "r76": [], "r77": []}
-    diagnostic_rows = []
     context_by_audio = {item["audio"].name.casefold():
                         operational_context(item["record"])
                         for item in match["matched"]}
-    for index, (row, reference) in enumerate(zip(inputs, references), 1):
-        operational = context_by_audio.get(
-            _name_key(row["key"]), {})
+    reference_by_key = {r["key"]: r for r in references}
+    engine_id = engine_identity(private, root, {
+        "sheet": reader_info.get("selected_sheet"),
+        "excel_sha256": _sha256_file(excel_path)
+        if excel_path and Path(excel_path).is_file() else None,
+        "stored_r76_keys": len(stored_r76)})
+
+    def evaluate_historical(row):
+        operational = context_by_audio.get(_name_key(row["key"]), {})
+        # Misma transcripción/entrada para r74 y r77; r76 es la predicción
+        # guardada de su corrida (no se emula desde el árbol r77).
         transcription = engine._transcription(
             "audio.wav", "", row["text"], duration_seconds=0, segments=[])
         start = time.perf_counter()
@@ -1207,17 +2062,35 @@ def main(argv: list[str] | None = None) -> int:
         start = time.perf_counter()
         r77_out = engine._run(transcription, operational, engine.detector)
         r77_s = time.perf_counter() - start
+        projected = {}
         for system, output, seconds in (("r74", r74_out, r74_s),
                                         ("r77", r77_out, r77_s)):
-            projected = V.project_prediction(output, "r76")
-            projected.update(key=row["key"], seconds=round(seconds, 4))
-            predictions[system].append(projected)
-        if row["key"] in stored_r76:
-            predictions["r76"].append(stored_r76[row["key"]])
-        diagnostic_rows.append(D.project_diagnostic_row(
-            row["key"], reference, r74_out, r77_out, operational))
-        if index % 100 == 0:
-            print(f"  comparación VALIDATION: {index}/{len(inputs)}")
+            item = V.project_prediction(output, "r76")
+            item.update(key=row["key"], seconds=round(seconds, 4))
+            projected[system] = item
+        return {"predictions": projected,
+                "r76_stored": stored_r76.get(row["key"]),
+                "diagnostic": D.project_diagnostic_row(
+                    row["key"], reference_by_key[row["key"]],
+                    r74_out, r77_out, operational)}
+
+    historical_run = run_historical_comparison(
+        inputs, evaluate_historical,
+        private / "evaluation" / "r77-prueba" / "checkpoints-historico",
+        historical_identity(prepared, engine_id),
+        private / "informe_historico_r77_parcial.json")
+    predictions: dict[str, list[dict]] = {"r74": [], "r76": [], "r77": []}
+    diagnostic_rows = []
+    for entry in historical_run["rows"]:
+        for system in ("r74", "r77"):
+            predictions[system].append(entry["predictions"][system])
+        if entry.get("r76_stored"):
+            predictions["r76"].append(entry["r76_stored"])
+        diagnostic_rows.append(entry["diagnostic"])
+    print(f"Histórico VALIDATION: {historical_run['completed']}/"
+          f"{len(inputs)} completadas, "
+          f"{historical_run['recovered_from_checkpoint']} recuperadas de "
+          "checkpoint sin repetir comparación.")
     if len(predictions["r76"]) != len(inputs):
         print("AVISO: no hay predicciones r76 guardadas para todas las "
               "entradas; la comparación triple usa solo las disponibles y "
@@ -1240,55 +2113,131 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Excel privado de revisión ciega: {blind['rows']} filas "
           "(sin predicciones; clave separada).")
 
-    # Lote de audio real con tiempos por etapa.
+    # Lote de audio real: rendimiento adaptativo y recuperación completa.
     audio_result: dict = {"measured": False, "audios_found": len(audios),
                           "whisper_found": chosen is not None,
+                          "strategy": strategy,
                           "target_500_in_8h_verified": False}
+    benchmark = None
+    perf_config = None
     if audios and chosen:
-        # Precarga única y reutilización: una sola instancia para el lote,
-        # con checkpoints por audio y parcial atómico tras cada audio.
-        preloaded = preload_whisper(chosen)
+        candidates = performance_candidates(resources, strategy)
+        if args.hilos or args.trabajadores:
+            base = conservative_config(resources, strategy)
+            perf_config = validate_config(
+                resources, strategy,
+                args.trabajadores or base["workers"],
+                args.hilos or base["cpu_threads"])
+        elif args.comparar_rendimiento:
+            sample = audios[:max(1, args.muestra_rendimiento)]
+            print(f"Midiendo {len(candidates)} configuraciones con "
+                  f"{len(sample)} audios reales (sin caché ASR)...")
+
+            def make_recognizer(config):
+                return preload_whisper(
+                    chosen, cpu_threads=config["cpu_threads"])["recognizer"]
+
+            benchmark = benchmark_configurations(sample, candidates,
+                                                 make_recognizer)
+            perf_config = benchmark["selected"] or conservative_config(
+                resources, strategy)
+            for measurement in benchmark["measurements"]:
+                print(f"  {measurement['workers']} trabajadores x "
+                      f"{measurement['cpu_threads']} hilos: "
+                      f"{measurement['wall_time_s']} s de pared, "
+                      f"{measurement['throughput_audios_per_hour']} "
+                      "audios/hora")
+        else:
+            perf_config = conservative_config(resources, strategy)
+        print(f"Configuración: estrategia {strategy}, "
+              f"{perf_config['workers']} trabajador(es) x "
+              f"{perf_config['cpu_threads']} hilos "
+              f"({perf_config['selection']}); RAM estimada "
+              f"{perf_config['estimated_ram_gb']} GB de "
+              f"{perf_config['ram_budget_gb']} GB de presupuesto.")
+        # Una instancia precargada por trabajador, reutilizada en el lote.
+        preloaded = [preload_whisper(
+            chosen, cpu_threads=perf_config["cpu_threads"])
+            for _ in range(perf_config["workers"])]
+        second = None
+        load_s = sum(item["load_s"] for item in preloaded)
+        if strategy == "hibrida":
+            medium = preload_whisper(
+                ("medium", models["medium"]),
+                cpu_threads=perf_config["cpu_threads"])
+            second = medium["recognizer"]
+            load_s += medium["load_s"]
         identity = batch_identity(
             audios, excel_path, chosen,
             {"limite_audios": args.limite_audios,
-             "sheet": reader_info.get("selected_sheet")})
+             "sheet": reader_info.get("selected_sheet"),
+             "strategy": strategy, "performance": perf_config},
+            engine=engine_id)
+        asr_id = asr_cache_identity(chosen, {"strategy": strategy})
         partial_report = private / "informe_prueba_r77_parcial.json"
+        matched_names = {item["audio"].name.casefold()
+                         for item in match["matched"]}
 
-        def process(audio, transcription):
+        def process(audio, payload):
+            # Misma transcripción para r74 y r77; r76 de audio no se emula
+            # desde el árbol r77 y se declara no disponible.
             operational = context_by_audio.get(audio.name.casefold(), {})
-            output = engine._run(transcription, operational, engine.detector)
-            projected = V.project_prediction(output, "r76")
-            return {"quality": projected.get("quality"),
+            text = payload.get("text", "") if isinstance(payload, dict) \
+                else str(payload)
+            duration = transcription_duration(payload) or 0
+            transcription = engine._transcription(
+                audio.name, "", text, duration_seconds=duration,
+                segments=(payload.get("segments") or [])
+                if isinstance(payload, dict) else [])
+            summary = {}
+            for system, detector in (("r74", None),
+                                     ("r77", engine.detector)):
+                output = engine._run(transcription, operational, detector)
+                projected = V.project_prediction(output, "r76")
+                summary[system] = {
+                    "quality": projected.get("quality"),
                     "intent": projected.get("intent"),
-                    "firm": projected.get("firm")}
+                    "role": projected.get("role"),
+                    "firm": projected.get("firm"),
+                    "categories": projected.get("categories")}
+            summary["r76"] = {"available": False,
+                              "reason": ("sin predicción r76 guardada para "
+                                         "este audio; no se emula")}
+            summary["same_transcription_for_systems"] = True
+            summary["excel_related"] = audio.name.casefold() in matched_names
+            return summary
 
         batch = run_audio_batch(
-            audios, preloaded["recognizer"], process,
+            audios, [item["recognizer"] for item in preloaded], process,
             private / "evaluation" / "r77-prueba" / "checkpoints",
-            identity, partial_report)
-        totals = batch["totals"]
-        audio_result = V.audio_extrapolation(totals, []) if totals else {
-            "measured": False, "audios_found": len(audios),
-            "whisper_found": True, "target_500_in_8h_verified": False}
+            identity, partial_report, workers=perf_config["workers"],
+            transcription_cache=private / "evaluation" / "r77-prueba"
+            / "cache-transcripciones",
+            asr_identity=asr_id, second_listen=second)
+        audio_result = performance_report(batch, batch["wall_time_s"],
+                                          load_s)
         audio_result.update({
-            "whisper_model": chosen[0],
-            "whisper_load_s": preloaded["load_s"],
-            "whisper_loads": preloaded["loads"],
-            "model_reused_for_batch": True,
-            "audios_completed": batch["completed"],
+            "whisper_model": chosen[0], "strategy": strategy,
+            "performance_config": perf_config,
+            "performance_candidates": candidates,
+            "benchmark": benchmark,
+            "resources": resources,
+            "whisper_load_s": round(load_s, 3),
+            "whisper_loads": sum(item["loads"] for item in preloaded)
+            + (1 if second is not None else 0),
+            "models_reused_for_batch": True,
             "audios_errors": batch["errors"],
             "recovered_from_checkpoint": batch["recovered_from_checkpoint"],
             "interrupted": batch["interrupted"],
             "batch_id": identity["batch_id"][:16],
             "partial_report": partial_report.name,
-            "median_asr_s": round(statistics.median(batch["asr_times"]), 3)
-            if batch["asr_times"] else None,
-            "median_semantic_normative_s": round(
-                statistics.median(batch["semantic_times"]), 3)
-            if batch["semantic_times"] else None,
-            "target_500_in_8h_verified": bool(
-                audio_result.get("target_500_in_8h_met_at_median")
-                and len(audios) >= V.TARGET_AUDIOS)})
+            "operational_by_excel_relation": summarize_audio_results(
+                batch["results"], matched_names),
+            "same_transcription_r74_r77": True,
+            "r76_audio_available": False,
+            "r76_audio_note": ("r76 se compara en el histórico con sus "
+                               "predicciones guardadas; en audio nuevo no "
+                               "se emula desde el árbol r77.")})
 
     report = {
         "schema": "mrs-r77-prueba-operativa-1",
@@ -1335,6 +2284,24 @@ def main(argv: list[str] | None = None) -> int:
             "calls_compared": 0,
             "note": "Faltan predicciones de un sistema; no se emula."},
         "review_causes_validation": review_causes(diagnostic_rows),
+        "historical_checkpoints": {
+            "conversations": len(inputs),
+            "completed": historical_run["completed"],
+            "recovered_from_checkpoint":
+                historical_run["recovered_from_checkpoint"],
+            "interrupted": historical_run["interrupted"],
+            "wall_time_s": historical_run["wall_time_s"],
+            "identity_id": historical_identity(
+                prepared, engine_id)["identity_id"][:16]},
+        "resources": resources,
+        "reference_limitations": {
+            "origin": prepared.get("origin"),
+            "human_verified": prepared.get("human_verified"),
+            "note": ("Calidad/dictaminación del histórico contra "
+                     "referencias asistidas salvo referencias humanas "
+                     "completas; falsos aprobados y omisiones del lote "
+                     "de audio quedan no adjudicados sin referencia "
+                     "humana por audio.")},
         "human_review_excel": blind,
         "audio_performance": audio_result,
         "operational_objective_met": False,
