@@ -5,6 +5,7 @@ import json
 import sys
 import tempfile
 import unittest
+import unittest.mock
 import zipfile
 from pathlib import Path
 
@@ -345,3 +346,235 @@ class HojasExcelTest(unittest.TestCase):
                     service_factory=FakeRelationService,
                     print_fn=lambda *a: None)
             self.assertIn("cancelada", str(caught.exception))
+
+
+class DependenciasWhisperCheckpointsTest(unittest.TestCase):
+    """faster_whisper faltante, precarga única, checkpoints y parciales."""
+
+    def test_dependencia_faltante_antes_del_lote_con_instalacion(self):
+        states = [
+            {"ok": False,
+             "missing": [{"module": "faster_whisper",
+                          "package": "faster-whisper",
+                          "error": "ModuleNotFoundError: No module named "
+                                   "'faster_whisper'"}],
+             "versions": {}, "pins": P.prueba_dependency_pins((3, 12))},
+            {"ok": True, "missing": [], "versions": {"faster-whisper": "1.2.1"},
+             "pins": P.prueba_dependency_pins((3, 12))},
+        ]
+        calls = []
+
+        def runner(command, timeout=None):
+            calls.append(command)
+            return 0, "ok"
+
+        with unittest.mock.patch.object(sys, "prefix", "/venv"), \
+                unittest.mock.patch.object(sys, "base_prefix", "/usr"):
+            report = P.ensure_prueba_dependencies(
+                interactive=True, ask=lambda prompt: "S", runner=runner,
+                checker=lambda: states.pop(0))
+        self.assertTrue(report["installed_now"])
+        self.assertEqual(
+            [m["package"] for m in report["missing_before_install"]],
+            ["faster-whisper"])
+        # Primero resolución completa --dry-run, después instalación.
+        self.assertIn("--dry-run", calls[0])
+        self.assertNotIn("--dry-run", calls[1])
+        self.assertIn("faster-whisper==1.2.1", calls[0])
+        self.assertIn("ctranslate2==4.9.3", calls[0])
+        self.assertIn("av==15.1.0", calls[0])
+        self.assertIn("openpyxl==3.1.5", calls[0])
+
+    def test_dependencia_rechazada_no_procesa_y_lista_faltantes(self):
+        report = {"ok": False,
+                  "missing": [{"module": "faster_whisper",
+                               "package": "faster-whisper",
+                               "error": "ModuleNotFoundError"}],
+                  "versions": {}, "pins": []}
+        with unittest.mock.patch.object(sys, "prefix", "/venv"), \
+                unittest.mock.patch.object(sys, "base_prefix", "/usr"):
+            with self.assertRaises(L.DependencyError) as caught:
+                P.ensure_prueba_dependencies(
+                    interactive=True, ask=lambda prompt: "N",
+                    checker=lambda: report)
+        self.assertIn("faster-whisper", str(caught.exception))
+        self.assertIn("No se procesó ningún audio", str(caught.exception))
+
+    def _whisper_dir(self, base: Path) -> Path:
+        model = base / "small"
+        model.mkdir(parents=True)
+        for name in P.WHISPER_FILES:
+            (model / name).write_bytes(b"x" * 16)
+        return model
+
+    def test_precarga_unica_y_reutilizacion_en_el_lote(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            model = self._whisper_dir(base)
+            loads = []
+
+            class FakeRecognizer:
+                def __init__(self, path):
+                    self._model = None
+                    self.loads = 0
+                    self.transcribed = []
+
+                def transcribe(self, audio):
+                    self.transcribed.append(Path(audio).name)
+                    return {"text": "hola"}, {}
+
+            preloaded = P.preload_whisper(
+                ("small", model), recognizer_factory=FakeRecognizer,
+                model_loader=lambda src: loads.append(src) or object())
+            self.assertEqual(len(loads), 1)
+            self.assertEqual(preloaded["loads"], 1)
+            audios = []
+            for index in range(3):
+                audio = base / f"audio{index}.wav"
+                audio.write_bytes(b"wav" + bytes([index]))
+                audios.append(audio)
+            identity = P.batch_identity(audios, None, ("small", model), {})
+            batch = P.run_audio_batch(
+                audios, preloaded["recognizer"],
+                lambda audio, transcription: {"quality": "REVISAR"},
+                base / "checkpoints", identity,
+                base / "informe_parcial.json")
+            self.assertEqual(batch["completed"], 3)
+            self.assertEqual(len(loads), 1)  # nunca recargó por audio
+            self.assertEqual(
+                len(preloaded["recognizer"].transcribed), 3)
+
+    def test_modelo_whisper_incompleto_error_claro_sin_descargar(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            model = Path(tmp) / "small"
+            model.mkdir()
+            (model / "config.json").write_text("{}", encoding="utf-8")
+            with self.assertRaises(L.MissingFileError) as caught:
+                P.preload_whisper(("small", model))
+            self.assertIn("model.bin", str(caught.exception))
+            self.assertIn("No se descarga", str(caught.exception))
+
+    def _batch_fixture(self, base: Path, count=3):
+        audios = []
+        for index in range(count):
+            audio = base / f"llamada{index}.wav"
+            audio.write_bytes(b"wav-data-" + bytes([index]))
+            audios.append(audio)
+        model = self._whisper_dir(base)
+        identity = P.batch_identity(audios, None, ("small", model), {})
+        return audios, model, identity
+
+    def test_checkpoint_reanuda_saltando_completados(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            audios, _model, identity = self._batch_fixture(base)
+
+            class Recognizer:
+                def __init__(self):
+                    self.calls = []
+
+                def transcribe(self, audio):
+                    self.calls.append(Path(audio).name)
+                    return {"text": "x"}, {}
+
+            first = Recognizer()
+            batch = P.run_audio_batch(
+                audios, first, lambda a, t: {"quality": "APROBADO"},
+                base / "ck", identity, base / "parcial.json")
+            self.assertEqual(batch["completed"], 3)
+            second = Recognizer()
+            resumed = P.run_audio_batch(
+                audios, second, lambda a, t: {"quality": "APROBADO"},
+                base / "ck", identity, base / "parcial.json")
+            self.assertEqual(second.calls, [])  # nada reprocesado
+            self.assertEqual(resumed["recovered_from_checkpoint"], 3)
+            self.assertEqual(resumed["completed"], 3)
+            partial = json.loads(
+                (base / "parcial.json").read_text(encoding="utf-8"))
+            self.assertEqual(partial["completed"], 3)
+            self.assertNotIn("llamada0", json.dumps(partial))
+
+    def test_cambio_de_lote_no_mezcla_checkpoints(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            audios, model, identity = self._batch_fixture(base, count=2)
+
+            class Recognizer:
+                def transcribe(self, audio):
+                    return {"text": "x"}, {}
+
+            P.run_audio_batch(audios, Recognizer(), lambda a, t: {},
+                              base / "ck", identity, base / "p.json")
+            audios[0].write_bytes(b"otro-audio-distinto")
+            changed = P.batch_identity(audios, None, ("small", model), {})
+            self.assertNotEqual(changed["batch_id"], identity["batch_id"])
+            batch = P.run_audio_batch(audios, Recognizer(), lambda a, t: {},
+                                      base / "ck", changed, base / "p.json")
+            self.assertEqual(batch["recovered_from_checkpoint"], 0)
+            self.assertEqual(batch["completed"], 2)
+
+    def test_error_por_audio_y_parcial_atomico_tras_cada_audio(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            audios, _model, identity = self._batch_fixture(base)
+            partial = base / "parcial.json"
+            seen_partials = []
+
+            class Recognizer:
+                def transcribe(self, audio):
+                    if Path(audio).name == "llamada1.wav":
+                        raise RuntimeError("audio corrupto")
+                    return {"text": "x"}, {}
+
+            def process(audio, transcription):
+                if partial.is_file():
+                    seen_partials.append(json.loads(
+                        partial.read_text(encoding="utf-8"))["completed"])
+                return {"quality": "REVISAR"}
+
+            batch = P.run_audio_batch(audios, Recognizer(), process,
+                                      base / "ck", identity, partial)
+            self.assertEqual(batch["completed"], 2)
+            self.assertEqual(batch["errors"], 1)
+            self.assertTrue(seen_partials)  # parcial existía durante el lote
+            saved = json.loads(partial.read_text(encoding="utf-8"))
+            self.assertEqual(saved["completed"], 2)
+            self.assertEqual(saved["errors"], 1)
+            self.assertFalse(partial.with_suffix(".json.tmp").exists())
+
+    def test_interrupcion_deja_parcial_recuperable(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            audios, _model, identity = self._batch_fixture(base)
+
+            class Recognizer:
+                def transcribe(self, audio):
+                    if Path(audio).name == "llamada1.wav":
+                        raise KeyboardInterrupt
+                    return {"text": "x"}, {}
+
+            batch = P.run_audio_batch(audios, Recognizer(), lambda a, t: {},
+                                      base / "ck", identity,
+                                      base / "parcial.json")
+            self.assertTrue(batch["interrupted"])
+            self.assertEqual(batch["completed"], 1)
+            saved = json.loads(
+                (base / "parcial.json").read_text(encoding="utf-8"))
+            self.assertTrue(saved["interrupted"])
+            self.assertEqual(saved["completed"], 1)
+            # Al reejecutar se recupera el completado y sigue con el resto.
+            class Recognizer2:
+                def __init__(self):
+                    self.calls = []
+
+                def transcribe(self, audio):
+                    self.calls.append(Path(audio).name)
+                    return {"text": "x"}, {}
+
+            second = Recognizer2()
+            resumed = P.run_audio_batch(audios, second, lambda a, t: {},
+                                        base / "ck", identity,
+                                        base / "parcial.json")
+            self.assertEqual(resumed["recovered_from_checkpoint"], 1)
+            self.assertEqual(resumed["completed"], 3)
+            self.assertNotIn("llamada0.wav", second.calls)

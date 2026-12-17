@@ -22,3 +22,14 @@ numpy==2.2.6; sys_platform == "win32" and platform_machine == "AMD64" and python
 jsonschema==4.23.0; sys_platform == "win32" and platform_machine == "AMD64" and python_version >= "3.10" and python_version < "3.14"
 torch==2.6.0; sys_platform == "win32" and platform_machine == "AMD64" and python_version >= "3.10" and python_version < "3.14"
 onnx==1.19.1; sys_platform == "win32" and platform_machine == "AMD64" and python_version >= "3.10" and python_version < "3.14"
+# Extras de la prueba operativa r77 (PROBAR_R77.cmd): faster_whisper lo
+# importa app.conversation_core.acoustics.WhisperRecognizer y openpyxl el
+# lector Excel; sin ellos el lote fallaba con ModuleNotFoundError. Pines
+# verificados con resolucion completa pip --dry-run win_amd64 para Python
+# 3.10-3.13 el 2026-12-16, compatibles con el conjunto anterior y con el
+# rango operativo av>=12,<16. prueba_r77.py los verifica antes del lote y
+# ofrece instalarlos solo en el venv r76 independiente.
+faster-whisper==1.2.1; sys_platform == "win32" and platform_machine == "AMD64" and python_version >= "3.10" and python_version < "3.14"
+ctranslate2==4.9.3; sys_platform == "win32" and platform_machine == "AMD64" and python_version >= "3.10" and python_version < "3.14"
+av==15.1.0; sys_platform == "win32" and platform_machine == "AMD64" and python_version >= "3.10" and python_version < "3.14"
+openpyxl==3.1.5; sys_platform == "win32" and platform_machine == "AMD64" and python_version >= "3.10" and python_version < "3.14"

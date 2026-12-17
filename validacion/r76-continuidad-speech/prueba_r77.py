@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib
+import importlib.metadata
 import json
 import os
 import re
@@ -645,6 +647,327 @@ def _select(kind: str, title: str) -> Path | None:
 
 
 # ---------------------------------------------------------------------------
+# B2. Dependencias integrales, precarga Whisper, checkpoints y parciales
+#
+# Causa del error real: el venv r76 se creó con el conjunto de entrenamiento
+# (onnxruntime/tokenizers/numpy/jsonschema/torch/onnx) y PROBAR_R77 importa
+# además faster_whisper (vía integral.WhisperRecognizer ->
+# app.conversation_core.acoustics) y openpyxl (lector Excel), que nunca se
+# verificaron ni instalaron; el fallo aparecía ya dentro del lote y cada
+# audio creaba un WhisperRecognizer nuevo, recargando el modelo.
+# ---------------------------------------------------------------------------
+
+# Inventario según código real que PROBAR_R77 importa/ejecuta:
+#   faster_whisper + ctranslate2 + av + huggingface_hub + tokenizers
+#   (acoustics.WhisperRecognizer), openpyxl (RelationService y Excel ciego),
+#   onnxruntime/numpy/onnx/jsonschema/torch (Detector r76 y conjunto r76).
+# Pines verificados con resolución completa pip --dry-run para
+# win_amd64/Python 3.10-3.13 el 2026-12-16: faster-whisper 1.2.1 con
+# ctranslate2 4.9.3 y av 15.1.0 (dentro del rango operativo av>=12,<16),
+# compatibles con tokenizers 0.23.3, onnxruntime 1.32.0 y numpy 2.5.5.
+PRUEBA_EXTRA_PINS = ("faster-whisper==1.2.1", "ctranslate2==4.9.3",
+                     "av==15.1.0", "openpyxl==3.1.5")
+PRUEBA_MODULES = (
+    ("faster_whisper", "faster-whisper"), ("ctranslate2", "ctranslate2"),
+    ("av", "av"), ("huggingface_hub", "huggingface-hub"),
+    ("tokenizers", "tokenizers"), ("onnxruntime", "onnxruntime"),
+    ("numpy", "numpy"), ("openpyxl", "openpyxl"),
+    ("jsonschema", "jsonschema"), ("onnx", "onnx"), ("torch", "torch"),
+)
+
+
+def prueba_dependency_pins(version: tuple[int, int] | None = None) -> list[str]:
+    """Conjunto r76 existente + extras de la prueba, sin duplicar pines."""
+    version = version or sys.version_info[:2]
+    pins: list[str] = []
+    for pin in [*L.dependency_candidates(version)[0], *PRUEBA_EXTRA_PINS]:
+        if pin.split("==")[0].casefold() not in {
+                p.split("==")[0].casefold() for p in pins}:
+            pins.append(pin)
+    return pins
+
+
+def check_prueba_dependencies(importer=None, version=None) -> dict:
+    """Importa todo el inventario y reporta faltantes y versiones."""
+    importer = importer or importlib.import_module
+    missing, versions = [], {}
+    for module, distribution in PRUEBA_MODULES:
+        try:
+            importer(module)
+        except Exception as error:  # ausente o roto: se reporta igual
+            missing.append({"module": module, "package": distribution,
+                            "error": f"{type(error).__name__}: {error}"})
+            continue
+        try:
+            versions[distribution] = importlib.metadata.version(distribution)
+        except importlib.metadata.PackageNotFoundError:
+            versions[distribution] = "desconocida"
+    return {"ok": not missing, "missing": missing, "versions": versions,
+            "pins": prueba_dependency_pins(version),
+            "python": ".".join(map(str, (version or sys.version_info[:2]))),
+            "executable": sys.executable}
+
+
+def ensure_prueba_dependencies(interactive: bool = True, ask=input,
+                               runner=None, checker=None) -> dict:
+    """Verifica antes del lote; si falta algo ofrece instalar en el venv.
+
+    Nunca instala a mitad del lote ni en el programa operativo: solo en el
+    venv r76 activo, con resolución completa --dry-run previa del conjunto.
+    """
+    runner = runner or L.run_capture
+    checker = checker or check_prueba_dependencies
+    report = checker()
+    if report["ok"]:
+        print("Dependencias de la prueba verificadas: "
+              + ", ".join(f"{k} {v}" for k, v in
+                          sorted(report["versions"].items())))
+        return {**report, "installed_now": False}
+    names = ", ".join(m["package"] for m in report["missing"])
+    print(f"Faltan dependencias para la prueba r77: {names}.")
+    for item in report["missing"]:
+        print(f"  - {item['module']} ({item['package']}): {item['error']}")
+    if sys.prefix == getattr(sys, "base_prefix", sys.prefix):
+        raise L.DependencyError(
+            f"Faltan dependencias ({names}) y este Python no es el venv "
+            "r76 independiente; no se instala en el Python del sistema ni "
+            "en el programa operativo. Ejecute PROBAR_R77.cmd para usar "
+            "mrs-r76-venv-py312.")
+    if not interactive:
+        raise L.DependencyError(
+            f"Faltan dependencias en el venv r76: {names}. Conjunto "
+            "compatible verificado: " + " ".join(report["pins"]))
+    answer = ask(
+        "¿Instalar el conjunto compatible verificado en el venv r76 "
+        "independiente antes de procesar el lote? [S/N]: ").strip()
+    if answer.casefold() not in ("s", "si", "sí", "y", "yes"):
+        raise L.DependencyError(
+            f"Instalación rechazada; faltan dependencias: {names}. "
+            "No se procesó ningún audio.")
+    pins = report["pins"]
+    code, output = runner(
+        [sys.executable, "-m", "pip", "install", "--dry-run",
+         "--only-binary=:all:", *pins], timeout=900)
+    if code != 0:
+        raise L.DependencyError(
+            "La resolución completa de dependencias no verificó para este "
+            f"Python/Windows x64; no se instaló nada. Detalle: "
+            f"{output[-500:]}")
+    code, output = runner(
+        [sys.executable, "-m", "pip", "install",
+         "--only-binary=:all:", *pins], timeout=1800)
+    if code != 0:
+        raise L.DependencyError(
+            f"La instalación en el venv r76 falló. Detalle: "
+            f"{output[-500:]}")
+    importlib.invalidate_caches()
+    verified = checker()
+    if not verified["ok"]:
+        still = ", ".join(m["package"] for m in verified["missing"])
+        raise L.DependencyError(
+            f"Tras instalar siguen faltando dependencias: {still}. "
+            "No se procesó ningún audio.")
+    print("Dependencias instaladas y verificadas en el venv r76.")
+    return {**verified, "installed_now": True,
+            "missing_before_install": report["missing"]}
+
+
+def preload_whisper(chosen: tuple[str, Path], recognizer_factory=None,
+                    model_loader=None) -> dict:
+    """Importa faster_whisper y carga el modelo local una sola vez.
+
+    Devuelve el reconocedor listo para reutilizar en todo el lote. No
+    descarga: exige los archivos locales completos antes de cargar.
+    """
+    name, path = chosen
+    incomplete = [f for f in WHISPER_FILES
+                  if not (path / f).is_file()
+                  or (path / f).stat().st_size == 0]
+    if incomplete:
+        raise L.MissingFileError(
+            f"Modelo Whisper {name} incompleto en {path}: faltan o están "
+            f"vacíos {', '.join(incomplete)}. No se descarga ningún modelo; "
+            "use el small/medium existente completo.")
+    started = time.perf_counter()
+    if recognizer_factory is None:
+        from integral import WhisperRecognizer
+        recognizer_factory = WhisperRecognizer
+    recognizer = recognizer_factory(path)
+    if getattr(recognizer, "_model", None) is None:
+        if model_loader is None:
+            try:
+                from faster_whisper import WhisperModel
+            except ImportError as error:
+                raise L.DependencyError(
+                    "Falta faster_whisper en el venv r76; la verificación "
+                    "integral previa debió instalarlo. No se procesó "
+                    f"ningún audio. Detalle: {error}") from error
+            try:
+                from app.services.offline_model_service import \
+                    local_model_source
+                source = local_model_source(str(path))
+            except Exception:
+                source = str(path)
+            model_loader = lambda src: WhisperModel(  # noqa: E731
+                src, device="cpu", compute_type="int8", cpu_threads=4,
+                local_files_only=True)
+            recognizer._model = model_loader(source)
+        else:
+            recognizer._model = model_loader(str(path))
+        if hasattr(recognizer, "loads"):
+            recognizer.loads += 1
+    load_s = time.perf_counter() - started
+    print(f"Whisper {name} precargado una sola vez en {load_s:.1f} s; "
+          "la misma instancia transcribe todo el lote.")
+    return {"recognizer": recognizer, "model": name, "path": path,
+            "load_s": round(load_s, 3),
+            "loads": getattr(recognizer, "loads", 1)}
+
+
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def batch_identity(audios: list[Path], excel_path: Path | None,
+                   whisper: tuple[str, Path] | None,
+                   config: dict | None = None) -> dict:
+    """Identidad del lote: audios + Excel + modelo + configuración."""
+    manifest = {
+        "audios": [{"name": a.name, "size": a.stat().st_size,
+                    "sha256": _sha256_file(a)} for a in audios],
+        "excel_sha256": _sha256_file(excel_path)
+        if excel_path and excel_path.is_file() else None,
+        "whisper": {"name": whisper[0],
+                    "files": {f: (whisper[1] / f).stat().st_size
+                              for f in WHISPER_FILES
+                              if (whisper[1] / f).is_file()}}
+        if whisper else None,
+        "config": config or {},
+    }
+    canonical = json.dumps(manifest, sort_keys=True, ensure_ascii=False)
+    manifest["batch_id"] = hashlib.sha256(
+        canonical.encode("utf-8")).hexdigest()
+    return manifest
+
+
+def _atomic_write_json(path: Path, data: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2),
+                         encoding="utf-8")
+    os.replace(temporary, path)
+
+
+def run_audio_batch(audios: list[Path], recognizer, process,
+                    checkpoint_root: Path, identity: dict,
+                    partial_report: Path) -> dict:
+    """Transcribe el lote reutilizando el modelo, con checkpoints.
+
+    Checkpoint por audio en carpeta privada bajo la identidad del lote:
+    al reejecutar se saltan los completados válidos; un lote distinto usa
+    otra carpeta y nunca mezcla checkpoints incompatibles. Tras cada audio
+    se guarda atómicamente el parcial anonimizado (sin nombres ni textos).
+    Un error por audio se registra y el lote continúa; Ctrl+C deja el
+    parcial recuperable y marca la interrupción.
+    """
+    batch_dir = checkpoint_root / identity["batch_id"][:16]
+    manifest_path = batch_dir / "manifiesto_lote.json"
+    if manifest_path.is_file():
+        saved = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if saved.get("batch_id") != identity["batch_id"]:
+            raise L.DataError(
+                "La carpeta de checkpoints pertenece a otro lote; no se "
+                "mezclan avances incompatibles.")
+    else:
+        _atomic_write_json(manifest_path, identity)
+    results: list[dict] = []
+    recovered = errors = 0
+    interrupted = False
+
+    def save_partial() -> None:
+        done = [r for r in results if r["status"] == "completed"]
+        _atomic_write_json(partial_report, {
+            "schema": "mrs-r77-prueba-parcial-1",
+            "batch_id": identity["batch_id"][:16],
+            "audios_total": len(audios), "completed": len(done),
+            "errors": errors, "recovered_from_checkpoint": recovered,
+            "interrupted": interrupted,
+            "median_total_s": round(statistics.median(
+                [r["total_s"] for r in done]), 3) if done else None,
+            "results": [{k: r[k] for k in
+                         ("index", "status", "asr_s", "semantic_s",
+                          "total_s", "recovered") if k in r}
+                        for r in results],
+            "anonymized": True})
+
+    for index, audio in enumerate(audios, 1):
+        checkpoint = batch_dir / f"audio-{index:04d}.json"
+        if checkpoint.is_file():
+            try:
+                saved = json.loads(checkpoint.read_text(encoding="utf-8"))
+            except ValueError:
+                saved = {}
+            if (saved.get("batch_id") == identity["batch_id"]
+                    and saved.get("status") == "completed"
+                    and saved.get("audio_sha256")
+                    == identity["audios"][index - 1]["sha256"]):
+                results.append({**saved, "recovered": True})
+                recovered += 1
+                print(f"  audio {index}/{len(audios)}: recuperado de "
+                      "checkpoint, sin reprocesar")
+                save_partial()
+                continue
+        try:
+            start = time.perf_counter()
+            transcription, _acoustic = recognizer.transcribe(audio)
+            asr_s = time.perf_counter() - start
+            start = time.perf_counter()
+            summary = process(audio, transcription) or {}
+            semantic_s = time.perf_counter() - start
+            entry = {"index": index, "status": "completed",
+                     "batch_id": identity["batch_id"],
+                     "audio_sha256": identity["audios"][index - 1]["sha256"],
+                     "asr_s": round(asr_s, 3),
+                     "semantic_s": round(semantic_s, 3),
+                     "total_s": round(asr_s + semantic_s, 3),
+                     "recovered": False, "summary": summary}
+            _atomic_write_json(checkpoint, entry)
+            results.append(entry)
+            print(f"  audio {index}/{len(audios)}: ASR {asr_s:.1f} s + "
+                  f"semántica/normativa {semantic_s:.1f} s")
+        except KeyboardInterrupt:
+            interrupted = True
+            print("\nInterrupción recibida: avance guardado en checkpoints "
+                  "y parcial; reejecute PROBAR_R77.cmd con el mismo lote "
+                  "para continuar sin reprocesar los completados.")
+            save_partial()
+            break
+        except Exception as error:  # un audio no pierde el lote
+            errors += 1
+            entry = {"index": index, "status": "error",
+                     "batch_id": identity["batch_id"],
+                     "audio_sha256": identity["audios"][index - 1]["sha256"],
+                     "error": f"{type(error).__name__}: {error}",
+                     "recovered": False}
+            _atomic_write_json(checkpoint, entry)
+            results.append(entry)
+            print(f"  audio {index}/{len(audios)}: ERROR "
+                  f"{entry['error']} (el lote continúa)")
+        save_partial()
+    done = [r for r in results if r["status"] == "completed"]
+    return {"results": results, "completed": len(done), "errors": errors,
+            "recovered_from_checkpoint": recovered,
+            "interrupted": interrupted, "batch_dir": batch_dir,
+            "totals": [r["total_s"] for r in done],
+            "asr_times": [r["asr_s"] for r in done],
+            "semantic_times": [r["semantic_s"] for r in done]}
+
+
+# ---------------------------------------------------------------------------
 # C/D. Comparación triple r74/r76/r77 con trazabilidad
 # ---------------------------------------------------------------------------
 
@@ -822,6 +1145,9 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Directorio privado entrenado detectado: {private}")
     V.maybe_reexec_in_venv(private)
     interactive = not args.sin_interfaz
+    # Verificación integral ANTES de procesar: ninguna dependencia debe
+    # descubrirse faltante a mitad del lote (faster_whisper incluido).
+    dependencies = ensure_prueba_dependencies(interactive=interactive)
 
     # Whisper operativo small/medium, sin descargar.
     models = find_whisper_models(private, root)
@@ -919,28 +1245,47 @@ def main(argv: list[str] | None = None) -> int:
                           "whisper_found": chosen is not None,
                           "target_500_in_8h_verified": False}
     if audios and chosen:
-        asr_times, semantic_times, totals = [], [], []
-        for audio in audios:
+        # Precarga única y reutilización: una sola instancia para el lote,
+        # con checkpoints por audio y parcial atómico tras cada audio.
+        preloaded = preload_whisper(chosen)
+        identity = batch_identity(
+            audios, excel_path, chosen,
+            {"limite_audios": args.limite_audios,
+             "sheet": reader_info.get("selected_sheet")})
+        partial_report = private / "informe_prueba_r77_parcial.json"
+
+        def process(audio, transcription):
             operational = context_by_audio.get(audio.name.casefold(), {})
-            start = time.perf_counter()
-            from integral import WhisperRecognizer
-            transcription, _ = WhisperRecognizer(chosen[1]).transcribe(audio)
-            asr_s = time.perf_counter() - start
-            start = time.perf_counter()
-            engine._run(transcription, operational, engine.detector)
-            semantic_s = time.perf_counter() - start
-            asr_times.append(asr_s)
-            semantic_times.append(semantic_s)
-            totals.append(asr_s + semantic_s)
-            print(f"  audio {len(totals)}/{len(audios)}: "
-                  f"ASR {asr_s:.1f} s + semántica/normativa "
-                  f"{semantic_s:.1f} s")
-        audio_result = V.audio_extrapolation(totals, [])
+            output = engine._run(transcription, operational, engine.detector)
+            projected = V.project_prediction(output, "r76")
+            return {"quality": projected.get("quality"),
+                    "intent": projected.get("intent"),
+                    "firm": projected.get("firm")}
+
+        batch = run_audio_batch(
+            audios, preloaded["recognizer"], process,
+            private / "evaluation" / "r77-prueba" / "checkpoints",
+            identity, partial_report)
+        totals = batch["totals"]
+        audio_result = V.audio_extrapolation(totals, []) if totals else {
+            "measured": False, "audios_found": len(audios),
+            "whisper_found": True, "target_500_in_8h_verified": False}
         audio_result.update({
             "whisper_model": chosen[0],
-            "median_asr_s": round(statistics.median(asr_times), 3),
+            "whisper_load_s": preloaded["load_s"],
+            "whisper_loads": preloaded["loads"],
+            "model_reused_for_batch": True,
+            "audios_completed": batch["completed"],
+            "audios_errors": batch["errors"],
+            "recovered_from_checkpoint": batch["recovered_from_checkpoint"],
+            "interrupted": batch["interrupted"],
+            "batch_id": identity["batch_id"][:16],
+            "partial_report": partial_report.name,
+            "median_asr_s": round(statistics.median(batch["asr_times"]), 3)
+            if batch["asr_times"] else None,
             "median_semantic_normative_s": round(
-                statistics.median(semantic_times), 3),
+                statistics.median(batch["semantic_times"]), 3)
+            if batch["semantic_times"] else None,
             "target_500_in_8h_verified": bool(
                 audio_result.get("target_500_in_8h_met_at_median")
                 and len(audios) >= V.TARGET_AUDIOS)})
@@ -976,6 +1321,14 @@ def main(argv: list[str] | None = None) -> int:
                     "configured": configured,
                     "selected": chosen[0] if chosen else None,
                     "downloaded": False},
+        "dependencies": {
+            "verified_before_batch": True,
+            "installed_now": dependencies.get("installed_now", False),
+            "missing_before_install": [
+                m["package"] for m in
+                dependencies.get("missing_before_install", [])],
+            "versions": dependencies.get("versions", {}),
+            "pins": dependencies.get("pins", [])},
         "trained_model_trace": model_trace(private),
         "comparison_r74_r76_r77": compare_triple(references, predictions)
         if all(predictions.values()) else {
@@ -996,12 +1349,21 @@ def main(argv: list[str] | None = None) -> int:
     print(target)
     print("Comparta solo informe_prueba_r77.json. El Excel de revisión "
           "humana y su clave quedan en la carpeta privada.")
+    if audio_result.get("interrupted"):
+        print("Lote interrumpido: reejecute con el mismo lote para "
+              "continuar desde los checkpoints.")
+        return 130
     return 0
 
 
 if __name__ == "__main__":
     try:
         raise SystemExit(main())
+    except KeyboardInterrupt:
+        print("\nInterrumpido. Los checkpoints y el parcial ya guardados "
+              "se conservan; reejecute PROBAR_R77.cmd con el mismo lote "
+              "para continuar.", file=sys.stderr)
+        raise SystemExit(130)
     except L.LauncherError as error:
         print(f"\nDETENIDO [{error.kind}, código {error.exit_code}]: {error}",
               file=sys.stderr)

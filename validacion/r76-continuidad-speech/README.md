@@ -327,11 +327,31 @@ entrenamiento ni modificar el programa operativo:
 5. Genera `informe_prueba_r77.json` anonimizado con resultados comparativos,
    causas de REVISAR y tiempos reales ASR + semántica/normativa por audio.
 
-Pruebas: `test_prueba_r77.py` (15) con fixtures de Excel operativo, cero
+6. **Dependencias, precarga y checkpoints**: la prueba real de 50 audios
+   falló con `ModuleNotFoundError: faster_whisper` porque el venv r76 solo
+   tenía el conjunto de entrenamiento y cada audio creaba un
+   `WhisperRecognizer` nuevo. Ahora, antes de procesar, se verifica el
+   inventario integral que la prueba importa (faster-whisper, ctranslate2,
+   av, huggingface-hub, tokenizers, onnxruntime, numpy, openpyxl,
+   jsonschema, onnx, torch) y, si falta algo, se ofrece instalar el
+   conjunto compatible verificado (faster-whisper 1.2.1, ctranslate2 4.9.3,
+   av 15.1.0, openpyxl 3.1.5 + conjunto r76) solo en el venv independiente,
+   con resolución completa `--dry-run` previa. Whisper se importa y el
+   modelo local elegido se precarga una sola vez y se reutiliza en todo el
+   lote. Cada audio deja checkpoint privado bajo la identidad del lote
+   (hashes de audios + Excel + modelo + configuración): al reejecutar se
+   saltan los completados válidos, un lote distinto no mezcla checkpoints,
+   un error por audio no pierde el lote y tras cada audio se guarda
+   atómicamente `informe_prueba_r77_parcial.json` anonimizado; Ctrl+C deja
+   el avance recuperable.
+
+Pruebas: `test_prueba_r77.py` (23) con fixtures de Excel operativo, cero
 coincidencias, mapeo audio-checkpoint-Excel, Whisper small/medium, ZIP
-seguro, comparación triple, Excel ciego sin fuga de predicción y hojas con
-nombres distintos, encabezados con acentos/mayúsculas/espacios, varias
-hojas compatibles con selección, columnas faltantes por hoja y reintento
-con otro Excel sin reseleccionar audios; suite completa 79 ejecutadas, 78
-correctas, 1 omitida (inferencia ONNX real del venv Windows). Compartir solo `informe_prueba_r77.json`. Objetivo operativo
-todavía no demostrado; sin instalador definitivo.
+seguro, comparación triple, Excel ciego sin fuga de predicción, hojas con
+nombres distintos y reintento de Excel, dependencia faltante detectada
+antes del lote con instalación compatible, precarga única y reutilización,
+checkpoint/reanudación, cambio de lote sin mezcla, parcial atómico tras
+error e interrupción recuperable; suite completa 87 ejecutadas, 86
+correctas, 1 omitida (inferencia ONNX real del venv Windows). Compartir
+solo `informe_prueba_r77.json`. Objetivo operativo todavía no demostrado;
+sin instalador definitivo.
