@@ -83,7 +83,8 @@ def summarize(args):
     rows=read(inputs)
     if len(rows)!=737 or len({r['key'] for r in rows})!=737:
         raise ValueError('Expected exactly the frozen 737 unique validation conversations')
-    models=(args.models or args.private/'models').resolve()
+    from modelos_locales import model_root
+    models=model_root(args.models or args.private/'models')
     before=fingerprint(models)
     input_hash=digest(inputs)
     references_hash=digest(args.references) if args.references else None
@@ -158,7 +159,7 @@ def summarize(args):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--private',type=Path,required=True)
-    p.add_argument('--models',type=Path,help='Existing separate local model root; no copy or training')
+    p.add_argument('--models',type=Path,help='Existing local models directory or private root; no copy or training')
     p.add_argument('--output',type=Path,required=True)
     p.add_argument('--r76',type=Path);p.add_argument('--r77',type=Path);p.add_argument('--r78',type=Path)
     p.add_argument('--cache',choices=['none','warm'],default='none')
