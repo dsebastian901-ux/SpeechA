@@ -203,6 +203,11 @@ class BatchReportService:
     ]
 
     for _headers in (HEADERS, MODE_B_HEADERS):
+        _headers.extend(['Especialista local', 'Modelo especialista',
+                         'Validación nota gestor', 'Evidencia nota gestor',
+                         'Conciliación penalizaciones', 'Ruta normativa parcialidades'])
+
+    for _headers in (HEADERS, MODE_B_HEADERS):
         _index = _headers.index('Comprobante WhatsApp')
         _headers[_index:_index] = ['Queja de atención/maltrato', 'Evidencia queja atención/maltrato',
                                  'Validación espera 65 s', 'Mayor intervalo sin retoma (s)',
@@ -745,6 +750,12 @@ class BatchReportService:
             "Atribución liquidación": str(negotiation.get("liquidation_attribution") or ""),
             "Conflicto negociación": cls._yes_no(negotiation.get("liquidation_regularization_conflict")),
             "Penalizaciones": " | ".join(penalty_text),
+            "Especialista local": (metadata.get('local_learned_runtime') or {}).get('status','NOT_CONFIGURED'),
+            "Modelo especialista": (metadata.get('local_learned_runtime') or {}).get('model_id',''),
+            "Validación nota gestor": (metadata.get('management_note_validation') or {}).get('state','NOT_EVALUATED'),
+            "Evidencia nota gestor": json.dumps(metadata.get('management_note_validation') or {},ensure_ascii=False),
+            "Conciliación penalizaciones": json.dumps(metadata.get('penalty_reconciliation') or {},ensure_ascii=False),
+            "Ruta normativa parcialidades": json.dumps(metadata.get('learned_financial_policy_route') or {},ensure_ascii=False),
             "Fallas críticas": cls._join_reasons(failures),
             "Reglas aplicadas": cls._rules_applied(metadata),
             "Fortalezas": cls._fortalezas(classification, metadata),

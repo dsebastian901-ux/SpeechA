@@ -85,6 +85,13 @@ def learned_metadata(meta, resolution, plan, status, role, intent,
         trace.update(not_propagated_reason='CURRENT_VALIDATED_HUMAN_EVIDENCE',
                      current_human_fields_retained=human)
         return combined,trace
+    # A simplified learned plan cannot overwrite an already validated
+    # multi-part normative schedule or its authorized window.
+    existing_schedule=(meta.get('negotiation_validation') or {}).get('accepted_schedule') or {}
+    if intent=='FIRME' and existing_schedule.get('confirmed') and len(existing_schedule.get('amounts') or [])>1:
+        trace['not_propagated_reason']='CURRENT_VALIDATED_MULTIPART_SCHEDULE'
+        trace['normative_schedule_retained']=True
+        return combined,trace
     events=grounded_events
     active=plan or {}
     # Consent must still be attached to the currently accepted plan, not just

@@ -242,6 +242,7 @@ class AnalyticsService:
         transcription: TranscriptionModel,
         operational_context: Optional[Dict] = None,
         *, learned_observations: Optional[Dict] = None, _apply_local_learning: bool = True,
+        _learned_attempt: Optional[Dict] = None,
     ) -> AnalyticsModel:
         """
         Ejecuta el análisis local de una transcripción.
@@ -394,6 +395,7 @@ class AnalyticsService:
         compliance = cls.calculate_basic_compliance(
             text,
             operational_context=enriched_context,
+            **({"_learned_attempt": _learned_attempt} if _learned_attempt is not None else {}),
         )
         compliance_finished = perf_counter()
 
@@ -1116,6 +1118,7 @@ class AnalyticsService:
         cls,
         text: str,
         operational_context: Optional[Dict] = None,
+        *, _learned_attempt: Optional[Dict] = None,
     ) -> Dict:
         """
         Motor de calidad y cumplimiento basado en el Manual Operativo
@@ -3360,7 +3363,12 @@ class AnalyticsService:
             amount=prior_payment_total, minimum=minimum_for_attempt,
             amount_review=prior_payment_binding['review_required'],
             receipt=receipt_assessment, proposals=new_payment_proposals)
-        negotiation_attempt = bool(negotiation_attempt or reported_management['has_collection_action'])
+        # A source-bound offer is an observed collection attempt, never an
+        # accepted agreement. The same rubric computes all points and blockers.
+        from app.services.learned_batch_evidence import valid_attempt
+        learned_attempt = valid_attempt(_learned_attempt, text)
+        negotiation_attempt = bool(negotiation_attempt or reported_management['has_collection_action']
+                                   or learned_attempt)
         shortfall_managed_without_acceptance = bool(reported_management['applies']
             and reported_management['insufficient'] and reported_management['has_collection_action']
             and not confirms_commitment)

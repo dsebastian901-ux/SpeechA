@@ -56,13 +56,16 @@ def load_detector(root):
 
 
 def apply_configured(analysis,transcription,context):
+    from app.services.learned_batch_evidence import verify_note
     root=configured_models()
     if root is None:
+        verify_note(analysis.metadata, transcription, context)
         analysis.metadata['local_learned_runtime']={
             'status':'NOT_CONFIGURED','offline':True,'model_id':None,
             'training_performed':False}
         return analysis
     if not str(transcription.text or '').strip():
+        verify_note(analysis.metadata, transcription, context)
         # Empty ASR is handled by the existing no-voice/audio validators; it
         # is neither a model failure nor evidence that silence is confirmed.
         analysis.metadata['local_learned_runtime']={
@@ -70,6 +73,7 @@ def apply_configured(analysis,transcription,context):
             'training_performed':False,'acoustic_silence_confirmed':False}
         return analysis
     started=perf_counter()
+    original_analysis=analysis
     try:
         detector=load_detector(root)
         from app.conversation_core.sequential.interpreter import norm,run
@@ -86,7 +90,12 @@ def apply_configured(analysis,transcription,context):
         output=run(transcription,context,detector,baseline=(source_base,metadata),
                    interpretation_prior=prior or [])
         trace=output['trace']
+        from app.services.learned_batch_evidence import reconcile_attempt
+        analysis, output, recalculated = reconcile_attempt(
+            analysis, transcription, context, output, source_base)
+        trace=output['trace']
         effective=trace['effective_metadata']
+        verify_note(effective, transcription, context, trace, output['result'])
         # Do not create a recursive structure when checkpointing the trace.
         recorded_trace={k:v for k,v in trace.items() if k!='effective_metadata'}
         effective['learned_conversation']={
@@ -98,16 +107,20 @@ def apply_configured(analysis,transcription,context):
         effective['local_learned_runtime']={
             'status':'EXECUTED','seconds':perf_counter()-started,
             'model_id':detector.model_id,'offline':True,'training_performed':False,
-            'additional_source_normative_passes':1,'normative_passes_total':2,
+            'additional_source_normative_passes':1,'normative_passes_total':2+int(recalculated),
             'saved_decision_reused':False}
-        stages=effective.get('analysis_stage_seconds')
+        stages=deepcopy(original_analysis.metadata.get('analysis_stage_seconds'))
         if stages is not None:
+            effective['analysis_stage_seconds']=stages
             elapsed=effective['local_learned_runtime']['seconds']
             stages['local_specialist']=elapsed
             stages['total']+=elapsed
-        analysis.metadata=effective
-        analysis.compliance_status=effective['compliance_status_after_decision']
-        return analysis
+        effective['rubric_score_before_blocking_rules']=analysis.compliance_score
+        original_analysis.observations=deepcopy(analysis.observations)
+        original_analysis.set_compliance_score(analysis.compliance_score)
+        original_analysis.metadata=effective
+        original_analysis.compliance_status=effective['compliance_status_after_decision']
+        return original_analysis
     except Exception as error:
         raise LearnedRuntimeUnavailable(
             'No se pudo ejecutar el especialista local configurado; no se emitió '
