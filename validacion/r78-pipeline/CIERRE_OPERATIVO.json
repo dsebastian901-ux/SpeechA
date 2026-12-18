@@ -1,8 +1,8 @@
 {
   "schema": "mrs-r78-operational-closure-1",
-  "generated_utc": "2026-12-18T16:05:24.965476+00:00",
+  "generated_utc": "2026-12-18T16:08:21.632264+00:00",
   "pr": "https://github.com/dsebastian901-ux/SpeechA/pull/7",
-  "code_revision": "bf9393cdf319d6e388d21f9a9c613533cc1097a4",
+  "code_revision": "5dd301709a45308101598080e20d1bd8aa95da23",
   "operational_validation_closed": false,
   "new_version_created": false,
   "production_and_normative_files_unchanged_from_pr7_c90d18a": true,
@@ -80,7 +80,7 @@
     "versions": {
       "r76": "f6344818e1595ca6e4380ebae05c9e16edfba8d0",
       "r77": "0eef59c3c77c9a94691add8e0dbee43efcadf4aa",
-      "r78": "bf9393cdf319d6e388d21f9a9c613533cc1097a4"
+      "r78": "5dd301709a45308101598080e20d1bd8aa95da23"
     },
     "models_unchanged": true,
     "human_metrics": null,
