@@ -139,3 +139,11 @@ histórica no se convierte en nombre aunque coincidan sus caracteres.
 El resumen
 agregado de la ejecución final está en `EVIDENCIA_EJECUCION.json`; los registros
 detallados se entregan fuera de Git en el paquete de resultados.
+
+
+## Seguimiento de la validación operativa
+
+Consultar [CIERRE_OPERATIVO.md](CIERRE_OPERATIVO.md): corrige el requisito de
+NPZ (opcional para inferencia), permite reutilizar `--models` sin copia/descarga,
+verifica el estado de las seis funciones y distingue la integración disponible
+por API de su activación todavía pendiente en el lote estándar.

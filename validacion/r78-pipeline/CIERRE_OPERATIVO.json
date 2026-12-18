@@ -1,0 +1,254 @@
+{
+  "schema": "mrs-r78-operational-closure-1",
+  "generated_utc": "2026-12-18T16:05:24.965476+00:00",
+  "pr": "https://github.com/dsebastian901-ux/SpeechA/pull/7",
+  "code_revision": "bf9393cdf319d6e388d21f9a9c613533cc1097a4",
+  "operational_validation_closed": false,
+  "new_version_created": false,
+  "production_and_normative_files_unchanged_from_pr7_c90d18a": true,
+  "models": {
+    "files": [
+      {
+        "file": "mini/config.json",
+        "required_for_inference": true,
+        "present": true,
+        "bytes": 645,
+        "sha256": "6300193cb75e01cf80c96decef7187dfb33094d97cc1490b7ead6ff134476e4e",
+        "status": "VERIFIED",
+        "expected_sha256": "6300193cb75e01cf80c96decef7187dfb33094d97cc1490b7ead6ff134476e4e"
+      },
+      {
+        "file": "mini/tokenizer.json",
+        "required_for_inference": true,
+        "present": false,
+        "status": "MISSING_OR_SYMLINK",
+        "expected_sha256": "2c3387be76557bd40970cec13153b3bbf80407865484b209e655e5e4729076b8"
+      },
+      {
+        "file": "mini/model_quint8_avx2.onnx",
+        "required_for_inference": true,
+        "present": false,
+        "status": "MISSING_OR_SYMLINK",
+        "expected_sha256": "98a01d88b7de996cdea58c32ca71208c09968d143798814b2ea09d3439dc334f"
+      },
+      {
+        "file": "incremental/real01/version.json",
+        "required_for_inference": true,
+        "present": false,
+        "status": "MISSING_OR_SYMLINK"
+      },
+      {
+        "file": "incremental/real01/hechos.int8.onnx",
+        "required_for_inference": true,
+        "present": false,
+        "status": "MISSING_OR_SYMLINK"
+      },
+      {
+        "file": "incremental/real01/estado.npz",
+        "required_for_inference": false,
+        "present": false,
+        "status": "MISSING_OR_SYMLINK"
+      }
+    ],
+    "blocked_runtime_files": [
+      "incremental/real01/hechos.int8.onnx",
+      "incremental/real01/version.json",
+      "mini/model_quint8_avx2.onnx",
+      "mini/tokenizer.json"
+    ],
+    "optional_incremental_state": [
+      "incremental/real01/estado.npz"
+    ],
+    "incremental_state_required_for_inference": false,
+    "probe_executed": false,
+    "runtime_compatibility_proven": false,
+    "archive_inventory": {
+      "archives_checked": 98,
+      "archives_with_matching_component_names": 0
+    },
+    "named_candidates": 34,
+    "named_candidates_all_test_fixtures": true,
+    "pinned_size_candidates": 0,
+    "scope": "Only mounted/readable local files in this instance; not the user workstation.",
+    "reuse_method": "--models points directly to the existing directory; no copy, training or download."
+  },
+  "comparison": {
+    "status": "BLOCKED_MISSING_MODELS",
+    "available_calls": 737,
+    "evaluated_calls": 0,
+    "input_sha256": "fb3a549194c17373d294f4d3ca9a1b47022f54f96142ea0c96f17924135bd9e0",
+    "versions": {
+      "r76": "f6344818e1595ca6e4380ebae05c9e16edfba8d0",
+      "r77": "0eef59c3c77c9a94691add8e0dbee43efcadf4aa",
+      "r78": "bf9393cdf319d6e388d21f9a9c613533cc1097a4"
+    },
+    "models_unchanged": true,
+    "human_metrics": null,
+    "target_500_in_8h_verified": false,
+    "audio_performance_measured": false
+  },
+  "tests": {
+    "selected_product_contracts": {
+      "tests": 199,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "passed": 198
+    },
+    "local_model_and_operational_tools": {
+      "tests": 110,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 110
+    },
+    "scope": "Controlled transcripts/ASR and file/benchmark contracts; not real learned inference or human accuracy.",
+    "repeated_full_4080_suite": false
+  },
+  "features": [
+    {
+      "feature": "Identificación de quién termina la llamada",
+      "state": "PARCIAL_TEXTUAL_NO_DESCONEXION_REAL",
+      "implemented": "Anuncios textuales y silencio ASR en AnalyticsService.",
+      "tested": "analyze_transcription ejecutado; regresiones productivas de cierre.",
+      "pending": "Responsable de desconexión real; etiqueta de revisión sin review_required en silencio no atribuido.",
+      "files_blocking": "Audio original y señalización/evento de terminación.",
+      "production_route_proven": true,
+      "full_operational_validation_complete": false
+    },
+    {
+      "feature": "Notas del gestor contra audio",
+      "state": "EXPERIMENTAL_NO_INTEGRADO_EN_LOTE",
+      "implemented": "NoteVerifier experimental y citas literales en integral.notes.",
+      "tested": "Contratos sobre transcripción y aislamiento de la nota, con backend de fixture.",
+      "pending": "Entrada de nota en lote, verificación semántica compatible con arquitectura especializada y contraste acústico.",
+      "files_blocking": "Notas reales vinculadas, audios y referencias adjudicadas.",
+      "production_route_proven": false,
+      "full_operational_validation_complete": false
+    },
+    {
+      "feature": "Parcialidades y reestructuras",
+      "state": "PARCIALIDADES_LEGACY_PARCIAL_REESTRUCTURAS_PENDIENTES",
+      "implemented": "Calendarios normativos de ciertos planes de 2/3 pagos y memoria financiera.",
+      "tested": "Negociación con transcripción controlada hasta checkpoint, copias y Excel.",
+      "pending": "Política tipada aprendida multiparte y tipo de reestructura completo; precisión general.",
+      "files_blocking": "Modelos congelados, conversaciones/audio y adjudicación real.",
+      "production_route_proven": true,
+      "full_operational_validation_complete": false
+    },
+    {
+      "feature": "Conciliación de penalizaciones y puntaje",
+      "state": "NUMERICA_PROBADA_SEMANTICA_PENDIENTE",
+      "implemented": "Descuentos únicos por ID y fórmula max(0,100-suma); no retiro inconsistente por r78.",
+      "tested": "Tres observaciones numéricas, regla de lugares y conservación de penalizaciones.",
+      "pending": "Resolver falsos PEN_SIN_INTENTO_NEGOCIACION con evidencia aprendida sin alterar ponderaciones.",
+      "files_blocking": "Trazas reales y adjudicación; la integración de conciliación es además una brecha de código.",
+      "production_route_proven": true,
+      "full_operational_validation_complete": false
+    },
+    {
+      "feature": "Aprobadas con etiqueta corregida",
+      "state": "RUTA_PRODUCTIVA_PROBADA_CON_ALCANCE",
+      "implemented": "Copia con nombre/carpeta separada, originales intactos y reporte/checkpoint coherentes.",
+      "tested": "BatchService.process_all, exportación, comparación de bytes y reanálisis Windows con fixtures.",
+      "pending": "Contrastación sobre la corrida real actual; sin certificación de instalación física.",
+      "files_blocking": "Checkpoints actuales y audios de la corrida real.",
+      "production_route_proven": true,
+      "full_operational_validation_complete": false
+    },
+    {
+      "feature": "Rendimiento real por lotes",
+      "state": "INSTRUMENTADO_SIN_MEDICION_REAL_ACTUAL",
+      "implemented": "Lote secuencial temporizado; evaluador operativo con scheduler propio y caché explícita.",
+      "tested": "Contratos de etapas, caché, reportes y benchmark; no son velocidad de audio real.",
+      "pending": "Medición homogénea con/sin caché, RAM, fallos y lote de 500; no extrapolar pytest.",
+      "files_blocking": "Audios, Whisper local y checkpoints de la corrida actual de 50.",
+      "production_route_proven": true,
+      "full_operational_validation_complete": false
+    }
+  ],
+  "cross_cutting": {
+    "batch_analytics_call_sites": [
+      {
+        "line": 908,
+        "keywords": [
+          "operational_context"
+        ]
+      },
+      {
+        "line": 949,
+        "keywords": [
+          "operational_context"
+        ]
+      }
+    ],
+    "batch_supplies_learned_observations": false,
+    "batch_note_verifier_connected": false,
+    "cache_fix": "Product app/*.py hashes invalidate verdicts but not ASR transcripts."
+  },
+  "call_end_fixture_observations": [
+    {
+      "scenario": "agent_announcement",
+      "scope": "TRANSCRIPT_FIXTURE_NOT_REAL_AUDIO",
+      "call_end_validation": {
+        "result": "CUELGA GESTOR - GRAVE",
+        "trailing_silence_seconds": 100.0,
+        "explicit_agent_hangup": true,
+        "explicit_holder_hangup": false,
+        "abandonment_review": false,
+        "callback_proposed": false,
+        "callback_evidence": [],
+        "reason": "Silencio o finalización sin responsable confirmado; revisar audio",
+        "review_required": false
+      },
+      "score": 0.0,
+      "score_from_penalties": 0,
+      "score_matches": true,
+      "classification": "FALLA_GRAVE"
+    },
+    {
+      "scenario": "holder_announcement",
+      "scope": "TRANSCRIPT_FIXTURE_NOT_REAL_AUDIO",
+      "call_end_validation": {
+        "result": "CUELGA TITULAR - PASA",
+        "trailing_silence_seconds": 100.0,
+        "explicit_agent_hangup": false,
+        "explicit_holder_hangup": true,
+        "abandonment_review": false,
+        "callback_proposed": false,
+        "callback_evidence": [],
+        "reason": "Silencio o finalización sin responsable confirmado; revisar audio",
+        "review_required": false
+      },
+      "score": 80.0,
+      "score_from_penalties": 80,
+      "score_matches": true,
+      "classification": "REVISAR"
+    },
+    {
+      "scenario": "silence_without_attribution",
+      "scope": "TRANSCRIPT_FIXTURE_NOT_REAL_AUDIO",
+      "call_end_validation": {
+        "result": "NO DETERMINADO - REVISION",
+        "trailing_silence_seconds": 100.0,
+        "explicit_agent_hangup": false,
+        "explicit_holder_hangup": false,
+        "abandonment_review": false,
+        "callback_proposed": false,
+        "callback_evidence": [],
+        "reason": "Silencio o finalización sin responsable confirmado; revisar audio",
+        "review_required": false
+      },
+      "score": 80.0,
+      "score_from_penalties": 80,
+      "score_matches": true,
+      "classification": "REVISAR"
+    }
+  ],
+  "training_performed": false,
+  "downloads_performed": false,
+  "model_changes": false,
+  "rule_or_weight_changes": false,
+  "installer_created": false,
+  "pr_merged": false
+}
