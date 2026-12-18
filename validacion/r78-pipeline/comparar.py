@@ -31,14 +31,24 @@ def write(path,value):
 
 def fingerprint(root):
     return {p.relative_to(root).as_posix():digest(p)
-            for p in sorted((root/'models').rglob('*')) if p.is_file()}
+            for p in sorted(root.rglob('*')) if p.is_file()}
 
 
 def worker(args):
     root=args.root.resolve()
     sys.path.insert(0,str(root/'validacion/r76-continuidad-speech'))
     import validar as V
-    engine=V.RealEngine(args.private,root)
+    # Load the actual frozen revision's Detector and run function, while
+    # allowing weights to stay in a separate read-only local directory.
+    inc=root/'validacion/r75-inteligencia-conversacional-20261213/especializado/incremental'
+    sys.path.insert(0,str(inc))
+    from integral import Detector,run
+    from app.models.transcriptions import TranscriptionModel
+    from types import SimpleNamespace
+    models=args.models or args.private/'models'
+    cache=None if args.cache=='none' else args.private/'vectors'
+    engine=SimpleNamespace(_run=run,_transcription=TranscriptionModel,
+        detector=Detector(models,models/'incremental/real01',cache))
     rows=read(args.private/'corpus/VALIDATION.jsonl')
     if args.cache=='none':
         engine.detector.features.cache=None
@@ -73,30 +83,37 @@ def summarize(args):
     rows=read(inputs)
     if len(rows)!=737 or len({r['key'] for r in rows})!=737:
         raise ValueError('Expected exactly the frozen 737 unique validation conversations')
-    before=fingerprint(args.private)
+    models=(args.models or args.private/'models').resolve()
+    before=fingerprint(models)
     input_hash=digest(inputs)
     references_hash=digest(args.references) if args.references else None
     required=['mini/config.json','mini/tokenizer.json','mini/model_quint8_avx2.onnx',
-              'incremental/real01/version.json','incremental/real01/hechos.int8.onnx',
-              'incremental/real01/estado.npz']
-    missing=[p for p in required if not (args.private/'models'/p).is_file()]
+              'incremental/real01/version.json','incremental/real01/hechos.int8.onnx']
+    missing=[p for p in required if not (models/p).is_file()]
+    from modelos_locales import inspect
+    compatibility=inspect(models,probe=not missing)
+    ready=not missing and compatibility['status']=='RUNTIME_COMPATIBLE'
     report={'schema':'mrs-r78-comparison-1','calls_available':len(rows),
         'inputs_sha256':input_hash,'models_before':before,
         'versions':{s:subprocess.check_output(['git','rev-parse','HEAD'],cwd=r,text=True).strip()
                     for s,r in roots.items()},
         'human_adjudicated':0,'historical_independence_verified':False,
         'training_performed':False,'reserved_set_used':False,
-        'status':'BLOCKED_MISSING_MODELS' if missing else 'RUNNING',
-        'missing_model_files':missing,'systems':None,'transitions':None,
+        'status':('BLOCKED_MISSING_MODELS' if missing else
+                  'RUNNING' if ready else 'BLOCKED_MODEL_COMPATIBILITY'),
+        'model_preflight':compatibility,
+        'missing_model_files':missing,
+        'incremental_state_available':(models/'incremental/real01/estado.npz').is_file(),
+        'incremental_state_required_for_inference':False,'systems':None,'transitions':None,
         'human_metrics':None,'target_500_in_8h_verified':False,'cache':args.cache,
         'zero_false_commitments_criterion_met':None,
         'historical_references_metrics':None}
-    if not missing:
+    if ready:
         predictions={}
         for system,root in roots.items():
             path=out/(system+'.jsonl')
             subprocess.run([sys.executable,str(Path(__file__).resolve()),'--worker',
-                '--root',str(root),'--private',str(args.private),'--output',str(path),'--cache',args.cache],check=True)
+                '--root',str(root),'--private',str(args.private),'--output',str(path),'--cache',args.cache,'--models',str(models)],check=True)
             predictions[system]=read(path)
         report['systems']={s:dict(Counter(r['quality'] for r in values))
                            for s,values in predictions.items()}
@@ -121,7 +138,7 @@ def summarize(args):
             if assisted:report['historical_references_metrics']={s:V.summarize_system(assisted,v) for s,v in predictions.items()}
         report['status']='EXECUTED_TEXT_ONLY'
     if digest(inputs)!=input_hash:raise ValueError('Validation partition changed during evaluation')
-    report['models_unchanged']=before==fingerprint(args.private)
+    report['models_unchanged']=before==fingerprint(models)
     if not report['models_unchanged']:raise ValueError('Trained model files changed during evaluation')
     write(out/'comparativo.json',report)
     from openpyxl import Workbook
@@ -141,6 +158,7 @@ def summarize(args):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--private',type=Path,required=True)
+    p.add_argument('--models',type=Path,help='Existing separate local model root; no copy or training')
     p.add_argument('--output',type=Path,required=True)
     p.add_argument('--r76',type=Path);p.add_argument('--r77',type=Path);p.add_argument('--r78',type=Path)
     p.add_argument('--cache',choices=['none','warm'],default='none')

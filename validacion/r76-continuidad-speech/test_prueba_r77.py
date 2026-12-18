@@ -1159,3 +1159,18 @@ class HistoricalKeyProvenanceTest(unittest.TestCase):
         result=P.match_operational([],[],[record(audio='historical-key.wav')],['historical-key'])
         self.assertEqual(result['counts']['historical_keys_matched_by_name'],0)
         self.assertEqual(result['counts']['historical_keys_unmatched'],1)
+
+
+class ProductGateCacheIdentityTest(unittest.TestCase):
+    def test_product_adapter_change_invalidates_verdict_but_not_asr(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);product=P.operative_project(root)
+            file=product/'app/services/learned_quality.py'
+            file.parent.mkdir(parents=True);file.write_text('# first adapter')
+            before=P.engine_identity(root/'private',root)
+            asr=P.asr_cache_identity(None,{})
+            file.write_text('# changed adapter')
+            after=P.engine_identity(root/'private',root)
+            self.assertNotEqual(before['engine_id'],after['engine_id'])
+            self.assertEqual(asr,P.asr_cache_identity(None,{}))
+            self.assertIn('app/services/learned_quality.py',after['engine_code_sha256'])

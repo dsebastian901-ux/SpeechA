@@ -1648,6 +1648,12 @@ def engine_identity(private: Path, root: Path,
                 code[name] = _sha256_file(path)
     except Exception:
         pass
+    # Gate/adapters live in the product, not only in incremental scripts.
+    # Their changes invalidate saved verdicts while preserving ASR cache IDs.
+    product = operative_project(root)
+    for path in sorted((product / "app").rglob("*.py")):
+        if path.is_file():
+            code[path.relative_to(product).as_posix()] = _sha256_file(path)
     versions = {}
     for distribution in ("faster-whisper", "ctranslate2", "onnxruntime",
                          "numpy", "openpyxl", "tokenizers"):
