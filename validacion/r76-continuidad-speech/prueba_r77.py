@@ -423,10 +423,9 @@ def match_operational(audios: list[Path], checkpoints: list[dict],
                 unmatched_audios.remove(audio.name)
                 bridged += 1
     historical = historical_keys or []
-    historical_matched = sum(
-        1 for key in historical
-        if unique(by_name.get(_name_key(key), [])
-                  or by_name.get(_stem_key(key), [])) is not None)
+    # Historical keys identify corpus rows, not audio filenames. Even an
+    # accidental lexical match cannot establish provenance or an Excel link.
+    historical_matched = 0
     return {
         "matched": matched,
         "counts": {
@@ -2744,7 +2743,9 @@ def main(argv: list[str] | None = None) -> int:
         "stored_r76_keys": len(stored_r76)})
 
     def evaluate_historical(row):
-        operational = context_by_audio.get(_name_key(row["key"]), {})
+        # No provenance manifest links these historical keys to Excel.
+        # Never borrow context from a filename that merely resembles the key.
+        operational = {}
         # Misma transcripción/entrada para r74 y r77; r76 es la predicción
         # guardada de su corrida (no se emula desde el árbol r77).
         transcription = engine._transcription(

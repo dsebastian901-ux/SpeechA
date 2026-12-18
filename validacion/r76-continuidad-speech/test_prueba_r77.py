@@ -1152,3 +1152,10 @@ class VerifiedCheckpointBridgeTest(unittest.TestCase):
             [{'file_name':'audio_real.wav','id_llamada':r['id_llamada']} for r in rows],rows)
         self.assertEqual(result['counts']['audios_matched'],0)
         self.assertEqual(result['counts']['audios_ambiguous'],1)
+
+
+class HistoricalKeyProvenanceTest(unittest.TestCase):
+    def test_key_equal_to_filename_still_does_not_link_historical_text(self):
+        result=P.match_operational([],[],[record(audio='historical-key.wav')],['historical-key'])
+        self.assertEqual(result['counts']['historical_keys_matched_by_name'],0)
+        self.assertEqual(result['counts']['historical_keys_unmatched'],1)

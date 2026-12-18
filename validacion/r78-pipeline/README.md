@@ -119,3 +119,23 @@ promete resolver las 230/34 incidencias históricas sin sus trazas actuales.
 
 El PR debe permanecer candidato, sin instalador, hasta contrastar inferencia
 real, muestra humana adjudicada y la corrida de audio actual.
+
+## Regresión productiva sobre revisión fijada
+
+```bash
+python validacion/r78-pipeline/regresion.py \
+  --root /workspace/SpeechA-r78 --output /workspace/regresion-r78-nueva --workers 4
+```
+
+El ejecutor reparte todos los archivos `tests/test_*.py` en cuatro procesos
+pytest, con temporales y JUnit separados. Conserva SHA de fuentes antes/después,
+commit, conteos, omitidas, fallos y tiempo de pared. No mide velocidad del motor
+conversacional: el tiempo de la suite no es un benchmark de audios. Resultado comprobado: **4,053 aprobadas, 27 omitidas, cero fallos y cero
+errores**, en 4,080 pruebas. Las fuentes productivas no cambiaron durante la
+ejecución ni con el ajuste final del enlace histórico, validado después por
+**151 pruebas dirigidas**. `HistoricalKeyProvenanceTest` comprueba que una clave
+histórica no se convierte en nombre aunque coincidan sus caracteres.
+
+El resumen
+agregado de la ejecución final está en `EVIDENCIA_EJECUCION.json`; los registros
+detallados se entregan fuera de Git en el paquete de resultados.
