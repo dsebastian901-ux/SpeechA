@@ -168,3 +168,27 @@ def test_status_update_keeps_message_workflow_guard():
     m,d,audit=integrate(**a)
     assert m['status_validation']['evidence_method']=='TERCERO_SIN_RECADO_CONFIRMADO'
     assert not d['aprobado'] and 'MESSAGE_RECEIPT_NOT_CONFIRMED' in audit['blocking_codes']
+
+
+@pytest.mark.parametrize('field,confirmation',[
+    ('financial_review_validation',{'human_verified':True,'installments_applied':True}),
+    ('amount_recovery_validation',{'human_verified':True}),
+    ('family_contact_validation',{'valid':True,'user_confirmed':True}),
+    ('recado_acceptance_validation',{'present':True,'valid':True}),
+])
+def test_current_validated_human_evidence_cannot_be_replaced_by_model(field,confirmation):
+    a=case();a['metadata'][field]=confirmation
+    a['metadata']['status_validation']={'detected_status':'CONVENIO','valid':True,
+                                       'evidence_method':'CURRENT_SOURCE_CONFIRMATION'}
+    m,d,audit=integrate(**a)
+    assert not audit['propagated']
+    assert audit['not_propagated_reason']=='CURRENT_VALIDATED_HUMAN_EVIDENCE'
+    assert m['status_validation']==a['metadata']['status_validation']
+    assert m[field]==confirmation
+
+
+def test_unverified_human_marker_cannot_prevent_source_bound_interpretation():
+    a=case();a['metadata']['financial_review_validation']={'human_verified':False}
+    a['metadata']['family_contact_validation']={'valid':False,'user_confirmed':True}
+    _,_,audit=integrate(**a)
+    assert audit['propagated']

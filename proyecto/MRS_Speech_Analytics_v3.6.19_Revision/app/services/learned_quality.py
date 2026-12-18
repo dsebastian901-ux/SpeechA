@@ -69,6 +69,22 @@ def learned_metadata(meta, resolution, plan, status, role, intent,
             or (resolution or {}).get('conflict') or grounded_events is None):
         trace['not_propagated_reason']='CONFLICT_OR_MISSING_GROUNDED_EVIDENCE'
         return combined,trace
+    # These flags come from the current source-bound MRS validators, not
+    # from saved labels or unverified records supplied to the specialist.
+    human=[]
+    for field in ('financial_review_validation','amount_recovery_validation'):
+        if (meta.get(field) or {}).get('human_verified') is True:
+            human.append(field)
+    family=meta.get('family_contact_validation') or {}
+    if family.get('valid') is True and family.get('user_confirmed') is True:
+        human.append('family_contact_validation')
+    recado=meta.get('recado_acceptance_validation') or {}
+    if recado.get('present') is True and recado.get('valid') is True:
+        human.append('recado_acceptance_validation')
+    if human:
+        trace.update(not_propagated_reason='CURRENT_VALIDATED_HUMAN_EVIDENCE',
+                     current_human_fields_retained=human)
+        return combined,trace
     events=grounded_events
     active=plan or {}
     # Consent must still be attached to the currently accepted plan, not just
@@ -245,4 +261,5 @@ def record_final_decision(metadata, decision):
         final_product_gate_recorded=True)
     trace['normative_decision']=deepcopy(decision)
     record['result'].update(quality=decision['clasificacion'],score=decision['score'])
+    record['normative_status']=(metadata.get('status_validation') or {}).get('detected_status')
     metadata['learned_integration']=audit

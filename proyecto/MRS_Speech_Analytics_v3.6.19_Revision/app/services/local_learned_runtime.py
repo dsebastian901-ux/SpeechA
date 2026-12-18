@@ -85,7 +85,9 @@ def apply_configured(analysis,transcription,context):
         effective['learned_conversation']={
             'trace':recorded_trace,'result':output['result'],'evidence':output['evidence'],
             'index':output['index'],'source':'CURRENT_LOCAL_SPECIALIST',
-            'model_id':detector.model_id,'semantic_accuracy_validated':False}
+            'model_id':detector.model_id,'semantic_accuracy_validated':False,
+            'normative_status':(effective.get('status_validation') or {}).get('detected_status'),
+            'source_proposal_consumed':trace['integration']['propagated']}
         effective['local_learned_runtime']={
             'status':'EXECUTED','seconds':perf_counter()-started,
             'model_id':detector.model_id,'offline':True,'training_performed':False,
