@@ -1,5 +1,10 @@
 # r78: integración con evidencia y límites de validación
 
+**Estado vigente:** [INTEGRACION_PRODUCTIVA.md](INTEGRACION_PRODUCTIVA.md).
+El especialista configurado ya se conecta al análisis común del lote y reanálisis;
+la validación semántica real continúa bloqueada por archivos. Los informes de
+cierre anteriores son capturas históricas con su revisión de código.
+
 Trabajo del [Issue #6](https://github.com/dsebastian901-ux/SpeechA/issues/6), desde
 `muse/r77-integracion-efectiva` (`0eef59c`), en
 `codex/r78-pipeline-evidencias`. PR sin fusión automática. Sin instalador.

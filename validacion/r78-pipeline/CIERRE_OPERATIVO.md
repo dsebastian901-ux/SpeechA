@@ -1,5 +1,9 @@
 # r78 — comprobación operativa del PR #7
 
+> Captura histórica. La integración productiva pendiente en este informe fue
+> desarrollada después; consultar [INTEGRACION_PRODUCTIVA.md](INTEGRACION_PRODUCTIVA.md).
+> Las métricas reales y el resto de funciones pendientes no se dan por cerrados.
+
 Continuación del mismo PR, sin nueva versión, entrenamiento, descarga, cambio de
 modelos, reglas o ponderaciones. No se fusiona ni se genera instalador.
 

@@ -45,3 +45,17 @@ Se conserva íntegra la evidencia anterior. [CONTINUACION_REAL.md](CONTINUACION_
 ## Reconstrucción autorizada con el corpus aportado
 
 La usuaria autorizó reconstruir los activos y aportó el corpus histórico privado. [RECONSTRUCCION_ESTADO.md](RECONSTRUCCION_ESTADO.md) y [RECONSTRUCCION_COMPROBADA.json](RECONSTRUCCION_COMPROBADA.json) documentan las particiones reconstruidas, 3,475 anotaciones provisionales de 1,541 conversaciones reales, dos controles exploratorios r74 y la restauración de fuentes/dependencias. La identidad de inspecciones anteriores sigue sin acreditarse. Los entrenamientos y la restauración de modelos nuevos permanecen pendientes de que la política efectiva permita descargar MiniLM. No se afirma equivalencia con los pesos originales ni mejora funcional del modelo.
+
+
+## Continuación r78 — Issue #6, integración productiva
+
+El intérprete secuencial, memoria y privacidad se trasladaron sin cambiar su
+lógica al paquete `app/conversation_core/sequential`; las entradas de esta
+carpeta son compatibilidad para conservar herramientas y entrenamiento.
+`AnalyticsService` ejecuta el especialista local configurado para lote y
+reanálisis, conserva la rúbrica del contexto real y registra evidencia y
+puerta final. No se entrenaron ni modificaron modelos y las confirmaciones
+humanas actualmente validadas no se sustituyen por propuestas aprendidas.
+Consultar [integración productiva r78](../../../r78-pipeline/INTEGRACION_PRODUCTIVA.md).
+La comparación real continúa bloqueada por archivos; no se afirma precisión
+semántica, independencia histórica ni rendimiento 500/8 h. No hay instalador.
