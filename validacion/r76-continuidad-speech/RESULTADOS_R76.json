@@ -279,5 +279,31 @@
       "openpyxl_alignment_copy_warning_fixed": true,
       "tests": "test_prueba_r77.py 32/32; suite completa 96 ejecutadas, 95 correctas, 1 omitida"
     }
+  },
+  "r77_hybrid_discrepancy_fix": {
+    "reported_real": {
+      "benchmark_audios_per_hour": 44.23,
+      "full_run_audios_per_hour": 7.67
+    },
+    "root_cause": "benchmark anterior solo ASR Small de la muestra, sin normativa r74/r77 ni segunda escucha y precarga fuera de la pared; corrida completa suma normativa (x2 tras segunda escucha), segundas escuchas completas con un Medium compartido y checkpoints",
+    "fixes": [
+      "benchmark pipeline completo con alcance declarado",
+      "desglose exacto por etapa trabajo vs pared",
+      "comparar Small/Medium/hibrido mismos 3 audios",
+      "segunda escucha por fragmentos focalizados",
+      "RAM/CPU reales proceso+sistema",
+      "integracion evidencia aprendida a puerta de calidad",
+      "historico 737 sin contexto Excel no penalizado; duracion desconocida no invalida"
+    ],
+    "tests": {
+      "test_prueba_r77": "38/38",
+      "suite": "102 ejecutadas, 101 correctas, 1 omitida"
+    },
+    "massive_test_requested": false,
+    "next_validation": "pequena: 3 audios --comparar-estrategias --comparar-rendimiento, compartir solo informe_prueba_r77.json anonimizado",
+    "rules_penalties_weights_changed": false,
+    "training_repeated": false,
+    "models_downloaded": false,
+    "installer_generated": false
   }
 }

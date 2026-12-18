@@ -664,7 +664,7 @@ class RendimientoRecuperacionValidacionTest(unittest.TestCase):
             self.assertEqual(len(result["measurements"]), 2)
             self.assertIsNotNone(result["selected"])
             self.assertEqual(
-                result["selected"]["selection"], "medicion_local_muestra")
+                result["selected"]["selection"], "medicion_local_muestra_pipeline_completo")
             for measurement in result["measurements"]:
                 self.assertIsNotNone(measurement["real_time_factor"])
                 self.assertEqual(measurement["ram_peak_mib"], 512.0)
@@ -890,3 +890,254 @@ class RendimientoRecuperacionValidacionTest(unittest.TestCase):
                 "adjudicado por Daniela")
             self.assertEqual(len(rows), 4)  # encabezado + 3, sin perder
             book.close()
+
+
+class ComparabilidadEIntegracionTest(unittest.TestCase):
+    """A-G: benchmark comparable, fragmentos, RAM/CPU, integración."""
+
+    def _audios(self, base, count):
+        audios = []
+        for index in range(count):
+            audio = base / f"llamada{index}.wav"
+            audio.write_bytes(b"wav-" + bytes([index]))
+            audios.append(audio)
+        return audios
+
+    def test_benchmark_pipeline_completo_no_solo_asr(self):
+        # Reproduce 44.23 vs 7.67: ASR rápido, normativa lenta. El
+        # benchmark debe medir el pipeline y declarar su alcance.
+        import time as _time
+        with tempfile.TemporaryDirectory() as tmp:
+            audios = self._audios(Path(tmp), 3)
+            resources = P.detect_resources(logical=16, physical=14,
+                                           ram_gb=32)
+            candidates = P.performance_candidates(resources, "small")[:1]
+
+            class Recognizer:
+                def transcribe(self, audio):
+                    _time.sleep(0.01)
+                    return {"text": "x", "duration_seconds": 60,
+                            "segments": [{"start": 0, "end": 60,
+                                          "text": "x",
+                                          "avg_logprob": -0.1}]}, {}
+
+            def process(audio, payload):
+                _time.sleep(0.05)
+                return {"r77": {"quality": "APROBADO", "firm": True}}
+
+            result = P.benchmark_configurations(
+                audios, candidates, lambda config: Recognizer(),
+                process=process)
+            measurement = result["measurements"][0]
+            self.assertGreater(
+                measurement["stage_work_s"]["semantic_normative_s"], 0.1)
+            self.assertLess(measurement["throughput_audios_per_hour"],
+                            measurement[
+                                "throughput_asr_only_not_comparable"])
+            self.assertIn("evaluación normativa r74/r77",
+                          measurement["scope"]["includes"])
+            self.assertIn("44.23", result["comparability_note"])
+
+    def test_comparar_estrategias_mismos_tres_audios(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            audios = self._audios(Path(tmp), 3)
+            seen = []
+
+            class Recognizer:
+                def __init__(self, tag):
+                    self.tag = tag
+
+                def transcribe(self, audio):
+                    seen.append((self.tag, Path(audio).name))
+                    weak = self.tag == "small"
+                    return {"text": "t", "duration_seconds": 60,
+                            "segments": [{"start": 0, "end": 60,
+                                          "text": "t",
+                                          "avg_logprob":
+                                              -1.2 if weak else -0.1}]}, {}
+
+                def transcribe_fragment(self, audio, start, end):
+                    seen.append(("fragmento", Path(audio).name))
+                    return {"text": "claro", "segments": [
+                        {"start": start, "end": end, "text": "claro",
+                         "avg_logprob": -0.1}]}, {}
+
+            def make_for(strategy):
+                if strategy == "hibrida":
+                    return [Recognizer("small")], Recognizer("medium")
+                return [Recognizer(strategy)], None
+
+            result = P.compare_strategies_same_sample(
+                audios, make_for,
+                process=lambda a, payload: {"r77": {
+                    "quality": "REVISAR" if payload["segments"][0][
+                        "avg_logprob"] < -0.8 else "APROBADO",
+                    "intent": "COMPROMISO", "firm": True}},
+                workers=1, cpu_threads=7)
+            self.assertTrue(result["same_audios_same_conditions"])
+            self.assertEqual(result["sample_audios"], 3)
+            for strategy in ("small", "medium", "hibrida"):
+                self.assertEqual(
+                    result["strategies"][strategy]["audios"], 3)
+            self.assertEqual(
+                result["strategies"]["hibrida"][
+                    "second_listen_activations"], 3)
+
+    def test_segunda_escucha_por_fragmentos_no_completa(self):
+        payload = {"text": "uno dos tres", "duration_seconds": 300,
+                   "segments": [
+                       {"start": 0, "end": 100, "text": "uno",
+                        "avg_logprob": -0.1},
+                       {"start": 100, "end": 120, "text": "dos",
+                        "avg_logprob": -1.5},
+                       {"start": 120, "end": 300, "text": "tres",
+                        "avg_logprob": -0.1}]}
+        plan = P.second_listen_windows(payload, 300)
+        self.assertEqual(plan["mode"], "fragmentos")
+        self.assertEqual(plan["windows"], [[95.0, 125.0]])
+        calls = []
+
+        class Medium:
+            def transcribe(self, audio):
+                calls.append("completa")
+                return {"text": "todo"}, {}
+
+            def transcribe_fragment(self, audio, start, end):
+                calls.append((start, end))
+                return {"text": "DOS", "segments": [
+                    {"start": start, "end": end, "text": "DOS",
+                     "avg_logprob": -0.1}]}, {}
+
+        merged, record = P.transcribe_second_listen(
+            Medium(), Path("a.wav"), payload, 300)
+        self.assertEqual(calls, [(95.0, 125.0)])
+        self.assertEqual(record["mode"], "fragmentos")
+        self.assertEqual(record["listened_s"], 30.0)
+        self.assertIn("DOS", merged["text"])
+        self.assertIn("uno", merged["text"])
+        # Sin timestamps: completa registrada, no silenciosa.
+        plan2 = P.second_listen_windows(
+            {"segments": [{"text": "x", "avg_logprob": -2.0}]}, 60)
+        self.assertEqual(plan2["mode"], "completa")
+
+    def test_monitor_ram_cpu_real_con_sampler(self):
+        values = iter([
+            {"rss_mib": 100.0, "system_ram_used_mib": 8000.0,
+             "system_ram_total_mib": 32000.0, "cpu_system_pct": 40.0,
+             "cpu_process_pct_one_core": 320.0},
+            {"rss_mib": 300.0, "system_ram_used_mib": 9000.0,
+             "system_ram_total_mib": 32000.0, "cpu_system_pct": 80.0,
+             "cpu_process_pct_one_core": 640.0}])
+        monitor = P.ResourceMonitor(sampler=lambda: next(values))
+        monitor.sample()
+        monitor.sample()
+        summary = monitor.summary()
+        self.assertTrue(summary["ram_measured"])
+        self.assertEqual(summary["ram_process_peak_mib"], 300.0)
+        self.assertEqual(summary["ram_system_used_peak_mib"], 9000.0)
+        self.assertTrue(summary["cpu_measured"])
+        self.assertEqual(summary["cpu_system_mean_pct"], 60.0)
+        self.assertIsNotNone(summary["cpu_process_mean_pct_of_machine"])
+
+    def test_desglose_etapas_reconcilia_con_pared(self):
+        results = [
+            {"status": "completed", "asr_s": 10, "semantic_s": 30,
+             "total_s": 40, "duration_s": 120,
+             "second_listen": {"used": True, "mode": "fragmentos",
+                               "listened_s": 20},
+             "timings_s": {"small_asr_s": 8,
+                           "medium_second_listen_s": 2,
+                           "semantic_normative_first_s": 15,
+                           "semantic_normative_second_s": 15,
+                           "semantic_r74_s": 10, "semantic_r77_s": 20,
+                           "checkpoint_io_s": 1, "queue_wait_s": 5}},
+            {"status": "completed", "asr_s": 10, "semantic_s": 30,
+             "total_s": 40, "duration_s": 120,
+             "second_listen": {"used": False},
+             "timings_s": {"small_asr_s": 10,
+                           "medium_second_listen_s": 0,
+                           "semantic_normative_first_s": 30,
+                           "semantic_normative_second_s": 0,
+                           "semantic_r74_s": 10, "semantic_r77_s": 20,
+                           "checkpoint_io_s": 1, "queue_wait_s": 0}},
+        ]
+        breakdown = P.stage_breakdown(results, wall_s=50, workers=2,
+                                      load_s=5,
+                                      extra_stages_s={
+                                          "historical_737_wall_s": 100})
+        self.assertEqual(breakdown["small_asr_s"], 18)
+        self.assertEqual(breakdown["medium_second_listen_s"], 2)
+        self.assertEqual(breakdown["semantic_normative_s"], 60)
+        self.assertEqual(breakdown["work_sum_s"], 82)
+        self.assertEqual(breakdown["concurrency_factor_work_over_wall"],
+                         1.64)
+        self.assertEqual(breakdown["historical_737_wall_s"], 100)
+        self.assertEqual(breakdown["second_listen_fragment_mode"], 1)
+
+    def test_integracion_aprendida_cambia_calidad_y_conserva_seguridad(self):
+        import importlib.util
+        helper_path = (Path(__file__).resolve().parent.parent
+                       / "r75-inteligencia-conversacional-20261213"
+                       / "especializado" / "incremental"
+                       / "integracion_calidad.py")
+        spec = importlib.util.spec_from_file_location(
+            "integracion_calidad", helper_path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        meta = {
+            "shared_classification": {"clasificacion": "REVISAR",
+                                      "score": 90},
+            "status_validation": {"detected_status": "",
+                                  "excel_status": None, "matches": None,
+                                  "valid": False,
+                                  "reasons": ["sin estatus"]},
+            "negotiation_validation": {"valid": False,
+                                       "review_required": True,
+                                       "reasons": ["sin cierre"]},
+            "privacy_validation": {"review_required": True,
+                                   "reason": "posible divulgación"},
+            "penalties": [{"id": "PEN_SIN_INTENTO_NEGOCIACION"},
+                          {"id": "PEN003", "invalidates": True}],
+            "quality_contact_type": "CONTACTO NO DETERMINADO",
+        }
+        resolution = {"evidence": [1, 2], "conflict": False,
+                      "reason": "ACEPTACION_CON_TERMINOS",
+                      "firm_blockers": []}
+        plan = {"amounts": [{"quote": "1000"}],
+                "dates": [{"quote": "viernes"}]}
+        combined, trace = module.learned_metadata(
+            meta, resolution, plan, "CONVENIO", "TITULAR", "FIRME",
+            context_present=False)
+        self.assertTrue(trace["propagated"])
+        self.assertTrue(combined["negotiation_validation"]["valid"])
+        self.assertTrue(combined["negotiation_validation"][
+            "commitment_confirmed"])
+        self.assertTrue(combined["status_validation"]["valid"])
+        # Sin Excel: ni coincidencia inventada ni penalización.
+        self.assertIsNone(combined["status_validation"]["matches"])
+        self.assertEqual(combined["status_validation"]["excel_relation"],
+                         "AUSENTE")
+        self.assertEqual(combined["quality_contact_type"], "TITULAR")
+        # Seguridad intacta: privacidad y penalización invalidante quedan.
+        self.assertTrue(combined["privacy_validation"]["review_required"])
+        self.assertEqual([p["id"] for p in combined["penalties"]],
+                         ["PEN003"])
+        # Duración desconocida histórica no invalida; real sí pasa.
+        self.assertIsNone(module.gate_duration(0))
+        self.assertIsNone(module.gate_duration(None))
+        self.assertEqual(module.gate_duration(120), 120.0)
+        # Sin evidencia no se propaga nada.
+        combined2, trace2 = module.learned_metadata(
+            meta, {"evidence": [], "conflict": False}, plan, "CONVENIO",
+            "TITULAR", "FIRME")
+        self.assertFalse(trace2["propagated"])
+        self.assertFalse(combined2["negotiation_validation"]["valid"])
+        # Discrepancia real con Excel permanece.
+        meta_excel = {**meta, "status_validation": {
+            "excel_status": "NEGATIVA DE PAGO", "matches": None,
+            "valid": False}}
+        combined3, _ = module.learned_metadata(
+            meta_excel, resolution, plan, "CONVENIO", "TITULAR", "FIRME",
+            context_present=True)
+        self.assertFalse(combined3["status_validation"]["matches"])
+

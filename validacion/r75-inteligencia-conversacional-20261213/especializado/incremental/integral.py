@@ -8,6 +8,7 @@ from citas import claims as locate_claims
 from indice_hechos import evidence_index
 from priorizar import Detector,decode
 from memoria import attach_terms,reconstruct,slots,_AMOUNT,_DATE
+from integracion_calidad import gate_duration,learned_metadata
 from app.conversation_core.acoustics import WhisperRecognizer,transcription_quality
 from app.conversation_core.financial_policy import evaluate_plan
 from app.services.analytics_service import AnalyticsService
@@ -417,30 +418,41 @@ def decision(trace,meta,context,duration,base):
                    counts=[],evidence=plan['history'])
     policy=evaluate_plan(dict(active_plan=typed,uncertainties=[]),meta,operational(context))
     decision=meta['shared_classification']
-    # Integración efectiva: la evidencia aprendida (rol, intención y
-    # estatus resueltos con evidencia vinculada) entra a la misma puerta
-    # de calidad MRS en vez de copiar la clasificación r74. No se alteran
-    # reglas ni ponderaciones: los demás bloqueos normativos del metadata
-    # (privacidad, ARCO, tarjeta, trato, escuchas) siguen aplicando, y
-    # sin evidencia suficiente o con contradicción no se propaga nada.
-    if resolution['evidence'] and intent!='INCIERTO' and not resolution['conflict']:
-        combined=deepcopy(meta)
-        if policy.get('negotiation_input'):
-            combined['negotiation_validation']=policy['negotiation_input']
-        if role in ('TITULAR','FAMILIAR','TERCERO'):
-            combined['quality_contact_type']=role
-        status_validation=dict(combined.get('status_validation') or {})
-        if status:
-            status_validation.update(detected_status=status,
-                evidence_method='APRENDIZAJE_R77')
-            if status_validation.get('excel_status') in (None,'',status):
-                status_validation['matches']=True
-                status_validation['valid']=True
-            combined['status_validation']=status_validation
+    # Integración efectiva: la evidencia aprendida (rol, intención,
+    # negociación y estatus resueltos con evidencia vinculada) entra a
+    # la misma puerta de calidad MRS en vez de copiar la clasificación
+    # r74. Antes solo se actualizaba el estatus si coincidía con Excel
+    # y la negociación quedaba con los bloqueos r74, así que la calidad
+    # salía idéntica aunque la comprensión mejorara; además el
+    # histórico pasaba duración 0 y la puerta marcaba INVALID_DURATION
+    # en las 737. No se alteran reglas, penalizaciones ni ponderaciones:
+    # los bloqueos de seguridad (privacidad, ARCO, tarjeta, trato,
+    # escuchas, fallas críticas) se conservan, la ausencia de Excel no
+    # se penaliza ni se inventa coincidencia, y sin evidencia
+    # suficiente o con contradicción no se propaga nada.
+    context_present=bool(operational(context))
+    combined,integration=learned_metadata(
+        meta,resolution,plan,status,role,intent,
+        policy_negotiation_input=policy.get('negotiation_input'),
+        context_present=context_present)
+    duration_gate=gate_duration(duration)
+    integration.update(duration_unknown=duration_gate is None,
+                       quality_before=decision['clasificacion'])
+    if integration['propagated']:
         decision=AnalyticsService.shared_quality_decision(combined,decision['score'],
-            duration_seconds=duration)
+            duration_seconds=duration_gate)
+    integration.update(
+        quality_after=decision['clasificacion'],
+        quality_changed=decision['clasificacion']!=integration['quality_before'],
+        blocking_codes=[f.get('code') for f in
+                        decision.get('decision_findings') or []
+                        if f.get('severity') in ('REVIEW','CRITICAL')],
+        quality_basis=('CON_CONTEXTO_EXCEL' if context_present
+                       else 'SIN_CONTEXTO_EXCEL'))
+    trace['integration']=integration
     return dict(quality=decision['clasificacion'],intent=intent,role=role,firm=intent=='FIRME',status=status,policy=policy['state'],
-                policy_alert=bool(policy.get('critical')),closing=mem['closing'])
+                policy_alert=bool(policy.get('critical')),closing=mem['closing'],
+                integration=integration)
 
 
 def notes(note,text,decision,trace):

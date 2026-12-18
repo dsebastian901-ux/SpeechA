@@ -422,6 +422,7 @@ def project_prediction(output: dict, system: str) -> dict:
     return {"role": result.get("role"), "intent": intent,
             "quality": quality, "firm": result.get("firm"),
             "categories": categories, "privacy_states": privacy_states,
+            "integration_trace": result.get("integration"),
             "integration": {
                 "events": len(trace.get("events") or []),
                 "memory_plans": len(memory.get("plans") or []),

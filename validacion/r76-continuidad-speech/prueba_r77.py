@@ -926,8 +926,8 @@ def run_audio_batch(audios: list[Path], recognizer, process,
     pool: queue.Queue = queue.Queue()
     for item in recognizers:
         pool.put(item)
-    monitor = ram_monitor or RamMonitor()
-    monitor.sample()
+    monitor = ram_monitor or ResourceMonitor()
+    monitor.start()
     results: list[dict] = []
     recovered = errors = 0
     interrupted = False
@@ -983,7 +983,11 @@ def run_audio_batch(audios: list[Path], recognizer, process,
                 "duration_s": transcription_duration(payload, acoustic)})
         return payload, acoustic, False, asr_s
 
+    submitted_at = time.perf_counter()
+
     def work(index: int, audio: Path) -> dict:
+        work_started = time.perf_counter()
+        queue_wait_s = max(0.0, work_started - submitted_at)
         audio_sha = identity["audios"][index - 1]["sha256"]
         checkpoint = batch_dir / f"audio-{index:04d}.json"
         if checkpoint.is_file():
@@ -997,34 +1001,55 @@ def run_audio_batch(audios: list[Path], recognizer, process,
                 return {**saved, "recovered": True}
         rec = pool.get()
         try:
-            payload, acoustic, from_cache, asr_s = transcribe_cached(
+            payload, acoustic, from_cache, small_asr_s = transcribe_cached(
                 audio, audio_sha, rec)
+            asr_s = small_asr_s
             start = time.perf_counter()
             summary = process(audio, payload) or {}
             semantic_s = time.perf_counter() - start
+            semantic_first_s = semantic_s
+            medium_asr_s = 0.0
+            semantic_second_s = 0.0
             listen = {"used": False, "reasons": []}
             if second_listen is not None:
                 reasons = second_listen_reasons(payload, summary)
                 if reasons:
-                    # Segunda escucha Medium: no pisa la caché Small.
+                    # Segunda escucha Medium focalizada por fragmentos;
+                    # completa solo si la incertidumbre no se localiza.
+                    # No pisa la caché Small.
+                    duration_before = transcription_duration(payload,
+                                                             acoustic)
                     medium_start = time.perf_counter()
-                    transcription2, acoustic2 = second_listen.transcribe(audio)
+                    payload, listen_record = transcribe_second_listen(
+                        second_listen, audio, payload, duration_before)
                     medium_asr_s = time.perf_counter() - medium_start
-                    payload = transcription_payload(transcription2)
-                    acoustic = acoustic2
                     start = time.perf_counter()
                     summary = process(audio, payload) or {}
-                    semantic_s += time.perf_counter() - start
+                    semantic_second_s = time.perf_counter() - start
+                    semantic_s += semantic_second_s
                     asr_s += medium_asr_s
                     listen = {"used": True, "reasons": reasons,
                               "medium_asr_s": round(medium_asr_s, 3),
+                              **listen_record,
                               "same_transcription_for_systems": True}
             duration = transcription_duration(payload, acoustic)
+            process_timing = (summary.get("timing_s") or {})
             entry = {"index": index, "status": "completed",
                      "batch_id": identity["batch_id"],
                      "audio_sha256": audio_sha, "audio_name": audio.name,
                      "asr_s": round(asr_s, 3),
                      "semantic_s": round(semantic_s, 3),
+                     "timings_s": {
+                         "queue_wait_s": round(queue_wait_s, 3),
+                         "small_asr_s": round(small_asr_s, 3),
+                         "medium_second_listen_s": round(medium_asr_s, 3),
+                         "semantic_normative_first_s": round(
+                             semantic_first_s, 3),
+                         "semantic_normative_second_s": round(
+                             semantic_second_s, 3),
+                         "semantic_r74_s": process_timing.get("r74"),
+                         "semantic_r77_s": process_timing.get("r77"),
+                         "from_transcription_cache": from_cache},
                      "total_s": round(asr_s + semantic_s, 3),
                      "duration_s": round(duration, 3) if duration else None,
                      "real_time_factor": round(asr_s / duration, 4)
@@ -1032,7 +1057,12 @@ def run_audio_batch(audios: list[Path], recognizer, process,
                      "transcription_from_cache": from_cache,
                      "second_listen": listen,
                      "recovered": False, "summary": summary}
+            io_start = time.perf_counter()
             _atomic_write_json(checkpoint, entry)
+            entry["timings_s"]["checkpoint_io_s"] = round(
+                time.perf_counter() - io_start, 3)
+            entry["timings_s"]["work_wall_s"] = round(
+                time.perf_counter() - work_started, 3)
             return entry
         finally:
             pool.put(rec)
@@ -1118,12 +1148,13 @@ def run_audio_batch(audios: list[Path], recognizer, process,
                     save_partial()
     results.sort(key=lambda r: r["index"])
     done = [r for r in results if r["status"] == "completed"]
-    monitor.sample()
+    resources_measured = monitor.stop()
     return {"results": results, "completed": len(done), "errors": errors,
             "recovered_from_checkpoint": recovered,
             "interrupted": interrupted, "batch_dir": batch_dir,
             "wall_time_s": round(time.perf_counter() - wall_started, 3),
-            "workers": workers, "ram": monitor.summary(),
+            "workers": workers, "ram": resources_measured,
+            "resources_measured": resources_measured,
             "totals": [r["total_s"] for r in done],
             "asr_times": [r["asr_s"] for r in done],
             "semantic_times": [r["semantic_s"] for r in done]}
@@ -1302,29 +1333,217 @@ def process_rss_mib() -> float | None:
         return V.peak_memory_mib()
 
 
-class RamMonitor:
-    """Muestrea RSS del proceso: pico y promedio medidos, no estimados."""
+def system_ram_mib() -> tuple[float, float] | None:
+    """(usada, total) MiB del sistema, medido; None si no se puede."""
+    try:
+        import psutil
+        memory = psutil.virtual_memory()
+        return (round(memory.used / 1024 ** 2, 1),
+                round(memory.total / 1024 ** 2, 1))
+    except Exception:
+        pass
+    try:  # Windows sin psutil
+        import ctypes
 
-    def __init__(self, sampler=process_rss_mib):
+        class _MemoryStatus(ctypes.Structure):
+            _fields_ = [("dwLength", ctypes.c_ulong),
+                        ("dwMemoryLoad", ctypes.c_ulong),
+                        ("ullTotalPhys", ctypes.c_ulonglong),
+                        ("ullAvailPhys", ctypes.c_ulonglong),
+                        ("ullTotalPageFile", ctypes.c_ulonglong),
+                        ("ullAvailPageFile", ctypes.c_ulonglong),
+                        ("ullTotalVirtual", ctypes.c_ulonglong),
+                        ("ullAvailVirtual", ctypes.c_ulonglong),
+                        ("ullAvailExtendedVirtual", ctypes.c_ulonglong)]
+
+        status = _MemoryStatus()
+        status.dwLength = ctypes.sizeof(_MemoryStatus)
+        if ctypes.windll.kernel32.GlobalMemoryStatusEx(  # type: ignore
+                ctypes.byref(status)):
+            total = status.ullTotalPhys / 1024 ** 2
+            return (round(total - status.ullAvailPhys / 1024 ** 2, 1),
+                    round(total, 1))
+    except Exception:
+        pass
+    try:  # Linux
+        info = {}
+        for line in Path("/proc/meminfo").read_text().splitlines():
+            key, _, rest = line.partition(":")
+            info[key] = int(rest.split()[0]) / 1024
+        return (round(info["MemTotal"] - info["MemAvailable"], 1),
+                round(info["MemTotal"], 1))
+    except Exception:
+        return None
+
+
+def _cpu_times() -> tuple[float, float] | None:
+    """(ocupado, total) segundos CPU del sistema para calcular %."""
+    try:
+        import psutil
+        times = psutil.cpu_times()
+        total = sum(times)
+        return (total - times.idle, total)
+    except Exception:
+        pass
+    try:  # Linux /proc/stat
+        fields = [float(x) for x in
+                  Path("/proc/stat").read_text().splitlines()[0].split()[1:]]
+        return (sum(fields) - fields[3] - fields[4], sum(fields))
+    except Exception:
+        pass
+    try:  # Windows GetSystemTimes (unidades de 100 ns)
+        import ctypes
+
+        class _FileTime(ctypes.Structure):
+            _fields_ = [("low", ctypes.c_ulong), ("high", ctypes.c_ulong)]
+
+        idle, kernel, user = _FileTime(), _FileTime(), _FileTime()
+        if ctypes.windll.kernel32.GetSystemTimes(  # type: ignore
+                ctypes.byref(idle), ctypes.byref(kernel),
+                ctypes.byref(user)):
+            def value(item):
+                return (item.high << 32) | item.low
+            total = value(kernel) + value(user)
+            return ((total - value(idle)) / 1e7, total / 1e7)
+    except Exception:
+        pass
+    return None
+
+
+def _process_cpu_s() -> float | None:
+    try:
+        import psutil
+        times = psutil.Process().cpu_times()
+        return times.user + times.system
+    except Exception:
+        try:
+            return time.process_time()
+        except Exception:
+            return None
+
+
+class ResourceMonitor:
+    """RAM y CPU reales (proceso y sistema) muestreados en segundo plano.
+
+    Nada estimado se presenta como medición: si una fuente no está
+    disponible, su campo queda null y measured=False para esa fuente.
+    sampler inyectable para pruebas: devuelve dict parcial o float RSS.
+    """
+
+    def __init__(self, sampler=None, interval_s: float = 0.5):
         self.sampler = sampler
-        self.samples: list[float] = []
+        self.interval_s = interval_s
         self._lock = threading.Lock()
+        self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
+        self.rss: list[float] = []
+        self.system_ram: list[float] = []
+        self.system_ram_total: float | None = None
+        self.cpu_system_pct: list[float] = []
+        self.cpu_process_pct: list[float] = []
+        self._last_cpu = None
+        self._last_process = None
+        self._last_wall = None
 
-    def sample(self) -> float | None:
-        value = self.sampler()
-        if value:
-            with self._lock:
-                self.samples.append(float(value))
-        return value
+    def sample(self):
+        now = time.perf_counter()
+        if self.sampler is not None:
+            value = self.sampler()
+            data = value if isinstance(value, dict) else {"rss_mib": value}
+        else:
+            data = {"rss_mib": process_rss_mib()}
+            system = system_ram_mib()
+            if system:
+                data["system_ram_used_mib"], data["system_ram_total_mib"] = \
+                    system
+            cpu = _cpu_times()
+            process = _process_cpu_s()
+            if cpu and self._last_cpu and now > self._last_wall:
+                busy = cpu[0] - self._last_cpu[0]
+                total = cpu[1] - self._last_cpu[1]
+                if total > 0:
+                    data["cpu_system_pct"] = round(
+                        max(0.0, min(100.0, busy / total * 100)), 1)
+                if process is not None and self._last_process is not None:
+                    # % de un núcleo; puede superar 100 con varios hilos.
+                    data["cpu_process_pct_one_core"] = round(
+                        max(0.0, (process - self._last_process)
+                            / (now - self._last_wall) * 100), 1)
+            self._last_cpu, self._last_process = cpu, process
+        self._last_wall = now
+        with self._lock:
+            if data.get("rss_mib"):
+                self.rss.append(float(data["rss_mib"]))
+            if data.get("system_ram_used_mib"):
+                self.system_ram.append(float(data["system_ram_used_mib"]))
+                self.system_ram_total = data.get("system_ram_total_mib")
+            if data.get("cpu_system_pct") is not None:
+                self.cpu_system_pct.append(float(data["cpu_system_pct"]))
+            if data.get("cpu_process_pct_one_core") is not None:
+                self.cpu_process_pct.append(
+                    float(data["cpu_process_pct_one_core"]))
+        return data.get("rss_mib")
+
+    def start(self):
+        self.sample()
+        if self._thread is None:
+            def loop():
+                while not self._stop.wait(self.interval_s):
+                    self.sample()
+            self._thread = threading.Thread(target=loop, daemon=True)
+            self._thread.start()
+        return self
+
+    def stop(self):
+        self._stop.set()
+        if self._thread is not None:
+            self._thread.join(timeout=2)
+            self._thread = None
+        self.sample()
+        return self.summary()
+
+    @staticmethod
+    def _stats(values):
+        if not values:
+            return None, None
+        return round(max(values), 1), round(statistics.fmean(values), 1)
 
     def summary(self) -> dict:
-        if not self.samples:
-            return {"ram_measured": False, "ram_peak_mib": None,
-                    "ram_mean_mib": None, "ram_samples": 0}
-        return {"ram_measured": True,
-                "ram_peak_mib": round(max(self.samples), 1),
-                "ram_mean_mib": round(statistics.fmean(self.samples), 1),
-                "ram_samples": len(self.samples)}
+        rss_peak, rss_mean = self._stats(self.rss)
+        sys_peak, sys_mean = self._stats(self.system_ram)
+        cpu_sys_peak, cpu_sys_mean = self._stats(self.cpu_system_pct)
+        cpu_proc_peak, cpu_proc_mean = self._stats(self.cpu_process_pct)
+        logical = os.cpu_count() or 1
+        return {
+            "ram_measured": bool(self.rss),
+            "ram_peak_mib": rss_peak, "ram_mean_mib": rss_mean,
+            "ram_samples": len(self.rss),
+            "ram_process_peak_mib": rss_peak,
+            "ram_process_mean_mib": rss_mean,
+            "ram_system_measured": bool(self.system_ram),
+            "ram_system_used_peak_mib": sys_peak,
+            "ram_system_used_mean_mib": sys_mean,
+            "ram_system_total_mib": self.system_ram_total,
+            "cpu_measured": bool(self.cpu_system_pct
+                                 or self.cpu_process_pct),
+            "cpu_system_peak_pct": cpu_sys_peak,
+            "cpu_system_mean_pct": cpu_sys_mean,
+            "cpu_process_peak_pct_one_core": cpu_proc_peak,
+            "cpu_process_mean_pct_one_core": cpu_proc_mean,
+            "cpu_process_mean_pct_of_machine": (
+                round(cpu_proc_mean / logical, 1)
+                if cpu_proc_mean is not None else None),
+            "logical_cores": logical,
+            "resource_samples": max(len(self.rss), len(self.system_ram),
+                                    len(self.cpu_system_pct)),
+            "resource_measurement": (
+                "muestreo real proceso+sistema durante la corrida; "
+                "null = fuente no disponible, nunca estimación"),
+        }
+
+
+# Compatibilidad con el nombre anterior.
+RamMonitor = ResourceMonitor
 
 
 def transcription_payload(transcription) -> dict:
@@ -1401,9 +1620,10 @@ def engine_identity(private: Path, root: Path,
         if (here / name).is_file():
             code[name] = _sha256_file(here / name)
     try:
-        integral = L.incremental_dir(root) / "integral.py"
-        if integral.is_file():
-            code["integral.py"] = _sha256_file(integral)
+        for name in ("integral.py", "integracion_calidad.py"):
+            path = L.incremental_dir(root) / name
+            if path.is_file():
+                code[name] = _sha256_file(path)
     except Exception:
         pass
     versions = {}
@@ -1446,6 +1666,189 @@ def second_listen_reasons(payload: dict, summary: dict | None) -> list[str]:
             "COMPROMISO", "RECADO", "NORECADO"):
         reasons.append(f"convenio_o_recado_sin_confirmar:{r77.get('intent')}")
     return reasons
+
+
+SECOND_LISTEN_CONTEXT_S = 5.0
+SECOND_LISTEN_MAX_FRAGMENT_FRACTION = 0.6
+
+
+def second_listen_windows(payload: dict, duration: float | None,
+                          context_s: float = SECOND_LISTEN_CONTEXT_S) -> dict:
+    """Ventanas focalizadas de segunda escucha desde segmentos débiles.
+
+    Solo los fragmentos inciertos (con contexto acotado) se re-escuchan
+    con Medium; escucha completa únicamente si no hay timestamps para
+    localizar la incertidumbre o los fragmentos cubren casi todo el
+    audio, y queda registrado el motivo.
+    """
+    segments = [seg for seg in (payload or {}).get("segments") or []
+                if isinstance(seg, dict)]
+    weak = [seg for seg in segments if (
+        (seg.get("avg_logprob") is not None
+         and float(seg["avg_logprob"]) < SECOND_LISTEN_LOGPROB)
+        or (seg.get("no_speech_prob") is not None
+            and float(seg["no_speech_prob"]) > SECOND_LISTEN_NO_SPEECH))]
+    if not weak:
+        return {"mode": "impacto_normativo_sin_fragmento_localizable",
+                "windows": [], "fragment_s": 0.0,
+                "reason": ("la incertidumbre es normativa y ningún "
+                           "segmento débil la localiza")}
+    if any(seg.get("start") is None or seg.get("end") is None
+           for seg in weak):
+        return {"mode": "completa", "windows": [], "fragment_s": None,
+                "reason": "segmentos débiles sin timestamps"}
+    windows = []
+    for seg in weak:
+        start = max(0.0, float(seg["start"]) - context_s)
+        end = float(seg["end"]) + context_s
+        if duration:
+            end = min(float(duration), end)
+        windows.append([start, end])
+    windows.sort()
+    merged: list[list[float]] = []
+    for start, end in windows:
+        if merged and start <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], end)
+        else:
+            merged.append([start, end])
+    fragment_s = sum(end - start for start, end in merged)
+    if duration and fragment_s > SECOND_LISTEN_MAX_FRAGMENT_FRACTION * duration:
+        return {"mode": "completa",
+                "windows": [[round(a, 3), round(b, 3)] for a, b in merged],
+                "fragment_s": round(fragment_s, 3),
+                "reason": ("los fragmentos cubren "
+                           f"{fragment_s / duration:.0%} del audio; "
+                           "escucha completa registrada")}
+    return {"mode": "fragmentos",
+            "windows": [[round(a, 3), round(b, 3)] for a, b in merged],
+            "fragment_s": round(fragment_s, 3),
+            "reason": "solo fragmentos inciertos con contexto acotado"}
+
+
+def merge_fragment_payload(payload: dict, fragment_payloads: list[dict],
+                           windows: list[list[float]]) -> dict:
+    """Sustituye segmentos en ventanas por la relectura Medium.
+
+    Conserva el resto de la transcripción Small y la trazabilidad de
+    qué ventana vino de Medium; el texto se reconstruye en orden.
+    """
+    kept = []
+    for seg in (payload or {}).get("segments") or []:
+        if not isinstance(seg, dict):
+            continue
+        start, end = seg.get("start"), seg.get("end")
+        # Solo se sustituye el segmento mayoritariamente dentro de la
+        # ventana; los vecinos parcialmente solapados por el contexto
+        # se conservan para no perder conversación.
+        inside = False
+        if start is not None and end is not None and float(end) > float(start):
+            overlap = max(
+                (min(float(end), w_end) - max(float(start), w_start)
+                 for w_start, w_end in windows), default=0)
+            inside = overlap > 0.5 * (float(end) - float(start))
+        if not inside:
+            kept.append({**seg, "source": seg.get("source", "small")})
+    for window, fragment in zip(windows, fragment_payloads):
+        for seg in (fragment or {}).get("segments") or []:
+            if isinstance(seg, dict):
+                kept.append({**seg, "source": "medium_fragmento",
+                             "window": window})
+        if not (fragment or {}).get("segments") and \
+                (fragment or {}).get("text"):
+            kept.append({"start": window[0], "end": window[1],
+                         "text": fragment["text"],
+                         "source": "medium_fragmento", "window": window})
+    kept.sort(key=lambda seg: float(seg.get("start") or 0))
+    merged = dict(payload or {})
+    merged["segments"] = kept
+    merged["text"] = " ".join(
+        str(seg.get("text", "")).strip() for seg in kept
+        if str(seg.get("text", "")).strip())
+    merged["second_listen_merge"] = {
+        "windows": windows, "segments_total": len(kept),
+        "segments_medium": sum(1 for seg in kept
+                               if seg.get("source") == "medium_fragmento")}
+    return merged
+
+
+def _decode_fragment_samples(audio: Path, start: float, end: float):
+    """Decodifica [start,end) a float32 16 kHz mono con av (dependencia
+    ya verificada de faster-whisper). None si no se puede."""
+    try:
+        import av
+        import numpy as np
+    except Exception:
+        return None
+    try:
+        container = av.open(str(audio))
+        stream = container.streams.audio[0]
+        resampler = av.AudioResampler(format="s16", layout="mono",
+                                      rate=16000)
+        chunks = []
+        container.seek(int(start * av.time_base), stream=stream)
+        for frame in container.decode(stream):
+            if frame.time is not None and frame.time > end:
+                break
+            for resampled in resampler.resample(frame):
+                array = resampled.to_ndarray().reshape(-1)
+                chunks.append(array)
+        container.close()
+        if not chunks:
+            return None
+        samples = np.concatenate(chunks).astype("float32") / 32768.0
+        # Recorte exacto a la ventana tras el seek aproximado.
+        expected = int((end - start) * 16000)
+        return samples[:expected] if expected else samples
+    except Exception:
+        return None
+
+
+def transcribe_second_listen(recognizer, audio: Path, payload: dict,
+                             duration: float | None) -> tuple[dict, dict]:
+    """Segunda escucha Medium focalizada; completa solo si no localiza.
+
+    Devuelve (payload_resultante, registro). El registro declara modo,
+    ventanas, segundos escuchados vs duración y motivo de completa.
+    """
+    plan = second_listen_windows(payload, duration)
+    record = {"mode": plan["mode"], "windows": plan["windows"],
+              "fragment_s": plan["fragment_s"], "reason": plan["reason"],
+              "audio_duration_s": duration}
+    if plan["mode"] == "fragmentos":
+        fragments = []
+        for start, end in plan["windows"]:
+            fragment = None
+            if hasattr(recognizer, "transcribe_fragment"):
+                transcription, _ = recognizer.transcribe_fragment(
+                    audio, start, end)
+                fragment = transcription_payload(transcription)
+            elif getattr(recognizer, "_model", None) is not None:
+                samples = _decode_fragment_samples(audio, start, end)
+                if samples is not None and len(samples):
+                    segments, _info = recognizer._model.transcribe(samples)
+                    fragment = {"segments": [
+                        {"start": round(start + seg.start, 3),
+                         "end": round(start + seg.end, 3),
+                         "text": seg.text,
+                         "avg_logprob": seg.avg_logprob,
+                         "no_speech_prob": seg.no_speech_prob}
+                        for seg in segments]}
+                    fragment["text"] = " ".join(
+                        seg["text"].strip() for seg in fragment["segments"])
+            if fragment is None:
+                record.update(mode="completa",
+                              reason=("fragmento no decodificable con las "
+                                      "dependencias disponibles; escucha "
+                                      "completa registrada"))
+                break
+            fragments.append(fragment)
+        else:
+            record["listened_s"] = plan["fragment_s"]
+            return merge_fragment_payload(payload, fragments,
+                                          plan["windows"]), record
+    transcription, _acoustic = recognizer.transcribe(audio)
+    record["listened_s"] = duration
+    return transcription_payload(transcription), record
 
 
 def operational_counts(summary: dict) -> dict:
@@ -1520,8 +1923,73 @@ def summarize_audio_results(results: list[dict],
     return {name: describe(rows) for name, rows in groups.items()}
 
 
+def stage_breakdown(results: list[dict], wall_s: float,
+                    workers: int = 1, load_s: float = 0.0,
+                    extra_stages_s: dict | None = None) -> dict:
+    """Desglose exacto por etapa que reconcilia con el tiempo de pared.
+
+    Las sumas por etapa son tiempo de trabajo (suma entre trabajadores);
+    pared es reloj. concurrencia_factor = trabajo/pared muestra el
+    paralelismo real; unexplained separa lo no atribuido en vez de
+    esconderlo en otra etapa.
+    """
+    done = [r for r in results if r["status"] == "completed"]
+
+    def stage(name):
+        return round(sum((r.get("timings_s") or {}).get(name) or 0
+                         for r in done), 3)
+
+    breakdown = {
+        "model_load_s": round(load_s, 3),
+        "small_asr_s": stage("small_asr_s"),
+        "medium_second_listen_s": stage("medium_second_listen_s"),
+        "semantic_normative_s": round(
+            sum(r["semantic_s"] for r in done), 3),
+        "semantic_normative_first_s": stage(
+            "semantic_normative_first_s"),
+        "semantic_normative_second_s": stage(
+            "semantic_normative_second_s"),
+        "semantic_r74_s": stage("semantic_r74_s"),
+        "semantic_r77_s": stage("semantic_r77_s"),
+        "checkpoint_io_s": stage("checkpoint_io_s"),
+        "queue_wait_sum_s": stage("queue_wait_s"),
+        "second_listen_activations": sum(
+            1 for r in done if (r.get("second_listen") or {}).get("used")),
+        "second_listen_fragment_mode": sum(
+            1 for r in done
+            if (r.get("second_listen") or {}).get("mode") == "fragmentos"),
+        "second_listen_full_mode": sum(
+            1 for r in done
+            if (r.get("second_listen") or {}).get("mode") == "completa"),
+        "second_listen_listened_s": round(sum(
+            (r.get("second_listen") or {}).get("listened_s") or 0
+            for r in done), 3),
+    }
+    for name, seconds in (extra_stages_s or {}).items():
+        breakdown[name] = round(float(seconds), 3)
+    work_s = round(breakdown["small_asr_s"]
+                   + breakdown["medium_second_listen_s"]
+                   + breakdown["semantic_normative_s"]
+                   + breakdown["checkpoint_io_s"], 3)
+    breakdown.update({
+        "work_sum_s": work_s,
+        "wall_time_s": round(wall_s, 3),
+        "workers": workers,
+        "concurrency_factor_work_over_wall": (
+            round(work_s / wall_s, 3) if wall_s else None),
+        "unexplained_wall_s": round(
+            wall_s - (work_s / max(1, workers)), 3),
+        "note": ("sumas por etapa = trabajo entre trabajadores; "
+                 "pared = reloj del lote; carga de modelos, histórico "
+                 "e identidad se reportan aparte y no están en la pared "
+                 "del lote salvo que se sumen en total_run_wall_s"),
+    })
+    return breakdown
+
+
 def performance_report(batch: dict, wall_s: float,
-                       load_s: float = 0.0) -> dict:
+                       load_s: float = 0.0,
+                       extra_stages_s: dict | None = None) -> dict:
     """Objetivo 500/8 h desde el tiempo TOTAL real, no solo la mediana."""
     done = [r for r in batch["results"] if r["status"] == "completed"]
     durations = [r["duration_s"] for r in done if r.get("duration_s")]
@@ -1553,9 +2021,13 @@ def performance_report(batch: dict, wall_s: float,
         "budget_s_per_audio": V.TARGET_HOURS * 3600 / V.TARGET_AUDIOS,
         "projected_hours_for_500_from_total_wall_time": round(
             projected / 3600, 3) if projected else None,
-        "projection_basis": ("tiempo total real de pared del lote / "
-                             "audios completados x 500; incluye carga, "
-                             "ASR, semántica/normativa y concurrencia"),
+        "projection_basis": ("pared real del lote / audios completados "
+                             "x 500; incluye ASR, segundas escuchas, "
+                             "semántica/normativa, checkpoints y "
+                             "concurrencia; la precarga se suma aparte "
+                             "en projected_hours_including_load"),
+        "projected_hours_including_load": round(
+            (projected + load_s) / 3600, 3) if projected else None,
         "target_500_in_8h_projected": bool(
             projected and projected <= V.TARGET_HOURS * 3600),
         "target_500_in_8h_verified": bool(
@@ -1565,58 +2037,142 @@ def performance_report(batch: dict, wall_s: float,
             1 for r in done if (r.get("second_listen") or {}).get("used")),
         "transcriptions_from_cache": sum(
             1 for r in done if r.get("transcription_from_cache")),
-        **batch.get("ram", {"ram_measured": False}),
+        "stage_breakdown": stage_breakdown(
+            batch["results"], wall_s, batch.get("workers", 1), load_s,
+            extra_stages_s),
+        "throughput_scope": (
+            "pared del lote de audio: ASR Small + segundas escuchas + "
+            "evaluación normativa r74/r77 + checkpoints; NO incluye "
+            "precarga de modelos, histórico 737, identidad/hashes ni "
+            "benchmark previo (ver stage_breakdown y total_run)"),
+        **batch.get("resources_measured",
+                    batch.get("ram", {"ram_measured": False})),
     }
+
+
+def _pipeline_one(audio, recognizer, process, second_listen=None):
+    """Un audio por el pipeline completo: ASR + normativa + 2ª escucha.
+
+    Es exactamente lo que hace el lote por audio (sin checkpoints ni
+    caché), para que el benchmark prediga la ejecución completa.
+    """
+    timings = {}
+    start = time.perf_counter()
+    transcription, acoustic = recognizer.transcribe(audio)
+    timings["small_asr_s"] = time.perf_counter() - start
+    payload = transcription_payload(transcription)
+    summary = {}
+    timings["semantic_normative_s"] = 0.0
+    timings["medium_second_listen_s"] = 0.0
+    if process is not None:
+        start = time.perf_counter()
+        summary = process(audio, payload) or {}
+        timings["semantic_normative_s"] += time.perf_counter() - start
+    listen = {"used": False}
+    if second_listen is not None and process is not None:
+        reasons = second_listen_reasons(payload, summary)
+        if reasons:
+            duration = transcription_duration(payload, acoustic)
+            start = time.perf_counter()
+            payload, record = transcribe_second_listen(
+                second_listen, audio, payload, duration)
+            timings["medium_second_listen_s"] = \
+                time.perf_counter() - start
+            start = time.perf_counter()
+            summary = process(audio, payload) or {}
+            timings["semantic_normative_s"] += \
+                time.perf_counter() - start
+            listen = {"used": True, "reasons": reasons, **record}
+    return {"payload": payload, "summary": summary, "timings_s": timings,
+            "second_listen": listen,
+            "duration_s": transcription_duration(payload, acoustic)}
 
 
 def benchmark_configurations(sample_audios: list[Path], candidates: list[dict],
                              make_recognizer, durations: dict | None = None,
-                             ram_monitor: RamMonitor | None = None) -> dict:
-    """Mide candidatas en el equipo real con una muestra breve y segura.
+                             ram_monitor: ResourceMonitor | None = None,
+                             process=None, make_second_listen=None) -> dict:
+    """Mide candidatas con el pipeline COMPLETO de la muestra.
 
-    make_recognizer(config) -> reconocedor cargado (se reutiliza en la
-    muestra). No usa la caché ASR del lote: cada configuración transcribe
-    de verdad. La elección es por menor tiempo de pared de la muestra.
+    Corrección de comparabilidad: antes el benchmark solo transcribía
+    (Small, sin evaluación normativa, sin segunda escucha Medium, sin
+    precarga en la pared), por eso marcaba 44.23 audios/hora mientras
+    la ejecución completa —que suma normativa r74/r77 por audio,
+    segundas escuchas y checkpoints— marcaba 7.67. Ahora cada candidata
+    corre ASR + evaluación + segunda escucha focalizada sobre la misma
+    muestra; la precarga se mide y reporta aparte; checkpoints/caché/
+    histórico quedan fuera y se declara. La elección es por pared del
+    pipeline, no solo ASR.
     """
     measurements = []
     for config in candidates:
+        load_start = time.perf_counter()
         recognizers = [make_recognizer(config)
                        for _ in range(config["workers"])]
+        second = make_second_listen(config) if make_second_listen else None
+        load_s = time.perf_counter() - load_start
         pool: queue.Queue = queue.Queue()
         for recognizer in recognizers:
             pool.put(recognizer)
-        monitor = ram_monitor or RamMonitor()
-        monitor.sample()
+        monitor = ram_monitor or ResourceMonitor()
+        monitor.start()
 
-        def transcribe(audio):
+        def run_one(audio):
             recognizer = pool.get()
             try:
-                return recognizer.transcribe(audio)
+                return _pipeline_one(audio, recognizer, process, second)
             finally:
                 pool.put(recognizer)
-                monitor.sample()
 
         started = time.perf_counter()
         errors = 0
+        outcomes = []
         with ThreadPoolExecutor(max_workers=config["workers"]) as executor:
-            futures = [executor.submit(transcribe, audio)
+            futures = [executor.submit(run_one, audio)
                        for audio in sample_audios]
             for future in as_completed(futures):
                 try:
-                    future.result()
+                    outcomes.append(future.result())
                 except Exception:
                     errors += 1
         wall = time.perf_counter() - started
+        resources = monitor.stop()
         total_duration = sum((durations or {}).get(a.name, 0)
-                             for a in sample_audios)
+                             for a in sample_audios) or sum(
+            o["duration_s"] or 0 for o in outcomes)
+        stage = {name: round(sum(o["timings_s"][name] for o in outcomes), 3)
+                  for name in ("small_asr_s", "medium_second_listen_s",
+                               "semantic_normative_s")}
+        asr_only_wall_estimate = stage["small_asr_s"] / config["workers"]
         measurements.append({
             **config, "sample_audios": len(sample_audios),
             "errors": errors, "wall_time_s": round(wall, 3),
+            "model_load_s_excluded_from_wall": round(load_s, 3),
+            "stage_work_s": stage,
+            "second_listen_activations": sum(
+                1 for o in outcomes if o["second_listen"].get("used")),
+            "audio_duration_total_s": round(total_duration, 3)
+            if total_duration else None,
             "real_time_factor": round(wall / total_duration, 4)
             if total_duration else None,
             "throughput_audios_per_hour": round(
                 len(sample_audios) / wall * 3600, 2) if wall else None,
-            **monitor.summary()})
+            "throughput_asr_only_not_comparable": round(
+                len(sample_audios) / asr_only_wall_estimate * 3600, 2)
+            if asr_only_wall_estimate else None,
+            "scope": {
+                "includes": ["ASR Small", "evaluación normativa r74/r77",
+                             "segunda escucha Medium focalizada si aplica",
+                             "concurrencia de la configuración"],
+                "excludes": ["precarga de modelos (reportada aparte)",
+                             "checkpoints y parciales", "caché ASR",
+                             "histórico 737", "identidad/hashes",
+                             "lectura Excel"],
+                "predicts": ("pared del lote completo por audio en las "
+                             "mismas condiciones; el lote suma además "
+                             "checkpoints y la precarga una sola vez"),
+            },
+            **resources})
     valid = [m for m in measurements if m["errors"] == 0]
     selected = min(valid or measurements,
                    key=lambda m: m["wall_time_s"]) if measurements else None
@@ -1624,10 +2180,94 @@ def benchmark_configurations(sample_audios: list[Path], candidates: list[dict],
         selected = {key: selected[key] for key in (
             "strategy", "workers", "cpu_threads", "total_threads",
             "thread_budget", "estimated_ram_gb", "ram_budget_gb", "safe")}
-        selected["selection"] = "medicion_local_muestra"
+        selected["selection"] = "medicion_local_muestra_pipeline_completo"
     return {"measurements": measurements, "selected": selected,
-            "note": ("Medición real en este equipo sobre la muestra; no "
-                     "declara el objetivo 500/8 h sin el lote completo.")}
+            "comparability_note": (
+                "44.23 audios/hora del benchmark anterior era solo ASR "
+                "Small de la muestra; 7.67 de la corrida completa suma "
+                "normativa, segundas escuchas completas y checkpoints. "
+                "Este benchmark mide el pipeline completo y declara su "
+                "alcance; no declara el objetivo 500/8 h sin el lote.")}
+
+
+def compare_strategies_same_sample(sample_audios: list[Path],
+                                   make_recognizer_for,
+                                   process=None,
+                                   workers: int = 1,
+                                   cpu_threads: int | None = None) -> dict:
+    """Small vs Medium vs híbrido: mismos audios y condiciones.
+
+    Exactamente los mismos tres audios (o la muestra dada), mismos
+    trabajadores/hilos, sin caché ASR (fría declarada) y pipeline
+    completo por estrategia. make_recognizer_for(strategy) devuelve
+    (reconocedor_principal, reconocedor_segunda_escucha_o_None) ya
+    precargados; la precarga se mide fuera de la pared.
+    """
+    strategies = {}
+    for strategy in ("small", "medium", "hibrida"):
+        load_start = time.perf_counter()
+        recognizers, second = make_recognizer_for(strategy)
+        if not isinstance(recognizers, (list, tuple)):
+            recognizers = [recognizers]
+        load_s = time.perf_counter() - load_start
+        pool: queue.Queue = queue.Queue()
+        for recognizer in recognizers:
+            pool.put(recognizer)
+        monitor = ResourceMonitor()
+        monitor.start()
+
+        def run_one(audio):
+            recognizer = pool.get()
+            try:
+                return _pipeline_one(audio, recognizer, process, second)
+            finally:
+                pool.put(recognizer)
+
+        started = time.perf_counter()
+        outcomes, errors = [], 0
+        with ThreadPoolExecutor(
+                max_workers=max(1, min(workers, len(recognizers)))) as ex:
+            futures = [ex.submit(run_one, audio) for audio in sample_audios]
+            for future in as_completed(futures):
+                try:
+                    outcomes.append(future.result())
+                except Exception:
+                    errors += 1
+        wall = time.perf_counter() - started
+        resources = monitor.stop()
+        qualities = Counter(
+            ((o["summary"] or {}).get("r77") or {}).get("quality")
+            for o in outcomes)
+        intents = Counter(
+            ((o["summary"] or {}).get("r77") or {}).get("intent")
+            for o in outcomes)
+        strategies[strategy] = {
+            "audios": len(sample_audios), "errors": errors,
+            "wall_time_s": round(wall, 3),
+            "model_load_s_excluded_from_wall": round(load_s, 3),
+            "throughput_audios_per_hour": round(
+                len(sample_audios) / wall * 3600, 2) if wall else None,
+            "stage_work_s": {name: round(sum(
+                o["timings_s"][name] for o in outcomes), 3)
+                for name in ("small_asr_s", "medium_second_listen_s",
+                             "semantic_normative_s")},
+            "second_listen_activations": sum(
+                1 for o in outcomes if o["second_listen"].get("used")),
+            "quality_distribution_r77": dict(sorted(
+                qualities.items(), key=lambda kv: str(kv[0]))),
+            "intent_distribution_r77": dict(sorted(
+                intents.items(), key=lambda kv: str(kv[0]))),
+            **resources}
+    return {
+        "sample_audios": len(sample_audios),
+        "same_audios_same_conditions": True,
+        "workers": workers, "cpu_threads": cpu_threads,
+        "asr_cache": "fria_sin_cache_declarada",
+        "pipeline": "ASR + normativa r74/r77 + segunda escucha focalizada",
+        "strategies": strategies,
+        "note": ("Comparación pequeña de 3 audios para decidir estrategia; "
+                 "no es prueba masiva ni declara 500/8 h."),
+    }
 
 
 def run_historical_comparison(inputs: list[dict], evaluate_one,
@@ -1757,6 +2397,28 @@ def compare_triple(references: list[dict],
     learned_evidence_calls = sum(
         1 for k in keys
         if (by_key["r77"][k].get("integration") or {}).get("events"))
+    traces = [by_key["r77"][k].get("integration_trace") or {} for k in keys]
+    integration_summary = {
+        "evidence_propagated_to_quality": sum(
+            1 for t in traces if t.get("propagated")),
+        "quality_changed_by_learned_evidence": sum(
+            1 for t in traces if t.get("quality_changed")),
+        "without_excel_context": sum(
+            1 for t in traces
+            if t.get("quality_basis") == "SIN_CONTEXTO_EXCEL"),
+        "with_excel_context": sum(
+            1 for t in traces
+            if t.get("quality_basis") == "CON_CONTEXTO_EXCEL"),
+        "duration_unknown_text_historical": sum(
+            1 for t in traces if t.get("duration_unknown")),
+        "blocking_codes_remaining": dict(Counter(
+            code for t in traces for code in t.get("blocking_codes") or [])),
+        "note": ("Comprensión (rol/intención) es válida sin Excel; la "
+                 "calidad sin contexto se marca SIN_CONTEXTO_EXCEL y no "
+                 "se penaliza por ausencia de relación ni se inventa "
+                 "coincidencia. Las claves históricas anonimizadas no "
+                 "son identificadores Excel."),
+    }
     return {
         "calls_compared": len(keys),
         "systems": summaries,
@@ -1776,6 +2438,7 @@ def compare_triple(references: list[dict],
             for transition, count in sorted(transitions.items())},
         "decisions_changed_r76_to_r77": len(changed_r77),
         "calls_with_learned_evidence_events_r77": learned_evidence_calls,
+        "learned_integration_r77": integration_summary,
         "revisar": {system: summaries[system]["quality_distribution"].get(
             "REVISAR", 0) for system in predictions},
         "operational_counts": {
@@ -1969,6 +2632,10 @@ def main(argv: list[str] | None = None) -> int:
                              "muestra breve real y elegir la más rápida")
     parser.add_argument("--muestra-rendimiento", type=int, default=3,
                         help="Audios de la muestra de rendimiento")
+    parser.add_argument("--comparar-estrategias", action="store_true",
+                        help="Comparar Small/Medium/híbrido con los "
+                             "mismos 3 audios y condiciones (validación "
+                             "pequeña, no prueba masiva)")
     args = parser.parse_args(argv)
     started = time.perf_counter()
     root = L.repo_root()
@@ -2121,6 +2788,45 @@ def main(argv: list[str] | None = None) -> int:
     benchmark = None
     perf_config = None
     if audios and chosen:
+        matched_names = {item["audio"].name.casefold()
+                         for item in match["matched"]}
+
+        def process(audio, payload):
+            # Misma transcripción para r74 y r77; r76 de audio no se emula
+            # desde el árbol r77 y se declara no disponible. Tiempos por
+            # sistema para el desglose exacto de la evaluación normativa.
+            operational = context_by_audio.get(audio.name.casefold(), {})
+            text = payload.get("text", "") if isinstance(payload, dict) \
+                else str(payload)
+            duration = transcription_duration(payload) or 0
+            transcription = engine._transcription(
+                audio.name, "", text, duration_seconds=duration,
+                segments=(payload.get("segments") or [])
+                if isinstance(payload, dict) else [])
+            summary = {}
+            timing = {}
+            for system, detector in (("r74", None),
+                                     ("r77", engine.detector)):
+                start = time.perf_counter()
+                output = engine._run(transcription, operational, detector)
+                timing[system] = round(time.perf_counter() - start, 3)
+                projected = V.project_prediction(output, "r76")
+                summary[system] = {
+                    "quality": projected.get("quality"),
+                    "intent": projected.get("intent"),
+                    "role": projected.get("role"),
+                    "firm": projected.get("firm"),
+                    "categories": projected.get("categories"),
+                    "integration_trace": projected.get(
+                        "integration_trace")}
+            summary["timing_s"] = timing
+            summary["r76"] = {"available": False,
+                              "reason": ("sin predicción r76 guardada para "
+                                         "este audio; no se emula")}
+            summary["same_transcription_for_systems"] = True
+            summary["excel_related"] = audio.name.casefold() in matched_names
+            return summary
+
         candidates = performance_candidates(resources, strategy)
         if args.hilos or args.trabajadores:
             base = conservative_config(resources, strategy)
@@ -2137,8 +2843,16 @@ def main(argv: list[str] | None = None) -> int:
                 return preload_whisper(
                     chosen, cpu_threads=config["cpu_threads"])["recognizer"]
 
-            benchmark = benchmark_configurations(sample, candidates,
-                                                 make_recognizer)
+            def make_second_listen(config):
+                if strategy != "hibrida":
+                    return None
+                return preload_whisper(
+                    ("medium", models["medium"]),
+                    cpu_threads=config["cpu_threads"])["recognizer"]
+
+            benchmark = benchmark_configurations(
+                sample, candidates, make_recognizer, process=process,
+                make_second_listen=make_second_listen)
             perf_config = benchmark["selected"] or conservative_config(
                 resources, strategy)
             for measurement in benchmark["measurements"]:
@@ -2167,45 +2881,43 @@ def main(argv: list[str] | None = None) -> int:
                 cpu_threads=perf_config["cpu_threads"])
             second = medium["recognizer"]
             load_s += medium["load_s"]
+        identity_start = time.perf_counter()
         identity = batch_identity(
             audios, excel_path, chosen,
             {"limite_audios": args.limite_audios,
              "sheet": reader_info.get("selected_sheet"),
              "strategy": strategy, "performance": perf_config},
             engine=engine_id)
+        identity_s = time.perf_counter() - identity_start
+        strategy_comparison = None
+        if args.comparar_estrategias:
+            if "small" not in models or "medium" not in models:
+                raise L.MissingFileError(
+                    "Comparar estrategias exige Small y Medium locales; "
+                    f"localizados: {sorted(models)}. Sin descargas.")
+            sample3 = audios[:3]
+            print(f"Comparando Small/Medium/híbrido con los mismos "
+                  f"{len(sample3)} audios y condiciones...")
+
+            def make_for(strategy_name):
+                main_model = "medium" if strategy_name == "medium" \
+                    else "small"
+                recognizers = [preload_whisper(
+                    (main_model, models[main_model]),
+                    cpu_threads=perf_config["cpu_threads"])["recognizer"]
+                    for _ in range(perf_config["workers"])]
+                second_recognizer = preload_whisper(
+                    ("medium", models["medium"]),
+                    cpu_threads=perf_config["cpu_threads"])["recognizer"] \
+                    if strategy_name == "hibrida" else None
+                return recognizers, second_recognizer
+
+            strategy_comparison = compare_strategies_same_sample(
+                sample3, make_for, process=process,
+                workers=perf_config["workers"],
+                cpu_threads=perf_config["cpu_threads"])
         asr_id = asr_cache_identity(chosen, {"strategy": strategy})
         partial_report = private / "informe_prueba_r77_parcial.json"
-        matched_names = {item["audio"].name.casefold()
-                         for item in match["matched"]}
-
-        def process(audio, payload):
-            # Misma transcripción para r74 y r77; r76 de audio no se emula
-            # desde el árbol r77 y se declara no disponible.
-            operational = context_by_audio.get(audio.name.casefold(), {})
-            text = payload.get("text", "") if isinstance(payload, dict) \
-                else str(payload)
-            duration = transcription_duration(payload) or 0
-            transcription = engine._transcription(
-                audio.name, "", text, duration_seconds=duration,
-                segments=(payload.get("segments") or [])
-                if isinstance(payload, dict) else [])
-            summary = {}
-            for system, detector in (("r74", None),
-                                     ("r77", engine.detector)):
-                output = engine._run(transcription, operational, detector)
-                projected = V.project_prediction(output, "r76")
-                summary[system] = {
-                    "quality": projected.get("quality"),
-                    "intent": projected.get("intent"),
-                    "role": projected.get("role"),
-                    "firm": projected.get("firm"),
-                    "categories": projected.get("categories")}
-            summary["r76"] = {"available": False,
-                              "reason": ("sin predicción r76 guardada para "
-                                         "este audio; no se emula")}
-            summary["same_transcription_for_systems"] = True
-            summary["excel_related"] = audio.name.casefold() in matched_names
-            return summary
 
         batch = run_audio_batch(
             audios, [item["recognizer"] for item in preloaded], process,
@@ -2214,13 +2926,21 @@ def main(argv: list[str] | None = None) -> int:
             transcription_cache=private / "evaluation" / "r77-prueba"
             / "cache-transcripciones",
             asr_identity=asr_id, second_listen=second)
-        audio_result = performance_report(batch, batch["wall_time_s"],
-                                          load_s)
+        audio_result = performance_report(
+            batch, batch["wall_time_s"], load_s,
+            extra_stages_s={
+                "identity_hashing_s": identity_s,
+                "historical_737_wall_s": historical_run["wall_time_s"],
+                "benchmark_wall_s": sum(
+                    m["wall_time_s"] for m in
+                    (benchmark or {}).get("measurements", [])),
+            })
         audio_result.update({
             "whisper_model": chosen[0], "strategy": strategy,
             "performance_config": perf_config,
             "performance_candidates": candidates,
             "benchmark": benchmark,
+            "strategy_comparison_same_3_audios": strategy_comparison,
             "resources": resources,
             "whisper_load_s": round(load_s, 3),
             "whisper_loads": sum(item["loads"] for item in preloaded)

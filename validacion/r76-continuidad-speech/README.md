@@ -380,7 +380,38 @@ entrenamiento ni modificar el programa operativo:
    solo lo faltante y un cambio de estructura deja respaldo previo.
    Corregida la advertencia de openpyxl sobre `alignment.copy`.
 
-Pruebas: `test_prueba_r77.py` (32) con fixtures de Excel operativo, cero
+8. **Comparabilidad benchmark/corrida e integración efectiva** (tras la
+   prueba híbrida real: benchmark 44.23 audios/hora vs corrida completa
+   7.67): la causa era de medición, no del equipo. El benchmark anterior
+   solo transcribía Small en la muestra —sin evaluación normativa
+   r74/r77, sin segunda escucha Medium, con la precarga fuera de la
+   pared— mientras la corrida completa suma normativa por audio (y otra
+   vez tras la segunda escucha), segundas escuchas **completas** con un
+   solo Medium compartido y checkpoints. Ahora `--comparar-rendimiento`
+   mide el pipeline completo (ASR + normativa + segunda escucha
+   focalizada) y declara alcance incluido/excluido; la cifra solo-ASR
+   se reporta como no comparable. El informe trae desglose exacto por
+   etapa (Small, Medium/segundas escuchas, normativa primera/segunda y
+   r74/r77, checkpoints/E/S, cola, precarga, identidad/hashes,
+   histórico 737, benchmark) con trabajo vs pared y factor de
+   concurrencia. `--comparar-estrategias` compara Small, Medium e
+   híbrido con exactamente los mismos 3 audios y condiciones, caché ASR
+   fría declarada. La segunda escucha re-escucha solo fragmentos
+   inciertos con contexto acotado (±5 s, fusión trazable); completa
+   solo si no hay timestamps, los fragmentos cubren >60% o el fragmento
+   no decodifica, siempre registrado. RAM y CPU se miden de verdad
+   (proceso y sistema, muestreo en segundo plano, pico/promedio; null si
+   la fuente no existe, nunca estimación). Integración de calidad: la
+   evidencia aprendida actualiza negociación/estatus/interlocutor/recado
+   en el metadata de la misma puerta MRS (antes la negociación quedaba
+   con bloqueos r74 y el histórico pasaba duración 0, que marcaba
+   INVALID_DURATION en las 737); bloqueos de seguridad intactos,
+   reglas/penalizaciones/ponderaciones sin cambio, ausencia de Excel
+   marcada SIN_CONTEXTO_EXCEL sin penalizar ni inventar coincidencia.
+   No se solicita otra prueba masiva: la validación siguiente es pequeña
+   (3 audios, `--comparar-estrategias --comparar-rendimiento`).
+
+Pruebas: `test_prueba_r77.py` (38) con fixtures de Excel operativo, cero
 coincidencias, mapeo audio-checkpoint-Excel, Whisper small/medium, ZIP
 seguro, comparación triple, Excel ciego sin fuga de predicción, hojas con
 nombres distintos y reintento de Excel, dependencia faltante detectada
@@ -390,7 +421,10 @@ error e interrupción recuperable, recursos/presupuestos Ultra 7 32 GB,
 benchmark por pared real, concurrencia con instancias reutilizadas,
 caché ASR separada, híbrida con segunda escucha registrada, histórico
 737 con checkpoints sin repetir ni mezclar, hashes completos, resumen
-operativo separado por Excel y revisión humana sin sobrescribir
-adjudicaciones; suite completa 96 ejecutadas, 95 correctas, 1 omitida (inferencia ONNX real del venv Windows). Compartir
+operativo separado por Excel, revisión humana sin sobrescribir
+adjudicaciones, benchmark de pipeline completo comparable, estrategias
+con los mismos 3 audios, segunda escucha por fragmentos, monitor
+RAM/CPU real, desglose de etapas e integración aprendida con
+seguridad intacta; suite completa 102 ejecutadas, 101 correctas, 1 omitida (inferencia ONNX real del venv Windows). Compartir
 solo `informe_prueba_r77.json`. Objetivo operativo todavía no demostrado;
 sin instalador definitivo.
