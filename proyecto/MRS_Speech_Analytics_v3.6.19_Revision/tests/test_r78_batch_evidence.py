@@ -230,3 +230,24 @@ def test_rubric_only_adds_source_bound_attempt_fact_and_keeps_all_rules_and_poin
     index=next(i for i,a in enumerate(current.args.kwonlyargs) if a.arg=='_learned_attempt')
     current.args.kwonlyargs.pop(index);current.args.kw_defaults.pop(index)
     assert ast.dump(current,include_attributes=False)==ast.dump(baseline,include_attributes=False)
+
+
+@pytest.mark.parametrize('existing_obligations',[False,True])
+def test_new_learned_agreement_requires_existing_rubric_applicability(existing_obligations):
+    from app.services.learned_batch_evidence import guard_agreement_applicability
+    from test_r78_learned_quality import case
+    from app.services.learned_quality import integrate
+    args=case('FIRME')
+    args['metadata']['convenio_payment_validation']={'applies':existing_obligations}
+    meta,decision,audit=integrate(**args)
+    trace=args['trace'];trace['integration']=audit;trace['resolution']={'intent':'FIRME'}
+    penalties=deepcopy(meta.get('penalties'))
+    guarded=guard_agreement_applicability(meta,trace)
+    final=A.shared_quality_decision(meta,args['score'],duration_seconds=120)
+    assert guarded is (not existing_obligations)
+    assert meta.get('penalties')==penalties and final['score']==90
+    if not existing_obligations:
+        assert final['clasificacion']=='REVISAR'
+        assert meta['status_validation']['detected_status']=='CONVENIO'
+        assert meta['financial_review_validation']['learned_agreement_obligations_pending']
+    else:assert final['aprobado']

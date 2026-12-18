@@ -120,3 +120,24 @@ def verify_note(metadata, transcription, context, trace=None, outcome=None):
         'authority':'EXISTING_MRS_NORMATIVE_VALIDATORS',
         'learned_multi_part_promotion_supported':False,
         'restructure_authorization_inferred':False}
+
+
+def guard_agreement_applicability(metadata, trace):
+    """Do not consume a new agreement before its existing rubric obligations.
+
+    Date-policy validation alone does not execute receipt/payment-place rules.
+    Preserve agreement as an outcome; leave quality pending if that evaluation
+    never applied. This grants no inferred exception or invented deduction.
+    """
+    if (not trace['integration'].get('propagated')
+            or (trace.get('resolution') or {}).get('intent')!='FIRME'
+            or (metadata.get('convenio_payment_validation') or {}).get('applies') is True):
+        return False
+    financial=deepcopy(metadata.get('financial_review_validation') or {})
+    financial.update(review_required=True,
+        learned_agreement_obligations_pending=True,
+        learned_agreement_obligations_reason='El especialista acredita un convenio propuesto; falta ejecutar sus obligaciones de comprobante y lugares de pago con la rúbrica MRS.')
+    financial.setdefault('reason',financial['learned_agreement_obligations_reason'])
+    metadata['financial_review_validation']=financial
+    trace['integration']['agreement_obligations_pending']=True
+    return True

@@ -95,6 +95,8 @@ def apply_configured(analysis,transcription,context):
             analysis, transcription, context, output, source_base)
         trace=output['trace']
         effective=trace['effective_metadata']
+        from app.services.learned_batch_evidence import guard_agreement_applicability
+        obligations_pending=guard_agreement_applicability(effective,trace)
         verify_note(effective, transcription, context, trace, output['result'])
         # Do not create a recursive structure when checkpointing the trace.
         recorded_trace={k:v for k,v in trace.items() if k!='effective_metadata'}
@@ -104,6 +106,13 @@ def apply_configured(analysis,transcription,context):
             'model_id':detector.model_id,'semantic_accuracy_validated':False,
             'normative_status':(effective.get('status_validation') or {}).get('detected_status'),
             'source_proposal_consumed':trace['integration']['propagated']}
+        if obligations_pending:
+            from app.services.analytics_service import AnalyticsService as A
+            final=A.shared_quality_decision(effective,analysis.compliance_score,
+                duration_seconds=transcription.duration_seconds)
+            effective.update(shared_classification=final,final_result=final['clasificacion'])
+            from app.services.quality_decision import compliance_status_for
+            effective['compliance_status_after_decision']=compliance_status_for(final)
         effective['local_learned_runtime']={
             'status':'EXECUTED','seconds':perf_counter()-started,
             'model_id':detector.model_id,'offline':True,'training_performed':False,
