@@ -241,3 +241,15 @@ def test_gap_with_existing_abandonment_evidence_retains_review(monkeypatch):
     assert end['abandonment_review'] and end['review_required']
     assert not end['explicit_agent_hangup'] and not end['explicit_holder_hangup']
     assert any(f['code']=='CALL_END' for f in result.metadata['shared_classification']['decision_findings'])
+
+
+def test_empty_asr_keeps_no_voice_validation_without_inventing_model_output(enabled):
+    t=TranscriptionModel('empty.wav','','',duration_seconds=120,segments=[])
+    baseline=A.analyze_transcription(t,{},_apply_local_learning=False)
+    current=A.analyze_transcription(t,{})
+    assert enabled.calls==0
+    assert current.metadata['local_learned_runtime']['status']=='SKIPPED_NO_TEXT'
+    assert not current.metadata['local_learned_runtime']['acoustic_silence_confirmed']
+    assert current.metadata['no_voice_validation']==baseline.metadata['no_voice_validation']
+    assert current.metadata['shared_classification']==baseline.metadata['shared_classification']
+    assert current.compliance_score==baseline.compliance_score

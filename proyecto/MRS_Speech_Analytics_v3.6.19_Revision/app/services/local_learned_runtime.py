@@ -62,6 +62,13 @@ def apply_configured(analysis,transcription,context):
             'status':'NOT_CONFIGURED','offline':True,'model_id':None,
             'training_performed':False}
         return analysis
+    if not str(transcription.text or '').strip():
+        # Empty ASR is handled by the existing no-voice/audio validators; it
+        # is neither a model failure nor evidence that silence is confirmed.
+        analysis.metadata['local_learned_runtime']={
+            'status':'SKIPPED_NO_TEXT','offline':True,'model_id':None,
+            'training_performed':False,'acoustic_silence_confirmed':False}
+        return analysis
     started=perf_counter()
     try:
         detector=load_detector(root)
