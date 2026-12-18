@@ -31,7 +31,7 @@ def engine_fingerprint():
             raise ValueError('La huella del motor instalado no es válida; no se reutilizan dictámenes anteriores.')
         return value
     result = hashlib.sha256()
-    for directory in ('services', 'models', 'config'):
+    for directory in ('services', 'models', 'config', 'conversation_core'):
         for path in sorted((root / directory).rglob('*')):
             if path.is_file() and path.suffix in {'.py', '.json', '.yaml', '.yml'}:
                 result.update(path.relative_to(root).as_posix().encode())

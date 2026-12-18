@@ -1,0 +1,106 @@
+"""Offline entry for the frozen specialist shared by batch and reanalysis.
+
+A configured but unavailable engine is a technical error, never a fallback
+approval. No model is downloaded, trained or selected from historical labels.
+"""
+from copy import deepcopy
+import os
+from pathlib import Path
+from threading import RLock
+from time import perf_counter
+
+_LOCK=RLock()
+_CACHED=None
+
+
+class LearnedRuntimeUnavailable(RuntimeError):
+    pass
+
+
+def configured_models():
+    explicit=os.environ.get('MRS_CONVERSATIONAL_MODELS')
+    private=os.environ.get('MRS_R76_PRIVADO')
+    if explicit:
+        path=Path(explicit).expanduser().resolve()
+        return path/'models' if (path/'models').is_dir() else path
+    if private:
+        return Path(private).expanduser().resolve()/'models'
+    return None
+
+
+def _identity(root):
+    files=[p for p in root.rglob('*') if p.is_file() and p.suffix in ('.onnx','.json')]
+    return (str(root),tuple((p.relative_to(root).as_posix(),p.stat().st_size,
+                             p.stat().st_mtime_ns) for p in sorted(files)))
+
+
+def configuration_identity():
+    root=configured_models()
+    if root is None:
+        return None
+    path,files=_identity(root)
+    return {'root':path,'files':[list(row) for row in files],
+            'runtime':'R78_FROZEN_SPECIALIST'}
+
+
+def load_detector(root):
+    global _CACHED
+    identity=_identity(root)
+    with _LOCK:
+        if _CACHED is not None and _CACHED[0]==identity:
+            return _CACHED[1]
+        from app.conversation_core.sequential.detector import Detector
+        detector=Detector(root,root/'incremental/real01',None)
+        _CACHED=(identity,detector)
+        return detector
+
+
+def apply_configured(analysis,transcription,context):
+    root=configured_models()
+    if root is None:
+        analysis.metadata['local_learned_runtime']={
+            'status':'NOT_CONFIGURED','offline':True,'model_id':None,
+            'training_performed':False}
+        return analysis
+    started=perf_counter()
+    try:
+        detector=load_detector(root)
+        from app.conversation_core.sequential.interpreter import norm,run
+        # The independent source interpretation never receives the Excel label,
+        # management note, saved decision, filename or human expected outcome.
+        source_base,source_meta=norm(transcription,context)
+        # The source pass supplies interpretation only. Its score must never
+        # replace the rubric evaluated with the actual operational context.
+        source_base['score']=analysis.compliance_score
+        source_base['quality']=analysis.metadata['shared_classification']['clasificacion']
+        metadata=deepcopy(analysis.metadata)
+        metadata['conversation_facts']=source_meta['conversation_facts']
+        prior=(source_meta.get('negotiation_validation') or {}).get('prior_payment_evidence')
+        output=run(transcription,context,detector,baseline=(source_base,metadata),
+                   interpretation_prior=prior or [])
+        trace=output['trace']
+        effective=trace['effective_metadata']
+        # Do not create a recursive structure when checkpointing the trace.
+        recorded_trace={k:v for k,v in trace.items() if k!='effective_metadata'}
+        effective['learned_conversation']={
+            'trace':recorded_trace,'result':output['result'],'evidence':output['evidence'],
+            'index':output['index'],'source':'CURRENT_LOCAL_SPECIALIST',
+            'model_id':detector.model_id,'semantic_accuracy_validated':False}
+        effective['local_learned_runtime']={
+            'status':'EXECUTED','seconds':perf_counter()-started,
+            'model_id':detector.model_id,'offline':True,'training_performed':False,
+            'additional_source_normative_passes':1,'normative_passes_total':2,
+            'saved_decision_reused':False}
+        stages=effective.get('analysis_stage_seconds')
+        if stages is not None:
+            elapsed=effective['local_learned_runtime']['seconds']
+            stages['local_specialist']=elapsed
+            stages['total']+=elapsed
+        analysis.metadata=effective
+        analysis.compliance_status=effective['compliance_status_after_decision']
+        return analysis
+    except Exception as error:
+        raise LearnedRuntimeUnavailable(
+            'No se pudo ejecutar el especialista local configurado; no se emitió '
+            'una aprobación alternativa. Verifique archivos, identidad y venv. '
+            f'Detalle técnico: {type(error).__name__}: {error}') from error

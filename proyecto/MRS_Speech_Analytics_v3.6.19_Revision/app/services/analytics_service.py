@@ -66,7 +66,10 @@ class AnalyticsService:
     def shared_quality_decision(metadata, score, minimum_score=80, duration_seconds=None, base_classification=None):
         """Puerta única para lotes, reanálisis, audio individual y reportes."""
         from app.services.quality_decision import evaluate_quality
-        return evaluate_quality(metadata, score, minimum_score, duration_seconds, base_classification)
+        decision = evaluate_quality(metadata, score, minimum_score, duration_seconds, base_classification)
+        from app.services.learned_quality import record_final_decision
+        record_final_decision(metadata, decision)
+        return decision
 
     @staticmethod
     def integrate_learned_analysis(analysis, transcription, trace, resolution,
@@ -238,7 +241,7 @@ class AnalyticsService:
         cls,
         transcription: TranscriptionModel,
         operational_context: Optional[Dict] = None,
-        *, learned_observations: Optional[Dict] = None,
+        *, learned_observations: Optional[Dict] = None, _apply_local_learning: bool = True,
     ) -> AnalyticsModel:
         """
         Ejecuta el análisis local de una transcripción.
@@ -600,6 +603,9 @@ class AnalyticsService:
 
         if learned_observations is not None:
             cls.integrate_learned_analysis(analysis, transcription, **learned_observations)
+        elif _apply_local_learning:
+            from app.services.local_learned_runtime import apply_configured
+            apply_configured(analysis, transcription, operational_context or {})
         return analysis
 
     # =========================================================
@@ -2611,7 +2617,7 @@ class AnalyticsService:
         elif explicit_farewell:
             call_end_result = "CIERRE NORMAL"
         elif trailing_silence >= 12.0:
-            call_end_result = "NO DETERMINADO - REVISION"
+            call_end_result = "HUECO ASR FINAL - RESPONSABLE NO DETERMINADO"
         else:
             call_end_result = "CIERRE NORMAL/NO DETERMINADO"
 
@@ -2691,8 +2697,11 @@ class AnalyticsService:
             "abandonment_review": abandonment_review,
             "callback_proposed": callback_proposed,
             "callback_evidence": hangup_evidence['callback'],
-            "reason": "Devolución de llamada propuesta; confirmar acuerdo y continuación." if callback_proposed else "Silencio o finalización sin responsable confirmado; revisar audio",
+            "reason": ("Devolución de llamada propuesta; confirmar acuerdo y continuación." if callback_proposed
+                       else "Hueco entre segmentos ASR y final del archivo; no acredita silencio ni quién desconecta." if call_end_result == "HUECO ASR FINAL - RESPONSABLE NO DETERMINADO"
+                       else "Silencio o finalización sin responsable confirmado; revisar audio"),
             "review_required": bool(abandonment_review or callback_proposed),
+            "gap_is_acoustic_confirmation": False,
         }
 
         # Los tiempos pertenecen al ASR original; la normalización visual de

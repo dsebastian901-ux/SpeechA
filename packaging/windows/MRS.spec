@@ -17,6 +17,8 @@ datas=[(str(APP/'app/resources/logos'), 'app/resources/logos'),
        (str(MANIFEST),'app/resources')]
 REVIEW=ROOT/'validacion/r75-inteligencia-conversacional-20261213/especializado/incremental'
 datas.extend((str(REVIEW/name),'app/resources/review') for name in ('revision.html','guias.json','campos.json','criterios.json'))
+datas.extend((str(APP/'app/conversation_core/sequential'/name), 'app/conversation_core/sequential')
+             for name in ('manifest.json','privacy_identity.json'))
 binaries=[];hiddenimports=[]
 for package in ('customtkinter','faster_whisper','ctranslate2','av','tokenizers','onnxruntime','imageio_ffmpeg','docx','cryptography'):
     package_data,package_binaries,package_imports=collect_all(package)

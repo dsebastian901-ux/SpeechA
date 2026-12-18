@@ -221,3 +221,28 @@ def integrate(metadata,score,transcription,trace,resolution,plan,status,role,int
     from app.services.quality_decision import compliance_status_for
     combined['compliance_status_after_decision']=compliance_status_for(verdict)
     return combined,verdict,audit
+
+
+
+def record_final_decision(metadata, decision):
+    """Keep the persisted learned trace coherent with the final product gate.
+
+    Batch may add duration, output-label or Excel-link facts after inference.
+    This synchronizes the audit only; it neither edits source evidence nor
+    changes the normative decision or rubric score.
+    """
+    record=(metadata or {}).get('learned_conversation')
+    if not record:
+        return
+    trace=record['trace']
+    audit=trace['integration']
+    audit.update(quality_after=decision['clasificacion'],
+        quality_changed=decision['clasificacion']!=audit.get('quality_before'),
+        blocking_codes=[f['code'] for f in decision.get('decision_findings') or []
+                        if f.get('severity') in ('REVIEW','CRITICAL')],
+        review_reasons=[deepcopy(f) for f in decision.get('decision_findings') or []
+                        if f.get('severity') in ('REVIEW','CRITICAL','PENDING_ALERT')],
+        final_product_gate_recorded=True)
+    trace['normative_decision']=deepcopy(decision)
+    record['result'].update(quality=decision['clasificacion'],score=decision['score'])
+    metadata['learned_integration']=audit

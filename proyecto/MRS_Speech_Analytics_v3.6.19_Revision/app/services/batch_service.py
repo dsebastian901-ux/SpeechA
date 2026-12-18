@@ -54,7 +54,9 @@ class BatchService:
         self.relation_origin = None
 
     def _runtime_context(self):
+        from app.services.local_learned_runtime import configuration_identity
         return {
+            'local_learned': configuration_identity(),
             'engine_fingerprint': runtime_state.engine_fingerprint(),
             'runtime': whisper_service.get_runtime_configuration(),
             'mode': 'A' if self.has_relation_excel() else 'B',
