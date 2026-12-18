@@ -68,6 +68,23 @@ class AnalyticsService:
         from app.services.quality_decision import evaluate_quality
         return evaluate_quality(metadata, score, minimum_score, duration_seconds, base_classification)
 
+    @staticmethod
+    def integrate_learned_analysis(analysis, transcription, trace, resolution,
+                                   plan, status, role, intent, policy=None,
+                                   context_present=False):
+        """Update the product result using the same gate as local evaluation.
+
+        Callers supply source-bound observations; models and normative rules
+        remain external to this adapter. Persist the returned AnalyticsModel.
+        """
+        from app.services.learned_quality import integrate
+        metadata, decision, audit = integrate(
+            analysis.metadata, analysis.compliance_score, transcription, trace,
+            resolution, plan, status, role, intent, policy, context_present)
+        analysis.metadata = metadata
+        analysis.compliance_status = metadata['compliance_status_after_decision']
+        return analysis
+
     # =========================================================
     # STOPWORDS
     # =========================================================
@@ -221,6 +238,7 @@ class AnalyticsService:
         cls,
         transcription: TranscriptionModel,
         operational_context: Optional[Dict] = None,
+        *, learned_observations: Optional[Dict] = None,
     ) -> AnalyticsModel:
         """
         Ejecuta el análisis local de una transcripción.
@@ -580,6 +598,8 @@ class AnalyticsService:
             'clock': 'PERF_COUNTER_WALL_SECONDS',
         }
 
+        if learned_observations is not None:
+            cls.integrate_learned_analysis(analysis, transcription, **learned_observations)
         return analysis
 
     # =========================================================

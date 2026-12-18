@@ -8,7 +8,6 @@ from citas import claims as locate_claims
 from indice_hechos import evidence_index
 from priorizar import Detector,decode
 from memoria import attach_terms,reconstruct,slots,_AMOUNT,_DATE
-from integracion_calidad import gate_duration,learned_metadata
 from app.conversation_core.acoustics import WhisperRecognizer,transcription_quality
 from app.conversation_core.financial_policy import evaluate_plan
 from app.services.analytics_service import AnalyticsService
@@ -330,14 +329,18 @@ def resolve(trace,meta,base):
             # actor sea el titular. Una aceptación elíptica («sí») no
             # necesita que el clasificador la etiquete COMPROMISO.
             terms=bool(plan and plan['amounts'] and plan['dates'])
-            complete=scoped and terms and plan['state']=='ACEPTADO' and when in plan['history']
+            financial=mem.get('financial') or {}
+            financial_pending=bool(financial.get('plans') and financial.get('closing')!='ACEPTADO')
+            complete=(scoped and terms and plan['state']=='ACEPTADO'
+                      and when in plan['history'] and not financial_pending)
             bound=complete and last.get('response_to') in plan['history']
             if confirmed and complete and bound and actor(last)=='TITULAR':
                 intent='FIRME'
                 reason='ACEPTACION_CON_TERMINOS'
             else:
                 intent='TENTATIVO'
-                reason='ACEPTACION_INCOMPLETA_O_CONDICIONADA'
+                reason=('MEMORIA_FINANCIERA_PENDIENTE' if financial_pending
+                        else 'ACEPTACION_INCOMPLETA_O_CONDICIONADA')
         else:
             intent='TENTATIVO'
             reason='CONDICION'
@@ -383,6 +386,8 @@ def resolve(trace,meta,base):
         indices=sorted(set(indices+plan['history']+plan['conditions']))
     blockers=[]
     if intent!='FIRME':
+        if reason=='MEMORIA_FINANCIERA_PENDIENTE':
+            blockers.append('CALENDARIO_FINANCIERO_NO_CONFIRMADO')
         if latest!='ACCEPTANCE':
             blockers.append('ACEPTACION_NO_VIGENTE')
         if not plan or not plan['amounts']:
@@ -404,7 +409,7 @@ def resolve(trace,meta,base):
                 conflict=conflict,authority=False)
 
 
-def decision(trace,meta,context,duration,base):
+def decision(trace,meta,context,duration,base,source_text=None,segments=None):
     mem=trace['memory']
     resolution=resolve(trace,meta,base)
     trace['resolution']=resolution
@@ -417,42 +422,29 @@ def decision(trace,meta,context,duration,base):
         typed=dict(amounts=[s['quote'] for s in plan['amounts']],dates=[s['quote'] for s in plan['dates']],
                    counts=[],evidence=plan['history'])
     policy=evaluate_plan(dict(active_plan=typed,uncertainties=[]),meta,operational(context))
-    decision=meta['shared_classification']
-    # Integración efectiva: la evidencia aprendida (rol, intención,
-    # negociación y estatus resueltos con evidencia vinculada) entra a
-    # la misma puerta de calidad MRS en vez de copiar la clasificación
-    # r74. Antes solo se actualizaba el estatus si coincidía con Excel
-    # y la negociación quedaba con los bloqueos r74, así que la calidad
-    # salía idéntica aunque la comprensión mejorara; además el
-    # histórico pasaba duración 0 y la puerta marcaba INVALID_DURATION
-    # en las 737. No se alteran reglas, penalizaciones ni ponderaciones:
-    # los bloqueos de seguridad (privacidad, ARCO, tarjeta, trato,
-    # escuchas, fallas críticas) se conservan, la ausencia de Excel no
-    # se penaliza ni se inventa coincidencia, y sin evidencia
-    # suficiente o con contradicción no se propaga nada.
-    context_present=bool(operational(context))
-    combined,integration=learned_metadata(
-        meta,resolution,plan,status,role,intent,
-        policy_negotiation_input=policy.get('negotiation_input'),
-        context_present=context_present)
-    duration_gate=gate_duration(duration)
-    integration.update(duration_unknown=duration_gate is None,
-                       quality_before=decision['clasificacion'])
-    if integration['propagated']:
-        decision=AnalyticsService.shared_quality_decision(combined,decision['score'],
-            duration_seconds=duration_gate)
-    integration.update(
-        quality_after=decision['clasificacion'],
-        quality_changed=decision['clasificacion']!=integration['quality_before'],
-        blocking_codes=[f.get('code') for f in
-                        decision.get('decision_findings') or []
-                        if f.get('severity') in ('REVIEW','CRITICAL')],
-        quality_basis=('CON_CONTEXTO_EXCEL' if context_present
-                       else 'SIN_CONTEXTO_EXCEL'))
+    from app.models.transcriptions import TranscriptionModel
+    from app.services.learned_quality import integrate
+    transcription=TranscriptionModel('audio.wav','',source_text or '',
+        duration_seconds=duration,segments=segments or [])
+    # The directional privacy ledger is available BEFORE the shared gate.
+    from privacidad import disclosures
+    trace['privacy']=disclosures(trace.get('privacy_events',trace['events']),
+        role if role in ('TITULAR','FAMILIAR','TERCERO') else base['role'])
+    combined,verdict,integration=integrate(meta,base['score'],transcription,trace,
+        resolution,plan,status,role,intent,policy,context_present=bool(operational(context)))
+    integration['excel_context_fields']=sorted(operational(context))
+    integration['excel_relation']=deepcopy(context.get('_verified_excel_relation') or {'state':'UNVERIFIED_OR_ABSENT'})
     trace['integration']=integration
-    return dict(quality=decision['clasificacion'],intent=intent,role=role,firm=intent=='FIRME',status=status,policy=policy['state'],
+    trace['normative_decision']=verdict
+    trace['effective_metadata']=combined
+    if not integration['propagated']:
+        # Do not export an unconsumed candidate status/commitment as final.
+        role,intent,status=base['role'],base['intent'],base['status']
+    return dict(quality=verdict['clasificacion'],intent=intent,role=role,
+                firm=intent=='FIRME',status=status,policy=policy['state'],
                 policy_alert=bool(policy.get('critical')),closing=mem['closing'],
-                integration=integration)
+                score=verdict['score'],integration=integration)
+
 
 
 def notes(note,text,decision,trace):
@@ -492,16 +484,10 @@ def run(t,context,model=None,note=None,*,paired=False):
     trace=interpret(model,t.text,facts,features,prior)
     if getattr(model,'privacy',None):
         trace['privacy_events']=interpret(model.privacy,t.text,facts,features)['events']
-    from privacidad import disclosures
-    outcome=decision(trace,meta,context,t.duration_seconds,base)
-    # El receptor inicial es el interlocutor resuelto con aprendizaje, no
-    # solo el rol r74: si no, importes dichos al titular se contaban como
-    # atribución pendiente y se inflaban las falsas alertas.
-    trace['privacy']=disclosures(trace.get('privacy_events',trace['events']),
-                                 outcome['role'] if outcome['role'] in
-                                 ('TITULAR','FAMILIAR','TERCERO') else base['role'])
-    outcome['principal']=trace['resolution']['principal']
-    outcome.update(score=base['score'],mrs_status=base['status'],
+    outcome=decision(trace,meta,context,t.duration_seconds,base,t.text,t.segments)
+    outcome['principal']=(trace['resolution']['principal']
+                          if trace['integration']['propagated'] else 'INCIERTO')
+    outcome.update(mrs_status=base['status'],
                    disagreement=outcome['status']!=base['status'],promotion=False)
     evidence=[e['index'] for e in trace['memory']['events'] if e['state'] not in
               ('OBSERVADO','OTRO_ASUNTO','PREGUNTA','SIN_ANTECEDENTE','REFERENCIA_DUDOSA')

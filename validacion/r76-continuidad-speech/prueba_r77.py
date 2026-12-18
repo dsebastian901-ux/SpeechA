@@ -386,21 +386,42 @@ def match_operational(audios: list[Path], checkpoints: list[dict],
             ambiguous.append(audio.name)
         else:
             unmatched_audios.append(audio.name)
+    # A checkpoint may bridge an audio filename to a verified call ID even
+    # when the Excel filename differs. Never infer an ID from a historical key.
+    import sys
+    product = operative_project(Path(__file__).resolve().parents[2])
+    if str(product) not in sys.path:
+        sys.path.insert(0, str(product))
+    from app.services.verified_excel_relation import resolve_record, name_key
     checkpoint_matches = 0
+    checkpoint_conflicts = 0
+    bridged = 0
     for checkpoint in checkpoints:
-        candidates = []
-        for field in ("archivo_original", "audio", "file_name", "nombre"):
-            if checkpoint.get(field):
-                candidates = by_name.get(_name_key(checkpoint[field]), [])
-                if candidates:
-                    break
-        if not candidates and checkpoint.get("id_llamada"):
-            candidates = by_id.get(
-                str(checkpoint["id_llamada"]).strip().casefold(), [])
-        record = unique(candidates)
-        if record is not None:
-            checkpoint_matches += 1
-            matched_record_ids.add(id(record))
+        record, link = resolve_record(checkpoint, records)
+        if record is None:
+            if link['state'] in ('CONFLICT_OR_DUPLICATE_ID','AMBIGUOUS'):
+                checkpoint_conflicts += 1
+            continue
+        checkpoint_matches += 1
+        matched_record_ids.add(id(record))
+        names = {name_key(checkpoint.get(f)) for f in
+                 ('archivo_original','audio','file_name','nombre') if checkpoint.get(f)}
+        for audio in audios:
+            if (name_key(audio.name) in names
+                    and audio.name in unmatched_audios
+                    and link['via'] == 'explicit_call_id'):
+                # Conflicting checkpoint bridges for the same audio stay
+                # ambiguous rather than choosing whichever file was read first.
+                alternatives = [resolve_record(c, records)[0] for c in checkpoints
+                    if any(name_key(c.get(f)) == name_key(audio.name) for f in
+                           ('archivo_original','audio','file_name','nombre') if c.get(f))]
+                if any(c is None or c is not record for c in alternatives):
+                    ambiguous.append(audio.name)
+                    unmatched_audios.remove(audio.name)
+                    continue
+                matched.append({'audio':audio,'record':record,'via':'checkpoint_verified_id'})
+                unmatched_audios.remove(audio.name)
+                bridged += 1
     historical = historical_keys or []
     historical_matched = sum(
         1 for key in historical
@@ -415,6 +436,8 @@ def match_operational(audios: list[Path], checkpoints: list[dict],
             "audios_unmatched": len(unmatched_audios),
             "audios_ambiguous": len(ambiguous),
             "checkpoints_matched": checkpoint_matches,
+            "checkpoint_conflicts": checkpoint_conflicts,
+            "audios_bridged_by_verified_id": bridged,
             "excel_records_matched": len(matched_record_ids),
             "excel_records_without_audio": len(records) - len(matched_record_ids),
             "historical_keys": len(historical),
@@ -2708,7 +2731,10 @@ def main(argv: list[str] | None = None) -> int:
         inputs, references = inputs[:args.limite], references[:args.limite]
     stored_r76 = load_stored_predictions(private, "r76")
     context_by_audio = {item["audio"].name.casefold():
-                        operational_context(item["record"])
+                        {**operational_context(item["record"]),
+                         "_verified_excel_relation": {"state":"LINKED",
+                            "via":item["via"],
+                            "excel_sha256":_sha256_file(excel_path)}}
                         for item in match["matched"]}
     reference_by_key = {r["key"]: r for r in references}
     engine_id = engine_identity(private, root, {

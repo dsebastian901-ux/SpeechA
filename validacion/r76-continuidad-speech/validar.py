@@ -423,6 +423,8 @@ def project_prediction(output: dict, system: str) -> dict:
             "quality": quality, "firm": result.get("firm"),
             "categories": categories, "privacy_states": privacy_states,
             "integration_trace": result.get("integration"),
+            "normative_decision": trace.get("normative_decision"),
+            "source_sha256": trace.get("source"),
             "integration": {
                 "events": len(trace.get("events") or []),
                 "memory_plans": len(memory.get("plans") or []),
