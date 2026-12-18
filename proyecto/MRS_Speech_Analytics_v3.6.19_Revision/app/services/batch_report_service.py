@@ -203,11 +203,6 @@ class BatchReportService:
     ]
 
     for _headers in (HEADERS, MODE_B_HEADERS):
-        _headers.extend(['Especialista local', 'Modelo especialista',
-                         'Validación nota gestor', 'Evidencia nota gestor',
-                         'Conciliación penalizaciones', 'Ruta normativa parcialidades'])
-
-    for _headers in (HEADERS, MODE_B_HEADERS):
         _index = _headers.index('Comprobante WhatsApp')
         _headers[_index:_index] = ['Queja de atención/maltrato', 'Evidencia queja atención/maltrato',
                                  'Validación espera 65 s', 'Mayor intervalo sin retoma (s)',
@@ -239,6 +234,12 @@ class BatchReportService:
         _index = _headers.index('Ruta audio clasificado') + 1
         _headers[_index:_index] = ['Estado de copia', 'Error de copia', 'Estado de procesamiento','Carpeta operativa']
 
+    for _headers in (HEADERS, MODE_B_HEADERS):
+        # Retain the established financial/audio/ARCO tail in both modes.
+        _index = _headers.index('MRS detectado')
+        _headers[_index:_index] = ['Especialista local', 'Modelo especialista',
+                                  'Validación nota gestor', 'Evidencia nota gestor',
+                                  'Conciliación penalizaciones', 'Ruta normativa parcialidades']
 
     @staticmethod
     def _yes_no(value) -> str:
