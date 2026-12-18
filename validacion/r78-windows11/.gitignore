@@ -1,0 +1,6 @@
+config.local.json
+EJECUCIONES/
+__pycache__/
+*.zip
+*.log
+trusted_hashes*.json

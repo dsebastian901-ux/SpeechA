@@ -153,3 +153,7 @@ Consultar [CIERRE_OPERATIVO.md](CIERRE_OPERATIVO.md): corrige el requisito de
 NPZ (opcional para inferencia), permite reutilizar `--models` sin copia/descarga,
 verifica el estado de las seis funciones y distingue la integración disponible
 por API de su activación todavía pendiente en el lote estándar.
+
+## Piloto aislado Windows 11
+
+Paquete de validación de 20 audios reales, sin instalador: [instrucciones y alcance](../r78-windows11/README.md), [inicio e instrucciones para la operadora](../r78-windows11/LEEME.md) y [huella de entrega](../r78-windows11/ENTREGA.json). Preparación comprobada en Linux; la prueba física con modelos locales en Windows permanece pendiente.

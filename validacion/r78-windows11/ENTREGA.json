@@ -1,0 +1,31 @@
+{
+  "artifact": "MRS_R78_Validacion_Windows11.zip",
+  "sha256": "6411da46f01605878b794855b601fd0ce438af24918a2e0e99f84cf2eeff5fa4",
+  "bytes": 4005676,
+  "entries": 474,
+  "archive_crc_and_all_entry_hashes_verified": true,
+  "mechanism_tests_passed": 15,
+  "test_host": "Linux",
+  "delivered_archive_negative_startup_test": {
+    "exit_code": 2,
+    "model_status": "BLOCKED_MODELS",
+    "components": [
+      "small",
+      "medium",
+      "minilm",
+      "incremental"
+    ],
+    "audio_results_generated": false,
+    "comparison_generated": false,
+    "source_files_are_explicit_test_markers": true
+  },
+  "windows11_physical_execution_performed": false,
+  "real_customer_audio_evaluated": 0,
+  "operational_acceptance_passed": false,
+  "installer": false,
+  "models_included": false,
+  "versions": {
+    "r77": "0eef59c3c77c9a94691add8e0dbee43efcadf4aa",
+    "r78": "f6fa75365c10eddcfd8afaaab785becae0c61aaf"
+  }
+}
