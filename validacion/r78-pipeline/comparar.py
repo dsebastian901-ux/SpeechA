@@ -74,12 +74,14 @@ def summarize(args):
     if len(rows)!=737 or len({r['key'] for r in rows})!=737:
         raise ValueError('Expected exactly the frozen 737 unique validation conversations')
     before=fingerprint(args.private)
+    input_hash=digest(inputs)
+    references_hash=digest(args.references) if args.references else None
     required=['mini/config.json','mini/tokenizer.json','mini/model_quint8_avx2.onnx',
               'incremental/real01/version.json','incremental/real01/hechos.int8.onnx',
               'incremental/real01/estado.npz']
     missing=[p for p in required if not (args.private/'models'/p).is_file()]
     report={'schema':'mrs-r78-comparison-1','calls_available':len(rows),
-        'inputs_sha256':digest(inputs),'models_before':before,
+        'inputs_sha256':input_hash,'models_before':before,
         'versions':{s:subprocess.check_output(['git','rev-parse','HEAD'],cwd=r,text=True).strip()
                     for s,r in roots.items()},
         'human_adjudicated':0,'historical_independence_verified':False,
@@ -109,7 +111,8 @@ def summarize(args):
                 raise ValueError('Reference keys invalid; no reference is altered or generated')
             human=[r for r in refs if r.get('human_verified') is True and r.get('origin')=='HUMAN_CONFIRMED']
             assisted=[r for r in refs if r not in human]
-            report['references_sha256']=digest(args.references)
+            if digest(args.references)!=references_hash:raise ValueError('References changed during evaluation')
+            report['references_sha256']=references_hash
             report['human_adjudicated']=len(human)
             if human:report['human_metrics']={s:V.summarize_system(human,v) for s,v in predictions.items()}
             if human:
@@ -117,6 +120,7 @@ def summarize(args):
                 report['zero_false_commitments_criterion_met']=(cm['fp']==0 and cm['tp']>0 and cm['unsupported']==0)
             if assisted:report['historical_references_metrics']={s:V.summarize_system(assisted,v) for s,v in predictions.items()}
         report['status']='EXECUTED_TEXT_ONLY'
+    if digest(inputs)!=input_hash:raise ValueError('Validation partition changed during evaluation')
     report['models_unchanged']=before==fingerprint(args.private)
     if not report['models_unchanged']:raise ValueError('Trained model files changed during evaluation')
     write(out/'comparativo.json',report)
