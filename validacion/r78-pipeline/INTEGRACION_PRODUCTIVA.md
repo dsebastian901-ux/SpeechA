@@ -1,5 +1,8 @@
 # r78 — integración del especialista en la ruta productiva
 
+Actualización posterior de lote, notas y conciliación: [LOTE_NOTAS_CONCILIACION.md](LOTE_NOTAS_CONCILIACION.md).
+Esta captura conserva los resultados y límites de su revisión original.
+
 Continuación del Issue #6 y PR #7, desde `muse/r77-integracion-efectiva`, en la
 misma rama nueva `codex/r78-pipeline-evidencias`. No hay otra versión, modelos
 modificados, entrenamiento, instalador ni fusión. Este informe actualiza las
