@@ -192,3 +192,22 @@ def test_unverified_human_marker_cannot_prevent_source_bound_interpretation():
     a['metadata']['family_contact_validation']={'valid':False,'user_confirmed':True}
     _,_,audit=integrate(**a)
     assert audit['propagated']
+
+
+def test_source_bound_contradiction_reaches_gate_without_positive_promotion():
+    a=case();a['metadata']['status_validation']={'valid':True,'detected_status':'NO DEFINE FECHA DE PAGO'}
+    a['resolution']['conflict']=True
+    a['trace']['memory']={'contradictions':[[0,1]]}
+    m,d,audit=integrate(**a)
+    assert not audit['propagated'] and not d['aprobado']
+    assert audit['source_bound_conflicts_propagated']==2
+    assert 'FINANCIAL_CONFIRMATION' in audit['blocking_codes']
+    assert m['financial_review_validation']['review_required']
+    assert not m.get('critical_failures')
+
+
+def test_unbound_contradiction_is_not_recorded_as_source_evidence():
+    a=case();a['resolution']['conflict']=True
+    a['trace']['memory']={'contradictions':[[0,999]]}
+    _,_,audit=integrate(**a)
+    assert audit['source_bound_conflicts_propagated']==0

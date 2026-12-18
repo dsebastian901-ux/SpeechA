@@ -184,6 +184,31 @@ def integrate(metadata,score,transcription,trace,resolution,plan,status,role,int
         combined=deepcopy(metadata);support=[]
         audit={'propagated':False,'not_propagated_reason':str(error),
                'rules_or_weights_changed':False,'fields_updated':[]}
+    # A refused positive promotion must not discard source-bound negative
+    # evidence. Contradictory observations request review, never a penalty or
+    # a violation inferred by the model.
+    conflicts=set()
+    for pair in (trace.get('memory') or {}).get('contradictions') or []:
+        conflicts.update(pair)
+    conflicts.update(e.get('index') for e in trace.get('events') or [] if e.get('disputed'))
+    conflict_evidence=[]
+    if resolution.get('conflict') and trace.get('source')==hashlib.sha256(transcription.text.encode()).hexdigest():
+        events=trace.get('events') or []
+        for i in conflicts:
+            if type(i) is not int or not 0<=i<len(events):
+                conflict_evidence=[];break
+            q=events[i].get('evidence') or {};lo,hi=q.get('start'),q.get('end')
+            if (type(lo) is not int or type(hi) is not int
+                    or not 0<=lo<hi<=len(transcription.text)
+                    or transcription.text[lo:hi]!=q.get('quote')):
+                conflict_evidence=[];break
+            conflict_evidence.append({'event':i,**deepcopy(q)})
+    if conflict_evidence:
+        validation=deepcopy(combined.get('financial_review_validation') or {})
+        validation.update(review_required=True,learned_conflict_evidence=conflict_evidence)
+        validation['reason']='Contradicción entre eventos aprendidos vinculados a la fuente; cotejar el contexto completo.'
+        combined['financial_review_validation']=validation
+    audit['source_bound_conflicts_propagated']=len(conflict_evidence)
     # Learned privacy is an alert, never PEN003 confirmation. Even when
     # outcome propagation is refused it must reach the normative gate.
     flags=(trace.get('privacy') or {}).get('possible_disclosures') or []
