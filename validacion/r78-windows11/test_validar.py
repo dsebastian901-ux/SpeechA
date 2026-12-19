@@ -135,11 +135,12 @@ def test_controller_end_to_end_stops_at_real_failed_preflight_and_keeps_sources(
     original={str(p):V.sha(p) for key in ('audio_dir','settings_dir') for p in Path(c[key]).iterdir() if p.is_file()}
     original[c['relation_excel']]=V.sha(c['relation_excel'])
     result=subprocess.run([sys.executable,'-I','-B',str(root/'validar.py'),'--config',str(selected)],
-                          cwd=root,text=True,capture_output=True)
+                          cwd=root,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
     assert result.returncode==2,(result.stdout,result.stderr)
     if sys.platform=='win32' and (sys.getwindowsversion().build<22000 or sys.getwindowsversion().product_type!=1):
         # Windows Server is not physical Windows 11 acceptance. Preserve the guard.
-        assert 'Windows 11' in result.stderr and not (root/'EJECUCIONES').exists()
+        assert 'Windows 11' in (result.stdout or ''),(result.returncode,result.stdout)
+        assert not (root/'EJECUCIONES').exists()
         assert all(V.sha(p)==digest for p,digest in original.items())
         return
     runs=list((root/'EJECUCIONES').iterdir());assert len(runs)==1
