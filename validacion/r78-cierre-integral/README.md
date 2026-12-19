@@ -181,3 +181,62 @@ subprocesos aislados: `-I` ignora PYTHONUTF8 y el hijo emitía CP1252 mientras l
 prueba leía UTF-8. Los lanzadores y trabajadores ahora fijan `-X utf8`, y las
 pruebas decodifican UTF-8 estrictamente. No se reemplazan caracteres inválidos ni
 se cambian transcripciones, hashes de modelos o resultados esperados de llamadas.
+
+## Alcance que no debe confundirse con validación completa
+
+- Las versiones se leen de los checkpoints y su reanálisis declarado. Una
+  cabecera no acredita por sí sola que todas las llamadas hayan sido evaluadas
+  por ese motor. El comparativo operativo real requiere los archivos originales
+  y las huellas por llamada; las transiciones del reporte no certifican una
+  ejecución r76/r77/r78 ni causalidad del cambio.
+- Las notas están conectadas a la ruta existente y al verificador especializado
+  de afirmaciones literales sobre ASR. `semantic_validation_complete=False`:
+  no equivale a una verificación semántica/acústica completa de la nota.
+- Se conservan parcialidades, planes aceptados y validadores normativos previos.
+  El adaptador no infiere autorizaciones de reestructura ni promueve un nuevo
+  plan multipartes si faltan sus obligaciones: permanece revisión. No se declara
+  resuelta esa limitación por ausencia de compromisos falsos.
+- La atribución acústica de quién colgó necesita observación de audio vinculada a
+  fuente y tiempo. Un indicio textual incierto no acredita esa terminación.
+- Los fixtures de manifiesto comprueban la ruta de identidad para empaquetado;
+  no son una compilación ni una instalación física del ejecutable en Windows 11.
+
+## Evidencia de cierre
+
+- Regresión integral: **4,179 aprobadas, 29 omitidas, cero fallos/errores**;
+  4,208 pruebas, fuentes de producto sin cambios durante la ejecución y con
+  hashes idénticos a la entrega. Las omisiones no se contabilizan como pruebas
+  realizadas. La ejecución está documentada en [RESULTADOS.json](RESULTADOS.json).
+- [CI Windows Server 2022 / Python 3.12](https://github.com/dsebastian901-ux/SpeechA/actions/runs/50459824982):
+  **212 contratos de producto y 58 de piloto aprobados; una prueba omitida**.
+  Incluye widgets Tk reales, exportaciones y protecciones normativas existentes.
+  No utiliza audios de clientes ni acredita precisión semántica.
+- Exportaciones DEMO abiertas y verificadas: Excel de **16 hojas**, PowerPoint
+  de **12 diapositivas**, cuatro Word y cuatro PDF de una página. SHA de todos
+  los archivos comprobados. Son resultados sintéticos de formatos/interfaz.
+- Carga sintética de **100 checkpoints / 12,000 evaluaciones / 120 llamadas
+  únicas**, 202,930,900 bytes: **1.25 s**, RSS máxima **77,404 KiB** en Cloud/Linux.
+  Agregación histórica: 0.025 s. No mide inferencia ni el objetivo 500/8 horas.
+- ZIP de validación reabierto: CRC y todas sus 489 entradas comprobadas;
+  trabajador real de preflight con modelos ausentes retorna `BLOCKED_MODELS`,
+  código 2, sin crear resultados de llamadas. No hay respuestas simuladas.
+
+Paquete privado disponible en el chat de origen:
+`MRS_R78_Validacion_Windows11.zip`, 4,055,077 bytes,
+SHA-256 `2fd8002688b806217835f53f7c029bd727d1487a2e5776122e6919a2bea42b86`.
+Inicio: **INICIAR_VALIDACION.cmd**. Requiere su Python y modelos locales
+existentes; no incluye modelos ni información de clientes. Puede reutilizar su
+`config.local.json` privado del piloto anterior. No copie esos archivos a GitHub.
+No es un instalador y no modifica la instalación actual.
+
+Las capturas siguientes corresponden a la pestaña productiva renderizada con
+fixtures DEMO en **Linux**, sin declarar una captura física de Windows 11:
+
+![Supervisores: datos sintéticos, interfaz Linux](capturas/Reportes_DEMO_Supervisores.png)
+
+![Histórico: cambios automáticos, datos sintéticos](capturas/Reportes_DEMO_Histórico.png)
+
+Continúan pendientes la ejecución con los veinte audios reales en el código
+actual, el diagnóstico de sus siete acreditaciones, la comparación adjudicada
+con las 737 llamadas y el rendimiento del equipo de destino. No se fusionó el
+PR ni se generó instalador definitivo.
