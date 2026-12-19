@@ -66,3 +66,8 @@ exacta entre texto original y texto efectivo.
 Las pruebas de interfaz realizadas en Cloud/Linux con datos sintéticos no son
 aceptación física de Windows 11 ni prueba semántica sobre los 20 audios reales.
 El instalador definitivo sigue sujeto a la aceptación operativa y nativa.
+
+La comprobación de sistema requiere Windows **cliente** (`product_type=1`) y
+build >= 22000. Windows Server, incluido Server 2025, no se registra como Windows
+11 aunque su número de compilación sea mayor. Las pruebas de CI en Server son
+contratos técnicos y de interfaz; no sustituyen la aceptación física solicitada.

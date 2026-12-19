@@ -471,6 +471,13 @@ def sample(config,run):
     return inventory
 
 
+def windows11_client(platform_name=None,version=None):
+    platform_name=sys.platform if platform_name is None else platform_name
+    if platform_name!='win32':return False
+    version=sys.getwindowsversion() if version is None else version
+    return version.build>=22000 and version.product_type==1
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--worker',choices=['preflight','r77','r78']);parser.add_argument('--run',type=Path)
@@ -483,8 +490,8 @@ def main():
             print('ERROR:',error,flush=True);return 2
     if sys.version_info<(3,11):raise ValueError('Se requiere Python 3.11 o superior compatible con sus pesos (hashlib.file_digest)')
     if sys.maxsize<=2**32:raise ValueError('Se requiere Python x64')
-    if sys.platform=='win32' and sys.getwindowsversion().build<22000:
-        raise ValueError('Este paquete está destinado a Windows 11 (build >= 22000)')
+    if sys.platform=='win32' and not windows11_client():
+        raise ValueError('Este paquete está destinado a Windows 11 cliente (build >= 22000); Windows Server no equivale a esa validación')
     manifest=package_integrity()
     if args.config.exists():config=normalize_config(read(args.config))
     else:
@@ -527,7 +534,7 @@ def main():
     ok=comparison(run) if all((run/v/'resultado.json').exists() for v in ('r77','r78')) else False
     result={'status':'VALIDATION_EXECUTED' if ok and all(c==0 for c in codes.values()) and not changed and not model_changes else 'INCOMPLETE_OR_ERROR',
         'worker_exit_codes':codes,'originals_changed':changed,'models_changed':model_changes,
-        'windows11_executed':sys.platform=='win32' and sys.getwindowsversion().build>=22000,
+        'windows11_executed':windows11_client(),
         'platform':platform.platform(),'python':sys.version,'customer_audio_results_sent_externally':False,
         'human_accuracy_validated':False,'installer_generated':False,'versions':manifest['versions']}
     result['whisper_references']={name:models['components'][name].get('reference') for name in ('small','medium')}

@@ -137,7 +137,7 @@ def test_controller_end_to_end_stops_at_real_failed_preflight_and_keeps_sources(
     result=subprocess.run([sys.executable,'-I','-B',str(root/'validar.py'),'--config',str(selected)],
                           cwd=root,text=True,capture_output=True)
     assert result.returncode==2,(result.stdout,result.stderr)
-    if sys.platform=='win32' and sys.getwindowsversion().build<22000:
+    if sys.platform=='win32' and (sys.getwindowsversion().build<22000 or sys.getwindowsversion().product_type!=1):
         # Windows Server is not physical Windows 11 acceptance. Preserve the guard.
         assert 'Windows 11' in result.stderr and not (root/'EJECUCIONES').exists()
         assert all(V.sha(p)==digest for p,digest in original.items())
@@ -194,3 +194,12 @@ def test_rejected_proposal_evidence_is_not_reported_as_consumed():
     proof=V.specialist_proof(item,[],'TEST')
     assert proof['proposal_evidence'] and not proof['evidence_consumed']
     assert not proof['causal_improvement_proven'] and proof['quality_changed_after_specialist_pass']
+
+
+@pytest.mark.parametrize('platform_name,build,product_type,expected',[
+    ('linux',0,0,False),('win32',19045,1,False),('win32',22631,1,True),
+    ('win32',20348,3,False),('win32',26100,3,False),('win32',26100,1,True)])
+def test_windows11_identity_does_not_call_server_2025_windows11(platform_name,build,product_type,expected):
+    from types import SimpleNamespace
+    # Predicate contracts on supplied OS metadata, not an actual Windows run.
+    assert V.windows11_client(platform_name,SimpleNamespace(build=build,product_type=product_type)) is expected
