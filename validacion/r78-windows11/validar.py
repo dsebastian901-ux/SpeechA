@@ -521,7 +521,7 @@ def main():
     inventory=sample(config,run)
     config=freeze_baseline(config,run,inventory);write(run/'config.json',config)
     def child(version):
-        return subprocess.run([sys.executable,'-I','-B',str(ROOT/'validar.py'),'--worker',version,'--run',str(run)],cwd=run).returncode
+        return subprocess.run([sys.executable,'-I','-X','utf8','-B',str(ROOT/'validar.py'),'--worker',version,'--run',str(run)],cwd=run).returncode
     status=child('preflight')
     if status:
         print('BLOQUEADO. Consulte modelos.json o preflight/ERROR.json. No se ejecutaron llamadas.');return status

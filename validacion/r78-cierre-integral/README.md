@@ -175,3 +175,9 @@ La identidad de la normalización también funciona sin fuentes `.py` en una
 aplicación PyInstaller: usa el manifiesto comprobado del motor. Ausencia,
 alteración o huella faltante impiden acreditación; no se sustituye el valor por
 una constante ni se desactiva la comprobación.
+
+La ejecución Windows detectó además una incompatibilidad de codificación en
+subprocesos aislados: `-I` ignora PYTHONUTF8 y el hijo emitía CP1252 mientras la
+prueba leía UTF-8. Los lanzadores y trabajadores ahora fijan `-X utf8`, y las
+pruebas decodifican UTF-8 estrictamente. No se reemplazan caracteres inválidos ni
+se cambian transcripciones, hashes de modelos o resultados esperados de llamadas.

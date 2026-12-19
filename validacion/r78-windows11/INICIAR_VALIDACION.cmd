@@ -8,9 +8,9 @@ echo Use python.exe x64 de un entorno existente con las dependencias de MRS.
 echo NO indique MRS.exe. Enter utiliza el lanzador py -3 existente.
 set /p "PYTHON_MRS=Ruta completa de python.exe (sin comillas): "
 if defined PYTHON_MRS (
-  "%PYTHON_MRS%" -I -B "%~dp0validar.py"
+  "%PYTHON_MRS%" -I -X utf8 -B "%~dp0validar.py"
 ) else (
-  py -3 -I -B "%~dp0validar.py"
+  py -3 -I -X utf8 -B "%~dp0validar.py"
 )
 set "MRS_EXIT=%ERRORLEVEL%"
 echo.

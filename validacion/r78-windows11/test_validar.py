@@ -76,8 +76,8 @@ def test_actual_preflight_missing_models_blocks_without_processing_calls(tmp_pat
     with zipfile.ZipFile(archive) as z:z.extractall(root)
     c=config(tmp_path);run=tmp_path/'run';run.mkdir();V.write(run/'config.json',c)
     # This invokes actual imports/model validators. No sessions or predictions replaced.
-    result=subprocess.run([sys.executable,'-I','-B',str(root/'validar.py'),'--worker','preflight','--run',str(run)],
-                          cwd=run,text=True,capture_output=True)
+    result=subprocess.run([sys.executable,'-I','-X','utf8','-B',str(root/'validar.py'),'--worker','preflight','--run',str(run)],
+                          cwd=run,text=True,encoding='utf-8',capture_output=True)
     assert result.returncode==2,(result.stdout,result.stderr)
     report=V.read(run/'modelos.json')
     assert report['status']=='BLOCKED_MODELS'
@@ -116,7 +116,7 @@ try:socket.create_connection(("huggingface.co",443))
 except RuntimeError:pass
 else:raise AssertionError("network not blocked")
 '''
-    done=subprocess.run([sys.executable,'-I','-B','-c',code],text=True,capture_output=True)
+    done=subprocess.run([sys.executable,'-I','-X','utf8','-B','-c',code],text=True,encoding='utf-8',capture_output=True)
     assert done.returncode==0,done.stderr
     assert not model.exists() and not (inputs/'bad').exists()
 
@@ -134,8 +134,8 @@ def test_controller_end_to_end_stops_at_real_failed_preflight_and_keeps_sources(
     c=config(tmp_path);selected=tmp_path/'config.json';V.write(selected,c)
     original={str(p):V.sha(p) for key in ('audio_dir','settings_dir') for p in Path(c[key]).iterdir() if p.is_file()}
     original[c['relation_excel']]=V.sha(c['relation_excel'])
-    result=subprocess.run([sys.executable,'-I','-B',str(root/'validar.py'),'--config',str(selected)],
-                          cwd=root,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+    result=subprocess.run([sys.executable,'-I','-X','utf8','-B',str(root/'validar.py'),'--config',str(selected)],
+                          cwd=root,text=True,encoding='utf-8',stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
     assert result.returncode==2,(result.stdout,result.stderr)
     if sys.platform=='win32' and (sys.getwindowsversion().build<22000 or sys.getwindowsversion().product_type!=1):
         # Windows Server is not physical Windows 11 acceptance. Preserve the guard.
