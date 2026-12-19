@@ -4,6 +4,7 @@ from queue import Queue,Empty
 from threading import Event,Thread
 from tkinter import filedialog,messagebox,ttk,Canvas
 import customtkinter as ctk
+from app.services.consolidated_report_service import _common
 from app.services.access_service import view_permission
 from app.services.historical_report_service import HistoricalReportService as H,DEFAULT_GROUPS,metrics,historical_metrics
 
@@ -42,6 +43,7 @@ class HistoricalReportsPanel(ctk.CTkFrame):
             'Gestores':('Gestor','Llamadas','Promedio concluyente','REVISAR','Graves'),
             'Dictaminación':('Audio','Calidad','Registrado','Detectado','Motivo / evidencia pendiente'),
             'Histórico':('Audio','Versión anterior','Versión posterior','Anterior','Posterior','Verificación'),
+            'Errores recurrentes':('Código','Categoría','Llamadas','Graves','Motivo reportado'),
             'REVISAR':('Audio','Gestor','Motivo','Cronología ambigua'),
             'Fuentes':('Archivo','SHA-256','Evaluaciones','Versión')}
         for name,cols in columns.items():
@@ -101,13 +103,14 @@ class HistoricalReportsPanel(ctk.CTkFrame):
             self.rows=H.select(self.dataset,**{k:('' if w.get()=='Todos' else w.get()) for k,w in self.filters.items()},date_from=self.start.get(),date_to=self.end.get())
             groups=H.groups(self.rows,self.configuration());m=metrics(self.rows)
         except (ValueError,TypeError) as e:messagebox.showerror('Filtros',str(e),parent=self);return
-        self.summary.configure(text=f"{m['calls']} llamadas únicas · {len(self.dataset['evaluations'])} evaluaciones conservadas · Promedio concluyente: {m['quality_average'] if m['quality_average'] is not None else 'NO EVALUABLE'} · REVISAR: {m['review']} · Graves: {m['severe']} · Etiquetas corregidas: {m['corrected_labels']}")
+        self.summary.configure(text=f"{m['calls']} llamadas únicas · {len(self.dataset['evaluations'])} evaluaciones conservadas · Promedio concluyente: {m['quality_average'] if m['quality_average'] is not None else 'NO EVALUABLE'} · REVISAR: {m['review']} · Graves: {m['severe']} · Mínimas: {m['minor']} · Hostilidad reportada: {m['hostility']} · Etiquetas corregidas: {m['corrected_labels']}")
         for tree in self.tables.values():tree.delete(*tree.get_children())
         counts={name:0 for name in self.tables}
         def insert(name,values):
             index=counts[name];counts[name]+=1
             if self.page*self.page_size <= index < (self.page+1)*self.page_size:self.tables[name].insert('', 'end', values=values)
         for k,v in m['classifications'].items():insert('General',(k,v))
+        for record in _common(self.rows,()):insert('Errores recurrentes',record)
         gestores={g:[r for r in self.rows if r['gestor']==g] for g in sorted({r['gestor'] for r in self.rows})}
         for name,buckets in [('Supervisores',groups),('Gestores',gestores)]:
             for group,rs in buckets.items():

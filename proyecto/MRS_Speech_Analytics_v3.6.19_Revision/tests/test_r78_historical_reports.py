@@ -80,7 +80,8 @@ def test_all_exports_readable_and_no_training_truth_fabricated(tmp_path):
     wb=load_workbook(next(p for p in paths if p.suffix=='.xlsx'))
     assert wb['Llamadas únicas'].max_row==2 and wb['Todas las evaluaciones'].max_row==2
     assert wb['Llamadas únicas']['D2'].data_type=='s'
-    prs=Presentation(next(p for p in paths if p.suffix=='.pptx'));assert len(prs.slides)==2
+    prs=Presentation(next(p for p in paths if p.suffix=='.pptx'));assert len(prs.slides)==4
+    assert any('Aciertos y prioridades' in sh.text for slide in prs.slides for sh in slide.shapes if sh.has_text_frame)
     assert not any('Whisper' in sh.text for s in prs.slides for sh in s.shapes if sh.has_text_frame)
     doc=Document(next(p for p in paths if p.suffix=='.docx'));assert any('Reporte individual' in p.text for p in doc.paragraphs)
     pdf=next(p for p in paths if p.suffix=='.pdf');assert pdf.read_bytes().startswith(b'%PDF')
@@ -126,3 +127,16 @@ def test_snapshot_trend_counts_unique_calls_per_source(tmp_path):
     d=H.load([a,b]);ts=historical_metrics(d,{r['call_key'] for r in d['calls']})
     assert [t['metrics']['calls'] for t in ts]==[1,1]
     assert ts[0]['metrics']['quality_average']==90 and ts[1]['metrics']['quality_average'] is None
+
+
+def test_management_priorities_and_word_preserve_reported_normative_evidence(tmp_path):
+    from docx import Document
+    c=call('FALLA_GRAVE',90)
+    c['analytics_metadata']={'critical_failures':[{'id':'PEN003','invalidates':True,'category':'Privacidad','reason':'Falla reportada sintética'}],
+        'privacy_validation':{'evidence':[{'text':'EVIDENCIA SINTÉTICA GUARDADA','start':12,'end':15}]}}
+    d=H.load([checkpoint(tmp_path,'a.json',[c])]);out=generate(d,tmp_path/'out',formats=('xlsx','docx'))
+    paths=[Path(p) for p in out['files']];book=load_workbook(next(p for p in paths if p.suffix=='.xlsx'))
+    assert book['Errores recurrentes'].max_row==2 and book['Prioridades'].max_row==2
+    doc=Document(next(p for p in paths if p.suffix=='.docx'));text='\n'.join(p.text for p in doc.paragraphs)
+    assert 'EVIDENCIA SINTÉTICA GUARDADA' in text and '12–15' in text
+    assert 'Incrementos de puntaje automáticos' in text and 'descensos' in text

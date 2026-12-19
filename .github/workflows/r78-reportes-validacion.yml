@@ -41,6 +41,26 @@ jobs:
         run: |
           $env:PYTHONPATH = (Join-Path $PWD 'proyecto/MRS_Speech_Analytics_v3.6.19_Revision')
           python -m pytest -q --capture=sys --tb=short --junitxml=windows-pilot-r78.xml validacion/r78-windows11/test_validar.py validacion/r78-windows11/test_baseline.py
+      - name: Summarize bounded synthetic failures through the Checks API
+        if: always()
+        shell: python
+        run: |
+          import re
+          from pathlib import Path
+          import xml.etree.ElementTree as E
+          for path in (Path('proyecto/MRS_Speech_Analytics_v3.6.19_Revision/windows-r78.xml'),Path('windows-pilot-r78.xml')):
+              if not path.is_file():
+                  continue
+              root=E.parse(path).getroot()
+              for suite in root.iter('testsuite'):
+                  print('::notice title=JUnit '+path.name+'::'+str({k:suite.get(k) for k in ('tests','failures','errors','skipped','time')}))
+              for case in root.iter('testcase'):
+                  for failure in list(case.findall('failure'))+list(case.findall('error')):
+                      text=(failure.text or failure.get('message',''))[-3500:]
+                      text=re.sub(r'https?://\S+','[URL]',text)
+                      text=re.sub(r'\d{10,}','[NUMBER]',text)
+                      text=text.replace('%','%25').replace('\r','%0D').replace('\n','%0A')
+                      print('::error title='+case.get('name','test')+'::'+text)
       - name: Publish synthetic test evidence only
         if: always()
         uses: actions/upload-artifact@v4

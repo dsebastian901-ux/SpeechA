@@ -73,8 +73,8 @@ juntas por defecto; Isabel y Jovany separadas. Gráficas de promedio y evolució
 por checkpoints; seleccione una persona mediante filtros. Los cambios automáticos
 no equivalen a mejoras verificadas. La población de cada checkpoint puede variar.
 
-Exportaciones: Excel de 14 hojas con detalle, histórico, errores/evidencia, CCC,
-fuentes y advertencias; PowerPoint general y por supervisor con gráficas;
+Exportaciones: Excel de 16 hojas con detalle, histórico, errores/evidencia, CCC,
+fuentes, errores recurrentes, prioridades y advertencias; PowerPoint general y por supervisor con gráficas;
 Word individual y PDF de una página por gestor. Presentaciones sin texto técnico
 de Whisper ni transcripciones/tarjetas. Los archivos detallados son privados.
 Cada entrega incluye manifiesto de integridad. Los motivos históricos se leen de
@@ -155,3 +155,9 @@ campos interpretativos actualizados, alertas de privacidad propagadas, evidencia
 de intento y rúbrica reejecutada. Un cambio final de calidad puede incluir
 contexto, duración y CCC: un contador de inferencias no demuestra por sí solo
 que el especialista causó una mejora. El piloto no anuncia esa causalidad.
+
+El reporte individual conserva evidencia normativa y tiempos guardados. PowerPoint
+separa aciertos reportados, prioridades y evolución por supervisor, sin incluir
+transcripciones. Los incrementos/descensos de puntaje automático se diferencian
+de mejoras verificadas. El histórico se agrega por fuente en una sola pasada
+para evitar recorrer todas las evaluaciones una vez por checkpoint.

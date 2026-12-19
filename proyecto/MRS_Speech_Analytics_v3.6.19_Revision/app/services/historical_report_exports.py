@@ -8,7 +8,8 @@ import re
 import tempfile
 import textwrap
 
-from app.services.historical_report_service import HistoricalReportService as H, metrics, historical_metrics
+from app.services.consolidated_report_service import ADVICE, _common, _recommendations
+from app.services.historical_report_service import HistoricalReportService as H, metrics, historical_metrics, _score
 
 
 def _font(size=22):
@@ -84,6 +85,8 @@ def generate(dataset,directory,*,rows=None,groups=None,formats=('xlsx','pptx','d
             sheet('Comparativo histórico',['Audio','Versión anterior','Versión posterior','Resultado anterior','Resultado posterior','Puntos anteriores','Puntos posteriores','Cronología verificable','Mejora verificada','Verificación'],
                 [[h['file'],h['before']['version'],h['after']['version'],h['before']['classification'],h['after']['classification'],h['before']['score'],h['after']['score'],h['chronology_verified'],False,h['verification']] for h in dataset['history'] if h['call_key'] in selected])
             sheet('Errores y evidencia',['Audio','Gestor','Supervisor','Código','Grave','Motivo','Evidencia','Tiempo'],[[r['file'],r['gestor'],r['supervisor'],e['code'],e['grave'],e['reason'],e['evidence'],e['window']] for r in rows for e in r['errors']])
+            sheet('Errores recurrentes',['Supervisor','Gestor','Código','Categoría','Llamadas','Graves','Motivo reportado'],_common(rows,('supervisor','gestor')))
+            sheet('Prioridades',['Supervisor','Gestor','Código','Llamadas','Atención','Acción sugerida'],_recommendations(rows,('supervisor','gestor')))
             sheet('REVISAR',['Audio','Gestor','Motivo','Observaciones pendientes'],[[r['file'],r['gestor'],r['review_reason'],json.dumps(r['pending_observations'],ensure_ascii=False)] for r in rows if r['classification']=='REVISAR' or r['ambiguous_history']])
             sheet('Motivos no pago',['Audio','Gestor','Motivo detectado','Evidencia','Origen'],[[r['file'],r['gestor'],r['motive'],r['motive_evidence'],r['motive_basis']] for r in rows])
             sheet('CCC oficial',['Audio','Gestor','Supervisor','Política','Estado','Estatus detectado','Estatus registrado','Motivos expresados','Motivo registrado','Pregunta','Origen','Coincidencia dictamen','Coincidencia motivo','Incumplimiento','REVISAR','Evidencia con tiempo'],
@@ -111,6 +114,19 @@ def generate(dataset,directory,*,rows=None,groups=None,formats=('xlsx','pptx','d
                 for line in _summary(rs):
                     paragraph=box.text_frame.add_paragraph();paragraph.text=line;paragraph.font.size=Pt(15)
                 # Management presentation intentionally contains no transcript or account data.
+                s=prs.slides.add_slide(prs.slide_layouts[5]);s.shapes.title.text='Aciertos y prioridades reportadas · '+title
+                box=s.shapes.add_textbox(Inches(.7),Inches(1.2),Inches(12),Inches(5.8));frame=box.text_frame;frame.word_wrap=True
+                v=metrics(rs)
+                paragraphs=[f"Acierto reportado: {v['approved']} aprobaciones concluyentes sin falla grave guardada.",
+                    f"Atención prioritaria: {v['severe']} fallas graves y {v['review']} llamadas REVISAR."]
+                common=_common(rs,())
+                for code,category,count,graves,reason in common[:5]:
+                    label=category if 'whisper' not in str(category).casefold() else 'Validación de evidencia'
+                    paragraphs.append(f"{label}: {count} llamada(s); {graves} con falla grave reportada. "+ADVICE.get(code,'Contrastar evidencia y retroalimentar sobre el criterio confirmado.'))
+                if not common:paragraphs.append('Sin errores desglosados en origen; no acredita cumplimiento de criterios ausentes.')
+                paragraphs.append('Resultados guardados: sin nueva escucha ni adjudicación humana. Los cambios automáticos no prueban mejoras.')
+                for text in paragraphs:
+                    paragraph=frame.add_paragraph();paragraph.text=text;paragraph.font.size=Pt(19)
                 timeline=historical_metrics(dataset,{r['call_key'] for r in rs})
                 if len(timeline)>1:
                     s=prs.slides.add_slide(prs.slide_layouts[5]);s.shapes.title.text='Evolución de evaluaciones · '+title
@@ -124,7 +140,11 @@ def generate(dataset,directory,*,rows=None,groups=None,formats=('xlsx','pptx','d
             check();base=f'{index:03d}_{_safe(name)}';m=metrics(rs)
             recurring=list(m['recurrent_errors'].items())[:8]
             transitions=[h for h in dataset['history'] if h['call_key'] in {r['call_key'] for r in rs}]
-            trend=f"Cambios históricos: {len(transitions)}. Mejoras verificadas: 0; requieren adjudicación humana."
+            changed=sum(h['classification_changed'] or h['score_changed'] for h in transitions)
+            score_pairs=[(_score(h['before']),_score(h['after'])) for h in transitions]
+            rises=sum(a is not None and b is not None and b>a for a,b in score_pairs)
+            falls=sum(a is not None and b is not None and b<a for a,b in score_pairs)
+            trend=f"Comparaciones: {len(transitions)}; cambios: {changed}. Incrementos de puntaje automáticos: {rises}; descensos: {falls}. Mejoras verificadas: 0; requieren adjudicación humana."
             dated=defaultdict(list)
             for r in rs:dated[str(r['date'] or 'SIN FECHA')].append(r)
             if 'docx' in formats:
@@ -147,6 +167,13 @@ def generate(dataset,directory,*,rows=None,groups=None,formats=('xlsx','pptx','d
                     doc.add_paragraph('Poblaciones por checkpoint pueden variar. La evolución automática no acredita mejoras humanas.')
                 for code,count in recurring:doc.add_paragraph(f'{code}: {count} llamada(s). Contrastar evidencia y retroalimentar; priorizar fallas graves.')
                 if not recurring:doc.add_paragraph('No hay errores desglosados en las evaluaciones seleccionadas; no acredita cumplimiento de criterios ausentes.')
+                doc.add_heading('Errores normativos reportados y evidencia',1)
+                for r in rs:
+                    for error in r['errors']:
+                        doc.add_paragraph(f"{r['file']} · {error['category']} · {'GRAVE' if error['grave'] else 'MENOR / DESCUENTO REPORTADO'}: {error['reason']}")
+                        doc.add_paragraph(f"Evidencia guardada: {error['evidence'] or 'NO DISPONIBLE'} | Tiempo: {error['window'] or 'NO DISPONIBLE'}")
+                doc.add_heading('Prioridades de corrección',1)
+                for code,count in recurring:doc.add_paragraph(ADVICE.get(code,'Contrastar el criterio con la evidencia y confirmar antes de usarlo como aprendizaje.'))
                 doc.add_heading('Dictaminación y pendientes',1)
                 for r in rs:
                     if r['review_reason'] or r['recorded_status']!=r['detected_status']:
