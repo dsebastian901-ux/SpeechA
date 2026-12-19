@@ -1,38 +1,41 @@
 {
-  "schema": "mrs-r78-windows-pilot-preparation-1",
-  "status": "PACKAGE_PREPARED_NOT_WINDOWS_OPERATIONALLY_VALIDATED",
-  "tests": {
-    "tests": 15,
-    "failures": 0,
+  "schema": "mrs-r78-windows-pilot-preparation-2",
+  "status": "PACKAGE_PREPARED_OPERATIONAL_ACCEPTANCE_PENDING",
+  "mechanism_tests": {
+    "tests": 48,
     "errors": 0,
-    "skipped": 0
+    "failures": 0,
+    "skipped": 0,
+    "passed": 48
   },
-  "test_platform": "Linux / Python 3.12",
-  "scope": "CONTRACTS_AND_REAL_NEGATIVE_PREFLIGHT_WITH_SYNTHETIC_INPUT_MARKERS",
-  "real_customer_audio_processed": 0,
-  "real_model_inference_executed_in_preparation_tests": 0,
-  "windows11_execution_performed": false,
-  "full_product_regression_reused": {
-    "code_revision": "bdf035a86752bf6419208842a122b9ea1675e755",
-    "passed": 4099,
+  "policy_regression_tests": {
+    "tests": 55,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "passed": 55
+  },
+  "full_product_regression": {
+    "source_commit": "46f1c27f5e3ca5bfa4ca0dd78fc3d4862cf221ca",
+    "source_unchanged_during_run": true,
+    "tests": 4181,
+    "passed": 4154,
     "skipped": 27,
     "failures": 0,
     "errors": 0,
-    "product_code_changed_by_pilot": false
+    "wall_seconds": 453.3573744269961
   },
-  "source_engines": {
-    "r77": "0eef59c",
-    "r78": "f6fa753"
-  },
+  "test_host": "Linux",
+  "test_scope": "SYNTHETIC_CONTRACTS_AND_ACTUAL_NEGATIVE_PREFLIGHT_NOT_WINDOWS_OR_REAL_AUDIO",
+  "real_customer_audio_processed": 0,
+  "actual_windows_baseline_approved": false,
+  "windows11_execution_performed": false,
   "models_downloaded": false,
   "models_trained": false,
-  "models_distributed": false,
   "installer_generated": false,
-  "operational_acceptance_passed": false,
-  "remaining": [
-    "Physical Windows 11 execution with complete original models",
-    "Pilot of 20 real audios and actual relation Excel",
-    "Human adjudication of changed decisions",
-    "Real throughput measurement"
-  ]
+  "source_engines": {
+    "r77": "0eef59c",
+    "r78": "46f1c27f5e3ca5bfa4ca0dd78fc3d4862cf221ca"
+  },
+  "omission_points": null
 }

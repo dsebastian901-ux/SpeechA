@@ -16,6 +16,7 @@ import traceback
 import uuid
 
 ROOT=Path(__file__).resolve().parent
+if str(ROOT) not in sys.path:sys.path.insert(0,str(ROOT))
 EXTENSIONS={'.wav','.mp3','.m4a','.ogg','.flac','.aac','.wma'}
 FIELDS=('audio_dir','relation_excel','small','medium','specialist','settings_dir')
 
@@ -32,6 +33,46 @@ def write(path,value):
 
 def read(path):
     return json.loads(Path(path).read_text(encoding='utf-8-sig'))
+
+
+def normalize_config(config):
+    from baseline import directory
+    if not isinstance(config,dict):raise ValueError('La configuración debe ser un objeto JSON')
+    result=dict(config)
+    for key in ('audio_dir','small','medium','specialist','settings_dir'):
+        result[key]=str(directory(config.get(key),key,model=key in ('small','medium')))
+    value=config.get('relation_excel')
+    if not isinstance(value,str) or not value.strip():raise ValueError('relation_excel: indique un archivo Excel')
+    relation=Path(value.strip().strip('"')).expanduser().resolve()
+    if not relation.is_file() or relation.suffix.lower() not in ('.xlsx','.xlsm'):
+        raise ValueError('relation_excel: no existe el archivo Excel exacto')
+    result['relation_excel']=str(relation)
+    for key in ('approved_baseline','trusted_hashes','policy_history'):
+        if key in result:
+            value=result[key]
+            if not isinstance(value,str) or not Path(value).is_file():raise ValueError(key+': archivo de referencia inexistente')
+            result[key]=str(Path(value).resolve())
+    if result.get('approved_baseline'):
+        digest=result.get('approved_baseline_sha256')
+        if not isinstance(digest,str) or sha(result['approved_baseline'])!=digest:
+            raise ValueError('La aprobación no coincide con approved_baseline_sha256; no se aceptará otro contenido')
+    return result
+
+
+def freeze_baseline(config,run,inventory):
+    if not config.get('approved_baseline'):return config
+    from baseline import load_approval
+    original=Path(config['approved_baseline']).resolve()
+    if sha(original)!=config.get('approved_baseline_sha256'):raise ValueError('Aprobación cambió antes de congelarla')
+    _,_,proposal=load_approval(original)
+    target=Path(run)/'inputs/baseline';target.mkdir()
+    for source in (proposal,original):
+        digest=sha(source);shutil.copy2(source,target/source.name)
+        if sha(target/source.name)!=digest:raise ValueError('Registro de aprobación cambió durante su copia')
+        inventory.append({'name':source.name,'source':str(source),'sha256':digest})
+    result=dict(config);result['approved_baseline']=str(target/original.name)
+    write(Path(run)/'originales.json',inventory)
+    return result
 
 
 def files_snapshot(root):
@@ -124,8 +165,15 @@ def verify_models(config):
             architecture=inspect_model(folder,name)
             receipt=imported_model_info(folder,verify=True)
             expected=(receipt or {}).get('files_sha256') or trusted.get(name)
+            reference={'basis':'EXISTING_LOCAL_RECEIPT_OR_SUPPLIED_HISTORICAL_HASHES',
+                'independent_origin_authenticity_proven':False}
+            if expected is None and config.get('approved_baseline'):
+                from baseline import approved_reference
+                if sha(config['approved_baseline'])!=config.get('approved_baseline_sha256'):
+                    raise ValueError('Falta o no coincide SHA-256 de la aprobación nueva')
+                expected,reference=approved_reference(config['approved_baseline'],name,folder)
             if not isinstance(expected,dict) or not {'model.bin','config.json','tokenizer.json'}<=expected.keys():
-                raise ValueError('Falta manifiesto SHA-256 previo de '+name+'. No se generará una identidad supuestamente confiable con los archivos recién medidos.')
+                raise ValueError('Falta referencia SHA-256 de '+name+'. Use referencia histórica verificable o el procedimiento explícito de baseline NUEVA aprobada. No se acepta una propuesta sin aprobar.')
             if receipt and receipt.get('model_name')!=name:raise ValueError('Identidad del manifiesto Whisper discordante')
             if receipt and receipt.get('architecture') is not None and receipt['architecture']!=architecture:
                 raise ValueError('Arquitectura discordante con su manifiesto local')
@@ -138,7 +186,7 @@ def verify_models(config):
             list(segments);del model
             if before!=files_snapshot(folder):raise ValueError('El modelo cambió durante su comprobación')
             result['components'][name]={'state':'VERIFIED_AND_PROBED','architecture':architecture,
-                'files_sha256':before,'integrity_basis':'EXISTING_LOCAL_RECEIPT_OR_SUPPLIED_HASHES',
+                'files_sha256':before,'integrity_basis':reference['basis'],'reference':reference,
                 'independent_origin_authenticity_proven':False,'real_forward_probe':True}
         except Exception as error:
             result['components'][name]={'state':'ERROR','error':str(error)}
@@ -190,7 +238,9 @@ def specialist_proof(item,events,model_id):
         'source_sha256':trace.get('source'),'model_id':runtime.get('model_id'),
         'proposal_consumed':bool(learned.get('source_proposal_consumed')),
         'quality_changed_by_adapter':bool((trace.get('integration') or {}).get('quality_changed')),
-        'score_reconciled':bool((meta.get('penalty_reconciliation') or {}).get('score_changed'))}
+        'score_reconciled':bool((meta.get('penalty_reconciliation') or {}).get('score_changed')),
+        'roles_consumed_by_ccc_policy':checked and any(e.get('role_source')=='EXISTING_SOURCE_BOUND_SPECIALIST_ESTIMATE'
+            for e in (meta.get('bradescard_policy_validation') or {}).get('evidence',[]))}
 
 
 def install_timers(version,model_id):
@@ -253,7 +303,7 @@ def worker(version,run):
     O.local_model_source=lambda name:source(mapping.get(str(name),name))
     O.local_model_identity=lambda name:identity(mapping.get(str(name),name))
     profile=Path(os.environ['MRS_DATA_DIR']);profile.mkdir(parents=True,exist_ok=True)
-    for name in ('app_settings.json','approval_rules.json'):
+    for name in ('app_settings.json','approval_rules.json','bradescard_policy_history.json'):
         old=Path(run)/'inputs/preferences'/name
         if old.is_file():shutil.copy2(old,profile/name)
     settings=read(profile/'app_settings.json') if (profile/'app_settings.json').is_file() else {}
@@ -301,7 +351,8 @@ def comparison(run):
     before={r['audio']:r for r in left['rows']};after={r['audio']:r for r in right['rows']}
     wb=Workbook();ws=wb.active;ws.title='Comparativo'
     headers=['Audio','Calidad r77','Calidad r78','Score r77','Score r78','Etiqueta r77','Etiqueta r78',
-        'Cambio calidad','Cambio etiqueta','ASR diferente','Especialista r78 probado','Propuesta consumida',
+        'Política r77','Política r78','Motivos CCC r78','Motivo CCC registrado','Pregunta CCC','Incumplimiento CCC',
+        'Roles especialista en CCC','Cambio calidad','Cambio etiqueta','ASR diferente','Especialista r78 probado','Propuesta consumida',
         'Score conciliado','Errores r77','Errores r78','Motivo REVISAR r78','Penalizaciones r77','Penalizaciones r78',
         'Small r77 s','Small r78 s','Medium r77 s','Medium r78 s','Estado Medium r78',
         'MiniLM r78 s','Head r78 s','Privacidad r78 s','Intérprete r78 s inclusivo','Carga especialista r78 s','Especialista productivo r78 s inclusivo','Rúbrica r78 s','Puerta normativa r78 s','JSON completo r78']
@@ -316,6 +367,12 @@ def comparison(run):
         t=a.get('timing',{});u=b.get('timing',{});p=b.get('specialist_proof',{})
         per=Path(run)/'r78/por_audio'/f'{Path(name).stem}.json';write(per,b)
         ws.append([name,ca.get('clasificacion'),cb.get('clasificacion'),ia.get('compliance_score'),ib.get('compliance_score'),sa,sb,
+            (ma.get('bradescard_policy_validation') or {}).get('policy_version','LEGACY_MRS'),
+            (mb.get('bradescard_policy_validation') or {}).get('policy_version','LEGACY_MRS'),
+            json.dumps((mb.get('bradescard_policy_validation') or {}).get('client_reasons',[]),ensure_ascii=False),
+            (mb.get('bradescard_policy_validation') or {}).get('reason_registered'),
+            (mb.get('bradescard_policy_validation') or {}).get('question_asked'),
+            (mb.get('bradescard_policy_validation') or {}).get('normative_noncompliance'),p.get('roles_consumed_by_ccc_policy'),
             ca.get('clasificacion')!=cb.get('clasificacion'),sa!=sb,texta!=textb,p.get('executed_and_source_bound'),p.get('proposal_consumed'),p.get('score_reconciled'),
             str(ia.get('message','')) if ia.get('status')=='error' else ia.get('report_error',''),
             str(ib.get('message','')) if ib.get('status')=='error' else ib.get('report_error',''),
@@ -328,9 +385,16 @@ def comparison(run):
     for row in [('Estado r77',left['status']),('Estado r78',right['status']),('Audios',len(after)),
         ('Exportación r77 s',left['export_seconds']),('Exportación r78 s',right['export_seconds']),
         ('Orden','r77 y después r78; caché de OS no controlada'),
-        ('Atribución','Si el ASR difiere, el cambio no puede atribuirse solo al aprendizaje'),
+        ('Atribución','Si difieren ASR o política, el cambio no puede atribuirse solo al aprendizaje'),
         ('Tiempos','Small/Medium incluyen carga e IO; rúbrica y puerta separadas; no sumar medidas inclusivas'),
         ('Precisión humana','NO MEDIDA: sin adjudicación'),('Objetivo 500/8 h','NO VALIDADO')]:summary.append(row)
+    if (Path(run)/'modelos.json').exists():
+        provenance=wb.create_sheet('Referencia Whisper')
+        provenance.append(['Modelo','Base de integridad','Aprobación','Operador','UTC','Autenticidad histórica acreditada'])
+        models=read(Path(run)/'modelos.json')
+        for name in ('small','medium'):
+            r=(models['components'].get(name) or {}).get('reference') or {}
+            provenance.append([name,r.get('basis'),r.get('approval_id'),r.get('operator'),r.get('approved_utc'),False])
     wb.save(Path(run)/'COMPARATIVO_R77_R78.xlsx')
     check=load_workbook(Path(run)/'COMPARATIVO_R77_R78.xlsx',read_only=True);assert check['Comparativo'].max_row==len(after)+1;check.close()
     return (left['status']=='VERIFIED_RUN' and right['status']=='VERIFIED_RUN'
@@ -355,13 +419,23 @@ def sample(config,run):
         inventory.append({'name':p.name,'source':str(p),'sha256':digest})
     shutil.copy2(relation,Path(run)/'inputs/relacion.xlsx')
     inventory.append({'name':'relacion.xlsx','source':str(relation),'sha256':sha(relation)})
-    for name in ('app_settings.json','approval_rules.json'):
+    for name in ('app_settings.json','approval_rules.json','bradescard_policy_history.json'):
         p=Path(config['settings_dir'])/name
         if p.exists():
             digest=sha(p);dest=Path(run)/'inputs/preferences'/name;dest.parent.mkdir(exist_ok=True)
             shutil.copy2(p,dest)
             if sha(dest)!=digest:raise ValueError('Preferencias cambiaron al copiarlas')
             inventory.append({'name':name,'source':str(p),'sha256':digest})
+    if config.get('policy_history'):
+        chosen=Path(config['policy_history']).resolve()
+        previous=Path(config['settings_dir'])/'bradescard_policy_history.json'
+        if previous.is_file():
+            old=read(previous).get('revisions',[]);new=read(chosen).get('revisions',[])
+            if new[:len(old)]!=old:raise ValueError('El historial nuevo debe conservar las revisiones anteriores, sin reescribirlas')
+        dest=Path(run)/'inputs/preferences/bradescard_policy_history.json';dest.parent.mkdir(exist_ok=True)
+        digest=sha(chosen);shutil.copy2(chosen,dest)
+        if sha(dest)!=digest:raise ValueError('Historial de política cambió al congelarlo')
+        inventory.append({'name':'selected_policy_history','source':str(chosen),'sha256':digest})
     write(Path(run)/'originales.json',inventory)
     return inventory
 
@@ -381,18 +455,33 @@ def main():
     if sys.platform=='win32' and sys.getwindowsversion().build<22000:
         raise ValueError('Este paquete está destinado a Windows 11 (build >= 22000)')
     manifest=package_integrity()
-    if args.config.exists():config=read(args.config)
+    if args.config.exists():config=normalize_config(read(args.config))
     else:
         print('Rutas existentes. No copie modelos ni modifique la instalación. Enter confirma cada ruta.')
         titles={'audio_dir':'Carpeta con 20 audios (si hay más, primeros 20 por nombre)',
             'relation_excel':'Excel de relación','small':'Carpeta Whisper Small CT2',
             'medium':'Carpeta Whisper Medium CT2','specialist':'Carpeta models de MiniLM/incremental',
             'settings_dir':'Carpeta data de su instalación actual (solo lectura)'}
-        config={k:input(titles[k]+': ').strip().strip('"') for k in FIELDS}
+        from baseline import directory
+        config={}
+        for key in FIELDS:
+            while True:
+                value=input(titles[key]+': ').strip()
+                try:
+                    if key=='relation_excel':
+                        candidate=Path(value.strip('"')).expanduser().resolve()
+                        if not candidate.is_file() or candidate.suffix.lower() not in ('.xlsx','.xlsm'):
+                            raise ValueError('Seleccione únicamente la ruta de un Excel existente')
+                        config[key]=str(candidate)
+                    else:config[key]=str(directory(value,key,model=key in ('small','medium')))
+                    break
+                except ValueError as error:print('RUTA RECHAZADA:',error)
+        config=normalize_config(config)
         write(args.config,config)
     run=ROOT/'EJECUCIONES'/('piloto-'+time.strftime('%Y%m%d-%H%M%S')+'-'+uuid.uuid4().hex[:8]);run.mkdir(parents=True,exist_ok=False)
     print('Resultados privados:',run,flush=True);write(run/'config.json',config);write(run/'paquete.json',manifest)
     inventory=sample(config,run)
+    config=freeze_baseline(config,run,inventory);write(run/'config.json',config)
     def child(version):
         return subprocess.run([sys.executable,'-I','-B',str(ROOT/'validar.py'),'--worker',version,'--run',str(run)],cwd=run).returncode
     status=child('preflight')
@@ -410,6 +499,7 @@ def main():
         'windows11_executed':sys.platform=='win32' and sys.getwindowsversion().build>=22000,
         'platform':platform.platform(),'python':sys.version,'customer_audio_results_sent_externally':False,
         'human_accuracy_validated':False,'installer_generated':False,'versions':manifest['versions']}
+    result['whisper_references']={name:models['components'][name].get('reference') for name in ('small','medium')}
     write(run/'RESUMEN.json',result)
     print(result['status'],'— resultados en',run)
     if (run/'COMPARATIVO_R77_R78.xlsx').exists():

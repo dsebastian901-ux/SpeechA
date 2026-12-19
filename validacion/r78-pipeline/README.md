@@ -1,6 +1,7 @@
 # r78: integración con evidencia y límites de validación
 
-**Estado vigente:** [LOTE_NOTAS_CONCILIACION.md](LOTE_NOTAS_CONCILIACION.md).
+**Estado vigente:** [POLITICA_Y_BASELINE.md](POLITICA_Y_BASELINE.md).
+Antecedente del pipeline: [LOTE_NOTAS_CONCILIACION.md](LOTE_NOTAS_CONCILIACION.md).
 Antecedente: [INTEGRACION_PRODUCTIVA.md](INTEGRACION_PRODUCTIVA.md).
 El especialista configurado ya se conecta al análisis común del lote y reanálisis;
 la validación semántica real continúa bloqueada por archivos. Los informes de

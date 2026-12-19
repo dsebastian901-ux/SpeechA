@@ -39,7 +39,8 @@ respaldados sus resultados privados; no es necesario desinstalar nada.
 
 - Integridad SHA-256 del paquete y revisión exacta de cada motor en `PAQUETE.json`.
 - Small/Medium: cabecera y dimensiones CT2, JSON/tokenizer, SHA-256 contra
-  `mrs_model_manifest.json` **preexistente**, carga y una inferencia técnica
+  `mrs_model_manifest.json` **preexistente**, referencia histórica aportada o
+  **línea base nueva explícitamente aprobada**, carga y una inferencia técnica
   sobre silencio público. No se cuenta esa prueba como audio real o precisión.
 - MiniLM: hashes fijados por el manifiesto del producto, revisión
   `e8f8c211226b894fcb81acc59f3b34ba3efd5f42` de
@@ -51,7 +52,11 @@ respaldados sus resultados privados; no es necesario desinstalar nada.
   escribir fuera de su carpeta y bloquea conexiones Python de red; no modifica firewall
   ni configuración global de Windows. Los cargadores reales usan rutas locales.
 
-Si Small/Medium no tienen un manifiesto previo, el preflight **se bloquea**.
+Si Small/Medium no tienen un manifiesto previo ni una referencia aceptada, el
+preflight **se bloquea**. El procedimiento de dos pasos para una línea base
+**nueva**, sin atribuir autenticidad histórica, está en
+[BASELINE_OPERATIVO.md](BASELINE_OPERATIVO.md); su inicio es **REGISTRAR_BASELINE.cmd**.
+La propuesta sin aprobación no desbloquea nada.
 Puede indicar en `config.local.json` la clave opcional `trusted_hashes` con la
 ruta de un JSON que contenga hashes obtenidos de una fuente ya confiable:
 
@@ -120,7 +125,9 @@ paquete no fusiona el PR #7 ni genera instalador. Las pruebas del paquete en
 Cloud/Linux se documentan aparte; **no equivalen a ejecución física en Windows 11
 ni a validación de sus modelos/audios locales**.
 
-Preparación comprobada: 15 pruebas de contratos y bloqueo real ante modelos
-ausentes, ejecutadas en Linux. Detalle en `VALIDACION_PREPARACION.json`.
+La evidencia actualizada de las pruebas de preparación y sus límites está en
+`VALIDACION_PREPARACION.json`. No se aprueban automáticamente modelos reales.
+Para activar la política CCC por fecha, sin tocar la instalación actual, consulte
+[POLITICA_BRADESCARD.md](POLITICA_BRADESCARD.md).
 No contienen resultados de audios reales. Puede realizar el piloto con la
 conexión a Internet desconectada; los modelos y dependencias deben existir ya.

@@ -5,7 +5,7 @@ Entrada entregable: **INICIAR_VALIDACION.cmd**. Instrucciones para la operadora:
 [VALIDACION_PREPARACION.json](VALIDACION_PREPARACION.json).
 
 El ZIP se construye con `crear_paquete.py --output /ruta/fuera/del/repositorio/paquete.zip`.
-Incluye dos copias de `app` extraídas de Git: r77 `0eef59c` y r78 `f6fa753`.
+Incluye dos copias de `app` extraídas de Git: r77 `0eef59c` y r78 `46f1c27`.
 No incluye pesos, preferencias privadas, grabaciones, Python ni dependencias
 instaladas; requiere un Python compatible existente. No es un instalador.
 
@@ -24,13 +24,17 @@ versión y marca divergencias de transcripción: no atribuye todo cambio al mode
 Los tiempos inclusivos y la exportación del lote se identifican explícitamente.
 
 Pruebas de preparación: `python -m pytest -q validacion/r78-windows11/test_validar.py`.
-Son 15 contratos y recorridos negativos reales, con archivos/resultados sintéticos
-identificados. **No validan modelos entrenados, 20 audios reales ni Windows 11.**
-No se repite la suite completa del producto: sus fuentes no cambian y se reutiliza
-la evidencia congelada de 4,099 aprobadas y 27 omitidas en `bdf035a`.
+Incluyen contratos, bloqueo ante modelos ausentes, registro explícito de nueva
+línea base, rutas inválidas y preservación del historial de política, con
+archivos/resultados sintéticos identificados. **No validan modelos entrenados, 20 audios reales ni Windows 11.**
+La política Bradescard autorizada por la usuaria amplía el producto de forma
+condicional; su regresión completa y revisión exacta se documentan en el informe
+de política. La evidencia previa de `bdf035a` permanece como antecedente.
 La prueba física y la adjudicación se realizan después con los archivos locales.
 
 Los resultados privados quedan exclusivamente bajo `EJECUCIONES/`, excluido de
 Git junto con `config.local.json`. No se envían datos a servicios externos.
 No cambian reglas, ponderaciones, modelos o controles. El PR sigue borrador,
 sin fusión automática y sin instalador definitivo.
+
+Actualización: [línea base nueva, referencias históricas y aprobación](BASELINE_OPERATIVO.md) y [política CCC por fecha](POLITICA_BRADESCARD.md).

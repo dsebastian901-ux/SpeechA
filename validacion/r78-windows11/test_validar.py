@@ -66,7 +66,7 @@ def test_package_sources_and_manifest_and_tamper_detection(tmp_path,monkeypatch)
     monkeypatch.setattr(V,'ROOT',extracted)
     manifest=V.package_integrity()
     assert manifest['versions']['r77'].startswith('0eef59c')
-    assert manifest['versions']['r78'].startswith('f6fa753')
+    assert manifest['versions']['r78'].startswith(B.VERSIONS['r78'])
     (extracted/'engines/r78/app/services/analytics_service.py').write_text('TAMPERED')
     with pytest.raises(ValueError,match='modificado'):V.package_integrity()
 

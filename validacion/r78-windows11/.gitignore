@@ -4,3 +4,6 @@ __pycache__/
 *.zip
 *.log
 trusted_hashes*.json
+REGISTROS_BASELINE/
+bradescard_policy_history.json
+*policy_history.private*.json
