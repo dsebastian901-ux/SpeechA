@@ -109,3 +109,20 @@ def test_saved_pending_processing_and_review_flag_are_not_conclusive(tmp_path):
     two=call(name='20261220120002_2.wav');two['classification']['review_required']=True
     d=H.load([checkpoint(tmp_path,'a.json',[one,two])])
     assert metrics(d['calls'])['quality_average'] is None
+
+
+@pytest.mark.parametrize('status',['APROBADO','APROBADO_CON_EXCEPCION','APROBADO_SIN_ETIQUETAR'])
+def test_any_saved_approval_with_critical_failure_is_a_conflict_not_conclusive(tmp_path,status):
+    c=call(status=status);c['analytics_metadata']={'critical_failures':[{'id':'PEN003','invalidates':True}]}
+    d=H.load([checkpoint(tmp_path,'a.json',[c])]);m=metrics(d['calls'])
+    assert m['approved_with_critical_conflict']==1 and m['quality_average'] is None
+    assert d['calls'][0]['classification']==status
+
+
+def test_snapshot_trend_counts_unique_calls_per_source(tmp_path):
+    from app.services.historical_report_service import historical_metrics
+    a=checkpoint(tmp_path,'a.json',[call(),call()],version='r77')
+    b=checkpoint(tmp_path,'b.json',[call('REVISAR',100)],'2026-12-22T12:00:00Z','r78')
+    d=H.load([a,b]);ts=historical_metrics(d,{r['call_key'] for r in d['calls']})
+    assert [t['metrics']['calls'] for t in ts]==[1,1]
+    assert ts[0]['metrics']['quality_average']==90 and ts[1]['metrics']['quality_average'] is None

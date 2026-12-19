@@ -181,3 +181,11 @@ def test_legacy_diagnosis_identifies_representation_mismatch_without_claiming_ex
     result=D.diagnose({'rows':[{'audio':'synthetic.wav','item':item}],'events':[]},model)
     assert result['rows'][0]['legacy_money_representation_mismatch']
     assert result['not_proven']==1 and not result['rows'][0]['new_execution_accredited']
+
+
+def test_rejected_proposal_evidence_is_not_reported_as_consumed():
+    item={'analytics_metadata':{'learned_conversation':{'source_proposal_consumed':False,
+        'trace':{'integration':{'evidence':[{'quote':'SYNTHETIC'}],'quality_changed':True}}}}}
+    proof=V.specialist_proof(item,[],'TEST')
+    assert proof['proposal_evidence'] and not proof['evidence_consumed']
+    assert not proof['causal_improvement_proven'] and proof['quality_changed_after_specialist_pass']

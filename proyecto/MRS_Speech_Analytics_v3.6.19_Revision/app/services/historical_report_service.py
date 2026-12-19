@@ -103,6 +103,10 @@ def _score(row):
     return value if math.isfinite(value) and 0 <= value <= 100 else None
 
 
+def _any_approval(category):
+    return _approved(category) or category in {'APROBADO_SIN_ETIQUETAR','APROBADO_CON_EXCEPCION'}
+
+
 def metrics(rows):
     conclusive=[r for r in rows if r['conclusive'] and _score(r) is not None]
     errors=Counter(e['code'] for r in rows for e in r['errors'])
@@ -117,7 +121,7 @@ def metrics(rows):
         'approved_exception':sum(r['classification']=='APROBADO_CON_EXCEPCION' for r in rows),
         'corrected_labels':sum('ETIQUETA_CORREGIDA' in r['classification'] for r in rows),
         'approved':sum(_approved(r['classification']) and not r['severe'] and r['conclusive'] for r in rows),
-        'approved_with_critical_conflict':sum(_approved(r['classification']) and r['severe'] for r in rows),
+        'approved_with_critical_conflict':sum(_any_approval(r['classification']) and r['severe'] for r in rows),
         'hostility':sum(any('GROSERIA' in e['code'] or 'HOSTIL' in e['code'] for e in r['errors']) or r['classification']=='APROBADO_CON_EXCEPCION' for r in rows),
         'classifications':dict(Counter(r['classification'] for r in rows)), 'recurrent_errors':dict(errors.most_common())}
 
@@ -177,7 +181,7 @@ class HistoricalReportService:
             for row in versions:
                 row['call_key']=hashlib.sha256(repr(identity).encode()).hexdigest()
                 row['ambiguous_history']=ambiguous
-                row['conclusive']=not ambiguous and not row['saved_review_required'] and not (_approved(row['classification']) and row['severe']) and row['classification'] not in {'REVISAR','ERROR','SIN DICTAMEN','SIN_DICTAMEN','SIN_VOZ','SIN_RELACION_EXCEL','PENDIENTE'} and row['processing'] not in {'error','pending','pendiente','procesando','processing'}
+                row['conclusive']=not ambiguous and not row['saved_review_required'] and not (_any_approval(row['classification']) and row['severe']) and row['classification'] not in {'REVISAR','ERROR','SIN DICTAMEN','SIN_DICTAMEN','SIN_VOZ','SIN_RELACION_EXCEL','PENDIENTE'} and row['processing'] not in {'error','pending','pendiente','procesando','processing'}
             latest.append(chosen)
             for before,after in zip(versions,versions[1:]):
                 history.append({'call_key':chosen['call_key'],'file':chosen['file'],
@@ -221,9 +225,11 @@ class HistoricalReportService:
 
 def historical_metrics(dataset,call_keys):
     """Each checkpoint is a snapshot, not a new unique call or a verified improvement."""
-    rows=[]
+    rows=[];by_source=defaultdict(dict)
+    for row in dataset['evaluations']:
+        if row['call_key'] in call_keys:by_source[row['source_hash']][row['call_key']]=row
     for source in sorted(dataset['sources'],key=lambda s:(s['updated'] is not None,s['updated'] or 0,s['sha256'])):
-        unique={r['call_key']:r for r in dataset['evaluations'] if r['source_hash']==source['sha256'] and r['call_key'] in call_keys}
+        unique=by_source.get(source['sha256'],{})
         if unique:
             rows.append({'source':source['name'],'version':source['version'],
                 'timestamp':source['updated'],'metrics':metrics(list(unique.values()))})

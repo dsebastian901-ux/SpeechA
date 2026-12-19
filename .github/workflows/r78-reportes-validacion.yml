@@ -1,0 +1,51 @@
+name: r78 Windows reportes y contratos
+on:
+  pull_request:
+    branches: [muse/r77-integracion-efectiva]
+    paths: ['proyecto/MRS_Speech_Analytics_v3.6.19_Revision/**', 'packaging/windows/**', 'validacion/r78-windows11/**', '.github/workflows/r78-reportes-validacion.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows-contracts:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_DATASETS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Install runtime libraries only, never model weights
+        run: python -m pip install -r packaging/windows/requirements-win64.lock "pytest>=8,<10" numpy
+      - name: Product reporting, runtime contracts and existing normative protections
+        working-directory: proyecto/MRS_Speech_Analytics_v3.6.19_Revision
+        run: >-
+          python -m pytest -q --capture=sys --tb=short --junitxml=windows-r78.xml
+          tests/test_r78_historical_reports.py tests/test_r78_historical_reports_ui.py
+          tests/test_r78_historical_audit.py tests/test_r78_specialist_receipts.py tests/test_r78_product_runtime.py
+          tests/test_r78_batch_evidence.py tests/test_r78_learned_quality.py
+          tests/test_r78_excel_relation.py tests/test_bradescard_20261219.py
+          tests/test_consolidated_reports.py tests/test_consolidated_reports_controls.py
+          tests/test_startup_environment.py tests/test_startup_windows.py tests/test_r72_packaging.py
+      - name: Isolated pilot and baseline contracts, no real client inputs
+        shell: pwsh
+        run: |
+          $env:PYTHONPATH = (Join-Path $PWD 'proyecto/MRS_Speech_Analytics_v3.6.19_Revision')
+          python -m pytest -q --capture=sys --tb=short --junitxml=windows-pilot-r78.xml validacion/r78-windows11/test_validar.py validacion/r78-windows11/test_baseline.py
+      - name: Publish synthetic test evidence only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: r78-windows-server-contracts-not-win11-acceptance
+          path: |
+            proyecto/MRS_Speech_Analytics_v3.6.19_Revision/windows-r78.xml
+            windows-pilot-r78.xml

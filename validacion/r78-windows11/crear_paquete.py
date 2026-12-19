@@ -5,7 +5,7 @@ import argparse,hashlib,json,subprocess,zipfile
 REPO=Path(__file__).resolve().parents[2]
 HERE=Path(__file__).resolve().parent
 PREFIX='proyecto/MRS_Speech_Analytics_v3.6.19_Revision/'
-VERSIONS={'r77':'0eef59c','r78':'46f1c27'}
+VERSIONS={'r77':'0eef59c','r78':'ad0643e'}
 
 
 def build(output):

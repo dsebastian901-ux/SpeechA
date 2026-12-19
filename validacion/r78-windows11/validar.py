@@ -259,9 +259,16 @@ def specialist_proof(item,events,model_id):
         'receipt_basis':'PRODUCT_REAL_ONNX_OPERATIONS' if receipt is not None else 'LEGACY_EXTERNAL_TIMERS',
         'source_lineage':lineage,'proposal_generated':bool(trace.get('resolution')),
         'proposal_consumed':bool(learned.get('source_proposal_consumed')),
-        'evidence_consumed':(trace.get('integration') or {}).get('evidence') or [],
+        'proposal_evidence':(trace.get('integration') or {}).get('evidence') or [],
+        'evidence_consumed':((trace.get('integration') or {}).get('evidence') or []) if learned.get('source_proposal_consumed') else [],
+        'interpretation_fields_updated':(trace.get('integration') or {}).get('fields_updated') or [],
+        'privacy_alerts_propagated':(trace.get('integration') or {}).get('privacy_alerts_propagated',0),
+        'attempt_evidence_indices':(meta.get('penalty_reconciliation') or {}).get('evidence_indices') or [],
+        'rubric_reexecuted':(meta.get('penalty_reconciliation') or {}).get('rubric_reexecuted') is True,
         'normative_decision':trace.get('normative_decision'),
-        'quality_changed_by_adapter':bool((trace.get('integration') or {}).get('quality_changed')),
+        'quality_changed_after_specialist_pass':bool((trace.get('integration') or {}).get('quality_changed')),
+        'causal_improvement_proven':False,
+        'quality_change_scope':'Final product gate includes context, duration and CCC; execution alone does not prove causal improvement',
         'score_reconciled':bool((meta.get('penalty_reconciliation') or {}).get('score_changed')),
         'roles_consumed_by_ccc_policy':checked and any(e.get('role_source')=='EXISTING_SOURCE_BOUND_SPECIALIST_ESTIMATE'
             for e in (meta.get('bradescard_policy_validation') or {}).get('evidence',[]))}

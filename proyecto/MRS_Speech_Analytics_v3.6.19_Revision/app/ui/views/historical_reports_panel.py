@@ -19,18 +19,20 @@ class HistoricalReportsPanel(ctk.CTkFrame):
         ctk.CTkButton(bar,text='Cancelar operación',command=self.cancel.set,width=130).pack(side='right',padx=8)
         filters=ctk.CTkFrame(self);filters.grid(row=1,column=0,sticky='ew',padx=8)
         self.filters={}
+        people=ctk.CTkFrame(filters,fg_color='transparent');people.pack(fill='x',pady=3)
+        period=ctk.CTkFrame(filters,fg_color='transparent');period.pack(fill='x',pady=3)
         for key,title in [('gestor','Gestor'),('supervisor','Supervisor'),('mora','Mora')]:
-            ctk.CTkLabel(filters,text=title).pack(side='left',padx=(8,3))
-            combo=ctk.CTkComboBox(filters,values=['Todos'],width=140,command=lambda _:self.refresh());combo.set('Todos');combo.pack(side='left');self.filters[key]=combo
-        self.start=ctk.CTkEntry(filters,placeholder_text='Desde dd/mm/aaaa',width=145);self.start.pack(side='left',padx=8)
-        self.end=ctk.CTkEntry(filters,placeholder_text='Hasta dd/mm/aaaa',width=145);self.end.pack(side='left')
-        ctk.CTkButton(filters,text='Aplicar',width=75,command=self.refresh).pack(side='left',padx=8)
+            ctk.CTkLabel(people,text=title).pack(side='left',padx=(8,3))
+            combo=ctk.CTkComboBox(people,values=['Todos'],width=140,command=lambda _:self.refresh());combo.set('Todos');combo.pack(side='left');self.filters[key]=combo
+        self.start=ctk.CTkEntry(period,placeholder_text='Desde dd/mm/aaaa',width=145);self.start.pack(side='left',padx=8)
+        self.end=ctk.CTkEntry(period,placeholder_text='Hasta dd/mm/aaaa',width=145);self.end.pack(side='left')
+        ctk.CTkButton(period,text='Aplicar',width=75,command=self.refresh).pack(side='left',padx=8)
         self.summary=ctk.CTkLabel(self,text='Importe varios lotes. Se conservan las evaluaciones y se cuentan llamadas únicas.',anchor='w',wraplength=1100)
         self.summary.grid(row=2,column=0,sticky='ew',padx=16,pady=8)
         navigation=ctk.CTkFrame(self,fg_color='transparent');navigation.grid(row=3,column=0,sticky='ew',padx=16)
         ctk.CTkButton(navigation,text='Página anterior',width=125,command=lambda:self.navigate(-1)).pack(side='left')
         ctk.CTkButton(navigation,text='Página siguiente',width=125,command=lambda:self.navigate(1)).pack(side='left',padx=8)
-        self.page_label=ctk.CTkLabel(navigation,text='Tablas paginadas · 200 filas por página');self.page_label.pack(side='left')
+        self.page_label=ctk.CTkLabel(navigation,text='Tablas paginadas · 200 filas por página',wraplength=300,justify='left');self.page_label.pack(side='left',expand=True,fill='x')
         self.chart_mode=ctk.CTkOptionMenu(navigation,values=['Promedio por persona','Evolución por checkpoint'],command=lambda _:self.refresh());self.chart_mode.pack(side='right')
         self.tabs=ctk.CTkTabview(self,height=440);self.tabs.grid(row=4,column=0,sticky='nsew',padx=8)
         self.tables={}
@@ -52,11 +54,16 @@ class HistoricalReportsPanel(ctk.CTkFrame):
             horizontal=ttk.Scrollbar(frame,orient='horizontal',command=tree.xview);horizontal.grid(row=2,column=0,sticky='ew');tree.configure(xscrollcommand=horizontal.set)
             self.tables[name]=tree
         footer=ctk.CTkFrame(self);footer.grid(row=5,column=0,sticky='ew',padx=8,pady=8)
-        ctk.CTkLabel(footer,text='Grupos supervisores (JSON):').pack(side='left',padx=8)
-        self.group_entry=ctk.CTkEntry(footer,width=540);self.group_entry.insert(0,json.dumps(DEFAULT_GROUPS,ensure_ascii=False));self.group_entry.pack(side='left')
+        ctk.CTkLabel(footer,text='Grupos (JSON):').pack(side='left',padx=8)
+        self.group_entry=ctk.CTkEntry(footer,width=400);self.group_entry.insert(0,json.dumps(DEFAULT_GROUPS,ensure_ascii=False));self.group_entry.pack(side='left')
         ctk.CTkButton(footer,text='Actualizar grupos',width=135,command=self.refresh).pack(side='left',padx=8)
         self.status=ctk.CTkLabel(self,text='Sin archivos. No se retranscriben ni redictaminan llamadas.',anchor='w',wraplength=1100);self.status.grid(row=6,column=0,sticky='ew',padx=16)
         self.poll_id=self.after(100,self.poll)
+        self.bind('<Configure>',self.resize_text)
+    def resize_text(self,event):
+        self.summary.configure(wraplength=max(250,event.width-40))
+        self.status.configure(wraplength=max(250,event.width-40))
+        self.page_label.configure(wraplength=max(150,event.width-550))
     def start_job(self,work):
         if self.busy:return
         self.busy=True;self.cancel.clear();self.import_button.configure(state='disabled');self.export_button.configure(state='disabled')
@@ -122,26 +129,26 @@ class HistoricalReportsPanel(ctk.CTkFrame):
         self.status.configure(text=f"{len(self.dataset['warnings'])} advertencias de procedencia. Cambios automáticos ≠ mejoras verificadas. Las exportaciones incluyen el detalle completo.")
     @staticmethod
     def draw(canvas,values,maximum=None):
-        canvas.delete('all');values=values[:6];scale=maximum or max([v for _,v in values if v is not None] or [1]) or 1
+        canvas.delete('all');plot_width=max(150,canvas.winfo_width()-410);values=values[:6];scale=maximum or max([v for _,v in values if v is not None] or [1]) or 1
         for i,(name,value) in enumerate(values):
             y=8+i*23;canvas.create_text(10,y+8,text=name,anchor='w',fill='#162c4a')
-            if value is not None:canvas.create_rectangle(270,y,270+min(500,500*value/scale),y+17,fill='#3069a6',outline='')
-            canvas.create_text(790,y+8,text=str(value) if value is not None else 'NO EVALUABLE',anchor='w',fill='#162c4a')
+            if value is not None:canvas.create_rectangle(270,y,270+min(plot_width,plot_width*value/scale),y+17,fill='#3069a6',outline='')
+            canvas.create_text(280+plot_width,y+8,text=str(value) if value is not None else 'NO EVALUABLE',anchor='w',fill='#162c4a')
     @staticmethod
     def draw_trends(canvas,groups):
-        canvas.delete('all');canvas.create_line(50,10,50,115,1000,115,fill='#64748b')
+        canvas.delete('all');right=max(400,canvas.winfo_width()-190);canvas.create_line(50,10,50,115,right,115,fill='#64748b')
         for value in (0,50,100):canvas.create_text(24,115-value,text=str(value),fill='#162c4a')
         colors=['#3069a6','#a16207','#166534','#7e22ce','#be123c','#0e7490']
         for group_index,(name,timeline) in enumerate(groups[:6]):
             previous=None;color=colors[group_index]
             for i,row in enumerate(timeline):
-                x=65+900*i/max(1,len(timeline)-1);value=row['metrics']['quality_average']
+                x=65+(right-90)*i/max(1,len(timeline)-1);value=row['metrics']['quality_average']
                 if value is None:previous=None;continue
                 y=115-value
                 if previous:canvas.create_line(*previous,x,y,fill=color,width=2)
                 canvas.create_oval(x-3,y-3,x+3,y+3,fill=color,outline=color);previous=(x,y)
             canvas.create_text(70+group_index*175,135,text=name,anchor='w',fill=color)
-        canvas.create_text(1010,45,text='Checkpoints →\nCambios automáticos\nSin adjudicación humana',anchor='w',fill='#64748b')
+        canvas.create_text(right+10,45,text='Checkpoints →\nCambios automáticos\nSin adjudicación humana',anchor='w',fill='#64748b')
 
     @view_permission('reports')
     def export(self):
