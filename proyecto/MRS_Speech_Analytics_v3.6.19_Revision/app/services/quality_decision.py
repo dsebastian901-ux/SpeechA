@@ -75,6 +75,7 @@ def evaluate_quality(metadata, score, minimum_score=80, duration_seconds=None, b
         (5,'account_source_validation','ACCOUNT_SOURCE','Datos de cuenta inconsistentes; revisar nombre de salida'),
         (12,'financial_review_validation','FINANCIAL_CONFIRMATION','Confirmación financiera pendiente de revisión'),
         (13,'call_end_validation','CALL_END','Silencio o finalización sin responsable confirmado; revisar audio'),
+        (12,'bradescard_policy_validation','BRADESCARD_CCC_POLICY','Validación de estatus/motivo de no pago pendiente según política activada.'),
     ]:
         pending(domain, field, code, message)
     context_audio=m.get('context_audio_validation')or{}

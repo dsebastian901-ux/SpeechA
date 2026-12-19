@@ -47,7 +47,7 @@ def reconcile_attempt(analysis, transcription, context, output, source_base):
         return analysis,output,False
     from app.services.analytics_service import AnalyticsService as A
     updated=A.analyze_transcription(transcription,context,_apply_local_learning=False,
-                                    _learned_attempt=observation)
+                                    _learned_attempt=observation,_apply_status_policy=False)
     # Use the same already-observed source events. No second inference or
     # synthetic transcript, and no saved label/management note enters them.
     updated.metadata['conversation_facts']=deepcopy(trace['effective_metadata']['conversation_facts'])

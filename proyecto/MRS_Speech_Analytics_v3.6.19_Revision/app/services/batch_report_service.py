@@ -237,6 +237,10 @@ class BatchReportService:
     for _headers in (HEADERS, MODE_B_HEADERS):
         # Retain the established financial/audio/ARCO tail in both modes.
         _index = _headers.index('MRS detectado')
+        _headers[_index:_index] = ['Versión política CCC','Estado política CCC','Estatus CCC detectado',
+            'Estatus CCC registrado','Motivos CCC expresados','Motivo CCC registrado','Pregunta motivo CCC',
+            'Origen motivo CCC','Coincidencia motivo CCC','Incumplimiento CCC','Revisión CCC','Evidencia CCC']
+        _index = _headers.index('MRS detectado')
         _headers[_index:_index] = ['Especialista local', 'Modelo especialista',
                                   'Validación nota gestor', 'Evidencia nota gestor',
                                   'Conciliación penalizaciones', 'Ruta normativa parcialidades']
@@ -750,6 +754,18 @@ class BatchReportService:
             "Liquidación detectada": cls._yes_no(negotiation.get("liquidation_detected")),
             "Atribución liquidación": str(negotiation.get("liquidation_attribution") or ""),
             "Conflicto negociación": cls._yes_no(negotiation.get("liquidation_regularization_conflict")),
+            "Versión política CCC": (metadata.get('bradescard_policy_validation') or {}).get('policy_version','LEGACY_MRS'),
+            "Estado política CCC": (metadata.get('bradescard_policy_validation') or {}).get('state','NOT_CONFIGURED'),
+            "Estatus CCC detectado": (metadata.get('bradescard_policy_validation') or {}).get('status_detected',''),
+            "Estatus CCC registrado": (metadata.get('bradescard_policy_validation') or {}).get('status_registered',''),
+            "Motivos CCC expresados": json.dumps((metadata.get('bradescard_policy_validation') or {}).get('client_reasons',[]),ensure_ascii=False),
+            "Motivo CCC registrado": (metadata.get('bradescard_policy_validation') or {}).get('reason_registered'),
+            "Pregunta motivo CCC": (metadata.get('bradescard_policy_validation') or {}).get('question_asked'),
+            "Origen motivo CCC": (metadata.get('bradescard_policy_validation') or {}).get('reason_origin'),
+            "Coincidencia motivo CCC": (metadata.get('bradescard_policy_validation') or {}).get('reason_matches'),
+            "Incumplimiento CCC": (metadata.get('bradescard_policy_validation') or {}).get('normative_noncompliance'),
+            "Revisión CCC": json.dumps((metadata.get('bradescard_policy_validation') or {}).get('review_reasons',[]),ensure_ascii=False),
+            "Evidencia CCC": json.dumps((metadata.get('bradescard_policy_validation') or {}).get('evidence',[]),ensure_ascii=False),
             "Penalizaciones": " | ".join(penalty_text),
             "Especialista local": (metadata.get('local_learned_runtime') or {}).get('status','NOT_CONFIGURED'),
             "Modelo especialista": (metadata.get('local_learned_runtime') or {}).get('model_id',''),
@@ -1036,6 +1052,8 @@ class BatchReportService:
             ws.append([row.get(h, "") for h in headers])
         cls._style_sheet(ws)
 
+        from app.services.bradescard_report import add_sheets as add_bradescard_sheets
+        add_bradescard_sheets(wb,source_items)
         from app.services.context_recovery_report import add_context_recovery_sheet
         cls._style_sheet(add_context_recovery_sheet(wb,source_items))
         from app.services.conversation_timeline import add_timeline_sheet

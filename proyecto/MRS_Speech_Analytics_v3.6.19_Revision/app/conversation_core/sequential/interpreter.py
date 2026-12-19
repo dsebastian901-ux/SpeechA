@@ -54,7 +54,7 @@ def state(raw):
 def norm(t,context):
     # Preserve ASR containers. Exclude filenames, saved decisions, reviewer metadata and Excel label.
     clean=replace(deepcopy(t),file_name='audio.wav',audio_path='',metadata={},txt_path='',json_path='')
-    r=AnalyticsService.analyze_transcription(clean,operational(context),_apply_local_learning=False)
+    r=AnalyticsService.analyze_transcription(clean,operational(context),_apply_local_learning=False,_apply_status_policy=False)
     m=r.metadata
     n=m.get('negotiation_validation') or {}
     sv=m.get('status_validation') or {}

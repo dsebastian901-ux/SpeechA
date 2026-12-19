@@ -489,14 +489,22 @@ class RelationService:
         # Lectura compatible de checkpoints previos, con las validaciones de
         # familiar/recado todavía obligatorias en la puerta común.
         valid.add(cls._status_key('RECADO REF2'))
+        from app.services.bradescard_policy import NEW
+        valid.update(cls._status_key(v) for v in NEW)
         return cls._status_key(status) in valid
 
-    def is_status_authorized(self, status: str) -> bool:
+    def is_status_authorized(self, status: str, call_date=None) -> bool:
         """Indica si el estatus del Excel está autorizado para grabación.
 
         Si no existe catálogo de estatus, no autoriza automáticamente; esto
         evita aprobar una llamada por accidente.
         """
+        from app.services.status_output_label import STATUS_LABEL_POLICY
+        from app.services.bradescard_policy import NEW,select_policy,parse_date
+        if self._status_key(status) in {self._status_key(v) for v in NEW-set(STATUS_LABEL_POLICY['codes'])}:
+            try:policy,state=select_policy(parse_date(call_date))
+            except (ValueError,TypeError):return False
+            if state!='ACTIVE' or status not in policy['ccc_active_statuses']:return False
         if not self.authorized_statuses or not self._is_valid_operational_status(status):
             return False
 
@@ -540,7 +548,7 @@ class RelationService:
             )
         else:
             authorized_status = self.is_status_authorized(
-                record.estatus_grabacion
+                record.estatus_grabacion, call_date=record.fecha
             )
             has_output_name = bool(record.nombre_final.strip())
             approved = passes_score and authorized_status and has_output_name

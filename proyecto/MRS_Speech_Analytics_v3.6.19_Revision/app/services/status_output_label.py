@@ -31,6 +31,9 @@ def confirmed_status_without_label(metadata, correction=None):
     correction = corrected_status_label(metadata) if correction is None else correction
     statuses = set(STATUS_LABEL_POLICY['codes']) | {
         'SE NIEGAN A TOMAR RECADO', 'TITULAR CUELGA', 'CONVENIO INCUMPLIDO', 'BUZON', 'BUZÓN'}
+    active=metadata.get('bradescard_policy_validation') or {}
+    if active.get('state')=='ACTIVE' and status.get('evidence_method')=='BRADESCARD_DATE_GATED_SOURCE':
+        statuses.update((active.get('policy_snapshot') or {}).get('ccc_active_statuses') or [])
     if (correction.get('valid') or correction.get('status_evidence_rejected') or status.get('matches') is not False
             or status.get('detection_confidence') != 'ALTA' or status.get('review_required')
             or status.get('detected_status') not in statuses

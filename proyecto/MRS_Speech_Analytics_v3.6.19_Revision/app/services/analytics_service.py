@@ -242,7 +242,7 @@ class AnalyticsService:
         transcription: TranscriptionModel,
         operational_context: Optional[Dict] = None,
         *, learned_observations: Optional[Dict] = None, _apply_local_learning: bool = True,
-        _learned_attempt: Optional[Dict] = None,
+        _learned_attempt: Optional[Dict] = None, _apply_status_policy: bool = True,
     ) -> AnalyticsModel:
         """
         Ejecuta el análisis local de una transcripción.
@@ -608,6 +608,9 @@ class AnalyticsService:
         elif _apply_local_learning:
             from app.services.local_learned_runtime import apply_configured
             apply_configured(analysis, transcription, operational_context or {})
+        if _apply_status_policy:
+            from app.services.bradescard_policy import apply as apply_bradescard_policy
+            apply_bradescard_policy(analysis,transcription,operational_context or {})
         return analysis
 
     # =========================================================
