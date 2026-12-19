@@ -1108,20 +1108,14 @@ class ComparabilidadEIntegracionTest(unittest.TestCase):
         combined, trace = module.learned_metadata(
             meta, resolution, plan, "CONVENIO", "TITULAR", "FIRME",
             context_present=False)
-        self.assertTrue(trace["propagated"])
-        self.assertTrue(combined["negotiation_validation"]["valid"])
-        self.assertTrue(combined["negotiation_validation"][
-            "commitment_confirmed"])
-        self.assertTrue(combined["status_validation"]["valid"])
-        # Sin Excel: ni coincidencia inventada ni penalización.
-        self.assertIsNone(combined["status_validation"]["matches"])
-        self.assertEqual(combined["status_validation"]["excel_relation"],
-                         "AUSENTE")
-        self.assertEqual(combined["quality_contact_type"], "TITULAR")
-        # Seguridad intacta: privacidad y penalización invalidante quedan.
+        # r78: naked indices are not source-bound evidence. The old test
+        # explicitly expected unconditional valid=True; this was the unsafe
+        # r77 integration contract, not a normative operating expectation.
+        self.assertFalse(trace["propagated"])
+        self.assertEqual(combined, meta)
         self.assertTrue(combined["privacy_validation"]["review_required"])
         self.assertEqual([p["id"] for p in combined["penalties"]],
-                         ["PEN003"])
+                         ["PEN_SIN_INTENTO_NEGOCIACION", "PEN003"])
         # Duración desconocida histórica no invalida; real sí pasa.
         self.assertIsNone(module.gate_duration(0))
         self.assertIsNone(module.gate_duration(None))
@@ -1139,5 +1133,44 @@ class ComparabilidadEIntegracionTest(unittest.TestCase):
         combined3, _ = module.learned_metadata(
             meta_excel, resolution, plan, "CONVENIO", "TITULAR", "FIRME",
             context_present=True)
-        self.assertFalse(combined3["status_validation"]["matches"])
+        self.assertIsNone(combined3["status_validation"]["matches"])
 
+
+class VerifiedCheckpointBridgeTest(unittest.TestCase):
+    def test_explicit_checkpoint_id_bridges_different_excel_name(self):
+        row = record(audio='nombre_excel.wav',id_llamada='LL-unique')
+        result = P.match_operational([Path('audio_real.wav')],
+            [{'file_name':'audio_real.wav','id_llamada':'LL-unique'}],[row],['LL-unique'])
+        self.assertEqual(result['counts']['audios_matched'],1)
+        self.assertEqual(result['matched'][0]['via'],'checkpoint_verified_id')
+        self.assertEqual(result['counts']['historical_keys_matched_by_name'],0)
+
+    def test_conflicting_checkpoint_bridges_are_not_selected(self):
+        rows=[record(audio='excel1.wav',id_llamada='LL-1'),
+              record(audio='excel2.wav',id_llamada='LL-2')]
+        result=P.match_operational([Path('audio_real.wav')],
+            [{'file_name':'audio_real.wav','id_llamada':r['id_llamada']} for r in rows],rows)
+        self.assertEqual(result['counts']['audios_matched'],0)
+        self.assertEqual(result['counts']['audios_ambiguous'],1)
+
+
+class HistoricalKeyProvenanceTest(unittest.TestCase):
+    def test_key_equal_to_filename_still_does_not_link_historical_text(self):
+        result=P.match_operational([],[],[record(audio='historical-key.wav')],['historical-key'])
+        self.assertEqual(result['counts']['historical_keys_matched_by_name'],0)
+        self.assertEqual(result['counts']['historical_keys_unmatched'],1)
+
+
+class ProductGateCacheIdentityTest(unittest.TestCase):
+    def test_product_adapter_change_invalidates_verdict_but_not_asr(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);product=P.operative_project(root)
+            file=product/'app/services/learned_quality.py'
+            file.parent.mkdir(parents=True);file.write_text('# first adapter')
+            before=P.engine_identity(root/'private',root)
+            asr=P.asr_cache_identity(None,{})
+            file.write_text('# changed adapter')
+            after=P.engine_identity(root/'private',root)
+            self.assertNotEqual(before['engine_id'],after['engine_id'])
+            self.assertEqual(asr,P.asr_cache_identity(None,{}))
+            self.assertIn('app/services/learned_quality.py',after['engine_code_sha256'])

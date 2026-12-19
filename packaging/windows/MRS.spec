@@ -14,11 +14,14 @@ MANIFEST=Path(os.environ['MRS_ENGINE_MANIFEST']).resolve()
 if not MANIFEST.is_file():raise ValueError('Falta huella de código validada.')
 # Explicit data allow-list, not a recursive copy of the project/data/profile.
 datas=[(str(APP/'app/resources/logos'), 'app/resources/logos'),
+       (str(APP/'app/config/bradescard_20261219_catalog.json'),'app/config'),
        (str(MANIFEST),'app/resources')]
 REVIEW=ROOT/'validacion/r75-inteligencia-conversacional-20261213/especializado/incremental'
 datas.extend((str(REVIEW/name),'app/resources/review') for name in ('revision.html','guias.json','campos.json','criterios.json'))
+datas.extend((str(APP/'app/conversation_core/sequential'/name), 'app/conversation_core/sequential')
+             for name in ('manifest.json','privacy_identity.json'))
 binaries=[];hiddenimports=[]
-for package in ('customtkinter','faster_whisper','ctranslate2','av','tokenizers','onnxruntime','imageio_ffmpeg','docx','cryptography'):
+for package in ('customtkinter','faster_whisper','ctranslate2','av','tokenizers','onnxruntime','imageio_ffmpeg','docx','cryptography','pptx'):
     package_data,package_binaries,package_imports=collect_all(package)
     datas+=package_data;binaries+=package_binaries;hiddenimports+=package_imports
 for name in ('small','medium'):

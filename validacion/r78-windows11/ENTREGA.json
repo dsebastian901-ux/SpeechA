@@ -1,0 +1,32 @@
+{
+  "artifact": "MRS_R78_Piloto_Windows11_Actualizado.zip",
+  "bytes": 4031675,
+  "sha256": "755f7a5b0c64a3ee2cf22f8d266406654ac5a95270927d0a3093bf3dadf33ed0",
+  "entries": 483,
+  "archive_crc_and_entry_hashes_verified": true,
+  "versions": {
+    "r77": "0eef59c3c77c9a94691add8e0dbee43efcadf4aa",
+    "r78": "46f1c27f5e3ca5bfa4ca0dd78fc3d4862cf221ca"
+  },
+  "pilot_baseline_path_tests_passed": 48,
+  "policy_tests_passed": 55,
+  "full_product_regression": {
+    "source": "46f1c27",
+    "passed": 4154,
+    "skipped": 27,
+    "failures": 0,
+    "errors": 0
+  },
+  "delivered_archive_smoke_tests": {
+    "numeric_medium_suffix_rejected_before_run": true,
+    "bad_configuration_not_modified": true,
+    "actual_missing_model_preflight_blocks": true,
+    "no_audio_results_or_comparison_fabricated": true
+  },
+  "historical_whisper_reference": "PARTIAL_MODEL_BIN_HASHES_ONLY",
+  "real_windows_baseline_approval_created": false,
+  "windows11_physical_execution": false,
+  "real_audio_processed_here": 0,
+  "installer_generated": false,
+  "omission_points": null
+}

@@ -1,0 +1,271 @@
+{
+  "schema": "mrs-r78-verified-evidence-1",
+  "generated_utc": "2026-12-18T06:34:17.817700+00:00",
+  "issue": "https://github.com/dsebastian901-ux/SpeechA/issues/6",
+  "pull_request": "https://github.com/dsebastian901-ux/SpeechA/pull/7",
+  "branch": "codex/r78-pipeline-evidencias",
+  "base_r77": "0eef59c3c77c9a94691add8e0dbee43efcadf4aa",
+  "product_tests": {
+    "source_commit": "3b53c096c3efd15892d72e5c8e85a22c455c0536",
+    "test_files": 158,
+    "workers": 4,
+    "tests": 4080,
+    "passed": 4053,
+    "skipped": 27,
+    "failures": 0,
+    "errors": 0,
+    "wall_seconds": 391.76515984,
+    "source_unchanged_during_run": true
+  },
+  "product_source_still_identical_after_final_excel_validation_fix": true,
+  "directed_tests_final": {
+    "passed": 151,
+    "failures": 0,
+    "command": "python -m pytest -q proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_r78_learned_quality.py proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tests/test_r78_excel_relation.py validacion/r75-inteligencia-conversacional-20261213/especializado/incremental/test_r78_financial_resolution.py validacion/r76-continuidad-speech --tb=short"
+  },
+  "normative_integrity": {
+    "normative_methods_unchanged": {
+      "shared_quality_decision": true,
+      "generate_summary": true,
+      "detect_call_reason": true,
+      "detect_sentiment": true,
+      "extract_keywords": true,
+      "_parse_context_date": true,
+      "_extract_payment_promise_date": true,
+      "_extract_payment_promise_date_details": true,
+      "_extract_cut_from_context": true,
+      "_calculate_payment_date_from_cut": true,
+      "calculate_basic_compliance": true,
+      "get_analytics_directory": true,
+      "save_analysis": true,
+      "load_analysis": true,
+      "load_project_analyses": true,
+      "find_analysis_for_transcription": true,
+      "count_project_analyses": true,
+      "_get_analysis_base_name": true,
+      "_sanitize_file_name": true,
+      "_normalize_spaces": true,
+      "_normalize_for_analysis": true,
+      "_tokenize": true
+    },
+    "normative_files_unchanged_sha256": {
+      "quality_decision.py": "bd9e45d8d65f37f39e7dc2f2538dc4b8d23410535ff5390b81838931667466cf",
+      "grave_date_policy.py": "6b30a75cdfb4ffca8c8ffe66a5d5adeff14cf9866d7dc8c95a36974c1b980b09",
+      "arco_validation.py": "cfbee26d60c016a5c3113f6590c5354f597694bb12527482661bf666386b030e",
+      "arco_applicability.py": "815bf919dffd99e8630239c735e8cf8652df47b3cecb7dd3a2a793dad64a4382",
+      "status_output_label.py": "1f0d87e004cefbf8b2bc43208cec6f1af84e56852d8324077e368f08755e84d5",
+      "short_call_policy.py": "70edf0a3f8c9e4274c8de9360c2cf0cfd70d91862fd104e33999964f784f8ff4",
+      "definitive_rejection.py": "5c9c15688623365c396d6c20fed9ca08f52e36746c68b3b4c64fa3c2e5c5b888"
+    }
+  },
+  "dataset_integrity": {
+    "corpus_and_annotations_match_verified_backup": true,
+    "files_verified": 13
+  },
+  "learned_comparison": {
+    "status": "BLOCKED_MISSING_MODELS",
+    "calls_available": 737,
+    "versions": {
+      "r76": "f6344818e1595ca6e4380ebae05c9e16edfba8d0",
+      "r77": "0eef59c3c77c9a94691add8e0dbee43efcadf4aa",
+      "r78": "3b53c096c3efd15892d72e5c8e85a22c455c0536"
+    },
+    "inputs_sha256": "fb3a549194c17373d294f4d3ca9a1b47022f54f96142ea0c96f17924135bd9e0",
+    "missing_model_files": [
+      "mini/tokenizer.json",
+      "mini/model_quint8_avx2.onnx",
+      "incremental/real01/version.json",
+      "incremental/real01/hechos.int8.onnx",
+      "incremental/real01/estado.npz"
+    ],
+    "models_unchanged": true,
+    "trained_model_inference_executed": false,
+    "human_precision": null,
+    "human_sensitivity": null,
+    "false_commitments": null,
+    "false_approvals": null,
+    "unnecessary_reviews": null,
+    "human_acceptance_criteria_verified": null
+  },
+  "integration_contract_comparison": {
+    "scope": "INTEGRATION_CONTRACT_FIXTURES_NOT_MODEL_INFERENCE",
+    "real_calls_evaluated": 0,
+    "human_accuracy_measured": false,
+    "systems": {
+      "r76": [
+        {
+          "case": "missing_outcome",
+          "quality": "REVISAR",
+          "codes": [
+            "STATUS_INVALID"
+          ]
+        },
+        {
+          "case": "unresolved_negotiation",
+          "quality": "REVISAR",
+          "codes": [
+            "STATUS_INVALID",
+            "NEGOTIATION_INVALID_OR_UNCERTAIN"
+          ]
+        },
+        {
+          "case": "privacy_learned_only",
+          "quality": "REVISAR",
+          "codes": [
+            "STATUS_INVALID"
+          ]
+        },
+        {
+          "case": "arco_pending",
+          "quality": "REVISAR",
+          "codes": [
+            "ARCO_INCOMPLETE",
+            "STATUS_INVALID"
+          ]
+        },
+        {
+          "case": "call_end_pending",
+          "quality": "REVISAR",
+          "codes": [
+            "CALL_END",
+            "STATUS_INVALID"
+          ]
+        },
+        {
+          "case": "invalidating_penalty",
+          "quality": "FALLA_GRAVE",
+          "codes": [
+            "CONFIRMED_INVALIDATING_PENALTY",
+            "STATUS_INVALID"
+          ]
+        },
+        {
+          "case": "bad_source",
+          "quality": "REVISAR",
+          "codes": [
+            "STATUS_INVALID"
+          ]
+        }
+      ],
+      "r77": [
+        {
+          "case": "missing_outcome",
+          "quality": "APROBADO",
+          "codes": []
+        },
+        {
+          "case": "unresolved_negotiation",
+          "quality": "APROBADO",
+          "codes": []
+        },
+        {
+          "case": "privacy_learned_only",
+          "quality": "APROBADO",
+          "codes": []
+        },
+        {
+          "case": "arco_pending",
+          "quality": "REVISAR",
+          "codes": [
+            "ARCO_INCOMPLETE"
+          ]
+        },
+        {
+          "case": "call_end_pending",
+          "quality": "REVISAR",
+          "codes": [
+            "CALL_END"
+          ]
+        },
+        {
+          "case": "invalidating_penalty",
+          "quality": "FALLA_GRAVE",
+          "codes": [
+            "CONFIRMED_INVALIDATING_PENALTY"
+          ]
+        },
+        {
+          "case": "bad_source",
+          "quality": "APROBADO",
+          "codes": []
+        }
+      ],
+      "r78": [
+        {
+          "case": "missing_outcome",
+          "quality": "APROBADO",
+          "codes": []
+        },
+        {
+          "case": "unresolved_negotiation",
+          "quality": "REVISAR",
+          "codes": [
+            "NEGOTIATION_INVALID_OR_UNCERTAIN"
+          ]
+        },
+        {
+          "case": "privacy_learned_only",
+          "quality": "REVISAR",
+          "codes": [
+            "UNCERTAIN_DISCLOSURE"
+          ]
+        },
+        {
+          "case": "arco_pending",
+          "quality": "REVISAR",
+          "codes": [
+            "ARCO_INCOMPLETE"
+          ]
+        },
+        {
+          "case": "call_end_pending",
+          "quality": "REVISAR",
+          "codes": [
+            "CALL_END"
+          ]
+        },
+        {
+          "case": "invalidating_penalty",
+          "quality": "FALLA_GRAVE",
+          "codes": [
+            "CONFIRMED_INVALIDATING_PENALTY"
+          ]
+        },
+        {
+          "case": "bad_source",
+          "quality": "REVISAR",
+          "codes": [
+            "STATUS_INVALID"
+          ]
+        }
+      ]
+    }
+  },
+  "issue_baseline_not_reproduced": {
+    "origin": "Issue #6",
+    "calls": 737,
+    "r76_revisar": 639,
+    "r77_revisar": 455,
+    "r77_aprobado": 191,
+    "human_verified": false
+  },
+  "execution_constraints": {
+    "training_performed": false,
+    "trained_models_modified": false,
+    "operational_weights_modified": false,
+    "reserved_test_used_for_adjustment": false,
+    "current_50_audio_checkpoints_present_in_this_instance": false,
+    "audio_full_pipeline_benchmark_measured": false,
+    "target_500_in_8h_verified": false,
+    "installer_created": false,
+    "pull_request_merged": false
+  },
+  "remaining": [
+    "Actual learned comparison on the same 737 requires the trained files listed above.",
+    "Human adjudication and current 50-audio checkpoints were not available in this instance.",
+    "False no-negotiation penalties require a proven rubric reconciliation; no discount is silently removed.",
+    "Multipart typed financial policy remains pending; unresolved cases retain review.",
+    "Estimated roles do not confirm PEN003 or acoustic speaker/call-end attribution.",
+    "No learned semantic generalization or 500-audio throughput improvement is claimed."
+  ]
+}

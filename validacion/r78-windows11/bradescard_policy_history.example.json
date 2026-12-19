@@ -1,0 +1,18 @@
+{
+  "schema": "mrs-bradescard-policy-history-1",
+  "revisions": [
+    {
+      "version": "BRADESCARD-2026-12-19-CCC-1",
+      "effective_from": "2026-12-19",
+      "ccc_activated_on": null,
+      "ccc_confirmed_active": false,
+      "ccc_active_statuses": [
+        "CUELGAN", "TITULAR CUELGA", "ALEGA PAGO", "ACLARACION", "NO CONOCEN A REF",
+        "NEGATIVA DE PAGO", "NO DEFINE FECHA DE PAGO", "CONVENIO INCUMPLIDO"
+      ],
+      "confirmed_by": "",
+      "activation_reference": "",
+      "omission_points": null
+    }
+  ]
+}

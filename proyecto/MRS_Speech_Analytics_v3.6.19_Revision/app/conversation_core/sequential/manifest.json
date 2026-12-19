@@ -1,0 +1,32 @@
+{
+  "mini": {
+    "repo": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+    "license": "license:apache-2.0",
+    "files": {
+      "config.json": "6300193cb75e01cf80c96decef7187dfb33094d97cc1490b7ead6ff134476e4e",
+      "tokenizer.json": "2c3387be76557bd40970cec13153b3bbf80407865484b209e655e5e4729076b8",
+      "onnx/model_quint8_avx2.onnx": "98a01d88b7de996cdea58c32ca71208c09968d143798814b2ea09d3439dc334f"
+    }
+  },
+  "xlmr": {
+    "repo": "sentence-transformers/paraphrase-xlm-r-multilingual-v1",
+    "revision": "c2e19453aae46f98a865abfdf173f35f2e119f5a",
+    "license": "license:apache-2.0",
+    "files": {
+      "config.json": "7c05470d7a024a5fe77851667191412ff2c94407982cb35d7654cc133c32ee52",
+      "tokenizer.json": "96ef91dd5d1c3b157a0437e85ff1f29d0eb3cf32fd40f863dab45baa5e839fad",
+      "onnx/model_quint8_avx2.onnx": "0520b36459404e14f800554341ac388555356a800dd10b8bbfd211d5a61c857a"
+    }
+  },
+  "nli": {
+    "repo": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+    "revision": "8adb042d524ecd5c26d3e3ba0e3fbcf7e2d0864c",
+    "license": "license:mit",
+    "files": {
+      "config.json": "4e4430c95100d613df80fa01276f231931e1b535557cf62fbb3cc50323e50cca",
+      "tokenizer.json": "3aca3ce69a0a35aeb144a52c4f1d41c4246b8785f8f398315cc8fb6b24057810",
+      "onnx/model_quantized.onnx": "27c39e884c14b03cf46cfc5485971b6db70ff330220d93dfe729c63fde43af0e"
+    }
+  }
+}

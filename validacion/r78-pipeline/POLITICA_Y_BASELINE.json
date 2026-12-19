@@ -1,0 +1,124 @@
+{
+  "schema": "mrs-r78-baseline-ccc-policy-close-1",
+  "generated_utc": "2026-12-19T00:36:44.893899+00:00",
+  "pr": "https://github.com/dsebastian901-ux/SpeechA/pull/7",
+  "code_revision": "46f1c27f5e3ca5bfa4ca0dd78fc3d4862cf221ca",
+  "full_product_regression": {
+    "source_commit": "46f1c27f5e3ca5bfa4ca0dd78fc3d4862cf221ca",
+    "source_unchanged_during_run": true,
+    "tests": 4181,
+    "passed": 4154,
+    "skipped": 27,
+    "failures": 0,
+    "errors": 0,
+    "wall_seconds": 453.3573744269961
+  },
+  "policy_directed_tests": {
+    "tests": 55,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "passed": 55
+  },
+  "pilot_baseline_path_tests": {
+    "tests": 48,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "passed": 48
+  },
+  "test_groups_overlap_do_not_sum": true,
+  "catalog_source": {
+    "document_name": "Comunicado_status_motivo_no_pago.docx",
+    "document_sha256": "954ed3fccf49786fe4b9ea9450ccfba5fb36fb9bb080150d159d5b97bfc4169d",
+    "official_labels_exactly_preserved": true,
+    "labels": [
+      "CAMBIO EN INGRESOS",
+      "DESEMPLEO",
+      "ENFERMEDAD / INCAPACIDAD (IMSS)",
+      "SIN CAPACIDAD DE PAGO",
+      "NO CONTRATÓ EL PRODUCTO",
+      "CONTRATÓ PARA UN TERCERO",
+      "EN PROCESO CON ASEGURADORA",
+      "DESCONTROL FINANCIERO",
+      "SIN INTERÉS",
+      "BIEN ROBADO / DAÑADO",
+      "NO ESTÁ DE ACUERDO CON LOS MONTOS",
+      "DESEA DESCUENTO",
+      "NO LO INFORMÓ"
+    ],
+    "raw_internal_document_published": false
+  },
+  "policy": {
+    "minimum_effective_date": "2026-12-19",
+    "ccc_activation_must_be_explicit": true,
+    "call_date_selects_historical_revision": true,
+    "default_configuration_active": false,
+    "ccc_capture_required_statuses": [
+      "NEGATIVA DE PAGO",
+      "NO DEFINE FECHA DE PAGO",
+      "CONVENIO INCUMPLIDO"
+    ],
+    "spontaneous_and_question_derived_motives_separated": true,
+    "no_lo_informo_requires_question_and_nonconcrete_reply": true,
+    "interruption_without_opportunity_does_not_create_question_omission": true,
+    "new_numeric_deductions": 0,
+    "omission_points": null,
+    "reports": [
+      "per_call",
+      "per_advisor",
+      "per_supervisor"
+    ],
+    "evidence": "EXISTING_ASR_AND_SOURCE_BOUND_SPECIALIST_ROLES_WITH_AUTHORITY_FLAGS"
+  },
+  "baseline": {
+    "historical_evidence": "PARTIAL_TWO_MODEL_BIN_HASHES_ONLY",
+    "complete_six_file_historical_manifest_recovered": false,
+    "two_equal_copies_are_historical_authenticity": false,
+    "new_proposal_requires_separate_human_approval": true,
+    "approval_binds_operator_reason_current_utc_scope_and_proposal_sha": true,
+    "approval_file_hash_pinned_in_config": true,
+    "unapproved_or_mutated_records_rejected": true,
+    "creates_historical_manifest": false,
+    "writes_original_models": false,
+    "real_models_approved_during_this_development": false,
+    "recorded_identity": "SELF_DECLARED_NOT_DIGITALLY_AUTHENTICATED"
+  },
+  "path_validation": {
+    "file_size_1527906378_suffix_rejected": true,
+    "no_silent_path_guessing": true
+  },
+  "integrity": {
+    "baseline": "f6fa753",
+    "code_revision": "46f1c27f5e3ca5bfa4ca0dd78fc3d4862cf221ca",
+    "rubric_function_ast_identical": true,
+    "existing_protected_files_byte_identical": {
+      "grave_date_policy.py": "6b30a75cdfb4ffca8c8ffe66a5d5adeff14cf9866d7dc8c95a36974c1b980b09",
+      "arco_validation.py": "cfbee26d60c016a5c3113f6590c5354f597694bb12527482661bf666386b030e",
+      "arco_applicability.py": "815bf919dffd99e8630239c735e8cf8652df47b3cecb7dd3a2a793dad64a4382",
+      "short_call_policy.py": "70edf0a3f8c9e4274c8de9360c2cf0cfd70d91862fd104e33999964f784f8ff4",
+      "definitive_rejection.py": "5c9c15688623365c396d6c20fed9ca08f52e36746c68b3b4c64fa3c2e5c5b888",
+      "mora_payment_policy.py": "02d326d295385e0f72905f7139e66ee5e89a024cc35b6af3fa0c38bcb0b6a6c2",
+      "installment_validation.py": "e4b010f7f8a509b2e3905828b01209e7f57aad70ebbd9384c61c8cc146f007ef"
+    },
+    "new_policy": "Date/CCC-gated statuses and review findings; no new numeric deductions",
+    "omission_points": null,
+    "trained_models_modified": false
+  },
+  "models_downloaded": false,
+  "models_trained": false,
+  "operational_weights_modified": false,
+  "real_audio_evaluated_in_this_delivery": 0,
+  "windows11_physical_execution_performed": false,
+  "human_accuracy_or_generalization_proven": false,
+  "real_737_comparison_performed": false,
+  "installer_generated": false,
+  "pr_merged": false,
+  "remaining": [
+    "Human approval of actual Windows baseline",
+    "Real Windows pilot with 20 audios and adjudication",
+    "Confirmation of actual CCC activation and dates",
+    "Authorization of numerical omission sanction",
+    "Real generalization and throughput validation"
+  ]
+}

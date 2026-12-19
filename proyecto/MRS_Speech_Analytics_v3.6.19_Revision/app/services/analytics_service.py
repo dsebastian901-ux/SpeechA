@@ -66,7 +66,27 @@ class AnalyticsService:
     def shared_quality_decision(metadata, score, minimum_score=80, duration_seconds=None, base_classification=None):
         """Puerta única para lotes, reanálisis, audio individual y reportes."""
         from app.services.quality_decision import evaluate_quality
-        return evaluate_quality(metadata, score, minimum_score, duration_seconds, base_classification)
+        decision = evaluate_quality(metadata, score, minimum_score, duration_seconds, base_classification)
+        from app.services.learned_quality import record_final_decision
+        record_final_decision(metadata, decision)
+        return decision
+
+    @staticmethod
+    def integrate_learned_analysis(analysis, transcription, trace, resolution,
+                                   plan, status, role, intent, policy=None,
+                                   context_present=False):
+        """Update the product result using the same gate as local evaluation.
+
+        Callers supply source-bound observations; models and normative rules
+        remain external to this adapter. Persist the returned AnalyticsModel.
+        """
+        from app.services.learned_quality import integrate
+        metadata, decision, audit = integrate(
+            analysis.metadata, analysis.compliance_score, transcription, trace,
+            resolution, plan, status, role, intent, policy, context_present)
+        analysis.metadata = metadata
+        analysis.compliance_status = metadata['compliance_status_after_decision']
+        return analysis
 
     # =========================================================
     # STOPWORDS
@@ -221,6 +241,8 @@ class AnalyticsService:
         cls,
         transcription: TranscriptionModel,
         operational_context: Optional[Dict] = None,
+        *, learned_observations: Optional[Dict] = None, _apply_local_learning: bool = True,
+        _learned_attempt: Optional[Dict] = None, _apply_status_policy: bool = True,
     ) -> AnalyticsModel:
         """
         Ejecuta el análisis local de una transcripción.
@@ -373,6 +395,7 @@ class AnalyticsService:
         compliance = cls.calculate_basic_compliance(
             text,
             operational_context=enriched_context,
+            **({"_learned_attempt": _learned_attempt} if _learned_attempt is not None else {}),
         )
         compliance_finished = perf_counter()
 
@@ -580,6 +603,14 @@ class AnalyticsService:
             'clock': 'PERF_COUNTER_WALL_SECONDS',
         }
 
+        if learned_observations is not None:
+            cls.integrate_learned_analysis(analysis, transcription, **learned_observations)
+        elif _apply_local_learning:
+            from app.services.local_learned_runtime import apply_configured
+            apply_configured(analysis, transcription, operational_context or {})
+        if _apply_status_policy:
+            from app.services.bradescard_policy import apply as apply_bradescard_policy
+            apply_bradescard_policy(analysis,transcription,operational_context or {})
         return analysis
 
     # =========================================================
@@ -1090,6 +1121,7 @@ class AnalyticsService:
         cls,
         text: str,
         operational_context: Optional[Dict] = None,
+        *, _learned_attempt: Optional[Dict] = None,
     ) -> Dict:
         """
         Motor de calidad y cumplimiento basado en el Manual Operativo
@@ -2591,7 +2623,7 @@ class AnalyticsService:
         elif explicit_farewell:
             call_end_result = "CIERRE NORMAL"
         elif trailing_silence >= 12.0:
-            call_end_result = "NO DETERMINADO - REVISION"
+            call_end_result = "HUECO ASR FINAL - RESPONSABLE NO DETERMINADO"
         else:
             call_end_result = "CIERRE NORMAL/NO DETERMINADO"
 
@@ -2671,8 +2703,11 @@ class AnalyticsService:
             "abandonment_review": abandonment_review,
             "callback_proposed": callback_proposed,
             "callback_evidence": hangup_evidence['callback'],
-            "reason": "Devolución de llamada propuesta; confirmar acuerdo y continuación." if callback_proposed else "Silencio o finalización sin responsable confirmado; revisar audio",
+            "reason": ("Devolución de llamada propuesta; confirmar acuerdo y continuación." if callback_proposed
+                       else "Hueco entre segmentos ASR y final del archivo; no acredita silencio ni quién desconecta." if call_end_result == "HUECO ASR FINAL - RESPONSABLE NO DETERMINADO"
+                       else "Silencio o finalización sin responsable confirmado; revisar audio"),
             "review_required": bool(abandonment_review or callback_proposed),
+            "gap_is_acoustic_confirmation": False,
         }
 
         # Los tiempos pertenecen al ASR original; la normalización visual de
@@ -3331,7 +3366,12 @@ class AnalyticsService:
             amount=prior_payment_total, minimum=minimum_for_attempt,
             amount_review=prior_payment_binding['review_required'],
             receipt=receipt_assessment, proposals=new_payment_proposals)
-        negotiation_attempt = bool(negotiation_attempt or reported_management['has_collection_action'])
+        # A source-bound offer is an observed collection attempt, never an
+        # accepted agreement. The same rubric computes all points and blockers.
+        from app.services.learned_batch_evidence import valid_attempt
+        learned_attempt = valid_attempt(_learned_attempt, text)
+        negotiation_attempt = bool(negotiation_attempt or reported_management['has_collection_action']
+                                   or learned_attempt)
         shortfall_managed_without_acceptance = bool(reported_management['applies']
             and reported_management['insufficient'] and reported_management['has_collection_action']
             and not confirms_commitment)

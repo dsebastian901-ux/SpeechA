@@ -118,7 +118,7 @@ def _evidence(metadata, code):
     return ' | '.join(texts), ' | '.join(dict.fromkeys(windows))
 
 
-def _record(item, source):
+def _record(item, source, *, saved_only=False):
     relation = item.get('relation') or {}
     result = item.get('result') or {}
     analytics = item.get('analytics') or {}
@@ -186,7 +186,14 @@ def _record(item, source):
         e['evidence'], e['window'] = _evidence(metadata, e['code'])
         e['reason'] = ' | '.join(e.pop('reasons'))
         e['state'] = 'INCUMPLIMIENTO_CRITICO_REPORTADO' if e['grave'] else 'DESCUENTO_O_INCUMPLIMIENTO_REPORTADO'
-    motive = detect_nonpayment(item)
+    if saved_only:
+        ccc = metadata.get('bradescard_policy_validation') or {}
+        labels = ccc.get('client_reasons') or []
+        evidence = [{'text':str(e.get('quote') or e.get('text') or '')} for e in ccc.get('reason_evidence') or [] if isinstance(e,dict)]
+        motive = {'primary':' | '.join(labels) if labels else 'SIN_MOTIVO_GUARDADO',
+                  'evidence':evidence,'origin':'EVALUACION_CCC_GUARDADA' if labels else 'NO_DOCUMENTADO_EN_ORIGEN'}
+    else:
+        motive = detect_nonpayment(item)
     record = {'file': filename, 'card': card, 'gestor': str(relation.get('gestor') or 'SIN GESTOR'),
               'supervisor': str(relation.get('supervisor') or 'SIN SUPERVISOR'), 'date': actual_date,
               'date_basis': date_basis, 'classification': raw_class,
