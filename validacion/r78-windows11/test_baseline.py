@@ -130,8 +130,12 @@ def test_proposal_rejects_inconsistent_copies_and_writing_into_originals(tmp_pat
 def test_historical_references_are_partial_and_bound_to_repository_record():
     refs=N.read(HERE/'REFERENCIAS_WHISPER.json');repo=HERE.parents[1]
     source=repo/refs['source_file']
-    assert N.sha(source)==refs['source_file_sha256']
-    original=N.read(source)
+    import subprocess,hashlib
+    canonical=subprocess.check_output(['git','show',refs['source_commit']+':'+refs['source_file']],cwd=repo)
+    assert hashlib.sha256(canonical).hexdigest()==refs['source_file_sha256']
+    # Historical provenance is the exact pinned Git blob, not a CRLF-converted checkout.
+    assert source.read_bytes().replace(b'\r\n',b'\n')==canonical.replace(b'\r\n',b'\n')
+    original=json.loads(canonical)
     for row in original['offline_decoder_small_medium']:
         assert refs['weights_only'][row['model']]['sha256']==row['model_sha256_unchanged']
     assert refs['complete_six_file_reference_available'] is False and len(refs['missing_historical_files'])==4

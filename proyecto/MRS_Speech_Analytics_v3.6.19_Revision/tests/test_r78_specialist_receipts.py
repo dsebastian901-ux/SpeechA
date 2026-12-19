@@ -41,3 +41,24 @@ def test_actual_onnx_session_proxy_records_success_and_failure():
         with pytest.raises(Exception):head.run(None,{'wrong':np.array([2],dtype=np.float32)})
     assert receipt['actual_neural_execution_proven'] and receipt['operations']['specialist']['failed_calls']==1
     assert receipt['operations']['minilm']['successful_calls']==1
+
+
+def test_frozen_receipt_identity_uses_existing_checked_manifest_without_source_introspection(tmp_path,monkeypatch):
+    import importlib.util,json
+    from pathlib import Path
+    from app.services import specialist_execution as S,batch_runtime_state as B
+    source_identity=S.normalizer_identity()
+    files={'services/transcription_services.py':source_identity}
+    manifest={'schema':1,'engine_fingerprint':'a'*64,'files_sha256':files,'manifest_digest':B.digest(files)}
+    app=tmp_path/'app';(app/'resources').mkdir(parents=True)
+    path=app/'resources/engine_source_manifest.json';path.write_text(json.dumps(manifest))
+    monkeypatch.setattr(S,'__file__',str(app/'services/specialist_execution.py'))
+    monkeypatch.setattr(B,'__file__',str(app/'services/batch_runtime_state.py'))
+    monkeypatch.setattr(S.sys,'frozen',True,raising=False);B.engine_fingerprint.cache_clear()
+    try:
+        assert S.normalizer_identity()==source_identity
+        r=S.lineage(SimpleNamespace(text='Pago.',metadata={}))
+        assert S.verify_lineage('Pago.',r)
+        manifest['files_sha256']={};manifest['manifest_digest']=B.digest({});path.write_text(json.dumps(manifest));B.engine_fingerprint.cache_clear()
+        with pytest.raises(ValueError):S.normalizer_identity()
+    finally:B.engine_fingerprint.cache_clear()

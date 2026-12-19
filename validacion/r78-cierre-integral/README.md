@@ -13,7 +13,9 @@ Whisper. Ejemplo sintético: `7.2000 pesos` → `7,200 pesos`. Antes, una ejecuc
 correcta podía fallar `executed_and_source_bound` por esa diferencia.
 
 Ahora se conservan SHA del texto original, SHA del texto efectivo, identidad de
-la transformación existente y SHA de su implementación. Se acepta exclusivamente
+la transformación existente y SHA del módulo fuente con finales LF. En una
+aplicación PyInstaller se obtiene del manifiesto del motor ya validado: no se
+requiere inspeccionar fuentes ausentes dentro del ejecutable. Se acepta exclusivamente
 IDENTITY o la transformación monetaria exacta; cambios arbitrarios, negaciones
 alteradas o SHA distintos no se acreditan. No se reescribe Whisper para hacer
 coincidir un resultado esperado.
@@ -161,3 +163,15 @@ separa aciertos reportados, prioridades y evolución por supervisor, sin incluir
 transcripciones. Los incrementos/descensos de puntaje automático se diferencian
 de mejoras verificadas. El histórico se agrega por fuente en una sola pasada
 para evitar recorrer todas las evaluaciones una vez por checkpoint.
+
+En CI Windows Server se corrigieron dos expectativas de pruebas, sin relajar el
+producto: (1) la procedencia histórica se verifica contra los bytes del blob Git
+fijado, porque el checkout Windows convierte LF a CRLF; los SHA de pesos binarios
+no cambian; (2) el controlador del piloto debe rechazar Windows Server anterior
+a build 22000 antes de crear una ejecución, conservando el requisito de Windows
+11. Ese rechazo no se etiqueta como una ejecución real de veinte llamadas.
+
+La identidad de la normalización también funciona sin fuentes `.py` en una
+aplicación PyInstaller: usa el manifiesto comprobado del motor. Ausencia,
+alteración o huella faltante impiden acreditación; no se sustituye el valor por
+una constante ni se desactiva la comprobación.

@@ -137,6 +137,11 @@ def test_controller_end_to_end_stops_at_real_failed_preflight_and_keeps_sources(
     result=subprocess.run([sys.executable,'-I','-B',str(root/'validar.py'),'--config',str(selected)],
                           cwd=root,text=True,capture_output=True)
     assert result.returncode==2,(result.stdout,result.stderr)
+    if sys.platform=='win32' and sys.getwindowsversion().build<22000:
+        # Windows Server is not physical Windows 11 acceptance. Preserve the guard.
+        assert 'Windows 11' in result.stderr and not (root/'EJECUCIONES').exists()
+        assert all(V.sha(p)==digest for p,digest in original.items())
+        return
     runs=list((root/'EJECUCIONES').iterdir());assert len(runs)==1
     assert V.read(runs[0]/'modelos.json')['status']=='BLOCKED_MODELS'
     assert len(list((runs[0]/'inputs/audios').iterdir()))==20
