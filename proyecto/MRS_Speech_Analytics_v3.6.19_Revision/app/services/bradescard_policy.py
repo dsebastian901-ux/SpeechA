@@ -240,7 +240,7 @@ def evaluate(transcription,metadata,context,path=None):
     opportunity=bool(holder and (questions or exchange or completed))
     interrupted=bool(hangup and not questions and not opportunity)
     result['opportunity']='SI' if opportunity else 'NO' if interrupted else 'NO EVALUABLE'
-    result['inquiry_required']=bool(holder and opportunity)
+    result['inquiry_required']=bool(holder and opportunity and result['capture_required'])
     result['question_asked']='SI' if questions else 'NO' if opportunity and not questionable else 'NO EVALUABLE'
     if result['inquiry_required'] and result['question_asked']=='NO':
         result.update(normative_noncompliance=True,inquiry_omission=True,scoring_state='SANCTION_POINTS_PENDING_AUTHORIZATION')

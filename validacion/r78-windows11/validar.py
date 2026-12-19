@@ -228,15 +228,39 @@ def verify_models(config):
 def specialist_proof(item,events,model_id):
     meta=item.get('analytics_metadata') or {};runtime=meta.get('local_learned_runtime') or {}
     learned=meta.get('learned_conversation') or {};trace=learned.get('trace') or {}
-    text=(item.get('result') or {}).get('texto','')
+    raw=str((item.get('result') or {}).get('texto') or '')
+    raw_sha=hashlib.sha256(raw.encode()).hexdigest()
     head=sum(e.get('calls',0) for e in events if e['stage']=='specialist_head' and e.get('ok') is True)
     encoder=sum(e.get('calls',0) for e in events if e['stage']=='minilm' and e.get('ok') is True)
-    checked=bool(runtime.get('status')=='EXECUTED' and runtime.get('model_id')==model_id
-        and learned.get('model_id')==model_id and trace.get('source')==hashlib.sha256(text.encode()).hexdigest()
-        and head>0 and encoder>0)
-    return {'executed_and_source_bound':checked,'head_calls':head,'encoder_calls':encoder,
-        'source_sha256':trace.get('source'),'model_id':runtime.get('model_id'),
+    receipt=runtime.get('execution_receipt');lineage=runtime.get('source_lineage')
+    lineage_ok=False;effective_sha=raw_sha
+    if lineage:
+        from app.services.specialist_execution import verify_lineage
+        lineage_ok=verify_lineage(raw,lineage)
+        effective_sha=lineage.get('effective_sha256')
+    else:lineage_ok=trace.get('source')==raw_sha
+    checks={'runtime_executed':runtime.get('status')=='EXECUTED',
+        'runtime_model_matches':runtime.get('model_id')==model_id,
+        'stored_model_matches':learned.get('model_id')==model_id,
+        'source_lineage_verified':lineage_ok,'trace_input_matches':trace.get('source')==effective_sha}
+    if receipt is not None:
+        head=(receipt.get('operations',{}).get('specialist') or {}).get('successful_calls',0)
+        encoder=(receipt.get('operations',{}).get('minilm') or {}).get('successful_calls',0)
+        checks.update(receipt_model_matches=receipt.get('model_id')==model_id,
+            receipt_input_matches=receipt.get('input_sha256')==effective_sha,
+            actual_neural_execution=receipt.get('actual_neural_execution_proven') is True)
+    checks.update(successful_head_calls=head>0,successful_encoder_calls=encoder>0)
+    checked=all(checks.values());failures=[k for k,v in checks.items() if not v]
+    status=('PROVEN' if checked else 'NO_USEFUL_ASR_TEXT' if not raw.strip()
+        else 'PRODUCT_ERROR' if item.get('status')=='error' else 'NOT_PROVEN')
+    return {'executed_and_source_bound':checked,'state':status,'failed_checks':failures,'checks':checks,
+        'head_calls':head,'encoder_calls':encoder,'raw_source_sha256':raw_sha,
+        'effective_source_sha256':effective_sha,'source_sha256':trace.get('source'),'model_id':runtime.get('model_id'),
+        'receipt_basis':'PRODUCT_REAL_ONNX_OPERATIONS' if receipt is not None else 'LEGACY_EXTERNAL_TIMERS',
+        'source_lineage':lineage,'proposal_generated':bool(trace.get('resolution')),
         'proposal_consumed':bool(learned.get('source_proposal_consumed')),
+        'evidence_consumed':(trace.get('integration') or {}).get('evidence') or [],
+        'normative_decision':trace.get('normative_decision'),
         'quality_changed_by_adapter':bool((trace.get('integration') or {}).get('quality_changed')),
         'score_reconciled':bool((meta.get('penalty_reconciliation') or {}).get('score_changed')),
         'roles_consumed_by_ccc_policy':checked and any(e.get('role_source')=='EXISTING_SOURCE_BOUND_SPECIALIST_ESTIMATE'
@@ -269,7 +293,7 @@ def install_timers(version,model_id):
         original=R.load_detector;installed=set()
         class TimedSession:
             def __init__(self,inner,stage='specialist_head'):
-                if not isinstance(inner,ort.InferenceSession):raise TypeError('No es una sesión ONNX Runtime real')
+                if not isinstance(getattr(inner,'raw_session',inner),ort.InferenceSession):raise TypeError('No es una sesión ONNX Runtime real')
                 self.inner=inner;self.stage=stage
             def run(self,*args,**kwargs):return wrap(self.inner.run,self.stage)(*args,**kwargs)
             def __getattr__(self,key):return getattr(self.inner,key)
@@ -340,7 +364,7 @@ def worker(version,run):
     write(Path(run)/version/'resultado.json',result)
     errors=[r['audio'] for r in rows if r['item'].get('status')!='completado' or r['item'].get('report_error') or r['medium_state']=='ATTEMPT_FAILED' or r['item'].get('context_asr_recovery_error')]
     missing=[r['audio'] for r in rows if version=='r78' and not r['specialist_proof']['executed_and_source_bound']]
-    result.update(errors=errors,specialist_not_proven=missing,status='VERIFIED_RUN' if not errors and not missing and batch.last_report_path else 'INCOMPLETE_OR_ERROR')
+    result.update(errors=errors,specialist_not_proven=missing,execution_diagnostics={r['audio']:r['specialist_proof'] for r in rows},status='VERIFIED_RUN' if not errors and not missing and batch.last_report_path else 'INCOMPLETE_OR_ERROR')
     write(Path(run)/version/'resultado.json',result)
     return 0 if result['status']=='VERIFIED_RUN' else 3
 

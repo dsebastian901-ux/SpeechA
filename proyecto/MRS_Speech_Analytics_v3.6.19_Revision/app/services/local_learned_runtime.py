@@ -87,8 +87,11 @@ def apply_configured(analysis,transcription,context):
         metadata=deepcopy(analysis.metadata)
         metadata['conversation_facts']=source_meta['conversation_facts']
         prior=(source_meta.get('negotiation_validation') or {}).get('prior_payment_evidence')
-        output=run(transcription,context,detector,baseline=(source_base,metadata),
-                   interpretation_prior=prior or [])
+        from app.services.specialist_execution import capture,lineage
+        source_lineage=lineage(transcription)
+        with capture(detector.model_id,transcription.text) as execution_receipt:
+            output=run(transcription,context,detector,baseline=(source_base,metadata),
+                       interpretation_prior=prior or [])
         trace=output['trace']
         from app.services.learned_batch_evidence import reconcile_attempt
         analysis, output, recalculated = reconcile_attempt(
@@ -117,7 +120,8 @@ def apply_configured(analysis,transcription,context):
             'status':'EXECUTED','seconds':perf_counter()-started,
             'model_id':detector.model_id,'offline':True,'training_performed':False,
             'additional_source_normative_passes':1,'normative_passes_total':2+int(recalculated),
-            'saved_decision_reused':False}
+            'saved_decision_reused':False,'execution_receipt':execution_receipt,
+            'source_lineage':source_lineage}
         stages=deepcopy(original_analysis.metadata.get('analysis_stage_seconds'))
         if stages is not None:
             effective['analysis_stage_seconds']=stages

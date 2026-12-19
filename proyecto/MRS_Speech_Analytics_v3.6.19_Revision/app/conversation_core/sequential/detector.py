@@ -4,15 +4,17 @@ import hashlib,json
 import numpy as np
 from .contract import require,FIELDS,digest,validate
 from app.conversation_core.specialized import Features,session
+from app.services.specialist_execution import ObservedSession
 
 class Detector:
     def __init__(self,models,version,cache=None):
         self.features=Features(models,Path(__file__).with_name('manifest.json'),cache)
+        self.features.encoder.session=ObservedSession(self.features.encoder.session,'minilm')
         meta=json.loads((version/'version.json').read_text())
         path=version/'hechos.int8.onnx'
         require(meta['encoder']==self.features.version and meta['schema']==digest(FIELDS)
                 and meta[path.name]==hashlib.sha256(path.read_bytes()).hexdigest(),'Modelo incompatible')
-        self.runtime=session(path)
+        self.runtime=ObservedSession(session(path),'specialist')
         self.model_id=meta[path.name]
         self.privacy=None
         reconstructed=None
@@ -30,7 +32,7 @@ class Detector:
             expected=(reconstructed['privacy_sha256'] if reconstructed else
                       json.loads(Path(__file__).with_name('privacy_identity.json').read_text())['sha256'])
             require(digest_prior==expected,'Privacidad incompatible')
-            self.privacy=SimpleNamespace(runtime=session(prior),model_id=digest_prior)
+            self.privacy=SimpleNamespace(runtime=ObservedSession(session(prior),'privacy'),model_id=digest_prior)
 
     def infer(self,text):
         x,spans=self.features(text)

@@ -47,7 +47,7 @@ class ReportsView(ctk.CTkFrame):
 
         self._build_header()
         self.consolidate_button = ctk.CTkButton(
-            self.header, text='Reportes de varios lotes', width=210,
+            self.header, text='Importar histórico de lotes', width=210,
             command=self.open_consolidated_reports)
         self.consolidate_button.grid(row=2, column=0, columnspan=2, padx=24, pady=(0, 14), sticky='w')
         self._build_content()
@@ -151,20 +151,25 @@ class ReportsView(ctk.CTkFrame):
 
     @view_permission('reports')
     def open_consolidated_reports(self):
-        from app.ui.views.consolidated_reports_dialog import ConsolidatedReportsDialog
-        existing = getattr(self, '_consolidated_dialog', None)
-        if existing is not None and existing.winfo_exists():
-            existing.lift()
-            return
-        self._consolidated_dialog = ConsolidatedReportsDialog(self)
+        self.report_tabs.set('Histórico de llamadas')
+        self.historical_panel.import_files()
 
     # =========================================================
     # CONTENIDO
     # =========================================================
 
     def _build_content(self):
+        from app.ui.views.historical_reports_panel import HistoricalReportsPanel
+        self.report_tabs = ctk.CTkTabview(self)
+        self.report_tabs.grid(row=1,column=0,padx=20,pady=(0,20),sticky='nsew')
+        history = self.report_tabs.add('Histórico de llamadas')
+        current = self.report_tabs.add('Proyecto actual')
+        history.grid_rowconfigure(0,weight=1);history.grid_columnconfigure(0,weight=1)
+        current.grid_rowconfigure(1,weight=1);current.grid_columnconfigure(0,weight=1)
+        self.historical_panel = HistoricalReportsPanel(history)
+        self.historical_panel.grid(row=0,column=0,sticky='nsew')
         self.content = ctk.CTkScrollableFrame(
-            self,
+            current,
             fg_color="transparent",
         )
 

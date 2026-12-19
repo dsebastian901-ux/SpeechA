@@ -20,7 +20,7 @@ def build(output):
             if Path(p).suffix.lower() not in {'.py','.json','.txt','.ico','.png','.yaml','.yml'}:continue
             if '/resources/models/' in p:raise ValueError('Unexpected embedded models')
             values[f'engines/{name}/'+p[len(PREFIX):]]=subprocess.check_output(['git','show',revision+':'+p],cwd=REPO)
-    for name in ('validar.py','INICIAR_VALIDACION.cmd','LEEME.md','.gitignore','VALIDACION_PREPARACION.json','baseline.py','REGISTRAR_BASELINE.cmd','BASELINE_OPERATIVO.md','REFERENCIAS_WHISPER.json','bradescard_policy_history.example.json','POLITICA_BRADESCARD.md'):
+    for name in ('validar.py','INICIAR_VALIDACION.cmd','LEEME.md','.gitignore','VALIDACION_PREPARACION.json','baseline.py','REGISTRAR_BASELINE.cmd','BASELINE_OPERATIVO.md','REFERENCIAS_WHISPER.json','bradescard_policy_history.example.json','POLITICA_BRADESCARD.md','diagnosticar.py','REPORTES_HISTORICOS.md'):
         data=(HERE/name).read_bytes()
         if name.endswith('.cmd'):data=data.replace(b'\r\n',b'\n').replace(b'\n',b'\r\n')
         values[name]=data

@@ -30,7 +30,7 @@ class WindowsStartupTests(unittest.TestCase):
         # or GUI rendering. Controlled import fixtures require no downloads
         # and do not inherit a developer's global site-packages.
         site=cls.good/'Lib/site-packages';site.mkdir(parents=True,exist_ok=True)
-        for module in ['customtkinter','PIL.Image','openpyxl','faster_whisper','av','imageio_ffmpeg','docx',
+        for module in ['customtkinter','PIL.Image','openpyxl','faster_whisper','av','imageio_ffmpeg','docx','pptx',
                        'cryptography.hazmat.primitives.asymmetric.ed25519']:
             parts=module.split('.');parent=site
             for part in parts[:-1]:

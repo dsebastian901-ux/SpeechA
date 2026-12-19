@@ -143,3 +143,41 @@ def test_controller_end_to_end_stops_at_real_failed_preflight_and_keeps_sources(
     assert not list(runs[0].rglob('resultado.json'))
     assert not (runs[0]/'COMPARATIVO_R77_R78.xlsx').exists()
     assert all(V.sha(p)==digest for p,digest in original.items())
+
+
+def test_money_normalized_source_verified_only_with_exact_lineage(monkeypatch):
+    import hashlib
+    from types import SimpleNamespace
+    from app.services.specialist_execution import lineage
+    raw='Titular: Pagaré 7.2000 pesos mañana.';effective='Titular: Pagaré 7,200 pesos mañana.';model='TEST_NOT_REAL_MODEL'
+    source=lineage(SimpleNamespace(text=effective,metadata={'texto_whisper_original':raw}))
+    item={'result':{'texto':raw},'analytics_metadata':{'local_learned_runtime':{
+        'status':'EXECUTED','model_id':model,'source_lineage':source,
+        'execution_receipt':{'model_id':model,'input_sha256':hashlib.sha256(effective.encode()).hexdigest(),
+            'actual_neural_execution_proven':True,'operations':{'minilm':{'successful_calls':1},'specialist':{'successful_calls':1}}}},
+        'learned_conversation':{'model_id':model,'trace':{'source':source['effective_sha256']}}}}
+    # Manually supplied metadata tests only verification logic, not neural evidence.
+    assert V.specialist_proof(item,[],model)['executed_and_source_bound']
+    item['result']['texto']='Titular: No pagaré.'
+    assert not V.specialist_proof(item,[],model)['executed_and_source_bound']
+
+
+def test_false_receipt_rejected_even_with_successful_legacy_timers():
+    import hashlib
+    text='SYNTHETIC';model='TEST';digest=hashlib.sha256(text.encode()).hexdigest()
+    item={'result':{'texto':text},'analytics_metadata':{'local_learned_runtime':{'status':'EXECUTED','model_id':model,
+        'execution_receipt':{'model_id':model,'input_sha256':digest,'actual_neural_execution_proven':False,'operations':{}}},
+        'learned_conversation':{'model_id':model,'trace':{'source':digest}}}}
+    proof=V.specialist_proof(item,[{'stage':'specialist_head','calls':1,'ok':True},{'stage':'minilm','calls':1,'ok':True}],model)
+    assert not proof['executed_and_source_bound'] and 'actual_neural_execution' in proof['failed_checks']
+
+
+def test_legacy_diagnosis_identifies_representation_mismatch_without_claiming_execution():
+    import hashlib
+    spec=importlib.util.spec_from_file_location('diagnostic',HERE/'diagnosticar.py');D=importlib.util.module_from_spec(spec);spec.loader.exec_module(D)
+    raw='Titular: Pagaré 7.2000 pesos mañana.';normalized='Titular: Pagaré 7,200 pesos mañana.'
+    model='SYNTHETIC_TEST';item={'result':{'texto':raw},'analytics_metadata':{'local_learned_runtime':{'status':'EXECUTED','model_id':model},
+        'learned_conversation':{'model_id':model,'trace':{'source':hashlib.sha256(normalized.encode()).hexdigest()}}}}
+    result=D.diagnose({'rows':[{'audio':'synthetic.wav','item':item}],'events':[]},model)
+    assert result['rows'][0]['legacy_money_representation_mismatch']
+    assert result['not_proven']==1 and not result['rows'][0]['new_execution_accredited']

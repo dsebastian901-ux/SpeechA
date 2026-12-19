@@ -261,3 +261,10 @@ def test_two_adjacent_agent_sentences_before_interruption_do_not_prove_opportuni
     value=P.evaluate(tx,meta(),context(status='TITULAR CUELGA'))
     assert value['opportunity']=='NO' and value['question_asked']=='NO EVALUABLE'
     assert not value['inquiry_omission'] and value['omission_points'] is None
+
+@pytest.mark.parametrize('status',['CONVENIO','ACLARACION','ALEGA PAGO'])
+def test_new_instruction_no_inquiry_obligation_outside_three_statuses(policy,status):
+    tx=t('Gestor: Puede realizar un pago. Titular: Lo entiendo. Gestor: ¿Qué día podría pagar?')
+    r=P.evaluate(tx,meta(status),context(status=status))
+    assert r['opportunity']=='SI' and not r['capture_required'] and not r['inquiry_required']
+    assert not r['inquiry_omission'] and r['omission_points'] is None

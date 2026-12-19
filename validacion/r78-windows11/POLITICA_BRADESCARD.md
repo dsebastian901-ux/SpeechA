@@ -58,7 +58,9 @@ para determinar la política correcta; no se inventa la fecha.
 
 La captura de CCC se exige **solo** para NEGATIVA DE PAGO, NO DEFINE FECHA DE PAGO
 y CONVENIO INCUMPLIDO, cuando activos. No se amplía a CONVENIO u otros estatus.
-La obligación de investigar/preguntar se registra por separado: una causa dicha
+La obligación de investigar/preguntar se limita también a esos tres estatus,
+conforme a la instrucción posterior de cierre integral; no se impone a CONVENIO,
+ALEGA PAGO ni ACLARACION. Se registra por separado: una causa dicha
 espontáneamente no se presenta como una pregunta realizada por el gestor.
 
 NO LO INFORMÓ requiere pregunta atribuida al gestor y respuesta posterior no
