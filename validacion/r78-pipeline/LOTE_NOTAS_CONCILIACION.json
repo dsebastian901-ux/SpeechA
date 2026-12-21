@@ -1,0 +1,188 @@
+{
+  "schema": "mrs-r78-batch-notes-reconciliation-evidence-1",
+  "generated_utc": "2026-12-18T20:50:12.977420+00:00",
+  "pr": "https://github.com/dsebastian901-ux/SpeechA/pull/7",
+  "code_revision": "bdf035a86752bf6419208842a122b9ea1675e755",
+  "production_route": [
+    "BatchService.process_all",
+    "AnalyticsService.analyze_transcription",
+    "local_learned_runtime.apply_configured",
+    "existing Detector + sequential.interpreter.run",
+    "learned_quality.integrate",
+    "shared_quality_decision",
+    "checkpoint + classified copy + BatchReportService"
+  ],
+  "learned_observations_external_argument_required": false,
+  "activation_requires_verified_local_trained_files": true,
+  "runtime_status_unconfigured": "NOT_CONFIGURED",
+  "runtime_status_missing_configured_files": "ERROR",
+  "no_text_status": "SKIPPED_NO_TEXT",
+  "silent_approval_fallback": false,
+  "implemented": {
+    "standard_batch_learned_events_to_interpretation_and_quality": true,
+    "source_bound_offer_to_existing_rubric_attempt_fact": true,
+    "reconciliation_score_penalties_observations_updated_together": true,
+    "reconciliation_does_not_reinfer_events": true,
+    "reconciliation_penalty_scope": [
+      "PEN_SIN_INTENTO_NEGOCIACION"
+    ],
+    "management_note_existing_specialized_literal_checker_in_product": true,
+    "management_note_classification_authority": false,
+    "management_note_acoustic_validation": false,
+    "management_note_semantic_validation_complete": false,
+    "existing_accepted_multipart_schedule_and_window_preserved": true,
+    "new_learned_agreement_requires_existing_rubric_obligations": true,
+    "new_learned_multipart_promotion_complete": false,
+    "restructure_authorization_inferred": false,
+    "excel_evidence_columns_and_existing_financial_audio_arco_tail_preserved": true,
+    "asr_gap_does_not_claim_disconnection_or_new_review_rule": true
+  },
+  "tests": {
+    "full_product": {
+      "source_commit": "bdf035a86752bf6419208842a122b9ea1675e755",
+      "source_unchanged_during_run": true,
+      "tests": 4126,
+      "passed": 4099,
+      "skipped": 27,
+      "failures": 0,
+      "errors": 0,
+      "wall_seconds": 579.1792440380013
+    },
+    "directed_including_export_arco_and_wait": {
+      "tests": 212,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 212
+    },
+    "groups_overlap_do_not_sum": true,
+    "backend": "EXPLICIT_ASR_AND_SPECIALIST_TEST_DOUBLES_NOT_TRAINED_INFERENCE",
+    "input_audio": "EXPLICIT_MARKER_NOT_REAL_AUDIO",
+    "real_services_executed": [
+      "relation Excel",
+      "AnalyticsService",
+      "rubric",
+      "event memory",
+      "quality gate",
+      "checkpoint persistence",
+      "classified copy",
+      "Excel export"
+    ],
+    "end_to_end_variants": [
+      "NEW_ASR_ROUTE_WITH_DOUBLE",
+      "EXISTING_ASR_JSON"
+    ],
+    "synthetic_score_example": {
+      "before": 85,
+      "after": 100,
+      "scope": "ROUTING_REGRESSION_NOT_REAL_ACCURACY"
+    },
+    "existing_test_expectations_changed": false
+  },
+  "normative_integrity": {
+    "baseline": "70fe310",
+    "code_revision": "bdf035a86752bf6419208842a122b9ea1675e755",
+    "unchanged_policy_files": {
+      "quality_decision.py": "bd9e45d8d65f37f39e7dc2f2538dc4b8d23410535ff5390b81838931667466cf",
+      "grave_date_policy.py": "6b30a75cdfb4ffca8c8ffe66a5d5adeff14cf9866d7dc8c95a36974c1b980b09",
+      "arco_validation.py": "cfbee26d60c016a5c3113f6590c5354f597694bb12527482661bf666386b030e",
+      "arco_applicability.py": "815bf919dffd99e8630239c735e8cf8652df47b3cecb7dd3a2a793dad64a4382",
+      "status_output_label.py": "1f0d87e004cefbf8b2bc43208cec6f1af84e56852d8324077e368f08755e84d5",
+      "short_call_policy.py": "70edf0a3f8c9e4274c8de9360c2cf0cfd70d91862fd104e33999964f784f8ff4",
+      "definitive_rejection.py": "5c9c15688623365c396d6c20fed9ca08f52e36746c68b3b4c64fa3c2e5c5b888",
+      "mora_payment_policy.py": "02d326d295385e0f72905f7139e66ee5e89a024cc35b6af3fa0c38bcb0b6a6c2"
+    },
+    "trained_parameters_modified": false,
+    "rubric_ast_regression": "test_rubric_only_adds_source_bound_attempt_fact_and_keeps_all_rules_and_points",
+    "rubric_change": "Additional exact-source current agent offer fact; unchanged rule conditions, points and remaining function AST."
+  },
+  "discarded_candidate": {
+    "code_revision": "2c227682c6b9d1482fbf1ac19a0b58e401213a85",
+    "full_run_completed": false,
+    "cause": "New columns appended before legacy tail copying broke two existing Excel layout checks.",
+    "correction": "Insert evidence columns before MRS detectado; retain original financial/audio/ARCO tail and original expectations."
+  },
+  "real_validation": {
+    "trained_model_inferences": 0,
+    "real_audio_processed": 0,
+    "calls_737_results_fabricated": false,
+    "model_check_status": "BLOCKED_MISSING_OR_INCOMPATIBLE_FILES",
+    "missing_required_files": [
+      "incremental/real01/hechos.int8.onnx",
+      "incremental/real01/version.json",
+      "mini/model_quint8_avx2.onnx",
+      "mini/tokenizer.json"
+    ],
+    "optional_incremental_state": [
+      "incremental/real01/estado.npz"
+    ],
+    "runtime_probe_executed": false,
+    "files": [
+      {
+        "file": "mini/config.json",
+        "required_for_inference": true,
+        "present": true,
+        "bytes": 645,
+        "sha256": "6300193cb75e01cf80c96decef7187dfb33094d97cc1490b7ead6ff134476e4e",
+        "status": "VERIFIED",
+        "expected_sha256": "6300193cb75e01cf80c96decef7187dfb33094d97cc1490b7ead6ff134476e4e"
+      },
+      {
+        "file": "mini/tokenizer.json",
+        "required_for_inference": true,
+        "present": false,
+        "status": "MISSING_OR_SYMLINK",
+        "expected_sha256": "2c3387be76557bd40970cec13153b3bbf80407865484b209e655e5e4729076b8"
+      },
+      {
+        "file": "mini/model_quint8_avx2.onnx",
+        "required_for_inference": true,
+        "present": false,
+        "status": "MISSING_OR_SYMLINK",
+        "expected_sha256": "98a01d88b7de996cdea58c32ca71208c09968d143798814b2ea09d3439dc334f"
+      },
+      {
+        "file": "incremental/real01/version.json",
+        "required_for_inference": true,
+        "present": false,
+        "status": "MISSING_OR_SYMLINK"
+      },
+      {
+        "file": "incremental/real01/hechos.int8.onnx",
+        "required_for_inference": true,
+        "present": false,
+        "status": "MISSING_OR_SYMLINK"
+      },
+      {
+        "file": "incremental/real01/estado.npz",
+        "required_for_inference": false,
+        "present": false,
+        "status": "MISSING_OR_SYMLINK"
+      }
+    ],
+    "semantic_accuracy": null,
+    "false_approvals": null,
+    "real_review_reduction": null,
+    "500_audio_in_8h_verified": false
+  },
+  "pending": [
+    "Trained specialist inference with original model files",
+    "Real 737 comparison and adjudicated metrics",
+    "Semantic/acoustic management-note validation",
+    "New learned multipart schedule promotion through complete normative validation",
+    "Reconciliation of other penalty domains only when independently justified",
+    "Physical disconnection attribution",
+    "Real full-pipeline batch throughput"
+  ],
+  "restrictions": {
+    "models_modified": false,
+    "models_trained": false,
+    "models_downloaded": false,
+    "weights_modified": false,
+    "operational_rules_changed": false,
+    "reserved_cases_used_for_adjustment": false,
+    "customer_data_sent_to_external_services": false,
+    "installer_generated": false,
+    "pr_merged": false
+  }
+}

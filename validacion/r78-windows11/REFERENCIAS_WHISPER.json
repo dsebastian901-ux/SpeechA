@@ -1,0 +1,36 @@
+{
+  "schema": "mrs-r78-partial-whisper-historical-references-1",
+  "complete_six_file_reference_available": false,
+  "source_commit": "b12e4892bf669a8d5051d4cb389ac266f1834ae6",
+  "source_file": "validacion/r72-cierre-empaquetado/PRUEBAS_FUNCIONALES.json",
+  "source_file_sha256": "2a1857a1d521c04e2ddcbc1c5ce51154b7f03395ad1882b630520e82697c0ff6",
+  "weights_only": {
+    "small": {
+      "file": "model.bin",
+      "sha256": "ca732cb1379efc49417d028465f543d83a39de2c61f3027678de103dc404ce73",
+      "source_json_pointer": "/offline_decoder_small_medium/0/model_sha256_unchanged"
+    },
+    "medium": {
+      "file": "model.bin",
+      "sha256": "8593ab622e7686ae1e8adc115fda11005fd2b2c854474e00b10212cf1ef614aa",
+      "source_json_pointer": "/offline_decoder_small_medium/1/model_sha256_unchanged"
+    }
+  },
+  "missing_historical_files": [
+    "small/config.json",
+    "small/tokenizer.json",
+    "medium/config.json",
+    "medium/tokenizer.json"
+  ],
+  "audit_scope": {
+    "git_records_and_history_examined": true,
+    "local_delivery_zips_examined": 22,
+    "local_delivery_model_reference_members_found": 0,
+    "candidate_artifact_id": 16317127738,
+    "candidate_artifact_endpoint_status": 404,
+    "candidate_job_logs": "Blocked: HTTP 403 from productionresultssa8.blob.core.windows.net; no log inventory recovered",
+    "github_releases_found": 0,
+    "models_downloaded": false
+  },
+  "meaning": "Historical recorded weight checksums only. Not an upstream authenticity certificate or full CT2 manifest. No claim that the current Windows copies match: their six hashes were not supplied here."
+}

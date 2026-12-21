@@ -1,0 +1,36 @@
+{
+  "schema": "mrs-bradescard-catalog-20261219-1",
+  "source_document": "Comunicado_status_motivo_no_pago.docx",
+  "source_sha256": "954ed3fccf49786fe4b9ea9450ccfba5fb36fb9bb080150d159d5b97bfc4169d",
+  "communication_date": "2026-12-18",
+  "minimum_effective_date": "2026-12-19",
+  "activation_condition": "STATUSES_ACTIVE_IN_CCC",
+  "labels": [
+    "CAMBIO EN INGRESOS",
+    "DESEMPLEO",
+    "ENFERMEDAD / INCAPACIDAD (IMSS)",
+    "SIN CAPACIDAD DE PAGO",
+    "NO CONTRATÓ EL PRODUCTO",
+    "CONTRATÓ PARA UN TERCERO",
+    "EN PROCESO CON ASEGURADORA",
+    "DESCONTROL FINANCIERO",
+    "SIN INTERÉS",
+    "BIEN ROBADO / DAÑADO",
+    "NO ESTÁ DE ACUERDO CON LOS MONTOS",
+    "DESEA DESCUENTO",
+    "NO LO INFORMÓ"
+  ],
+  "ccc_reason_required_statuses": [
+    "NEGATIVA DE PAGO",
+    "NO DEFINE FECHA DE PAGO",
+    "CONVENIO INCUMPLIDO"
+  ],
+  "new_statuses": [
+    "CUELGAN",
+    "TITULAR CUELGA",
+    "ALEGA PAGO",
+    "ACLARACION",
+    "NO CONOCEN A REF"
+  ],
+  "omission_points": null
+}

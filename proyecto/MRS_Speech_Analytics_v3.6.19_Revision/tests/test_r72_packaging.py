@@ -76,3 +76,12 @@ def test_model_payload_cannot_include_customer_documents_or_local_profiles(tmp_p
     for name in ('model.bin','config.json','tokenizer.json','cuentas.json','customer_document.xlsx','batch_checkpoint.json'):
         (tmp_path/name).write_bytes(b'synthetic fixture')
     assert {p.name for p in BUILD.model_payload(tmp_path)}=={'model.bin','config.json','tokenizer.json'}
+
+
+def test_historical_report_runtime_and_official_catalog_are_bundled():
+    spec=(ROOT/'packaging/windows/MRS.spec').read_text()
+    assert "'pptx'" in spec and "'app/config/bradescard_20261219_catalog.json'" in spec
+    locks=(ROOT/'packaging/windows/requirements-win64.lock').read_text()
+    assert 'python-pptx==1.0.2' in locks
+    from tools.check_startup_environment import COMPONENTS
+    assert ('pptx','python-pptx') in COMPONENTS

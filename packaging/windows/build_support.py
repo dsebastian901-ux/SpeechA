@@ -23,12 +23,14 @@ def model_payload(folder):
 def engine_manifest(app=APP):
     from app.services.batch_runtime_state import digest
     files={};fingerprint=hashlib.sha256()
-    for name in ('services','models','config'):
+    for name in ('services','models','config','conversation_core'):
         for path in sorted((Path(app)/'app'/name).rglob('*')):
             if path.is_file()and path.suffix in{'.py','.json','.yaml','.yml'}:
                 relative=path.relative_to(Path(app)/'app').as_posix();data=path.read_bytes().replace(b'\r\n',b'\n')
                 files[relative]=hashlib.sha256(data).hexdigest();fingerprint.update(relative.encode());fingerprint.update(data)
-    return {'schema':1,'engine_fingerprint':fingerprint.hexdigest(),'files_sha256':files,'manifest_digest':digest(files)}
+    from app.services.application_identity import build_record
+    return {'schema':1,'engine_fingerprint':fingerprint.hexdigest(),'files_sha256':files,'manifest_digest':digest(files),
+            'application_identity':build_record(app)}
 
 
 def check_models(root):

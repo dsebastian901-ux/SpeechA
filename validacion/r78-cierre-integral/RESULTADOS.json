@@ -1,0 +1,179 @@
+{
+  "schema": "mrs-r78-closeout-evidence-1",
+  "production_ready": false,
+  "installer_generated": false,
+  "pr_merged": false,
+  "core_product_commit": "9f67cb31996f02f78a82a2255660f6f075e39003",
+  "windows_utility_commit": "c284dd7f526b1b86c5750e2033159f5a432ede4f",
+  "full_product_regression": {
+    "source_commit": "6c3a9a41843fdbaa693dbbf0476541f11bb01cb5",
+    "source_unchanged_during_run": true,
+    "test_files": 165,
+    "tests": 4208,
+    "passed": 4179,
+    "skipped": 29,
+    "failures": 0,
+    "errors": 0,
+    "wall_seconds": 520.506519307004,
+    "all_passed": true
+  },
+  "full_product_sources_match_delivery": true,
+  "windows_ci": {
+    "url": "https://github.com/dsebastian901-ux/SpeechA/actions/runs/50459824982",
+    "platform": "Windows Server 2022 x64, Python 3.12",
+    "conclusion": "success",
+    "product_contract_tests": 213,
+    "product_passed": 212,
+    "product_skipped": 1,
+    "pilot_contract_tests": 58,
+    "pilot_passed": 58,
+    "failures": 0,
+    "real_client_audio_used": false,
+    "trained_model_inference_proven_by_this_ci": false,
+    "physical_windows11_acceptance": false
+  },
+  "report_io_benchmark": {
+    "synthetic": true,
+    "source_commit": "144dc47aba37607018549a9e67619b5d5d01210c",
+    "bytes": 202930900,
+    "checkpoints": 100,
+    "historical_snapshots": 100,
+    "historical_metrics_seconds": 0.024666547004017048,
+    "unique_calls": 120,
+    "evaluations": 12000,
+    "seconds": 1.2524000039993552,
+    "progress_events": 200,
+    "average_excludes_review": true,
+    "inference_or_regrading_performed": false,
+    "audio_throughput_validated": false,
+    "max_rss_kib": 77404
+  },
+  "exports_synthetic_demo": {
+    "synthetic_demo_only": true,
+    "native_win11_acceptance": false,
+    "unique_calls": 16,
+    "evaluations": 32,
+    "sheets": [
+      "General",
+      "Dictámenes",
+      "Llamadas únicas",
+      "Todas las evaluaciones",
+      "Comparativo histórico",
+      "Errores y evidencia",
+      "Errores recurrentes",
+      "Prioridades",
+      "REVISAR",
+      "Motivos no pago",
+      "CCC oficial",
+      "Evolución por checkpoint",
+      "Supervisores",
+      "Gestores",
+      "Fuentes",
+      "Advertencias"
+    ],
+    "ppt_slides": 12,
+    "ppt_images": 8,
+    "ppt_has_whisper_technical_text": false,
+    "words": [
+      {
+        "name": "003_Gestor DEMO 3.docx",
+        "paragraphs": 26,
+        "images": 2
+      },
+      {
+        "name": "004_Gestor DEMO 4.docx",
+        "paragraphs": 26,
+        "images": 2
+      },
+      {
+        "name": "001_Gestor DEMO 1.docx",
+        "paragraphs": 26,
+        "images": 2
+      },
+      {
+        "name": "002_Gestor DEMO 2.docx",
+        "paragraphs": 23,
+        "images": 2
+      }
+    ],
+    "pdfs": [
+      {
+        "name": "001_Gestor DEMO 1_UnaPagina.pdf",
+        "pages": 1
+      },
+      {
+        "name": "003_Gestor DEMO 3_UnaPagina.pdf",
+        "pages": 1
+      },
+      {
+        "name": "002_Gestor DEMO 2_UnaPagina.pdf",
+        "pages": 1
+      },
+      {
+        "name": "004_Gestor DEMO 4_UnaPagina.pdf",
+        "pages": 1
+      }
+    ],
+    "hashes_verified": true
+  },
+  "inherited_history_audit": {
+    "source_archive_sha256": "b69c3e2953eeeac8965bd79831395fe95ee78c4c6527dc31efd2148bab33c200",
+    "records": 7402,
+    "stored_evaluations": 9292,
+    "referenced_sources": 32,
+    "records_with_multiple_evaluations": 1645,
+    "records_with_quality_discrepancy": 536,
+    "training_performed": false,
+    "call_text_inspected": false,
+    "human_ground_truth_available": false,
+    "independent_validation_proven": false
+  },
+  "private_validation_package": {
+    "bytes": 4055077,
+    "sha256": "2fd8002688b806217835f53f7c029bd727d1487a2e5776122e6919a2bea42b86",
+    "entries": 489,
+    "versions": {
+      "r77": "0eef59c3c77c9a94691add8e0dbee43efcadf4aa",
+      "r78": "9f67cb31996f02f78a82a2255660f6f075e39003"
+    }
+  },
+  "archive_verification": {
+    "archive_crc_verified": true,
+    "all_entry_hashes_verified": true,
+    "entries": 489,
+    "utf8_launcher_verified": true,
+    "models_or_audios_included": false,
+    "actual_packaged_preflight_exit": 2,
+    "actual_packaged_preflight_status": "BLOCKED_MODELS",
+    "fake_call_results_created": false,
+    "versions": {
+      "r77": "0eef59c3c77c9a94691add8e0dbee43efcadf4aa",
+      "r78": "9f67cb31996f02f78a82a2255660f6f075e39003"
+    },
+    "package_sha256": "2fd8002688b806217835f53f7c029bd727d1487a2e5776122e6919a2bea42b86"
+  },
+  "normative_scope": {
+    "trained_models_modified": false,
+    "prior_weights_or_points_changed": false,
+    "official_reason_catalog_entries": 13,
+    "new_statuses": 5,
+    "reason_obligation_statuses": [
+      "NEGATIVA DE PAGO",
+      "NO DEFINE FECHA DE PAGO",
+      "CONVENIO INCUMPLIDO"
+    ],
+    "effective_date_minimum": "2026-12-19",
+    "ccc_confirmed_activation_required": true,
+    "new_sanction_points": null
+  },
+  "unresolved": {
+    "specific_cause_of_seven_real_calls": "NOT_ESTABLISHED_WITHOUT_PILOT_RESULTS",
+    "real_20_audio_pilot_results_available_in_this_execution": false,
+    "real_737_call_adjudicated_comparison": "NOT_AVAILABLE",
+    "audio_throughput_500_in_8_hours": "NOT_VALIDATED",
+    "independent_semantic_accuracy": "NOT_MEASURED",
+    "management_note_full_semantic_acoustic_validation": "INCOMPLETE; existing source/literal route only",
+    "automatic_new_learned_multipart_promotion": "NOT_SUPPORTED_WITHOUT_EXISTING_NORMATIVE_OBLIGATIONS",
+    "november_december_2026_original_analysis_documents": "NOT_LOCATED; original Word/PowerPoint/Excel needed for format comparison"
+  }
+}

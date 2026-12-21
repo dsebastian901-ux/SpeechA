@@ -1,0 +1,154 @@
+{
+  "scope": "INTEGRATION_CONTRACT_FIXTURES_NOT_MODEL_INFERENCE",
+  "real_calls_evaluated": 0,
+  "human_accuracy_measured": false,
+  "systems": {
+    "r76": [
+      {
+        "case": "missing_outcome",
+        "quality": "REVISAR",
+        "codes": [
+          "STATUS_INVALID"
+        ]
+      },
+      {
+        "case": "unresolved_negotiation",
+        "quality": "REVISAR",
+        "codes": [
+          "STATUS_INVALID",
+          "NEGOTIATION_INVALID_OR_UNCERTAIN"
+        ]
+      },
+      {
+        "case": "privacy_learned_only",
+        "quality": "REVISAR",
+        "codes": [
+          "STATUS_INVALID"
+        ]
+      },
+      {
+        "case": "arco_pending",
+        "quality": "REVISAR",
+        "codes": [
+          "ARCO_INCOMPLETE",
+          "STATUS_INVALID"
+        ]
+      },
+      {
+        "case": "call_end_pending",
+        "quality": "REVISAR",
+        "codes": [
+          "CALL_END",
+          "STATUS_INVALID"
+        ]
+      },
+      {
+        "case": "invalidating_penalty",
+        "quality": "FALLA_GRAVE",
+        "codes": [
+          "CONFIRMED_INVALIDATING_PENALTY",
+          "STATUS_INVALID"
+        ]
+      },
+      {
+        "case": "bad_source",
+        "quality": "REVISAR",
+        "codes": [
+          "STATUS_INVALID"
+        ]
+      }
+    ],
+    "r77": [
+      {
+        "case": "missing_outcome",
+        "quality": "APROBADO",
+        "codes": []
+      },
+      {
+        "case": "unresolved_negotiation",
+        "quality": "APROBADO",
+        "codes": []
+      },
+      {
+        "case": "privacy_learned_only",
+        "quality": "APROBADO",
+        "codes": []
+      },
+      {
+        "case": "arco_pending",
+        "quality": "REVISAR",
+        "codes": [
+          "ARCO_INCOMPLETE"
+        ]
+      },
+      {
+        "case": "call_end_pending",
+        "quality": "REVISAR",
+        "codes": [
+          "CALL_END"
+        ]
+      },
+      {
+        "case": "invalidating_penalty",
+        "quality": "FALLA_GRAVE",
+        "codes": [
+          "CONFIRMED_INVALIDATING_PENALTY"
+        ]
+      },
+      {
+        "case": "bad_source",
+        "quality": "APROBADO",
+        "codes": []
+      }
+    ],
+    "r78": [
+      {
+        "case": "missing_outcome",
+        "quality": "APROBADO",
+        "codes": []
+      },
+      {
+        "case": "unresolved_negotiation",
+        "quality": "REVISAR",
+        "codes": [
+          "NEGOTIATION_INVALID_OR_UNCERTAIN"
+        ]
+      },
+      {
+        "case": "privacy_learned_only",
+        "quality": "REVISAR",
+        "codes": [
+          "UNCERTAIN_DISCLOSURE"
+        ]
+      },
+      {
+        "case": "arco_pending",
+        "quality": "REVISAR",
+        "codes": [
+          "ARCO_INCOMPLETE"
+        ]
+      },
+      {
+        "case": "call_end_pending",
+        "quality": "REVISAR",
+        "codes": [
+          "CALL_END"
+        ]
+      },
+      {
+        "case": "invalidating_penalty",
+        "quality": "FALLA_GRAVE",
+        "codes": [
+          "CONFIRMED_INVALIDATING_PENALTY"
+        ]
+      },
+      {
+        "case": "bad_source",
+        "quality": "REVISAR",
+        "codes": [
+          "STATUS_INVALID"
+        ]
+      }
+    ]
+  }
+}

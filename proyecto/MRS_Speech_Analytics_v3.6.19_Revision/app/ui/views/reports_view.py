@@ -16,6 +16,7 @@ from tkinter import messagebox
 from app.core import project_manager
 from app.services.report_service import ReportService
 from app.ui.themes import Theme
+from app.ui.views.historical_reports_panel import FONT
 
 
 class ReportsView(ctk.CTkFrame):
@@ -47,9 +48,16 @@ class ReportsView(ctk.CTkFrame):
 
         self._build_header()
         self.consolidate_button = ctk.CTkButton(
-            self.header, text='Reportes de varios lotes', width=210,
+            self.header, text='Importar histórico', width=170,
             command=self.open_consolidated_reports)
-        self.consolidate_button.grid(row=2, column=0, columnspan=2, padx=24, pady=(0, 14), sticky='w')
+        self.consolidate_button.grid(row=0, column=2, padx=16, pady=10, sticky='e')
+        from app.services.application_identity import current,display
+        identity=current()
+        self.identity_label=ctk.CTkLabel(self.header,text=display(identity)+' · '+str(identity.get('branch') or identity['build_type'])+' · '+identity['identity_state'],text_color=Theme.colors.PRIMARY_DARK,font=(FONT,11),anchor='w')
+        self.identity_label.grid(row=2,column=0,columnspan=3,padx=24,pady=(0,6),sticky='ew')
+        self.data_state_label=ctk.CTkLabel(self.header,text='Datos históricos: sin cargar',font=(FONT,11),text_color=Theme.colors.TEXT_SECONDARY,anchor='w')
+        self.data_state_label.grid(row=3,column=0,columnspan=3,padx=24,pady=(0,6),sticky='ew')
+        self.bind('<Configure>',lambda event:self.identity_label.configure(wraplength=max(350,event.width-70)))
         self._build_content()
 
         self.load_report()
@@ -89,7 +97,7 @@ class ReportsView(ctk.CTkFrame):
             text="REPORTES",
             text_color=Theme.colors.PRIMARY,
             font=ctk.CTkFont(
-                family="Segoe UI",
+                family=FONT,
                 size=26,
                 weight="bold",
             ),
@@ -98,7 +106,7 @@ class ReportsView(ctk.CTkFrame):
             row=0,
             column=0,
             padx=24,
-            pady=(18, 4),
+            pady=(10, 2),
             sticky="w",
         )
 
@@ -111,7 +119,7 @@ class ReportsView(ctk.CTkFrame):
             text="Proyecto: Sin proyecto abierto",
             text_color=Theme.colors.TEXT_SECONDARY,
             font=ctk.CTkFont(
-                family="Segoe UI",
+                family=FONT,
                 size=12,
             ),
             anchor="w",
@@ -121,7 +129,7 @@ class ReportsView(ctk.CTkFrame):
             row=1,
             column=0,
             padx=24,
-            pady=(0, 18),
+            pady=(0, 8),
             sticky="w",
         )
 
@@ -149,22 +157,30 @@ class ReportsView(ctk.CTkFrame):
             sticky="e",
         )
 
+    def _historical_loaded(self,dataset):
+        self.data_state_label.configure(text=f"Datos: {len(dataset['sources'])} checkpoints · {len(dataset['evaluations'])} evaluaciones · {len(dataset['calls'])} llamadas únicas")
+
     @view_permission('reports')
     def open_consolidated_reports(self):
-        from app.ui.views.consolidated_reports_dialog import ConsolidatedReportsDialog
-        existing = getattr(self, '_consolidated_dialog', None)
-        if existing is not None and existing.winfo_exists():
-            existing.lift()
-            return
-        self._consolidated_dialog = ConsolidatedReportsDialog(self)
+        self.report_tabs.set('Histórico de llamadas')
+        self.historical_panel.import_files()
 
     # =========================================================
     # CONTENIDO
     # =========================================================
 
     def _build_content(self):
+        from app.ui.views.historical_reports_panel import HistoricalReportsPanel
+        self.report_tabs = ctk.CTkTabview(self,fg_color=Theme.colors.SURFACE,segmented_button_fg_color=Theme.colors.PRIMARY_SOFT,segmented_button_selected_color=Theme.colors.PRIMARY,segmented_button_unselected_color=Theme.colors.SURFACE,text_color=Theme.colors.TEXT_PRIMARY)
+        self.report_tabs.grid(row=1,column=0,padx=20,pady=(0,20),sticky='nsew')
+        history = self.report_tabs.add('Histórico de llamadas')
+        current = self.report_tabs.add('Proyecto actual')
+        history.grid_rowconfigure(0,weight=1);history.grid_columnconfigure(0,weight=1)
+        current.grid_rowconfigure(1,weight=1);current.grid_columnconfigure(0,weight=1)
+        self.historical_panel = HistoricalReportsPanel(history,on_loaded=self._historical_loaded)
+        self.historical_panel.grid(row=0,column=0,sticky='nsew')
         self.content = ctk.CTkScrollableFrame(
-            self,
+            current,
             fg_color="transparent",
         )
 
@@ -194,7 +210,7 @@ class ReportsView(ctk.CTkFrame):
             text="",
             text_color=Theme.colors.TEXT_SECONDARY,
             font=ctk.CTkFont(
-                family="Segoe UI",
+                family=FONT,
                 size=11,
             ),
             anchor="w",
@@ -290,7 +306,7 @@ class ReportsView(ctk.CTkFrame):
             text=title,
             text_color=Theme.colors.TEXT_SECONDARY,
             font=ctk.CTkFont(
-                family="Segoe UI",
+                family=FONT,
                 size=11,
                 weight="bold",
             ),
@@ -306,7 +322,7 @@ class ReportsView(ctk.CTkFrame):
             text=value,
             text_color=Theme.colors.TEXT_PRIMARY,
             font=ctk.CTkFont(
-                family="Segoe UI",
+                family=FONT,
                 size=22,
                 weight="bold",
             ),
@@ -368,7 +384,7 @@ class ReportsView(ctk.CTkFrame):
             text="Exportar reporte",
             text_color=Theme.colors.TEXT_PRIMARY,
             font=ctk.CTkFont(
-                family="Segoe UI",
+                family=FONT,
                 size=16,
                 weight="bold",
             ),
@@ -385,7 +401,7 @@ class ReportsView(ctk.CTkFrame):
             ),
             text_color=Theme.colors.TEXT_SECONDARY,
             font=ctk.CTkFont(
-                family="Segoe UI",
+                family=FONT,
                 size=11,
             ),
             anchor="w",
@@ -474,7 +490,7 @@ class ReportsView(ctk.CTkFrame):
             text="Detalle de llamadas analizadas",
             text_color=Theme.colors.TEXT_PRIMARY,
             font=ctk.CTkFont(
-                family="Segoe UI",
+                family=FONT,
                 size=16,
                 weight="bold",
             ),
@@ -483,7 +499,7 @@ class ReportsView(ctk.CTkFrame):
             row=0,
             column=0,
             padx=20,
-            pady=(18, 4),
+            pady=(10, 2),
             sticky="ew",
         )
 
@@ -492,7 +508,7 @@ class ReportsView(ctk.CTkFrame):
             text="0 registros",
             text_color=Theme.colors.TEXT_SECONDARY,
             font=ctk.CTkFont(
-                family="Segoe UI",
+                family=FONT,
                 size=11,
             ),
             anchor="w",
@@ -705,7 +721,7 @@ class ReportsView(ctk.CTkFrame):
                 text="Sin llamadas analizadas.",
                 text_color=Theme.colors.TEXT_SECONDARY,
                 font=ctk.CTkFont(
-                    family="Segoe UI",
+                    family=FONT,
                     size=12,
                 ),
                 anchor="w",
@@ -819,7 +835,7 @@ class ReportsView(ctk.CTkFrame):
             text=text,
             text_color=Theme.colors.TEXT_PRIMARY,
             font=ctk.CTkFont(
-                family="Segoe UI",
+                family=FONT,
                 size=11,
                 weight="bold",
             ),
@@ -944,7 +960,7 @@ class ReportsView(ctk.CTkFrame):
                 text=value,
                 text_color=Theme.colors.TEXT_SECONDARY,
                 font=ctk.CTkFont(
-                    family="Segoe UI",
+                    family=FONT,
                     size=11,
                 ),
                 anchor="w",

@@ -1,0 +1,132 @@
+{
+  "schema": "mrs-r78-reportes-cierre-20261221-1",
+  "code_commit": "13234fb10975599e19d79b680c95f2bd2f13fbce",
+  "branch": "codex/r78-pipeline-evidencias",
+  "pr": 7,
+  "full_regression": {
+    "source_commit": "13234fb10975599e19d79b680c95f2bd2f13fbce",
+    "source_unchanged_during_run": true,
+    "test_files": 168,
+    "workers": 4,
+    "shards": [
+      {
+        "shard": 0,
+        "exit_code": 0,
+        "files": 42,
+        "tests": 919,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 5
+      },
+      {
+        "shard": 1,
+        "exit_code": 0,
+        "files": 42,
+        "tests": 1176,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 15
+      },
+      {
+        "shard": 2,
+        "exit_code": 0,
+        "files": 42,
+        "tests": 1048,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 5
+      },
+      {
+        "shard": 3,
+        "exit_code": 0,
+        "files": 42,
+        "tests": 1105,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 5
+      }
+    ],
+    "wall_seconds": 631.4831455220001,
+    "all_passed": true,
+    "tests": 4248,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 30,
+    "passed": 4218
+  },
+  "targeted_with_actual_tk": {
+    "tests": "67",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "5.256"
+  },
+  "windows_contracts": {
+    "code_commit": "13234fb10975599e19d79b680c95f2bd2f13fbce",
+    "run_id": 50874004184,
+    "url": "https://github.com/dsebastian901-ux/SpeechA/actions/runs/50874004184",
+    "platform": "Windows Server 2022 x64 / Python 3.12",
+    "conclusion": "success",
+    "product": {
+      "tests": 255,
+      "passed": 254,
+      "skipped": 1,
+      "failures": 0,
+      "errors": 0
+    },
+    "pilot": {
+      "tests": 58,
+      "passed": 58,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0
+    },
+    "native_windows11_acceptance": false,
+    "trained_mrs_models_or_client_audio_executed": false
+  },
+  "all_protected_unchanged": true,
+  "protected_files": 421,
+  "source_unchanged_since_final_regression": true,
+  "package": {
+    "bytes": 2087296,
+    "sha256": "b979a3a96f9085e18e59df7a6ed1ce47b9ae328a8fa7a0f1e2eaf4c9df079fc7",
+    "commit": "13234fb10975599e19d79b680c95f2bd2f13fbce",
+    "updated_files": [
+      "app/config/release.py",
+      "app/services/application_identity.py",
+      "app/services/historical_report_audit.py",
+      "app/services/historical_report_exports.py",
+      "app/services/historical_report_service.py",
+      "app/services/historical_report_tables.py",
+      "app/services/report_supervisor_groups.py",
+      "app/ui/components/status_bar.py",
+      "app/ui/views/historical_reports_panel.py",
+      "app/ui/views/reports_view.py"
+    ],
+    "installer": false,
+    "models_included": false
+  },
+  "package_filename": "MRS_r78_Actualizacion_Reportes_13234fb.zip",
+  "update_restore": {
+    "full_code_package_applied": true,
+    "original_protected_files_unchanged": true,
+    "backup_restoration_verified": true,
+    "reapplication_verified": true
+  },
+  "synthetic_export_evidence": "EVIDENCIA_DEMO.json",
+  "real_client_audio_executed": false,
+  "trained_models_modified": false,
+  "rubric_modified": false,
+  "earlier_regression_failure": {
+    "commit": "6c57760354210d9187ee93a559eb06fc1db0c905",
+    "tests": 4236,
+    "failures": 1,
+    "cause": "Literal r74 identity expectation in test_release_recovery_invalidation_20261123; updated to the user-authorized r78 identity, preserving schema 2 and old-result invalidation"
+  },
+  "limitations": [
+    "Private 544-call checkpoint not supplied in this request; no invented breakdown of 371 REVIEW calls",
+    "Screenshots are actual Linux GUI with synthetic data, not new physical Win11 acceptance",
+    "No new semantic accuracy or 500-audio/8-hour measurement",
+    "PR remains open, no final installer or automatic merge"
+  ]
+}

@@ -8,6 +8,7 @@ Componente: Barra de estado
 import customtkinter as ctk
 
 from app.config import app_info
+from app.services.application_identity import display
 
 
 class StatusBar(ctk.CTkFrame):
@@ -41,7 +42,7 @@ class StatusBar(ctk.CTkFrame):
 
         self.version_label = ctk.CTkLabel(
             self,
-            text=f"Versión {app_info.APP_VERSION}",
+            text=display(),
             font=ctk.CTkFont(
                 family="Segoe UI",
                 size=12

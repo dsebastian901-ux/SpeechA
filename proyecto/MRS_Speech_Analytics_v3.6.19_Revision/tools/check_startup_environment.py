@@ -20,6 +20,7 @@ COMPONENTS = (
     ('av', 'av'),
     ('imageio_ffmpeg', 'imageio-ffmpeg'),
     ('docx', 'python-docx'),
+    ('pptx', 'python-pptx'),
     ('cryptography.hazmat.primitives.asymmetric.ed25519', 'cryptography'),
 )
 

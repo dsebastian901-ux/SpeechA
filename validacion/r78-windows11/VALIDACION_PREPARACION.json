@@ -1,0 +1,41 @@
+{
+  "schema": "mrs-r78-windows-pilot-preparation-2",
+  "status": "PACKAGE_PREPARED_OPERATIONAL_ACCEPTANCE_PENDING",
+  "mechanism_tests": {
+    "tests": 48,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "passed": 48
+  },
+  "policy_regression_tests": {
+    "tests": 55,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "passed": 55
+  },
+  "full_product_regression": {
+    "source_commit": "46f1c27f5e3ca5bfa4ca0dd78fc3d4862cf221ca",
+    "source_unchanged_during_run": true,
+    "tests": 4181,
+    "passed": 4154,
+    "skipped": 27,
+    "failures": 0,
+    "errors": 0,
+    "wall_seconds": 453.3573744269961
+  },
+  "test_host": "Linux",
+  "test_scope": "SYNTHETIC_CONTRACTS_AND_ACTUAL_NEGATIVE_PREFLIGHT_NOT_WINDOWS_OR_REAL_AUDIO",
+  "real_customer_audio_processed": 0,
+  "actual_windows_baseline_approved": false,
+  "windows11_execution_performed": false,
+  "models_downloaded": false,
+  "models_trained": false,
+  "installer_generated": false,
+  "source_engines": {
+    "r77": "0eef59c",
+    "r78": "46f1c27f5e3ca5bfa4ca0dd78fc3d4862cf221ca"
+  },
+  "omission_points": null
+}

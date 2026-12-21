@@ -10,3 +10,5 @@ python-docx>=1.2,<2
 
 # Catálogo local firmado y credenciales de usuarios.
 cryptography>=45,<47
+
+python-pptx==1.0.2

@@ -158,6 +158,8 @@ class NonpaymentReportService:
             'DATOS_EXCEL conserva columnas originales guardadas para lotes nuevos. En checkpoints antiguos solo puede mostrar los campos de relación disponibles.',
             'No se completan motivos ausentes. La evidencia es ASR y no equivale a escucha humana. No se ejecuta Whisper al exportar.',
         ]: cls._append(notes, [text])
+        from app.services.bradescard_report import add_sheets
+        add_sheets(wb,items)
         for ws in wb:
             ws.freeze_panes='A2'; ws.auto_filter.ref=ws.dimensions
             for c in ws[1]:
