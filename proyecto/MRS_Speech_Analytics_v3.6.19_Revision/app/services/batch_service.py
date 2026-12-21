@@ -246,7 +246,7 @@ class BatchService:
             return None
         items = payload["items"]
         context = self._runtime_context()
-        context['mode'] = payload.get('mode', 'B')
+        context['mode'] = {'A': 'CON_EXCEL', 'B': 'SIN_EXCEL', 'C': 'SIN_EXCEL_MANUAL'}.get(payload.get('mode', 'B'), context['mode'])
         context['authorized_statuses'] = sorted(self._saved_authorized_statuses(payload))
         outdated = sum(i.get('status') == 'completado' and
                        not runtime_state.is_current(i, context, output_directory) for i in items)
