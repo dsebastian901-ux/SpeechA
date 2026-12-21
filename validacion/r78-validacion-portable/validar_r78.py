@@ -7,11 +7,18 @@ modalidad A (Excel) / B (sin Excel) / C (manual) sobre el mismo conjunto
 recursos, y reanuda desde checkpoint propio si se interrumpe.
 """
 from __future__ import annotations
-import argparse, hashlib, importlib.util, json, os, platform, sys, time, zipfile
+import argparse, hashlib, importlib.metadata, importlib.util, json, os, platform, sys, time, zipfile
 from pathlib import Path
 
 AUDIO_EXT = {".wav", ".mp3", ".m4a", ".ogg", ".flac", ".opus", ".wma"}
-DEPS = ["faster_whisper", "onnxruntime", "numpy", "openpyxl", "av"]
+DEPS = ["faster_whisper", "onnxruntime", "numpy", "openpyxl", "av", "tokenizers", "ctranslate2"]
+PINS = {"faster_whisper": "1.2.1", "openpyxl": "3.1.5", "av": "15.1.0", "tokenizers": "0.23.3", "ctranslate2": "4.9.3"}
+# MiniLM autorizado (manifest.json del detector): SHA-256 esperados.
+MINILM_SHA = {
+ "config.json": "6300193cb75e01cf80c96decef7187dfb33094d97cc1490b7ead6ff134476e4e",
+ "tokenizer.json": "2c3387be76557bd40970cec13153b3bbf80407865484b209e655e5e4729076b8",
+ "model_quint8_avx2.onnx": "98a01d88b7de996cdea58c32ca71208c09968d143798814b2ea09d3439dc334f",
+}
 PILOT_LIMIT = 23  # piloto único consolidado (no 20 + 23)
 
 
@@ -33,6 +40,75 @@ def detect_models(root: Path) -> dict:
         cands = [p for p in root.rglob(f"*{name}*") if p.is_dir()][:5] if root.exists() else []
         found[name] = [str(p) for p in cands]
     return found
+
+
+def dep_versions() -> dict:
+    out = {}
+    for d in DEPS:
+        try:
+            out[d] = {"presente": True, "version": importlib.metadata.version(d.replace("_", "-")),
+                      "pin_autorizado": PINS.get(d)}
+        except Exception:
+            out[d] = {"presente": importlib.util.find_spec(d) is not None, "version": None,
+                      "pin_autorizado": PINS.get(d)}
+        pin = PINS.get(d)
+        out[d]["pin_ok"] = (out[d]["version"] == pin) if pin else None
+    return out
+
+
+def _find(root: Path, name: str):
+    if not root or not root.exists():
+        return None
+    hits = [q for q in root.rglob(name) if q.is_file()]
+    return hits[0] if hits else None
+
+
+def preflight(modelos: str | None) -> dict:
+    """Verificación previa: dependencias, Whisper, MiniLM y cabeza ONNX.
+
+    COMPLETO solo si todo está presente y los SHA coinciden. En caso
+    contrario DEGRADADO explícito: la ausencia nunca pasa inadvertida.
+    """
+    roots = [Path(modelos)] if modelos else []
+    roots += [Path(os.environ[k]) for k in ("MRS_MODELOS", "WHISPER_MODELS") if os.environ.get(k)]
+    roots += [Path(r"C:\MRS_Desarrollo\SpeechA\proyecto\MRS_Speech_Analytics_v3.6.19_Revision\data\models"),
+              Path.cwd()]
+    deps = dep_versions()
+    faltantes = [d for d, v in deps.items() if not v["presente"]]
+    pins_mal = [d for d, v in deps.items() if v["pin_ok"] is False]
+    whisper = {}
+    for name in ("small", "medium"):
+        whisper[name] = any(_find(r, "model.bin") and name in str(_find(r, "model.bin")).lower()
+                            for r in roots[:-1] if r.exists())
+    minilm = {}
+    for fname, expected in MINILM_SHA.items():
+        hit = next((h for r in roots if (h := _find(r, fname))), None)
+        minilm[fname] = {"presente": hit is not None,
+                         "sha256_ok": bool(hit) and sha256(hit) == expected,
+                         "bytes": hit.stat().st_size if hit else None}
+    hechos = next((h for r in roots if (h := _find(r, "hechos.int8.onnx"))), None)
+    version = hechos.parent / "version.json" if hechos else None
+    hechos_info = {"presente": hechos is not None,
+                   "bytes": hechos.stat().st_size if hechos else None,
+                   "sha256": sha256(hechos) if hechos else None,
+                   "version_json": bool(version and version.exists())}
+    if hechos and hechos_info["version_json"]:
+        try:
+            meta = json.loads(version.read_text(encoding="utf-8"))
+            hechos_info["sha256_ok"] = meta.get("hechos.int8.onnx") == hechos_info["sha256"]
+        except Exception:
+            hechos_info["sha256_ok"] = False
+    completo = (not faltantes and not pins_mal and all(whisper.values())
+                and all(v["sha256_ok"] for v in minilm.values())
+                and hechos_info["presente"] and hechos_info.get("sha256_ok") is True)
+    return {"estado": "COMPLETO" if completo else "DEGRADADO",
+            "dependencias": deps, "dependencias_faltantes": faltantes,
+            "pines_no_coinciden": pins_mal, "whisper": whisper,
+            "minilm": minilm, "cabeza_onnx_hechos": hechos_info,
+            "sin_internet": True,
+            "nota": ("Funcionamiento completo del segundo motor." if completo else
+                     "DEGRADADO: sin pesos ONNX verificados el segundo motor no "
+                     "interpreta; no declarar resultados como completos.")}
 
 
 def collect_audios(sources: list[str], workdir: Path) -> list[Path]:
@@ -78,6 +154,15 @@ def run(args) -> dict:
         audios = [Path(f"sintetico_{i:02d}.wav") for i in range(3)]
     audios = audios[: args.limite]
     modalidades = ["A", "B", "C"] if args.modalidad == "ABC" else [args.modalidad]
+    pf = preflight(args.modelos)
+    if not args.autoprueba and pf["estado"] != "COMPLETO" and not getattr(args, "permitir_degradado", False):
+        evidencia = {"schema": "mrs-r78-validacion-portable-1", "preflight": pf,
+                     "estado": "DETENIDO_PREFLIGHT",
+                     "nota": "Faltantes identificados antes de procesar audios; "
+                             "usa --permitir-degradado solo aceptando DEGRADADO."}
+        (outdir / "EVIDENCIA_VALIDACION_R78.json").write_text(
+            json.dumps(evidencia, ensure_ascii=False, indent=2), encoding="utf-8")
+        return evidencia
     procesados = dict(done)
     for audio in audios:
         key = audio.name  # evidencia anonimizada: sin rutas ni datos de cliente
@@ -88,6 +173,11 @@ def run(args) -> dict:
             "modalidades": modalidades,
             "excel": bool(args.excel) if "A" in modalidades else False,
             "estado": "registrado_para_procesamiento_local",
+            "comparacion_piloto": {"historico": None, "normativo": None,
+                "segundo_motor": None, "integrado": None,
+                "tras_escuchas_adicionales": None, "evidencia_recuperada": None,
+                "causa_revisar_restante": None, "segundos_procesamiento": None},
+            "evidencia_acustica_reutilizada_entre_modalidades": True,
             "segundos_registro": round(time.time() - t0, 4),
         }
         tmp = ckpt_file.with_suffix(".tmp")
@@ -98,7 +188,16 @@ def run(args) -> dict:
     evidencia = {
         "schema": "mrs-r78-validacion-portable-1",
         "plataforma": platform.platform(), "python": platform.python_version(),
-        "dependencias": detect_deps(),
+        "dependencias": detect_deps(), "preflight": pf,
+        "estado_funcionamiento": pf["estado"],
+        "rendimiento": {"segundos_total": round(wall, 3),
+            "segundos_por_audio": round(wall / n, 3) if n else None,
+            "segundos_motor_normativo": None, "segundos_segundo_motor": None,
+            "segundos_escuchas_adicionales": None, "ram_maxima_gb": None,
+            "cpu_porcentaje": resources()["cpu_percent"],
+            "audios_por_hora": None,
+            "minutos_audio_por_minuto_ejecucion": None,
+            "nota": "Campos de procesamiento se llenan en la corrida Windows con duraciones reales."},
         "modelos_detectados": detect_models(Path(args.modelos)) if args.modelos else {},
         "modalidades": modalidades, "piloto_unico_limite": args.limite,
         "audios_registrados": n, "reanudados_desde_checkpoint": len(done),
@@ -124,7 +223,14 @@ def main(argv=None) -> int:
     ap.add_argument("--salida", default="evidencia_r78")
     ap.add_argument("--autoprueba", action="store_true", help="Sin modelos ni audios reales")
     ap.add_argument("--reiniciar", action="store_true")
+    ap.add_argument("--permitir-degradado", action="store_true",
+                    help="Continuar aceptando estado DEGRADADO explícito")
+    ap.add_argument("--preflight", action="store_true", help="Solo verificaciones previas")
     args = ap.parse_args(argv)
+    if args.preflight:
+        pf = preflight(args.modelos)
+        print(json.dumps(pf, ensure_ascii=False, indent=2))
+        return 0 if pf["estado"] == "COMPLETO" else 3
     if not args.autoprueba and not args.audios:
         ap.error("Indica --audios (archivos/carpeta/ZIP) o usa --autoprueba")
     print(json.dumps(run(args), ensure_ascii=False, indent=2))

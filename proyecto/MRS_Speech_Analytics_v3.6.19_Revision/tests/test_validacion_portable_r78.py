@@ -17,6 +17,10 @@ def test_autoprueba_evidencia_y_checkpoint(tmp_path):
     ev = mod.run(a)
     assert ev["audios_registrados"] == 3 and ev["modalidades"] == ["A", "B", "C"]
     assert ev["objetivo_audios_hora"] == 62.5 and ev["objetivo_alcanzado"] is None
+    assert ev["estado_funcionamiento"] in ("COMPLETO", "DEGRADADO")
+    assert "rendimiento" in ev and "preflight" in ev
+    pf = mod.preflight(None)
+    assert pf["estado"] in ("COMPLETO", "DEGRADADO") and pf["sin_internet"] is True
     assert (tmp_path / "EVIDENCIA_VALIDACION_R78.json").exists()
     ev2 = mod.run(a)  # reanuda, no duplica
     assert ev2["reanudados_desde_checkpoint"] == 3 and ev2["audios_registrados"] == 3

@@ -16,3 +16,17 @@ y no modifica la instalación actual; trabaja en su carpeta.
 Autoprueba sin modelos: `py -3 validar_r78.py --autoprueba`.
 Objetivo 62.5 audios/hora (500 en 8 h) no se declara alcanzado sin medición
 real en Windows 11 Ultra 7/32 GB.
+
+## Preparación (antes del piloto)
+
+- Espacio requerido: el paquete ocupa menos de 1 MB; deja al menos 2 GB
+  libres para evidencia, checkpoints y extracción temporal de ZIP (los
+  modelos Whisper/MiniLM/ONNX ya existentes no se copian ni descargan).
+- Tiempo estimado de preparación: 2 a 5 minutos (extraer, doble clic y
+  preflight), distinto del tiempo de procesamiento de los audios.
+- Al iniciar, el preflight verifica dependencias con pines, Whisper
+  small/medium, MiniLM y la cabeza ONNX con SHA-256. Si falta algo, lo lista
+  y se detiene antes de procesar audios; continuar exige aceptar el estado
+  DEGRADADO explícito. Sin pesos ONNX el segundo motor no interpreta.
+- Detalle de modelos, metodología y piloto de 23:
+  `validacion/r78-segunda-etapa/PREPARACION_PILOTO.md`.
