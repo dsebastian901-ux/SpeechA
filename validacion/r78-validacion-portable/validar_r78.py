@@ -64,51 +64,81 @@ def _find(root: Path, name: str):
 
 
 def preflight(modelos: str | None) -> dict:
-    """Verificación previa: dependencias, Whisper, MiniLM y cabeza ONNX.
+    """Verificación previa corregida (hallazgo Windows e533300).
 
-    COMPLETO solo si todo está presente y los SHA coinciden. En caso
-    contrario DEGRADADO explícito: la ausencia nunca pasa inadvertida.
+    Antes buscaba config.json/tokenizer.json genéricos bajo la carpeta
+    Whisper y tomaba los de Whisper como MiniLM (sha256_ok=false), sin
+    buscar en el privado r76. Ahora usa localizar_modelos_r78: contexto
+    MiniLM + SHA exacto, rutas exactas y rechazados con motivo, cabeza
+    verificada contra version.json e inferencia real como puerta.
+    COMPLETO solo si todo verifica y la inferencia corre.
     """
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from localizar_modelos_r78 import inference_probe, locate, repair
     roots = [Path(modelos)] if modelos else []
-    roots += [Path(os.environ[k]) for k in ("MRS_MODELOS", "WHISPER_MODELS") if os.environ.get(k)]
-    roots += [Path(r"C:\MRS_Desarrollo\SpeechA\proyecto\MRS_Speech_Analytics_v3.6.19_Revision\data\models"),
-              Path.cwd()]
+    roots += [Path(os.environ[k]) for k in ("MRS_MODELOS", "WHISPER_MODELS")
+              if os.environ.get(k)]
+    roots.append(Path(r"C:\MRS_Desarrollo\SpeechA\proyecto\MRS_Speech_Analytics_v3.6.19_Revision\data\models"))
     deps = dep_versions()
     faltantes = [d for d, v in deps.items() if not v["presente"]]
     pins_mal = [d for d, v in deps.items() if v["pin_ok"] is False]
     whisper = {}
     for name in ("small", "medium"):
-        whisper[name] = any(_find(r, "model.bin") and name in str(_find(r, "model.bin")).lower()
-                            for r in roots[:-1] if r.exists())
+        hit = next((h for r in roots if r.exists()
+                    and (h := _find(r, "model.bin"))
+                    and name in str(h).lower()), None)
+        whisper[name] = {"presente": hit is not None,
+                         "ruta": str(hit) if hit else None}
+    informe = locate([modelos] if modelos else None, amplio=False)
+    destino = Path.cwd() / "modelos_reparados_r78"
+    reparacion = repair(informe, destino)
     minilm = {}
-    for fname, expected in MINILM_SHA.items():
-        hit = next((h for r in roots if (h := _find(r, fname))), None)
-        minilm[fname] = {"presente": hit is not None,
-                         "sha256_ok": bool(hit) and sha256(hit) == expected,
-                         "bytes": hit.stat().st_size if hit else None}
-    hechos = next((h for r in roots if (h := _find(r, "hechos.int8.onnx"))), None)
-    version = hechos.parent / "version.json" if hechos else None
-    hechos_info = {"presente": hechos is not None,
-                   "bytes": hechos.stat().st_size if hechos else None,
-                   "sha256": sha256(hechos) if hechos else None,
-                   "version_json": bool(version and version.exists())}
-    if hechos and hechos_info["version_json"]:
-        try:
-            meta = json.loads(version.read_text(encoding="utf-8"))
-            hechos_info["sha256_ok"] = meta.get("hechos.int8.onnx") == hechos_info["sha256"]
-        except Exception:
-            hechos_info["sha256_ok"] = False
-    completo = (not faltantes and not pins_mal and all(whisper.values())
+    for fname, entry in informe["minilm"].items():
+        if fname in ("partes", "nombres_compatibles"):
+            continue
+        ver = entry["verificado"]
+        reparado = destino / "mini" / fname
+        minilm[fname] = {
+            "presente": bool(ver) or reparado.is_file(),
+            "sha256_ok": bool(ver) or reparado.is_file(),
+            "bytes": ver["bytes"] if ver else (reparado.stat().st_size if reparado.is_file() else None),
+            "bytes_esperados": entry["esperado_bytes"],
+            "sha256_esperado": entry["esperado_sha256"],
+            "sha256_obtenido": ver["sha256_obtenido"] if ver else None,
+            "ruta_detectada": ver["ruta"] if ver else None,
+            "ruta_esperada": entry["ruta_esperada"],
+            "candidatos": entry["candidatos"]}
+    cabeza = informe["cabeza_onnx_hechos"]
+    ver_head = cabeza["verificado"]
+    hechos_info = {"presente": ver_head is not None,
+                   "bytes": ver_head["bytes"] if ver_head else None,
+                   "sha256": ver_head["sha256_obtenido"] if ver_head else None,
+                   "sha256_esperado": ver_head["sha256_esperado"] if ver_head else None,
+                   "sha256_ok": bool(ver_head),
+                   "ruta_detectada": ver_head["ruta"] if ver_head else None,
+                   "ruta_esperada": cabeza["ruta_esperada"],
+                   "version_json": ver_head["version_json"] if ver_head else None,
+                   "candidatos": cabeza["candidatos"]}
+    inferencia = {"ejecutada": False, "ok": False,
+                  "motivo": "faltan componentes verificados"}
+    if all(v["sha256_ok"] for v in minilm.values()) and hechos_info["sha256_ok"]:
+        inferencia = inference_probe(destino / "mini",
+                                     destino / "incremental" / "real01")
+    completo = (not faltantes and not pins_mal
+                and all(v["presente"] for v in whisper.values())
                 and all(v["sha256_ok"] for v in minilm.values())
-                and hechos_info["presente"] and hechos_info.get("sha256_ok") is True)
+                and hechos_info["sha256_ok"] and inferencia.get("ok"))
     return {"estado": "COMPLETO" if completo else "DEGRADADO",
             "dependencias": deps, "dependencias_faltantes": faltantes,
             "pines_no_coinciden": pins_mal, "whisper": whisper,
             "minilm": minilm, "cabeza_onnx_hechos": hechos_info,
+            "rechazados_no_minilm": informe["rechazados"],
+            "reparacion": reparacion, "inferencia": inferencia,
             "sin_internet": True,
-            "nota": ("Funcionamiento completo del segundo motor." if completo else
-                     "DEGRADADO: sin pesos ONNX verificados el segundo motor no "
-                     "interpreta; no declarar resultados como completos.")}
+            "nota": ("Funcionamiento completo del segundo motor verificado "
+                     "con inferencia real." if completo else
+                     "DEGRADADO: ejecutar REPARAR_PREFLIGHT_R78.cmd; no "
+                     "continuar con los 23 audios ni declarar completo.")}
 
 
 def collect_audios(sources: list[str], workdir: Path) -> list[Path]:

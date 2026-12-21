@@ -95,3 +95,40 @@ llama.cpp opcional (2), ChangeTime Windows (1), `onnx` ausente en este venv
 arranque CMD, las 17 de Tk/display y ChangeTime (26); `onnx` debe estar en el
 entorno productivo. Inno solo aplica al instalador (no autorizado aún) y
 llama.cpp es opcional fuera de la ruta autorizada.
+
+## Corrección del preflight Windows (hallazgo real e533300)
+
+En la computadora Windows 11 el paquete dio DEGRADADO: MiniLM
+`config.json` presente con `sha256_ok=false` (2,257 bytes),
+`tokenizer.json` presente con `sha256_ok=false` (2,203,239 bytes),
+`model_quint8_avx2.onnx` ausente, cabeza `hechos.int8.onnx` ausente y
+`version.json` no detectado. No se autorizó continuar degradado.
+
+**Causa raíz (error de configuración de búsqueda, no integridad):** el
+preflight buscaba `config.json`/`tokenizer.json` genéricos bajo
+`data\models` de Whisper y tomaba los de Whisper como MiniLM (esperados
+645 y 9,081,518 bytes según `minilm_manual/archivos.json`), y nunca
+buscaba en el directorio privado r76 (`models\mini`,
+`models\incremental\real01`), donde el lanzador r76 instaló MiniLM con
+`verificar_importar.py` y exportó la cabeza entrenada.
+
+**Corrección:** `localizar_modelos_r78.py` + `REPARAR_PREFLIGHT_R78.cmd`
+(doble clic, sin PowerShell): búsqueda acotada en privado r75/r76,
+Descargas/Documentos/Escritorio, `C:\MRS_Desarrollo\SpeechA` y respaldos
+ZIP (solo listados), sin symlinks ni venv; un genérico solo cuenta como
+MiniLM con contexto (`mini`/`minilm*`, hermano ONNX o partes, o tamaño
+exacto) y SHA-256 exacto, y los de Whisper se reportan rechazados con
+ruta y motivo. Localiza el modelo o sus cinco partes `.part000`-
+`.part004` y nombres compatibles verificando identidad por SHA; localiza
+la cabeza con su `version.json`. Repara solo lo recuperable copiando/
+ensamblando archivos verificados a `modelos_reparados_r78`, sin
+sobrescribir originales ni descargar. COMPLETO solo con todo verificado
+**y** inferencia real MiniLM + cabeza correcta; el informe
+`INFORME_REPARACION_PREFLIGHT_R78.json` lista rutas detectadas/esperadas,
+hashes esperado/obtenido, faltantes con acción, inferencia y estado
+final. Si falta un modelo y no aparece en instalaciones/respaldos, no se
+descarga: se documenta origen/licencia/versión/tamaño/hash y se requiere
+autorización. Si la cabeza nunca fue generada pero existe `estado.npz`/
+respaldo r76, se regenera la exportación desde el estado entrenado sin
+reentrenar desde cero, previa autorización. No continuar con los 23
+audios hasta COMPLETO con inferencia.

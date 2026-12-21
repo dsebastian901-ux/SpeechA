@@ -28,5 +28,14 @@ real en Windows 11 Ultra 7/32 GB.
   small/medium, MiniLM y la cabeza ONNX con SHA-256. Si falta algo, lo lista
   y se detiene antes de procesar audios; continuar exige aceptar el estado
   DEGRADADO explícito. Sin pesos ONNX el segundo motor no interpreta.
+- Si el preflight da DEGRADADO, doble clic en `REPARAR_PREFLIGHT_R78.cmd`
+  antes que nada: localiza MiniLM/cabeza en instalaciones anteriores
+  (privado r76 `models\mini` y `models\incremental\real01`, Descargas,
+  Documentos, Escritorio, `C:\MRS_Desarrollo\SpeechA`, respaldos ZIP solo
+  listados), explica rechazos (los `config.json`/`tokenizer.json` de
+  Whisper no son MiniLM), copia/ensambla solo archivos con SHA verificado a
+  `modelos_reparados_r78` sin sobrescribir originales ni descargar, prueba
+  inferencia real y deja `INFORME_REPARACION_PREFLIGHT_R78.json`. No
+  continuar con los 23 audios hasta estado COMPLETO con inferencia.
 - Detalle de modelos, metodología y piloto de 23:
   `validacion/r78-segunda-etapa/PREPARACION_PILOTO.md`.
