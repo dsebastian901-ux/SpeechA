@@ -1,0 +1,255 @@
+{
+  "synthetic": true,
+  "models_executed": false,
+  "before_commit": "0c03f6a",
+  "before": {
+    "calls": 6,
+    "conclusive": 3,
+    "quality_average": 76.67,
+    "review": 1,
+    "ambiguous_history": 0,
+    "technical_errors": 1,
+    "severe": 2,
+    "minor": 0,
+    "approved_without_label": 0,
+    "approved_exception": 0,
+    "corrected_labels": 0,
+    "approved": 2,
+    "approved_with_critical_conflict": 1,
+    "hostility": 0,
+    "classifications": {
+      "APROBADO": 3,
+      "FALLA_GRAVE": 1,
+      "REVISAR": 1,
+      "ERROR": 1
+    },
+    "recurrent_errors": {
+      "GRAVE_SIN_DESGLOSE": 1,
+      "PEN003": 1
+    }
+  },
+  "after": {
+    "calls": 6,
+    "conclusive": 2,
+    "average_denominator": 2,
+    "quality_sum": 140.0,
+    "quality_average": 70.0,
+    "review": 1,
+    "ambiguous_history": 0,
+    "technical_errors": 1,
+    "without_excel": null,
+    "excluded_calls": 4,
+    "exclusion_reasons": {
+      "REVISAR / BLOQUEO PENDIENTE": 1,
+      "ERROR TÉCNICO": 1,
+      "APROBACIÓN CON FALLA CRÍTICA CONTRADICTORIA": 1,
+      "DICTÁMENES GUARDADOS CONTRADICTORIOS": 1
+    },
+    "severe": 2,
+    "severe_evidence_states": {
+      "HALLAZGO AUTOMÁTICO NO CONFIRMADO": 2
+    },
+    "minor": 0,
+    "dictamination_discrepancies": 0,
+    "dictamination_not_available": 6,
+    "evidenced_strength_calls": null,
+    "not_approved": 1,
+    "approved_without_label": 0,
+    "approved_exception": 0,
+    "corrected_labels": 0,
+    "human_confirmed_corrections": null,
+    "approved": 1,
+    "approved_conclusive": 1,
+    "approved_with_critical_conflict": 1,
+    "hostility": null,
+    "hostility_states": {
+      "NO DISPONIBLE": 6
+    },
+    "review_categories": {
+      "Sin desglose en origen": 1
+    },
+    "review_routes": {
+      "SIN EVIDENCIA SUFICIENTE": 1
+    },
+    "percentages": {
+      "review": {
+        "numerator": 1,
+        "denominator": 6,
+        "population": "LLAMADAS ÚNICAS SELECCIONADAS",
+        "value": 16.67
+      },
+      "approval": {
+        "numerator": 1,
+        "denominator": 2,
+        "population": "LLAMADAS CON CALIDAD CONCLUYENTE Y PUNTAJE VÁLIDO",
+        "value": 50.0
+      }
+    },
+    "coverage": {
+      "transcription": {
+        "available": 6,
+        "negative": 0,
+        "not_available": 0,
+        "percentage": {
+          "numerator": 6,
+          "denominator": 6,
+          "population": "LLAMADAS ÚNICAS SELECCIONADAS: DISPONIBILIDAD DEL CAMPO",
+          "value": 100.0
+        },
+        "evaluated_percentage": {
+          "numerator": 6,
+          "denominator": 6,
+          "population": "SOLO REGISTROS CON RESPUESTA EXPLÍCITA",
+          "value": 100.0
+        }
+      },
+      "normative_evaluation": {
+        "available": 5,
+        "negative": 0,
+        "not_available": 1,
+        "percentage": {
+          "numerator": 5,
+          "denominator": 6,
+          "population": "LLAMADAS ÚNICAS SELECCIONADAS: DISPONIBILIDAD DEL CAMPO",
+          "value": 83.33
+        },
+        "evaluated_percentage": {
+          "numerator": 5,
+          "denominator": 5,
+          "population": "SOLO REGISTROS CON RESPUESTA EXPLÍCITA",
+          "value": 100.0
+        }
+      },
+      "gestor": {
+        "available": 0,
+        "negative": 0,
+        "not_available": 6,
+        "percentage": {
+          "numerator": 0,
+          "denominator": 6,
+          "population": "LLAMADAS ÚNICAS SELECCIONADAS: DISPONIBILIDAD DEL CAMPO",
+          "value": 0.0
+        },
+        "evaluated_percentage": {
+          "numerator": 0,
+          "denominator": 0,
+          "population": "SOLO REGISTROS CON RESPUESTA EXPLÍCITA",
+          "value": null
+        }
+      },
+      "supervisor": {
+        "available": 0,
+        "negative": 0,
+        "not_available": 6,
+        "percentage": {
+          "numerator": 0,
+          "denominator": 6,
+          "population": "LLAMADAS ÚNICAS SELECCIONADAS: DISPONIBILIDAD DEL CAMPO",
+          "value": 0.0
+        },
+        "evaluated_percentage": {
+          "numerator": 0,
+          "denominator": 0,
+          "population": "SOLO REGISTROS CON RESPUESTA EXPLÍCITA",
+          "value": null
+        }
+      },
+      "mora": {
+        "available": 0,
+        "negative": 0,
+        "not_available": 6,
+        "percentage": {
+          "numerator": 0,
+          "denominator": 6,
+          "population": "LLAMADAS ÚNICAS SELECCIONADAS: DISPONIBILIDAD DEL CAMPO",
+          "value": 0.0
+        },
+        "evaluated_percentage": {
+          "numerator": 0,
+          "denominator": 0,
+          "population": "SOLO REGISTROS CON RESPUESTA EXPLÍCITA",
+          "value": null
+        }
+      },
+      "excel_linked": {
+        "available": 0,
+        "negative": 0,
+        "not_available": 6,
+        "percentage": {
+          "numerator": 0,
+          "denominator": 6,
+          "population": "LLAMADAS ÚNICAS SELECCIONADAS: DISPONIBILIDAD DEL CAMPO",
+          "value": 0.0
+        },
+        "evaluated_percentage": {
+          "numerator": 0,
+          "denominator": 0,
+          "population": "SOLO REGISTROS CON RESPUESTA EXPLÍCITA",
+          "value": null
+        }
+      },
+      "specialist_accredited": {
+        "available": 0,
+        "negative": 0,
+        "not_available": 6,
+        "percentage": {
+          "numerator": 0,
+          "denominator": 6,
+          "population": "LLAMADAS ÚNICAS SELECCIONADAS: DISPONIBILIDAD DEL CAMPO",
+          "value": 0.0
+        },
+        "evaluated_percentage": {
+          "numerator": 0,
+          "denominator": 0,
+          "population": "SOLO REGISTROS CON RESPUESTA EXPLÍCITA",
+          "value": null
+        }
+      },
+      "individual_evaluation_date": {
+        "available": 6,
+        "negative": 0,
+        "not_available": 0,
+        "percentage": {
+          "numerator": 6,
+          "denominator": 6,
+          "population": "LLAMADAS ÚNICAS SELECCIONADAS: DISPONIBILIDAD DEL CAMPO",
+          "value": 100.0
+        }
+      },
+      "individual_version_provenance": {
+        "available": 0,
+        "negative": 6,
+        "not_available": 0,
+        "percentage": {
+          "numerator": 0,
+          "denominator": 6,
+          "population": "LLAMADAS ÚNICAS SELECCIONADAS: DISPONIBILIDAD DEL CAMPO",
+          "value": 0.0
+        }
+      },
+      "complete_required_fields": {
+        "available": 0,
+        "negative": 6,
+        "not_available": 0,
+        "percentage": {
+          "numerator": 0,
+          "denominator": 6,
+          "population": "LLAMADAS ÚNICAS SELECCIONADAS: DISPONIBILIDAD DEL CAMPO",
+          "value": 0.0
+        }
+      }
+    },
+    "classifications": {
+      "APROBADO": 3,
+      "FALLA_GRAVE": 1,
+      "REVISAR": 1,
+      "ERROR": 1
+    },
+    "recurrent_errors": {
+      "GRAVE_SIN_DESGLOSE": 1,
+      "PEN003": 1
+    }
+  },
+  "stored_results_unchanged": true,
+  "checkpoint_unchanged": true
+}

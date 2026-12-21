@@ -1,0 +1,442 @@
+{
+  "synthetic": true,
+  "models_executed": false,
+  "audio_executed": false,
+  "native_windows_acceptance": false,
+  "source_unchanged": true,
+  "duplicate_files_omitted": 1,
+  "unique_calls": 32,
+  "evaluations": 64,
+  "metrics": {
+    "calls": 32,
+    "conclusive": 15,
+    "average_denominator": 15,
+    "quality_sum": 1330.0,
+    "quality_average": 88.67,
+    "review": 14,
+    "ambiguous_history": 0,
+    "technical_errors": 3,
+    "without_excel": null,
+    "excluded_calls": 17,
+    "exclusion_reasons": {
+      "REVISAR / BLOQUEO PENDIENTE": 14,
+      "ERROR TÉCNICO": 3
+    },
+    "severe": 3,
+    "severe_evidence_states": {
+      "POSIBLE FALLA GRAVE PENDIENTE": 2,
+      "HALLAZGO AUTOMÁTICO NO CONFIRMADO": 3
+    },
+    "minor": 3,
+    "dictamination_discrepancies": 11,
+    "dictamination_not_available": 0,
+    "evidenced_strength_calls": null,
+    "not_approved": 9,
+    "approved_without_label": 0,
+    "approved_exception": 0,
+    "corrected_labels": 3,
+    "human_confirmed_corrections": null,
+    "approved": 6,
+    "approved_conclusive": 6,
+    "approved_with_critical_conflict": 0,
+    "hostility": 0,
+    "hostility_states": {
+      "HOSTILIDAD EVALUADA Y NO DETECTADA": 8,
+      "NO DISPONIBLE": 23,
+      "HOSTILIDAD PENDIENTE DE CORROBORACIÓN": 1
+    },
+    "review_categories": {
+      "Otras causas verificables": 14,
+      "Evidencia acústica insuficiente": 1,
+      "Segunda escucha sin resolución": 1,
+      "Tercera escucha sin resolución": 1,
+      "Interlocutor no acreditado": 1,
+      "Contradicción entre transcripciones": 1,
+      "Aceptación de pago no confirmada": 1,
+      "Contradicción entre CONVENIO y NO DEFINE": 1,
+      "Diferencias entre audio, Excel y nota de gestión": 1,
+      "Negociación fuera del plazo permitido": 1,
+      "Posible hostilidad o presión indebida": 1,
+      "Riesgos de privacidad": 1,
+      "Incumplimiento de controles normativos": 1,
+      "Problemas técnicos de inferencia": 1
+    },
+    "review_routes": {
+      "REQUIERE REVISIÓN HUMANA": 14,
+      "POSIBLE RESOLUCIÓN TÉCNICA": 4
+    },
+    "percentages": {
+      "review": {
+        "numerator": 14,
+        "denominator": 32,
+        "population": "LLAMADAS ÚNICAS SELECCIONADAS",
+        "value": 43.75
+      },
+      "approval": {
+        "numerator": 6,
+        "denominator": 15,
+        "population": "LLAMADAS CON CALIDAD CONCLUYENTE Y PUNTAJE VÁLIDO",
+        "value": 40.0
+      }
+    },
+    "coverage": {
+      "transcription": {
+        "available": 32,
+        "negative": 0,
+        "not_available": 0,
+        "percentage": {
+          "numerator": 32,
+          "denominator": 32,
+          "population": "LLAMADAS ÚNICAS SELECCIONADAS: DISPONIBILIDAD DEL CAMPO",
+          "value": 100.0
+        },
+        "evaluated_percentage": {
+          "numerator": 32,
+          "denominator": 32,
+          "population": "SOLO REGISTROS CON RESPUESTA EXPLÍCITA",
+          "value": 100.0
+        }
+      },
+      "normative_evaluation": {
+        "available": 29,
+        "negative": 0,
+        "not_available": 3,
+        "percentage": {
+          "numerator": 29,
+          "denominator": 32,
+          "population": "LLAMADAS ÚNICAS SELECCIONADAS: DISPONIBILIDAD DEL CAMPO",
+          "value": 90.62
+        },
+        "evaluated_percentage": {
+          "numerator": 29,
+          "denominator": 29,
+          "population": "SOLO REGISTROS CON RESPUESTA EXPLÍCITA",
+          "value": 100.0
+        }
+      },
+      "gestor": {
+        "available": 32,
+        "negative": 0,
+        "not_available": 0,
+        "percentage": {
+          "numerator": 32,
+          "denominator": 32,
+          "population": "LLAMADAS ÚNICAS SELECCIONADAS: DISPONIBILIDAD DEL CAMPO",
+          "value": 100.0
+        },
+        "evaluated_percentage": {
+          "numerator": 32,
+          "denominator": 32,
+          "population": "SOLO REGISTROS CON RESPUESTA EXPLÍCITA",
+          "value": 100.0
+        }
+      },
+      "supervisor": {
+        "available": 32,
+        "negative": 0,
+        "not_available": 0,
+        "percentage": {
+          "numerator": 32,
+          "denominator": 32,
+          "population": "LLAMADAS ÚNICAS SELECCIONADAS: DISPONIBILIDAD DEL CAMPO",
+          "value": 100.0
+        },
+        "evaluated_percentage": {
+          "numerator": 32,
+          "denominator": 32,
+          "population": "SOLO REGISTROS CON RESPUESTA EXPLÍCITA",
+          "value": 100.0
+        }
+      },
+      "mora": {
+        "available": 32,
+        "negative": 0,
+        "not_available": 0,
+        "percentage": {
+          "numerator": 32,
+          "denominator": 32,
+          "population": "LLAMADAS ÚNICAS SELECCIONADAS: DISPONIBILIDAD DEL CAMPO",
+          "value": 100.0
+        },
+        "evaluated_percentage": {
+          "numerator": 32,
+          "denominator": 32,
+          "population": "SOLO REGISTROS CON RESPUESTA EXPLÍCITA",
+          "value": 100.0
+        }
+      },
+      "excel_linked": {
+        "available": 0,
+        "negative": 0,
+        "not_available": 32,
+        "percentage": {
+          "numerator": 0,
+          "denominator": 32,
+          "population": "LLAMADAS ÚNICAS SELECCIONADAS: DISPONIBILIDAD DEL CAMPO",
+          "value": 0.0
+        },
+        "evaluated_percentage": {
+          "numerator": 0,
+          "denominator": 0,
+          "population": "SOLO REGISTROS CON RESPUESTA EXPLÍCITA",
+          "value": null
+        }
+      },
+      "specialist_accredited": {
+        "available": 0,
+        "negative": 0,
+        "not_available": 32,
+        "percentage": {
+          "numerator": 0,
+          "denominator": 32,
+          "population": "LLAMADAS ÚNICAS SELECCIONADAS: DISPONIBILIDAD DEL CAMPO",
+          "value": 0.0
+        },
+        "evaluated_percentage": {
+          "numerator": 0,
+          "denominator": 0,
+          "population": "SOLO REGISTROS CON RESPUESTA EXPLÍCITA",
+          "value": null
+        }
+      },
+      "individual_evaluation_date": {
+        "available": 32,
+        "negative": 0,
+        "not_available": 0,
+        "percentage": {
+          "numerator": 32,
+          "denominator": 32,
+          "population": "LLAMADAS ÚNICAS SELECCIONADAS: DISPONIBILIDAD DEL CAMPO",
+          "value": 100.0
+        }
+      },
+      "individual_version_provenance": {
+        "available": 32,
+        "negative": 0,
+        "not_available": 0,
+        "percentage": {
+          "numerator": 32,
+          "denominator": 32,
+          "population": "LLAMADAS ÚNICAS SELECCIONADAS: DISPONIBILIDAD DEL CAMPO",
+          "value": 100.0
+        }
+      },
+      "complete_required_fields": {
+        "available": 0,
+        "negative": 32,
+        "not_available": 0,
+        "percentage": {
+          "numerator": 0,
+          "denominator": 32,
+          "population": "LLAMADAS ÚNICAS SELECCIONADAS: DISPONIBILIDAD DEL CAMPO",
+          "value": 0.0
+        }
+      }
+    },
+    "classifications": {
+      "REVISAR": 14,
+      "FALLA_MINIMA": 3,
+      "APROBADO_ETIQUETA_CORREGIDA": 3,
+      "NO_APROBADO": 3,
+      "ERROR": 3,
+      "APROBADO": 3,
+      "FALLA_GRAVE": 3
+    },
+    "recurrent_errors": {
+      "PEN005": 3
+    }
+  },
+  "exports_opened": [
+    {
+      "file": "MRS_r78_Historico.xlsx",
+      "sheets": 26,
+      "opened": true
+    },
+    {
+      "file": "MRS_r78_Supervision.pptx",
+      "slides": 12,
+      "opened": true
+    },
+    {
+      "file": "MRS_01_General.pptx",
+      "slides": 3,
+      "opened": true
+    },
+    {
+      "file": "MRS_02_Lucía y Daniela.pptx",
+      "slides": 3,
+      "opened": true
+    },
+    {
+      "file": "MRS_03_Jovany.pptx",
+      "slides": 3,
+      "opened": true
+    },
+    {
+      "file": "MRS_04_Isabel.pptx",
+      "slides": 3,
+      "opened": true
+    },
+    {
+      "file": "001_Gestor DEMO 01.docx",
+      "paragraphs": 29,
+      "opened": true
+    },
+    {
+      "file": "001_Gestor DEMO 01_UnaPagina.pdf",
+      "pages": 1,
+      "opened": true
+    },
+    {
+      "file": "002_Gestor DEMO 02.docx",
+      "paragraphs": 29,
+      "opened": true
+    },
+    {
+      "file": "002_Gestor DEMO 02_UnaPagina.pdf",
+      "pages": 1,
+      "opened": true
+    },
+    {
+      "file": "003_Gestor DEMO 03.docx",
+      "paragraphs": 29,
+      "opened": true
+    },
+    {
+      "file": "003_Gestor DEMO 03_UnaPagina.pdf",
+      "pages": 1,
+      "opened": true
+    },
+    {
+      "file": "004_Gestor DEMO 04.docx",
+      "paragraphs": 33,
+      "opened": true
+    },
+    {
+      "file": "004_Gestor DEMO 04_UnaPagina.pdf",
+      "pages": 1,
+      "opened": true
+    },
+    {
+      "file": "005_Gestor DEMO 05.docx",
+      "paragraphs": 29,
+      "opened": true
+    },
+    {
+      "file": "005_Gestor DEMO 05_UnaPagina.pdf",
+      "pages": 1,
+      "opened": true
+    },
+    {
+      "file": "006_Gestor DEMO 06.docx",
+      "paragraphs": 29,
+      "opened": true
+    },
+    {
+      "file": "006_Gestor DEMO 06_UnaPagina.pdf",
+      "pages": 1,
+      "opened": true
+    },
+    {
+      "file": "007_Gestor DEMO 07.docx",
+      "paragraphs": 29,
+      "opened": true
+    },
+    {
+      "file": "007_Gestor DEMO 07_UnaPagina.pdf",
+      "pages": 1,
+      "opened": true
+    },
+    {
+      "file": "008_Gestor DEMO 08.docx",
+      "paragraphs": 29,
+      "opened": true
+    },
+    {
+      "file": "008_Gestor DEMO 08_UnaPagina.pdf",
+      "pages": 1,
+      "opened": true
+    },
+    {
+      "file": "009_Gestor DEMO 09.docx",
+      "paragraphs": 31,
+      "opened": true
+    },
+    {
+      "file": "009_Gestor DEMO 09_UnaPagina.pdf",
+      "pages": 1,
+      "opened": true
+    },
+    {
+      "file": "010_Gestor DEMO 10.docx",
+      "paragraphs": 33,
+      "opened": true
+    },
+    {
+      "file": "010_Gestor DEMO 10_UnaPagina.pdf",
+      "pages": 1,
+      "opened": true
+    },
+    {
+      "file": "011_Gestor DEMO 11.docx",
+      "paragraphs": 31,
+      "opened": true
+    },
+    {
+      "file": "011_Gestor DEMO 11_UnaPagina.pdf",
+      "pages": 1,
+      "opened": true
+    },
+    {
+      "file": "012_Gestor DEMO 12.docx",
+      "paragraphs": 29,
+      "opened": true
+    },
+    {
+      "file": "012_Gestor DEMO 12_UnaPagina.pdf",
+      "pages": 1,
+      "opened": true
+    },
+    {
+      "file": "013_Gestor DEMO 13.docx",
+      "paragraphs": 29,
+      "opened": true
+    },
+    {
+      "file": "013_Gestor DEMO 13_UnaPagina.pdf",
+      "pages": 1,
+      "opened": true
+    },
+    {
+      "file": "014_Gestor DEMO 14.docx",
+      "paragraphs": 29,
+      "opened": true
+    },
+    {
+      "file": "014_Gestor DEMO 14_UnaPagina.pdf",
+      "pages": 1,
+      "opened": true
+    },
+    {
+      "file": "015_Gestor DEMO 15.docx",
+      "paragraphs": 27,
+      "opened": true
+    },
+    {
+      "file": "015_Gestor DEMO 15_UnaPagina.pdf",
+      "pages": 1,
+      "opened": true
+    },
+    {
+      "file": "016_Gestor DEMO 16.docx",
+      "paragraphs": 31,
+      "opened": true
+    },
+    {
+      "file": "016_Gestor DEMO 16_UnaPagina.pdf",
+      "pages": 1,
+      "opened": true
+    }
+  ],
+  "screenshots": true
+}

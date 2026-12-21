@@ -73,6 +73,11 @@ def run(output,screen=False):
             panel.toggle_groups();settle();panel.body._parent_canvas.yview_moveto(panel.groups_editor.winfo_y()/max(1,panel.body.winfo_height()));shot('11_grupos_visuales')
             panel.toggle_groups();window.geometry('1340x730+0+0');panel.body._parent_canvas.yview_moveto(0);shot('12_resumen_1366')
             panel.set_section('Gestores');settle();panel.body._parent_canvas.yview_moveto(panel.content_frame.winfo_y()/max(1,panel.body.winfo_height()));shot('13_gestores_1366')
+            window.geometry('1900x1040+0+0')
+            for section,name in [('Graves','14_detalle_grave'),('Histórico','15_detalle_historico')]:
+                panel.set_section(section);settle();tree=panel.tables[section]
+                tree.selection_set(tree.get_children()[0]);tree.event_generate('<<TreeviewSelect>>');settle()
+                panel.body._parent_canvas.yview_moveto(1.0);shot(name)
         finally:window.destroy()
     assert hashes=={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
     result={'synthetic':True,'models_executed':False,'audio_executed':False,'native_windows_acceptance':False,

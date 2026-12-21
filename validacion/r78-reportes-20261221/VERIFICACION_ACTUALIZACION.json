@@ -1,0 +1,23 @@
+{
+  "synthetic_model_and_checkpoint_sentinels": true,
+  "code_base": "0c03f6a5171d5edfe10f02fb2371ab2e4fe0abec",
+  "commit": "13234fb10975599e19d79b680c95f2bd2f13fbce",
+  "zip_crc_and_all_transport_hashes_valid": true,
+  "full_code_package_applied": true,
+  "identity": {
+    "functional_version": "3.6.19-r78-pipeline-evidencias-desarrollo",
+    "commit": "13234fb10975599e19d79b680c95f2bd2f13fbce",
+    "branch": "codex/r78-pipeline-evidencias",
+    "state": "DESARROLLO",
+    "build_type": "SOURCE_PACKAGE",
+    "identity_state": "ARCHIVOS DE PAQUETE VERIFICADOS",
+    "source_fingerprint": "8ad728ab4fac227171e6a32b7217f1889453b1517155d4ae1f60555c827db806"
+  },
+  "original_protected_files_unchanged": true,
+  "protected_files_checked": 247,
+  "backup_restoration_verified": true,
+  "reapplication_verified": true,
+  "real_audio_or_models_executed": false,
+  "scope": "Actual code archive update/rollback in Linux; synthetic private file sentinels, not physical Windows acceptance",
+  "sha256": "b979a3a96f9085e18e59df7a6ed1ce47b9ae328a8fa7a0f1e2eaf4c9df079fc7"
+}
