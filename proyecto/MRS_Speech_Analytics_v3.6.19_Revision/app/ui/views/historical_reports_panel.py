@@ -9,7 +9,7 @@ from tkinter import filedialog,messagebox,ttk,Canvas,Listbox,END
 import customtkinter as ctk
 from app.services.access_service import view_permission
 from app.services.consolidated_report_service import _common
-from app.services.historical_report_service import HistoricalReportService as H,DEFAULT_GROUPS,metrics,historical_metrics,normalized
+from app.services.historical_report_service import HistoricalReportService as H,DEFAULT_GROUPS,metrics,historical_metrics,normalized,timestamp_label
 from app.services.historical_report_audit import ND,CONFIRMED,POSSIBLE,AUTOMATIC
 from app.services import report_supervisor_groups as G
 from app.ui.themes import Theme
@@ -172,6 +172,7 @@ class HistoricalReportsPanel(ctk.CTkFrame):
             tree=ttk.Treeview(frame,columns=cols,show='headings',height=8,style=style_name)
             for col in cols:tree.heading(col,text=col);tree.column(col,width=160,minwidth=100)
             tree.grid(row=1,column=0,sticky='ew');self.tables[name]=tree
+            tree.bind('<<TreeviewSelect>>',lambda event,table=tree:self.show_detail(table))
             scroll=ttk.Scrollbar(frame,orient='vertical',command=tree.yview);scroll.grid(row=1,column=1,sticky='ns');tree.configure(yscrollcommand=scroll.set)
             scrollx=ttk.Scrollbar(frame,orient='horizontal',command=tree.xview);scrollx.grid(row=2,column=0,sticky='ew');tree.configure(xscrollcommand=scrollx.set)
         controls=ctk.CTkFrame(self.content_frame,fg_color=C.PRIMARY_SOFT);controls.grid(row=2,column=0,sticky='ew',pady=8)
@@ -181,10 +182,16 @@ class HistoricalReportsPanel(ctk.CTkFrame):
         self._button(controls,'Gráfica siguiente',lambda:self.navigate_chart(1),130).pack(side='left')
         self.chart_label=ctk.CTkLabel(self.content_frame,text='Sin datos',font=(FONT,12),text_color=C.TEXT_SECONDARY,anchor='w',justify='left',wraplength=850)
         self.chart_label.grid(row=3,column=0,sticky='ew',padx=8,pady=(0,8))
+        self.detail=ctk.CTkLabel(self.content_frame,text='Seleccione una fila para leer su detalle completo.',font=(FONT,12),text_color=C.TEXT_PRIMARY,justify='left',anchor='w',wraplength=850)
+        self.detail.grid(row=4,column=0,sticky='ew',padx=12,pady=8)
+
+    def show_detail(self,tree):
+        selected=tree.selection()
+        if selected:self.detail.configure(text='\n'.join(str(k)+': '+str(v) for k,v in zip(tree['columns'],tree.item(selected[0],'values'))))
 
     def resize(self,event):
         width=max(500,event.width);self._layout_cards(6 if width>=1450 else 4 if width>=850 else 3)
-        self.summary.configure(wraplength=width-40);self.status.configure(wraplength=width-40)
+        self.summary.configure(wraplength=width-40);self.status.configure(wraplength=width-40);self.detail.configure(wraplength=width-50)
         # A visible section selector remains available on narrow windows.
         button=getattr(self.tabs,'_segmented_button',None)
         if button is not None:
@@ -204,7 +211,9 @@ class HistoricalReportsPanel(ctk.CTkFrame):
 
     def search_chart(self):self.chart_page=0;self.render_charts()
     def navigate_chart(self,step):self.chart_page=max(0,self.chart_page+step);self.render_charts()
-    def navigate(self,step):self.page=max(0,self.page+step);self.refresh(preserve_page=True)
+    def navigate(self,step):
+        count=len(getattr(self,'table_rows',{}).get(self.tabs.get(),[]))
+        self.page=min(max(0,(count-1)//self.page_size),max(0,self.page+step));self.refresh(preserve_page=True)
 
     def start_job(self,work):
         if self.busy:return
@@ -250,6 +259,7 @@ class HistoricalReportsPanel(ctk.CTkFrame):
             self.selection=H.selection(self.dataset,**filters,date_from=self.start.get(),date_to=self.end.get())
             self.rows=self.selection['calls'];groups=H.groups(self.rows,self.configuration());m=metrics(self.rows)
         except (ValueError,TypeError) as error:messagebox.showerror('Filtros',str(error),parent=self);return
+        self.detail.configure(text='Seleccione una fila para leer su detalle completo.')
         values={**m,'evaluations':len(self.selection['evaluations']),'approval':m['percentages']['approval']['value']}
         for key,(label,detail) in self.cards.items():
             value=values.get(key);suffix=' %' if key=='approval' and value is not None else ''
@@ -266,8 +276,8 @@ class HistoricalReportsPanel(ctk.CTkFrame):
         self.table_rows={name:[] for name in self.tables}
         add=lambda name,values:self.table_rows[name].append(values)
         for key in ('calls','conclusive','quality_average','average_denominator','quality_sum','not_approved','review','severe','minor','technical_errors','without_excel','corrected_labels','human_confirmed_corrections','excluded_calls'):
-            add('General',(key,shown(m[key]),'','','Selección actual; resultados guardados'))
-        for key,ratio in m['percentages'].items():add('General',(key+' %',shown(ratio['value']),ratio['numerator'],ratio['denominator'],ratio['population']))
+            add('General',({'calls':'Llamadas únicas','conclusive':'Evaluaciones concluyentes','quality_average':'Promedio de calidad concluyente','average_denominator':'Denominador del promedio','quality_sum':'Suma de puntajes válidos','not_approved':'No aprobadas','review':'REVISAR','severe':'Graves registradas','minor':'Fallas mínimas','technical_errors':'Errores técnicos','without_excel':'Sin relación válida Excel','corrected_labels':'Etiquetas automáticas','human_confirmed_corrections':'Correcciones humanas acreditadas','excluded_calls':'Excluidas del promedio'}[key],shown(m[key]),'','','Selección actual; resultados guardados'))
+        for key,ratio in m['percentages'].items():add('General',(('Aprobación concluyente' if key=='approval' else 'REVISAR')+' %',shown(ratio['value']),ratio['numerator'],ratio['denominator'],ratio['population']))
         for reason,count in m['exclusion_reasons'].items():add('General',('Exclusión: '+reason,count,'','','Una llamada puede tener varias exclusiones'))
         for state,count in m['hostility_states'].items():add('General',(state,count,'','','No confundir ausencia de datos con ausencia de hostilidad'))
         for category,count in m['review_categories'].items():add('REVISAR',('TOTAL CATEGORÍA','',category,'',f'{count} llamadas únicas (categorías no sumables)','',''))
@@ -279,20 +289,20 @@ class HistoricalReportsPanel(ctk.CTkFrame):
                 line=(group,len(rs),v['conclusive'],shown(v['quality_average']),shown(ratio['value']),f"{ratio['numerator']}/{ratio['denominator']}",v['review'],v['severe'])
                 add(name,line+((v['minor'],v['corrected_labels']) if name=='Gestores' else (v['corrected_labels'],))+(v['dictamination_discrepancies'],v['dictamination_not_available'],shown(v['evidenced_strength_calls'])))
         for record in _common(self.rows,()):add('Errores recurrentes',record)
-        repeats=Counter((r['gestor'],f['code']) for r in self.rows for f in r['grave_findings'])
+        repeats=Counter((r['gestor'],f) for r in self.rows for f in {x['code'] for x in r['grave_findings']})
         for r in self.rows:
             d=r['dictamination'];quotes=' | '.join(e['quote'] for e in d['evidence'])
             add('Dictaminación',(r['file'],shown(d['registered']),shown(d['detected']),d['final_label'],shown(d['proposed_correction']),shown(d['applied_correction']),d['human_state'],quotes or ND,d['reason']+' · '+d['attribution']))
             if r['classification']=='REVISAR':
                 for f in r['review_findings']:add('REVISAR',(r['file'],r['gestor'],' | '.join(f['categories']),f['code'],f['reason'],f['review_route'],' | '.join(e['quote'] for e in f['evidence']) or ND))
             for f in r['grave_findings']:add('Graves',(r['file'],r['gestor'],r['supervisor'],r['mora'],r['classification'],f['code'],f['rule'],f['evidence'],r['score'],f['state'],repeats[(r['gestor'],f['code'])],f['priority']))
-        for h in self.selection['history']:add('Histórico',(h['file'],h['before']['version'],h['after']['version'],shown(h['before']['evaluation_timestamp']),shown(h['after']['evaluation_timestamp']),h['before']['classification'],h['after']['classification'],h['before']['score'],h['after']['score'],h['verification'],h['comparable_rules']))
+        for h in self.selection['history']:add('Histórico',(h['file'],h['before']['version'],h['after']['version'],timestamp_label(h['before']['evaluation_timestamp']),timestamp_label(h['after']['evaluation_timestamp']),h['before']['classification'],h['after']['classification'],h['before']['score'],h['after']['score'],h['verification'],h['comparable_rules']))
         for name,value in m['coverage'].items():add('Cobertura',(name,value['available'],value['negative'],value['not_available'],value['percentage']['denominator'],shown(value['percentage']['value'])))
         for s in self.selection['sources']:add('Fuentes',(s['name'],s['sha256'],s.get('selected_evaluations',s['calls']),s['version'],' | '.join(w for w in self.selection['warnings'] if s['name'] in w) or 'Sin advertencias adicionales'))
         for name,tree in self.tables.items():
             tree.delete(*tree.get_children());records=self.table_rows[name]
             for row in records[self.page*self.page_size:(self.page+1)*self.page_size]:tree.insert('',END,values=tuple(shown(v) for v in row))
-        count=max(map(len,self.table_rows.values()),default=0);self.page_label.configure(text=f'Página {self.page+1} · hasta {self.page_size} filas / tabla · {count} filas máx.')
+        count=len(self.table_rows[self.tabs.get()]);self.page_label.configure(text=f'Página {self.page+1} · hasta {self.page_size} filas / tabla · {count} filas en esta sección')
         self.status.configure(text=f"{len(self.selection['warnings'])} advertencias de procedencia. {m['excluded_calls']} excluidas del promedio. Consulte Fuentes y Cobertura. Nada se redictamina.")
         self.schedule_charts()
 

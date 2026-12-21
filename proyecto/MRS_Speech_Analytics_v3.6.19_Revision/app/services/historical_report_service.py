@@ -110,8 +110,16 @@ def _any_approval(category):
     return _approved(category) or category in {'APROBADO_SIN_ETIQUETAR','APROBADO_CON_EXCEPCION'}
 
 
+def timestamp_label(value):
+    """UTC display only; never replaces the saved analysis clock."""
+    from datetime import datetime,timezone
+    if value is None:return 'NO DISPONIBLE'
+    try:return datetime.fromtimestamp(float(value),timezone.utc).isoformat(timespec='seconds')
+    except (ValueError,TypeError,OverflowError,OSError):return 'NO DISPONIBLE'
+
+
 def metrics(rows):
-    from app.services.historical_report_audit import exclusion_reasons,ND
+    from app.services.historical_report_audit import exclusion_reasons,ND,technical_error
     conclusive=[r for r in rows if not exclusion_reasons(r)]
     errors=Counter(e['code'] for r in rows for e in r['errors'])
     review=[r for r in rows if r['classification']=='REVISAR']
@@ -144,7 +152,7 @@ def metrics(rows):
     return {'calls':len(rows),'conclusive':len(conclusive),'average_denominator':len(conclusive),
         'quality_sum':quality_sum,'quality_average':round(quality_sum/len(conclusive),2) if conclusive else None,
         'review':len(review),'ambiguous_history':sum(r.get('ambiguous_history',False) for r in rows),
-        'technical_errors':sum(r['classification']=='ERROR' or r['processing']=='error' for r in rows),
+        'technical_errors':sum(technical_error(r) for r in rows),
         'without_excel':sum(r['classification']=='SIN_RELACION_EXCEL' or r.get('coverage',{}).get('excel_linked') is False for r in rows) if any(r.get('coverage',{}).get('excel_linked') is not None for r in rows) else None,
         'excluded_calls':len(rows)-len(conclusive),'exclusion_reasons':dict(exclusions),
         'severe':sum(r['severe'] for r in rows),'severe_evidence_states':dict(severe_states),
@@ -159,7 +167,7 @@ def metrics(rows):
         'human_confirmed_corrections':sum(r.get('human_audit',{}).get('label_correction_confirmed') is True for r in rows) if any(r.get('human_audit',{}).get('verified') for r in rows) else None,
         'approved':sum(_approved(r['classification']) for r in conclusive),'approved_conclusive':approved,
         'approved_with_critical_conflict':sum(_any_approval(r['classification']) and r['severe'] for r in rows),
-        'hostility':hostility.get('HOSTILIDAD DETECTADA',0) if any(k!=ND for k in hostility) else None,
+        'hostility':hostility.get('HOSTILIDAD DETECTADA',0) if any(k in {'HOSTILIDAD DETECTADA','HOSTILIDAD EVALUADA Y NO DETECTADA'} for k in hostility) else None,
         'hostility_states':dict(hostility),'review_categories':dict(review_categories),'review_routes':dict(routes),
         'percentages':{'review':percentage(len(review),len(rows),'LLAMADAS ÚNICAS SELECCIONADAS'),
             'approval':percentage(approved,len(conclusive),'LLAMADAS CON CALIDAD CONCLUYENTE Y PUNTAJE VÁLIDO')},
@@ -197,7 +205,7 @@ def collapse(evaluations):
                 'classification_changed':before['classification']!=after['classification'],
                 'score_changed':before['score']!=after['score'],'chronology_verified':chronological,
                 'verified_improvement':confirmed,'verification':state,
-                'same_population':True,'comparable_rules':bool(before.get('policy_identity') and before.get('policy_identity')==after.get('policy_identity'))})
+                'same_population':True,'comparable_rules':before['policy_identity']==after['policy_identity'] if before.get('policy_identity') and after.get('policy_identity') else None})
     return latest,history,warnings
 
 

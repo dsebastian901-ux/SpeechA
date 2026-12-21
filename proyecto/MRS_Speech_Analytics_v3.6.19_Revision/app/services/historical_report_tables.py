@@ -6,7 +6,7 @@ from app.services.historical_report_service import metrics
 
 def rows_for_reports(dataset,rows):
     review=[];graves=[];dictamination=[];inference=[];exclusions=[];strengths=[]
-    recurrence=Counter((r['gestor'],f['code']) for r in rows for f in r['grave_findings'])
+    recurrence=Counter((r['gestor'],f) for r in rows for f in {x['code'] for x in r['grave_findings']})
     for r in rows:
         if r['classification']=='REVISAR':
             for f in r['review_findings']:

@@ -67,6 +67,7 @@ def test_review_without_findings_stays_insufficient(tmp_path):
 def test_severe_levels_do_not_treat_automatic_invalidation_as_human_confirmation(tmp_path):
     raw=item(1,'FALLA_GRAVE',80,{'critical_failures':[{'id':'PEN003','invalidates':True,'category':'Privacidad'}],
          'privacy_validation':{'evidence':[{'text':'Evidencia sintética','start':1,'end':3}]}})
+    raw['result']['texto']='Evidencia sintética'
     confirmed=deepcopy(raw);confirmed['relation']['id_llamada']='2';confirmed['relation']['archivo_original']='demo-2.wav'
     confirmed['analytics_metadata']['confirmed_critical_findings']={'PEN003':{'human_verified':True,'reviewer':'AUDITOR DEMO','reviewed_at':'2026-12-21','source_sha256':sha256(raw['result']['texto'].encode()).hexdigest()}}
     data=H.load([checkpoint(tmp_path,'a.json',[raw,confirmed])])
@@ -113,7 +114,7 @@ def test_unrelated_human_actor_confirmation_never_confirms_quality(tmp_path):
     assert r['human_audit']['verified'] is False and metrics([r])['human_confirmed_corrections'] is None
 
 
-def test_real_saved_pilot_shape_legacy_diagnostic_is_not_reaccredited(tmp_path):
+def test_synthetic_fixture_matches_saved_pilot_shape_and_legacy_stays_unaccredited(tmp_path):
     row=item(1,'REVISAR',meta={'local_learned_runtime':{'status':'EXECUTED','model_id':'MODEL_ID'},
         'learned_conversation':{'model_id':'MODEL_ID','trace':{'source':'other'}}})
     p=tmp_path/'resultado.json';p.write_text(json.dumps({'rows':[{'audio':'demo-1.wav','item':row,'specialist_proof':{
@@ -194,3 +195,96 @@ def test_quality_audit_for_a_different_classification_cannot_confirm_current_lab
         'source_sha256':sha256(raw['result']['texto'].encode()).hexdigest(),'label_correction_confirmed':True}
     row=H.load([checkpoint(tmp_path,'a.json',[raw])])['calls'][0]
     assert not row['human_audit']['verified']
+
+
+def test_saved_dates_are_displayed_as_utc_without_replacing_the_original_clock():
+    from app.services.historical_report_service import timestamp_label
+    assert timestamp_label(1797768000)=='2026-12-20T12:00:00+00:00'
+    assert timestamp_label(None)==timestamp_label('not a date')==ND
+
+
+def test_historical_excel_labels_save_time_and_retains_real_evaluation_dates(tmp_path):
+    from openpyxl import load_workbook
+    from pathlib import Path
+    from app.services.historical_report_exports import generate
+    a=checkpoint(tmp_path,'a.json',[item(1)],version='r77')
+    b=checkpoint(tmp_path,'b.json',[item(1)],day='2026-12-22T10:00:00Z')
+    paths=generate(H.load([a,b]),tmp_path/'export',formats=('xlsx',))['files']
+    wb=load_workbook(next(p for p in paths if Path(p).suffix=='.xlsx'),read_only=True)
+    headers=[c.value for c in wb['Comparativo histórico'][1]]
+    assert 'Fecha evaluación anterior UTC' in headers
+    assert 'Guardado checkpoint UTC (no fecha de evaluación)' in [c.value for c in wb['Evolución por checkpoint'][1]]
+    values=list(wb['Comparativo histórico'].values)[1]
+    assert values[headers.index('Fecha evaluación anterior UTC')]=='2026-12-21T10:00:00+00:00'
+    assert len(values[headers.index('Origen anterior')])==64
+    wb.close()
+
+
+def test_severe_recurrence_counts_distinct_calls_not_repeated_findings(tmp_path):
+    from app.services.historical_report_tables import rows_for_reports
+    row=item(1,'FALLA_GRAVE',80,{'critical_failures':[{'id':'PEN003','invalidates':True}]})
+    d=H.load([checkpoint(tmp_path,'a.json',[row])]);r=d['calls'][0]
+    r['grave_findings'].append(deepcopy(r['grave_findings'][0]))
+    assert all(f[13]==1 for f in rows_for_reports(d,d['calls'])['graves'])
+
+
+def test_contradictory_stored_specialist_proof_cannot_be_reaccredited(tmp_path):
+    raw=item(1,'REVISAR');sha=sha256(raw['result']['texto'].encode()).hexdigest()
+    raw['analytics_metadata']={'local_learned_runtime':{'status':'EXECUTED','model_id':'f'*64,'execution_receipt':{
+        'model_id':'f'*64,'input_sha256':sha,'actual_neural_execution_proven':True,
+        'operations':{'minilm':{'successful_calls':1},'specialist':{'successful_calls':1}}}},
+        'learned_conversation':{'model_id':'f'*64,'trace':{'source':sha}}}
+    raw['_saved_specialist_proof']={'executed_and_source_bound':False,'failed_checks':['runtime_model_matches']}
+    r=H.load([checkpoint(tmp_path,'a.json',[raw])])['calls'][0]
+    assert r['specialist_audit']['accredited'] is False
+    assert 'runtime_model_matches' in r['specialist_audit']['failed_checks']
+
+
+@pytest.mark.parametrize('date,quote',[('not a date','Texto sintético, no una conversación real.'),('2026-12-21','Quote absent from transcript')])
+def test_human_grave_requires_a_date_and_a_quote_bound_to_saved_text(tmp_path,date,quote):
+    raw=item(1,'FALLA_GRAVE',80,{'critical_failures':[{'id':'PEN003','invalidates':True}],
+        'privacy_validation':{'evidence':[{'text':quote}]}})
+    raw['analytics_metadata']['confirmed_critical_findings']={'PEN003':{'human_verified':True,'reviewer':'AUDITOR DEMO','reviewed_at':date,'source_sha256':sha256(raw['result']['texto'].encode()).hexdigest()}}
+    row=H.load([checkpoint(tmp_path,'a.json',[raw])])['calls'][0]
+    assert row['grave_findings'][0]['state']==AUTOMATIC
+
+
+@pytest.mark.parametrize('state',['ERROR','failed','Fallido'])
+def test_explicit_failed_processing_is_excluded_without_changing_the_saved_label(tmp_path,state):
+    raw=item(1);raw['status']=state
+    row=H.load([checkpoint(tmp_path,'a.json',[raw])])['calls'][0];m=metrics([row])
+    assert m['technical_errors']==1 and m['conclusive']==0
+    assert row['classification']=='APROBADO' and row['score']==90
+
+
+def test_pending_hostility_without_an_evaluation_does_not_certify_zero(tmp_path):
+    row=H.load([checkpoint(tmp_path,'a.json',[item(1,'REVISAR',meta={'treatment_validation':{'hostile_interlocutor_review_required':True}})])])['calls'][0]
+    assert metrics([row])['hostility'] is None
+
+
+def test_ppt_strengths_require_actual_saved_criterion_evidence(tmp_path):
+    from pathlib import Path
+    from pptx import Presentation
+    from app.services.historical_report_exports import generate
+    raw=item(1);raw['analytics']={'observations':[{'criterion':'Claridad DEMO','passed':True,'evidence':[{'quote':'Cita sintética'}]}]}
+    paths=generate(H.load([checkpoint(tmp_path,'a.json',[raw])]),tmp_path/'export',formats=('pptx',))['files']
+    p=next(p for p in paths if Path(p).suffix=='.pptx');texts=[shape.text for slide in Presentation(p).slides for shape in slide.shapes if shape.has_text_frame]
+    assert any('Claridad DEMO' in text and 'evidencia guardada' in text for text in texts)
+
+
+def test_saved_pilot_compatibility_uses_the_existing_producer_schema(tmp_path):
+    import importlib.util
+    from pathlib import Path
+    root=Path(__file__).resolve().parents[3]
+    spec=importlib.util.spec_from_file_location('pilot_schema_only',root/'validacion/r78-windows11/validar.py')
+    producer=importlib.util.module_from_spec(spec);spec.loader.exec_module(producer)
+    raw=item(1,'REVISAR',meta={'local_learned_runtime':{'status':'EXECUTED','model_id':'DEMO'},
+        'learned_conversation':{'model_id':'DEMO','trace':{'source':'legacy-other-source'}}})
+    # Synthetic saved timings exercise the formatter, not neural execution.
+    proof=producer.specialist_proof(raw,[{'stage':'specialist_head','calls':1,'ok':True},{'stage':'minilm','calls':1,'ok':True}],'DEMO')
+    assert proof['checks']['source_lineage_verified'] is False and proof['checks']['trace_input_matches'] is False
+    proof['conclusion']='LEGACY_SOURCE_REPRESENTATION_MISMATCH_IDENTIFIED'
+    p=tmp_path/'pilot.json';p.write_text(json.dumps({'rows':[{'audio':'demo.wav','item':raw,'specialist_proof':proof}]}))
+    row=H.load([p])['calls'][0]
+    assert row['specialist_audit']['accredited'] is False
+    assert row['specialist_audit']['state']=='DISCREPANCIA DE REPRESENTACIÓN LEGACY'

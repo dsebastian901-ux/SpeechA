@@ -18,9 +18,14 @@ def test_real_reports_tab_retains_project_and_paginates(tmp_path):
         assert panel.report_tabs.tab('Proyecto actual') is not None
         view=panel.historical_panel;view.dataset=H.load([path]);view.refresh();root.update()
         assert len(view.tables['Dictaminación'].get_children())==200
-        view.navigate(1);root.update();assert len(view.tables['Dictaminación'].get_children())==35
+        view.set_section('Dictaminación');view.navigate(1);root.update();assert len(view.tables['Dictaminación'].get_children())==35
         assert '235 llamadas únicas' in view.summary.cget('text')
+        view.set_section('General');view.navigate(1);assert view.page==0
+        first=view.tables['General'].get_children()[0];view.tables['General'].selection_set(first)
+        view.tables['General'].event_generate('<<TreeviewSelect>>');root.update()
+        assert 'Llamadas únicas' in view.detail.cget('text')
         view.filters['gestor'].set('Nobody');view.refresh();assert len(view.rows)==0
+        assert view.detail.cget('text')=='Seleccione una fila para leer su detalle completo.'
     finally:root.destroy()
 
 

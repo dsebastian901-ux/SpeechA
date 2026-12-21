@@ -37,6 +37,7 @@ jobs:
           tests/test_r78_excel_relation.py tests/test_bradescard_20261219.py
           tests/test_consolidated_reports.py tests/test_consolidated_reports_controls.py
           tests/test_startup_environment.py tests/test_startup_windows.py tests/test_r72_packaging.py
+          tests/test_release_recovery_invalidation_20261123.py
       - name: Isolated pilot and baseline contracts, no real client inputs
         shell: pwsh
         run: |

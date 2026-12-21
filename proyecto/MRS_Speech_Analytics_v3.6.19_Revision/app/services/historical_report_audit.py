@@ -111,8 +111,8 @@ def specialist(item,metadata,text):
         and type(stored.get('head_calls')) is int and stored['head_calls']>0
         and status=='EXECUTED' and identity and learned.get('model_id')==identity
         and lineage_ok and source==effective)
-    accredited=bound or legacy
     failures=list(stored.get('failed_checks') or [k for k,v in _dict(stored.get('checks')).items() if v is False])
+    accredited=(bound or legacy) and not failures and stored.get('executed_and_source_bound') is not False
     mismatch=stored.get('conclusion')=='LEGACY_SOURCE_REPRESENTATION_MISMATCH_IDENTIFIED' or stored.get('state')=='LEGACY_SOURCE_REPRESENTATION_MISMATCH_IDENTIFIED'
     state=('ACREDITADA EN REGISTRO' if accredited else 'DISCREPANCIA DE REPRESENTACIÓN LEGACY' if mismatch
         else 'EJECUCIÓN REGISTRADA, ORIGEN NO ACREDITADO' if status=='EXECUTED' else status or ND)
@@ -174,7 +174,7 @@ def review_findings(item,metadata,row):
         result.append({**f,'categories':categories,'review_route':status})
     if row['classification']=='REVISAR' and not result:
         result=[{'code':'SIN_DESGLOSE','reason':ND,'severity':'REVIEW','evidence':[],
-            'origin':'NO_DOCUMENTADO','categories':['Otras causas verificables'],'review_route':INSUFFICIENT}]
+            'origin':'NO_DOCUMENTADO','categories':['Sin desglose en origen'],'review_route':INSUFFICIENT}]
     return result
 
 
@@ -208,7 +208,7 @@ def existing_disclosure_confirmation(item,metadata):
     except (ValueError,TypeError,KeyError):return False
 
 
-def grave_findings(metadata,row):
+def grave_findings(metadata,row,text):
     findings=[];shared=_dict(metadata.get('shared_classification'))
     critical_codes={str(f.get('code')) for f in _list(shared.get('decision_findings')) if isinstance(f,dict) and f.get('severity')=='CRITICAL'}
     human=_dict(metadata.get('confirmed_critical_findings'))
@@ -216,7 +216,9 @@ def grave_findings(metadata,row):
         if not e['grave']:continue
         # invalidates=True is an automatic normative result, not human corroboration.
         explicit=_dict(human.get(e['code']))
-        confirmation=(e['code']=='PEN003' and row.get('existing_disclosure_confirmation') is True) or bool(explicit.get('human_verified') is True and explicit.get('reviewer') and explicit.get('reviewed_at') and explicit.get('source_sha256')==row['transcript_sha256'])
+        try:datetime.fromisoformat(str(explicit.get('reviewed_at','')).replace('Z','+00:00'));dated=True
+        except ValueError:dated=False
+        confirmation=(e['code']=='PEN003' and row.get('existing_disclosure_confirmation') is True) or bool(dated and explicit.get('human_verified') is True and explicit.get('reviewer') and explicit.get('source_sha256')==row['transcript_sha256'] and e['evidence'] and norm(e['evidence']) in norm(text))
         quote=e['evidence'];window=e['window']
         state=CONFIRMED if confirmation and quote else AUTOMATIC
         findings.append({'code':e['code'],'rule':e['category'],'reason':e['reason'],'evidence':quote or ND,
@@ -256,7 +258,7 @@ def enrich(item,row):
     row['specialist_audit']=specialist(item,metadata,text)
     row['review_findings']=review_findings(item,metadata,row)
     row['existing_disclosure_confirmation']=existing_disclosure_confirmation(item,metadata)
-    row['grave_findings']=grave_findings(metadata,row)
+    row['grave_findings']=grave_findings(metadata,row,text)
     row['hostility_state']=hostility(metadata,row)
     status=_dict(metadata.get('status_validation'));ccc=_dict(metadata.get('bradescard_policy_validation'))
     row['dictamination']={'registered':row['recorded_status'] or None,'detected':row['detected_status'] or None,
@@ -285,12 +287,15 @@ def enrich(item,row):
     return row
 
 
+def technical_error(row):
+    return row['classification']=='ERROR' or str(row.get('processing','')).strip().casefold() in {'error','failed','failure','fallido','fallida'}
+
 def exclusion_reasons(row):
     reasons=[]
     if row.get('ambiguous_history'):reasons.append('CRONOLOGÍA AMBIGUA')
     if row.get('saved_review_required') or row['classification']=='REVISAR':reasons.append('REVISAR / BLOQUEO PENDIENTE')
-    if row['classification']=='ERROR' or row['processing']=='error':reasons.append('ERROR TÉCNICO')
-    if row['processing'] in {'pending','pendiente','procesando','processing'}:reasons.append('PROCESAMIENTO PENDIENTE')
+    if technical_error(row):reasons.append('ERROR TÉCNICO')
+    if str(row['processing']).strip().casefold() in {'pending','pendiente','procesando','processing'}:reasons.append('PROCESAMIENTO PENDIENTE')
     if row['classification'] in {'SIN DICTAMEN','SIN_DICTAMEN','SIN_VOZ','SIN_RELACION_EXCEL','PENDIENTE'}:reasons.append('SIN EVALUACIÓN CONCLUYENTE')
     from app.services.classification_policy import OPERATIONAL_LABELS
     if row['classification'] not in OPERATIONAL_LABELS and row['classification'] not in {'SIN DICTAMEN','PENDIENTE','APROBADA'}:reasons.append('CLASIFICACIÓN NO RECONOCIDA')

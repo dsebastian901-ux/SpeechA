@@ -1,5 +1,5 @@
 """Private management exports of saved evaluations; never an acoustic audit."""
-from collections import defaultdict
+from collections import defaultdict,Counter
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -11,7 +11,7 @@ import textwrap
 from app.services.consolidated_report_service import ADVICE, _common, _recommendations
 from app.services.historical_report_tables import rows_for_reports,recommendations,person_metrics
 from app.services.historical_report_audit import ND
-from app.services.historical_report_service import HistoricalReportService as H, metrics, historical_metrics, _score
+from app.services.historical_report_service import HistoricalReportService as H, metrics, historical_metrics, _score,timestamp_label
 
 
 def _font(size=22):
@@ -89,12 +89,12 @@ def generate(dataset,directory,*,rows=None,groups=None,formats=('xlsx','pptx','d
             ws=sheet('Dictámenes',['Resultado','Llamadas'],sorted(metrics(rows)['classifications'].items()))
             if ws.max_row>1:
                 c=BarChart();c.title='Llamadas únicas por resultado';c.add_data(Reference(ws,min_col=2,min_row=1,max_row=ws.max_row),titles_from_data=True);c.set_categories(Reference(ws,min_col=1,min_row=2,max_row=ws.max_row));summary.add_chart(c,'D2')
-            fields=['evaluation_id','version_basis','evaluation_time_basis','exclusions','call_key','file','date','gestor','supervisor','mora','classification','score','conclusive','severe','recorded_status','detected_status','review_reason','version','source','ambiguous_history']
-            def values(calls):return [[str(r[k]) if k=='date' and r[k] else r[k] for k in fields] for r in calls]
+            fields=['evaluation_id','version_basis','evaluation_time_basis','exclusions','call_key','file','date','gestor','supervisor','mora','classification','score','conclusive','severe','recorded_status','detected_status','review_reason','version','source','ambiguous_history','evaluation_timestamp','source_hash','analysis_engine_fingerprint','policy_identity']
+            def values(calls):return [[timestamp_label(r[k]) if k=='evaluation_timestamp' else str(r[k]) if k=='date' and r[k] else r[k] for k in fields] for r in calls]
             sheet('Llamadas únicas',fields,values(rows))
             sheet('Todas las evaluaciones',fields,values([r for r in dataset['evaluations'] if r['call_key'] in selected]))
-            sheet('Comparativo histórico',['Audio','Versión anterior','Versión posterior','Resultado anterior','Resultado posterior','Puntos anteriores','Puntos posteriores','Cronología verificable','Mejora verificada','Verificación'],
-                [[h['file'],h['before']['version'],h['after']['version'],h['before']['classification'],h['after']['classification'],h['before']['score'],h['after']['score'],h['chronology_verified'],h['verified_improvement'],h['verification']] for h in dataset['history'] if h['call_key'] in selected])
+            sheet('Comparativo histórico',['Audio','Versión anterior','Versión posterior','Fecha evaluación anterior UTC','Fecha evaluación posterior UTC','Origen anterior','Origen posterior','Resultado anterior','Resultado posterior','Puntos anteriores','Puntos posteriores','Cronología verificable','Mejora verificada','Verificación'],
+                [[h['file'],h['before']['version'],h['after']['version'],timestamp_label(h['before']['evaluation_timestamp']),timestamp_label(h['after']['evaluation_timestamp']),h['before']['source_hash'],h['after']['source_hash'],h['before']['classification'],h['after']['classification'],h['before']['score'],h['after']['score'],h['chronology_verified'],h['verified_improvement'],h['verification']] for h in dataset['history'] if h['call_key'] in selected])
             sheet('Errores y evidencia',['Audio','Gestor','Supervisor','Código','Grave','Motivo','Evidencia','Tiempo'],[[r['file'],r['gestor'],r['supervisor'],e['code'],e['grave'],e['reason'],e['evidence'],e['window']] for r in rows for e in r['errors']])
             sheet('Errores recurrentes',['Supervisor','Gestor','Código','Categoría','Llamadas','Graves','Motivo reportado'],_common(rows,('supervisor','gestor')))
             sheet('Prioridades',['Supervisor','Gestor','Código','Llamadas','Atención','Acción sugerida'],[r[:6] for r in recommendations(rows)])
@@ -110,8 +110,8 @@ def generate(dataset,directory,*,rows=None,groups=None,formats=('xlsx','pptx','d
             sheet('Motivos no pago',['Audio','Gestor','Motivo detectado','Evidencia','Origen'],[[r['file'],r['gestor'],r['motive'],r['motive_evidence'],r['motive_basis']] for r in rows])
             sheet('CCC oficial',['Audio','Gestor','Supervisor','Política','Estado','Estatus detectado','Estatus registrado','Motivos expresados','Motivo registrado','Pregunta','Origen','Coincidencia dictamen','Coincidencia motivo','Incumplimiento','REVISAR','Evidencia con tiempo'],
                 [[r['file'],r['gestor'],r['supervisor'],r['ccc_policy'].get('policy_version','LEGACY_MRS'),r['ccc_policy'].get('state','NO DOCUMENTADO'),r['ccc_policy'].get('status_detected'),r['ccc_policy'].get('status_registered'),json.dumps(r['ccc_policy'].get('client_reasons',[]),ensure_ascii=False),r['ccc_policy'].get('reason_registered'),r['ccc_policy'].get('question_asked'),r['ccc_policy'].get('reason_origin'),r['ccc_policy'].get('dictamination_matches'),r['ccc_policy'].get('reason_matches'),r['ccc_policy'].get('normative_noncompliance'),r['ccc_policy'].get('review_required'),json.dumps(r['ccc_policy'].get('evidence',[]),ensure_ascii=False)] for r in rows])
-            sheet('Evolución por checkpoint',['Grupo','Checkpoint','Versión','Fecha evaluación','Llamadas','Promedio concluyente','REVISAR','Graves'],
-                [[g,t['source'],t['version'],t['timestamp'],t['metrics']['calls'],t['metrics']['quality_average'],t['metrics']['review'],t['metrics']['severe']] for g,rs in [('GENERAL',rows)]+list(groups.items()) for t in historical_metrics(dataset,{r['call_key'] for r in rs})])
+            sheet('Evolución por checkpoint',['Grupo','Checkpoint','Versión','Guardado checkpoint UTC (no fecha de evaluación)','Llamadas','Promedio concluyente','REVISAR','Graves'],
+                [[g,t['source'],t['version'],timestamp_label(t['timestamp']),t['metrics']['calls'],t['metrics']['quality_average'],t['metrics']['review'],t['metrics']['severe']] for g,rs in [('GENERAL',rows)]+list(groups.items()) for t in historical_metrics(dataset,{r['call_key'] for r in rs})])
             person_headers=['Persona / grupo','Llamadas','Concluyentes','Promedio','Denominador promedio','Aprobadas concluyentes','Aprobación %','Numerador aprobación','Denominador aprobación','No aprobadas','REVISAR','Graves guardadas','Mínimas','Etiquetas automáticas','Humanas acreditadas','Excluidas','Discrepancias de dictaminación','Coincidencia no disponible','Llamadas con aciertos evidenciados']
             sheet('Supervisores',person_headers,[person_metrics(g,rs) for g,rs in groups.items()])
             gestores=defaultdict(list)
@@ -142,6 +142,10 @@ def generate(dataset,directory,*,rows=None,groups=None,formats=('xlsx','pptx','d
                     v=metrics(rs)
                     paragraphs=[f"Aprobaciones registradas: {v['approved_conclusive']} de {v['conclusive']} concluyentes. No acreditan aciertos específicos sin evidencia.",
                         f"Atención prioritaria: {v['severe']} graves registradas y {v['review']} REVISAR; revisar niveles de acreditación."]
+                    strengths=Counter(criterion for r in rs for criterion in {f['criterion'] for f in r['strengths']} if 'whisper' not in criterion.casefold())
+                    if strengths:
+                        paragraphs[0]='Criterios cumplidos con evidencia guardada (sin nueva auditoría): '+ '; '.join(str(name)[:80]+': '+str(count)+' llamada(s)' for name,count in strengths.most_common(3))
+                    else:paragraphs[0]='Fortalezas específicas: NO DISPONIBLE; no se inventan aciertos a partir de la etiqueta.'
                     common=_common(rs,())
                     for code,category,count,graves,reason in common[:5]:
                         label=category if 'whisper' not in str(category).casefold() else 'Validación de evidencia'
