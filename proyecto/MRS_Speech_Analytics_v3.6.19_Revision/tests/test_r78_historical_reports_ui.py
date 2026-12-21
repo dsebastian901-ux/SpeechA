@@ -30,12 +30,31 @@ def test_actual_controls_fit_a_narrow_reports_view():
     root=ctk.CTk();root.geometry('900x760')
     try:
         view=ReportsView(root);view.pack(fill='both',expand=True);root.update()
+        view.historical_panel.toggle_groups();root.update()
         found=[]
         def visit(widget):
             for child in widget.winfo_children():
-                if isinstance(child,ctk.CTkButton) and child.cget('text') in {'Aplicar','Actualizar grupos'}:
+                if isinstance(child,ctk.CTkButton) and child.cget('text') in {'Aplicar','Guardar grupos'}:
                     found.append(child);assert child.winfo_width()>=70
                     assert child.winfo_rootx()+child.winfo_width()<=root.winfo_rootx()+root.winfo_width()
                 visit(child)
         visit(view);assert len(found)==2
+    finally:root.destroy()
+
+
+def test_visual_groups_and_format_controls_no_json_editing(tmp_path,monkeypatch):
+    import customtkinter as ctk
+    from app.ui.views.historical_reports_panel import HistoricalReportsPanel
+    from app.services import report_supervisor_groups as G
+    monkeypatch.setattr(G,'path',lambda:tmp_path/'groups.json')
+    root=ctk.CTk();root.geometry('1366x768')
+    try:
+        panel=HistoricalReportsPanel(root);panel.pack(fill='both',expand=True);root.update()
+        assert not hasattr(panel,'group_entry')
+        assert set(panel.formats)=={'xlsx','pptx','docx','pdf'}
+        assert panel.cget('fg_color')=='#FFFFFF'
+        panel.toggle_groups();panel.supervisor_list.selection_set(0,1)
+        panel.group_name.insert(0,'Equipo de prueba');panel.assign_group();panel.save_groups()
+        assert 'Equipo de prueba' in G.load()
+        panel.toggle_groups();root.update()
     finally:root.destroy()

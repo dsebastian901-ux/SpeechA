@@ -24,7 +24,7 @@ def run(directory,screen=False):
                 'gestor':f'Gestor DEMO {i%4+1}','supervisor':['Lucía','Daniela','Isabel','Jovany'][i%4],
                 'fecha':'2026-12-20','mora':f'{i%3+1} PV','estatus_grabacion':'NO DEFINE FECHA DE PAGO'},
                 'classification':{'clasificacion':status,'motivo':'DEMOSTRACIÓN SINTÉTICA; no llamada real.'},
-                'compliance_score':60+i%5*10,'status':'completado','result':{'texto':'No es evidencia de inferencia.'}})
+                'compliance_score':60+i%5*10,'analytics':{'analysis_date':day},'status':'completado','result':{'texto':'No es evidencia de inferencia.'}})
         path=directory/f'batch_checkpoint_DEMO_{version}.json'
         path.write_text(json.dumps({'items':items,'updated_at':day,'version':version},ensure_ascii=False),encoding='utf-8');paths.append(path)
     dataset=H.load(paths);exports=generate(dataset,directory/'exportaciones')
@@ -36,11 +36,10 @@ def run(directory,screen=False):
         window.title('MRS r78 · Demostración sintética de Reportes')
         ctk.CTkLabel(window,text='DEMOSTRACIÓN SINTÉTICA · No corresponde a resultados de llamadas reales',text_color='#9a3412').pack(fill='x')
         view=ReportsView(window);view.pack(fill='both',expand=True);window.update()
-        panel=view.historical_panel;panel.dataset=dataset;panel.refresh()
+        panel=view.historical_panel;panel.load_dataset(dataset)
         try:
             for tab in ('General','Supervisores','Gestores','Histórico'):
-                panel.tabs.set(tab)
-                if tab=='Histórico':panel.chart_mode.set('Evolución por checkpoint');panel.refresh()
+                panel.set_section(tab)
                 for _ in range(12):window.update();time.sleep(.04)
                 ImageGrab.grab().save(directory/f'Reportes_DEMO_{tab}.png')
         finally:window.destroy()

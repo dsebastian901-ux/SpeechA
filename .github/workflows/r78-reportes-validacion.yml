@@ -2,7 +2,7 @@ name: r78 Windows reportes y contratos
 on:
   pull_request:
     branches: [muse/r77-integracion-efectiva]
-    paths: ['proyecto/MRS_Speech_Analytics_v3.6.19_Revision/**', 'packaging/windows/**', 'validacion/r78-windows11/**', '.github/workflows/r78-reportes-validacion.yml']
+    paths: ['proyecto/MRS_Speech_Analytics_v3.6.19_Revision/**', 'packaging/windows/**', 'validacion/r78-windows11/**', 'validacion/r78-reportes-20261221/**', '.github/workflows/r78-reportes-validacion.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,6 +31,7 @@ jobs:
         run: >-
           python -m pytest -q --capture=sys --tb=short --junitxml=windows-r78.xml
           tests/test_r78_historical_reports.py tests/test_r78_historical_reports_ui.py
+          tests/test_r78_report_statistics.py tests/test_r78_application_identity.py tests/test_r78_report_update_package.py
           tests/test_r78_historical_audit.py tests/test_r78_specialist_receipts.py tests/test_r78_product_runtime.py
           tests/test_r78_batch_evidence.py tests/test_r78_learned_quality.py
           tests/test_r78_excel_relation.py tests/test_bradescard_20261219.py

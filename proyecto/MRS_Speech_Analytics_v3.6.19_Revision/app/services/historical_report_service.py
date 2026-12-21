@@ -73,7 +73,10 @@ class CheckpointStream:
                         while True:
                             item=self.value()
                             if not isinstance(item,dict): raise ValueError('Llamada inválida')
-                            consume(item.get('item',item) if key=='rows' else item); count+=1
+
+                            if key=='rows' and isinstance(item.get('item'),dict):
+                                item={**item['item'],'_saved_specialist_proof':item.get('specialist_proof') or {}}
+                            consume(item); count+=1
                             if self.peek()==']': break
                             self.char(',')
                     self.char(']')
@@ -108,22 +111,94 @@ def _any_approval(category):
 
 
 def metrics(rows):
-    conclusive=[r for r in rows if r['conclusive'] and _score(r) is not None]
+    from app.services.historical_report_audit import exclusion_reasons,ND
+    conclusive=[r for r in rows if not exclusion_reasons(r)]
     errors=Counter(e['code'] for r in rows for e in r['errors'])
-    return {'calls':len(rows),'conclusive':len(conclusive),
-        'quality_average':round(sum(_score(r) for r in conclusive)/len(conclusive),2) if conclusive else None,
-        'review':sum(r['classification']=='REVISAR' for r in rows),
-        'ambiguous_history':sum(r.get('ambiguous_history',False) for r in rows),
+    review=[r for r in rows if r['classification']=='REVISAR']
+    approved=sum(_any_approval(r['classification']) for r in conclusive)
+    exclusions=Counter(reason for r in rows for reason in exclusion_reasons(r))
+    def percentage(n,d,population):
+        return {'numerator':n,'denominator':d,'population':population,'value':round(100*n/d,2) if d else None}
+    hostility=Counter(r.get('hostility_state',ND) for r in rows)
+    coverage={}
+    for name in ('transcription','normative_evaluation','gestor','supervisor','mora','excel_linked','specialist_accredited'):
+        values=[r.get('coverage',{}).get(name) for r in rows]
+        yes=sum(v is True for v in values);no=sum(v is False for v in values)
+        coverage[name]={'available':yes,'negative':no,'not_available':len(rows)-yes-no,
+            'percentage':percentage(yes,len(rows),'LLAMADAS ÚNICAS SELECCIONADAS: DISPONIBILIDAD DEL CAMPO'),
+            'evaluated_percentage':percentage(yes,yes+no,'SOLO REGISTROS CON RESPUESTA EXPLÍCITA')}
+    for name,values in {
+        'individual_evaluation_date':[bool(r.get('evaluation_timestamp')) for r in rows],
+        'individual_version_provenance':[bool(r.get('per_call_version') or r.get('analysis_engine_fingerprint')) for r in rows],
+        'complete_required_fields':[all(r.get('coverage',{}).get(k) is True for k in ('transcription','normative_evaluation','gestor','supervisor','mora','excel_linked')) for r in rows],
+    }.items():
+        yes=sum(values);coverage[name]={'available':yes,'negative':len(rows)-yes,'not_available':0,
+            'percentage':percentage(yes,len(rows),'LLAMADAS ÚNICAS SELECCIONADAS: DISPONIBILIDAD DEL CAMPO')}
+    review_categories=Counter();routes=Counter()
+    for r in review:
+        review_categories.update({c for f in r.get('review_findings',[]) for c in f['categories']})
+        routes.update({f['review_route'] for f in r.get('review_findings',[])})
+    severe_states=Counter()
+    for r in rows:severe_states.update({f['state'] for f in r.get('grave_findings',[])})
+    quality_sum=math.fsum(_score(r) for r in conclusive)
+    return {'calls':len(rows),'conclusive':len(conclusive),'average_denominator':len(conclusive),
+        'quality_sum':quality_sum,'quality_average':round(quality_sum/len(conclusive),2) if conclusive else None,
+        'review':len(review),'ambiguous_history':sum(r.get('ambiguous_history',False) for r in rows),
         'technical_errors':sum(r['classification']=='ERROR' or r['processing']=='error' for r in rows),
-        'severe':sum(r['severe'] for r in rows),
+        'without_excel':sum(r['classification']=='SIN_RELACION_EXCEL' or r.get('coverage',{}).get('excel_linked') is False for r in rows) if any(r.get('coverage',{}).get('excel_linked') is not None for r in rows) else None,
+        'excluded_calls':len(rows)-len(conclusive),'exclusion_reasons':dict(exclusions),
+        'severe':sum(r['severe'] for r in rows),'severe_evidence_states':dict(severe_states),
         'minor':sum(r['classification']=='FALLA_MINIMA' for r in rows),
+        'dictamination_discrepancies':sum(r.get('dictamination',{}).get('matches') is False for r in rows),
+        'dictamination_not_available':sum(r.get('dictamination',{}).get('matches') is None for r in rows),
+        'evidenced_strength_calls':sum(bool(r.get('strengths')) for r in rows) if any(r.get('strengths') for r in rows) else None,
+        'not_approved':sum(r['classification'] in {'NO_APROBADO','NO_APROBADO_MENOR_80','FALLA_GRAVE','FALLA_MINIMA','MAL_DICTAMINADO','NEGOCIACION_INVALIDA'} for r in rows),
         'approved_without_label':sum(r['classification']=='APROBADO_SIN_ETIQUETAR' for r in rows),
         'approved_exception':sum(r['classification']=='APROBADO_CON_EXCEPCION' for r in rows),
         'corrected_labels':sum('ETIQUETA_CORREGIDA' in r['classification'] for r in rows),
-        'approved':sum(_approved(r['classification']) and not r['severe'] and r['conclusive'] for r in rows),
+        'human_confirmed_corrections':sum(r.get('human_audit',{}).get('label_correction_confirmed') is True for r in rows) if any(r.get('human_audit',{}).get('verified') for r in rows) else None,
+        'approved':sum(_approved(r['classification']) for r in conclusive),'approved_conclusive':approved,
         'approved_with_critical_conflict':sum(_any_approval(r['classification']) and r['severe'] for r in rows),
-        'hostility':sum(any('GROSERIA' in e['code'] or 'HOSTIL' in e['code'] for e in r['errors']) or r['classification']=='APROBADO_CON_EXCEPCION' for r in rows),
-        'classifications':dict(Counter(r['classification'] for r in rows)), 'recurrent_errors':dict(errors.most_common())}
+        'hostility':hostility.get('HOSTILIDAD DETECTADA',0) if any(k!=ND for k in hostility) else None,
+        'hostility_states':dict(hostility),'review_categories':dict(review_categories),'review_routes':dict(routes),
+        'percentages':{'review':percentage(len(review),len(rows),'LLAMADAS ÚNICAS SELECCIONADAS'),
+            'approval':percentage(approved,len(conclusive),'LLAMADAS CON CALIDAD CONCLUYENTE Y PUNTAJE VÁLIDO')},
+        'coverage':coverage,
+        'classifications':dict(Counter(r['classification'] for r in rows)),'recurrent_errors':dict(errors.most_common())}
+
+
+def collapse(evaluations):
+    from app.services.historical_report_audit import exclusion_reasons
+    grouped=defaultdict(list)
+    for original in evaluations:
+        row=dict(original)
+        grouped[row['identity'] or ('unverified',row['evaluation_id'])].append(row)
+    latest=[];history=[];warnings=[]
+    for identity,versions in grouped.items():
+        versions.sort(key=lambda r:(r['updated'] is not None,r['updated'] or 0,r['evaluation_id']))
+        chosen=versions[-1]
+        signatures={(r['classification'],str(r['score']),r['severe'],r['recorded_status'],r['detected_status']) for r in versions}
+        clocks=all(r.get('evaluation_time_basis')=='ANALYSIS_TIMESTAMP' for r in versions)
+        ambiguous=len(versions)>1 and (any(r['updated'] is None for r in versions) or
+            len(signatures)>1 and (not clocks or sum(r['updated']==chosen['updated'] for r in versions)>1))
+        if ambiguous:warnings.append(chosen['file']+': orden de evaluación no acreditado; resultados contradictorios excluidos del promedio')
+        for row in versions:
+            row['call_key']=hashlib.sha256(repr(identity).encode()).hexdigest()
+            row['ambiguous_history']=ambiguous
+            row['exclusions']=exclusion_reasons(row);row['conclusive']=not row['exclusions']
+        latest.append(chosen)
+        for before,after in zip(versions,versions[1:]):
+            chronological=not ambiguous and clocks and before['updated']<after['updated']
+            audit=after.get('human_audit',{})
+            confirmed=bool(chronological and audit.get('verified') and audit.get('improvement_confirmed')
+                and audit.get('comparison_before_evaluation_id') in {before['evaluation_id'],before.get('saved_evaluation_id')} and audit.get('comparison_before_evaluation_id') is not None)
+            state='MEJORA CONFIRMADA POR AUDITORÍA HUMANA' if confirmed else 'CAMBIO AUTOMÁTICO ENTRE VERSIONES' if chronological else 'EVOLUCIÓN NO DETERMINABLE'
+            history.append({'call_key':chosen['call_key'],'file':chosen['file'],'before':before,'after':after,
+                'classification_changed':before['classification']!=after['classification'],
+                'score_changed':before['score']!=after['score'],'chronology_verified':chronological,
+                'verified_improvement':confirmed,'verification':state,
+                'same_population':True,'comparable_rules':bool(before.get('policy_identity') and before.get('policy_identity')==after.get('policy_identity'))})
+    return latest,history,warnings
 
 
 class HistoricalReportService:
@@ -142,6 +217,9 @@ class HistoricalReportService:
             source={'name':path.name,'sha256':digest,'updated':None}
             current=[]
             def consume(item):
+                if 'audio' in item and 'checks' in item and not any(k in item for k in ('result','analytics','analytics_metadata','classification','relation')):
+                    raise ValueError('El archivo es un diagnóstico sin evaluaciones; importe el resultado.json del piloto o su checkpoint. No se inventarán llamadas a partir del diagnóstico.')
+                if 'audio' in item and any(k in item for k in ('classification','analytics_metadata')) and not item.get('file_name'):item={**item,'file_name':item['audio']}
                 row=_record(item,source,saved_only=True)
                 relation=item.get('relation') or {};meta=item.get('analytics_metadata') or (item.get('analytics') or {}).get('metadata') or {}
                 audio_hash=item.get('audio_sha256') or relation.get('audio_sha256')
@@ -153,51 +231,60 @@ class HistoricalReportService:
                     detected_status=str((meta.get('shared_classification') or {}).get('estatus_detectado') or (meta.get('bradescard_policy_validation') or {}).get('status_detected') or (meta.get('status_validation') or {}).get('detected_status') or ''),
                     review_reason=str((meta.get('shared_classification') or {}).get('motivo') or (item.get('classification') or {}).get('motivo') or ''),
                     evaluation_timestamp=_updated((item.get('analytics') or {}).get('analysis_date') or (item.get('analytics') or {}).get('analyzed_at')),
-                    ccc_policy=meta.get('bradescard_policy_validation') or {},saved_review_required=bool((meta.get('shared_classification') or {}).get('review_required') or (item.get('classification') or {}).get('review_required')),version='',verified_improvement=False,ground_truth=None,training_eligible=False,
+                    ccc_policy=meta.get('bradescard_policy_validation') or {},saved_review_required=((meta.get('shared_classification') or {}).get('review_required') is True or (item.get('classification') or {}).get('review_required') is True),version='',verified_improvement=False,ground_truth=None,training_eligible=False,
                     inspection_history='UNKNOWN_NOT_INDEPENDENT',ambiguous_history=False)
+                from app.services.historical_report_audit import enrich
+                enrich(item,row)
+                stamp=item.get('evaluation_stamp') or {}
+                row['analysis_engine_fingerprint']=stamp.get('engine_fingerprint')
+                row['saved_evaluation_id']=item.get('evaluation_id')
+                row['per_call_version']=str((item.get('analytics') or {}).get('engine_revision') or meta.get('engine_revision') or stamp.get('engine_revision') or '')
+                row['policy_identity']=stamp.get('bradescard_policy_history_sha256') or meta.get('policy_fingerprint') or (meta.get('bradescard_policy_validation') or {}).get('policy_version')
                 current.append(row)
                 if progress and len(current)%100==0: progress(n,len(paths),len(evaluations)+len(current))
             with path.open('r',encoding='utf-8-sig') as f: metadata,count=CheckpointStream(f,cancel).read(consume)
+            if _hash(path,cancel)!=digest:raise ValueError(path.name+': cambió durante la importación; no se acepta la procedencia')
             source.update(updated=_updated(metadata.get('updated_at')),calls=count,
                 version=str((metadata.get('reanalysis') or {}).get('engine_revision') or metadata.get('engine_revision') or metadata.get('version') or 'NO DOCUMENTADA'))
             sources.append(source)
-            for row in current:
+            for position,row in enumerate(current):
                 row['updated']=row['evaluation_timestamp'] if row['evaluation_timestamp'] is not None else source['updated']
-                row['version']=source['version']
-                row['evaluation_id']=digest+':'+str(len(evaluations));evaluations.append(row)
+                row['version']=row['per_call_version'] or source['version']
+                row['version_basis']='ANÁLISIS INDIVIDUAL REGISTRADO' if row['per_call_version'] else 'HUELLA INDIVIDUAL; VERSIÓN DE CABECERA' if row['analysis_engine_fingerprint'] else 'CABECERA; MOTOR INDIVIDUAL NO ACREDITADO'
+                row['evaluation_time_basis']='ANALYSIS_TIMESTAMP' if row['evaluation_timestamp'] is not None else 'CHECKPOINT_SAVE_TIME_ONLY' if source['updated'] is not None else 'UNKNOWN'
+                row['evaluation_id']=digest+':'+str(position);evaluations.append(row)
                 if row['identity'] is None: warnings.append(row['file']+': identidad insuficiente; se conserva sin fusionar')
             if progress: progress(n,len(paths),len(evaluations))
-        grouped=defaultdict(list)
-        for row in evaluations: grouped[row['identity'] or ('unverified',row['evaluation_id'])].append(row)
-        latest=[];history=[]
-        for identity,versions in grouped.items():
-            versions.sort(key=lambda r:(r['updated'] is not None,r['updated'] or 0,r['evaluation_id']))
-            chosen=versions[-1]
-            # Unknown timestamps or conflicting equally dated evaluations cannot establish an order.
-            signatures={(r['classification'],str(r['score']),r['severe'],r['recorded_status'],r['detected_status']) for r in versions}
-            ambiguous=len(versions)>1 and (any(r['updated'] is None for r in versions) or
-                sum(r['updated']==chosen['updated'] for r in versions)>1 and len(signatures)>1)
-            if ambiguous: warnings.append(chosen['file']+': cronología ambigua; excluida del promedio concluyente')
-            for row in versions:
-                row['call_key']=hashlib.sha256(repr(identity).encode()).hexdigest()
-                row['ambiguous_history']=ambiguous
-                row['conclusive']=not ambiguous and not row['saved_review_required'] and not (_any_approval(row['classification']) and row['severe']) and row['classification'] not in {'REVISAR','ERROR','SIN DICTAMEN','SIN_DICTAMEN','SIN_VOZ','SIN_RELACION_EXCEL','PENDIENTE'} and row['processing'] not in {'error','pending','pendiente','procesando','processing'}
-            latest.append(chosen)
-            for before,after in zip(versions,versions[1:]):
-                history.append({'call_key':chosen['call_key'],'file':chosen['file'],
-                    'before':before,'after':after,'classification_changed':before['classification']!=after['classification'],
-                    'score_changed':before['score']!=after['score'],'chronology_verified':not ambiguous,
-                    'verified_improvement':False,'verification':'CAMBIO AUTOMATICO; SIN ADJUDICACION HUMANA'})
-        return {'calls':latest,'evaluations':evaluations,'history':history,'sources':sources,'warnings':list(dict.fromkeys(warnings))}
+        latest,history,extra=collapse(evaluations)
+        for row in latest:
+            if row['evaluation_time_basis']!='ANALYSIS_TIMESTAMP':warnings.append(row['source']+': sin fecha individual de evaluación; fecha de guardado no acredita evolución')
+            if row['version_basis'].startswith('CABECERA'):warnings.append(row['source']+': versión de cabecera; motor individual no acreditado')
+        return {'calls':latest,'evaluations':[r for group in _evaluation_groups(evaluations) for r in group],
+            'history':history,'sources':sources,'warnings':list(dict.fromkeys(warnings+extra)),
+            'requested_checkpoints':len(paths),'duplicate_checkpoints':len(paths)-len(sources),'filters':{}}
 
     @staticmethod
-    def select(dataset, *, gestor='',supervisor='',mora='',date_from='',date_to=''):
+    def selection(dataset, *, gestor='',supervisor='',mora='',date_from='',date_to='',checkpoint='',version=''):
         start,end=_date(date_from),_date(date_to)
-        if date_from and start is None or date_to and end is None: raise ValueError('Fecha inválida: dd/mm/aaaa')
-        if start and end and start>end: raise ValueError('Periodo invertido')
-        return [r for r in dataset['calls'] if (not gestor or r['gestor']==gestor) and
-            (not supervisor or r['supervisor']==supervisor) and (not mora or r['mora']==mora) and
-            (not start or r['date'] and r['date']>=start) and (not end or r['date'] and r['date']<=end)]
+        if date_from and start is None or date_to and end is None:raise ValueError('Fecha inválida: dd/mm/aaaa')
+        if start and end and start>end:raise ValueError('Periodo invertido')
+        candidates=[r for r in dataset['evaluations'] if (not checkpoint or checkpoint in {r['source'],r['source_hash']}) and (not version or r['version']==version)]
+        chosen,_,_=collapse(candidates)
+        calls=[r for r in chosen if (not gestor or r['gestor']==gestor) and (not supervisor or r['supervisor']==supervisor)
+            and (not mora or r['mora']==mora) and (not start or r['date'] and r['date']>=start) and (not end or r['date'] and r['date']<=end)]
+        keys={r['call_key'] for r in calls}
+        evaluations=[r for r in candidates if r['call_key'] in keys]
+        _,history,warnings=collapse(evaluations)
+        hashes={r['source_hash'] for r in evaluations}
+        counts=Counter(r['source_hash'] for r in evaluations)
+        sources=[dict(s,selected_evaluations=counts[s['sha256']]) for s in dataset['sources'] if s['sha256'] in hashes]
+        return {**dataset,'calls':calls,'evaluations':evaluations,'history':history,'sources':sources,
+            'warnings':list(dict.fromkeys(dataset['warnings']+warnings)),
+            'filters':dict(gestor=gestor,supervisor=supervisor,mora=mora,date_from=date_from,date_to=date_to,checkpoint=checkpoint,version=version)}
+
+    @staticmethod
+    def select(dataset, **filters):
+        return HistoricalReportService.selection(dataset,**filters)['calls']
 
     @staticmethod
     def groups(rows, configuration=None):
@@ -224,13 +311,25 @@ class HistoricalReportService:
 
 
 def historical_metrics(dataset,call_keys):
-    """Each checkpoint is a snapshot, not a new unique call or a verified improvement."""
-    rows=[];by_source=defaultdict(dict)
+    """Descriptive saved snapshots: no automatic attribution to staff performance."""
+    rows=[];by_source=defaultdict(list)
     for row in dataset['evaluations']:
-        if row['call_key'] in call_keys:by_source[row['source_hash']][row['call_key']]=row
+        if row['call_key'] in call_keys:by_source[row['source_hash']].append(row)
     for source in sorted(dataset['sources'],key=lambda s:(s['updated'] is not None,s['updated'] or 0,s['sha256'])):
-        unique=by_source.get(source['sha256'],{})
+        unique,_,_=collapse(by_source.get(source['sha256'],[]))
         if unique:
-            rows.append({'source':source['name'],'version':source['version'],
-                'timestamp':source['updated'],'metrics':metrics(list(unique.values()))})
+            rows.append({'source':source['name'],'version':source['version'],'timestamp':source['updated'],
+                'metrics':metrics(unique),'cohort_sha256':hashlib.sha256(repr(sorted(r['call_key'] for r in unique)).encode()).hexdigest(),
+                'evaluation_dates_available':all(r['evaluation_time_basis']=='ANALYSIS_TIMESTAMP' for r in unique),
+                'verified_performance_trend':False})
     return rows
+
+
+def _evaluation_groups(evaluations):
+    # Recompute contextual flags without mutating input files or losing history.
+    grouped=defaultdict(list)
+    for r in evaluations:grouped[r['identity'] or ('unverified',r['evaluation_id'])].append(r)
+    for group in grouped.values():
+        calls,history,_=collapse(group)
+        if history:yield [history[0]['before']]+[h['after'] for h in history]
+        else:yield calls

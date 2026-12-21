@@ -15,6 +15,9 @@ def call(status='APROBADO',score=90,name='20261220120000_1.wav',**relation):
 
 
 def checkpoint(tmp_path,name,items,day='2026-12-21T12:00:00Z',version='r77'):
+    # Complete fixture clocks are per evaluation, not inferred from checkpoint save time.
+    for item in items:
+        if day is not None:item.setdefault('analytics',{})['analysis_date']=day
     p=tmp_path/name;p.write_text(json.dumps({'items':items,'updated_at':day,'version':version},ensure_ascii=False),encoding='utf-8');return p
 
 
