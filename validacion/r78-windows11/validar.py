@@ -152,15 +152,16 @@ def configure_imports(version):
 
 def verify_models(config):
     """Existing model validators plus real technical forward probes, no audio evidence."""
-    from app.services.local_model_catalog import inspect_model,imported_model_info
-    from faster_whisper import WhisperModel
-    import numpy as np
-    from app.conversation_core.sequential.detector import Detector
+    # Importar dentro de cada bloque: una dependencia ausente debe producir
+    # BLOCKED_MODELS con causa, no tumbar el preflight sin modelos.json.
     result={'components':{},'errors':[],'downloads':False,'training':False,
             'probe_scope':'TECHNICAL_COMPATIBILITY_NOT_CUSTOMER_AUDIO_OR_ACCURACY'}
     trusted=read(config['trusted_hashes']) if config.get('trusted_hashes') else {}
     for name in ('small','medium'):
         try:
+            from app.services.local_model_catalog import inspect_model,imported_model_info
+            from faster_whisper import WhisperModel
+            import numpy as np
             folder=Path(config[name]).resolve();before=files_snapshot(folder)
             architecture=inspect_model(folder,name)
             receipt=imported_model_info(folder,verify=True)
@@ -192,6 +193,8 @@ def verify_models(config):
             result['components'][name]={'state':'ERROR','error':str(error)}
             result['errors'].append(name+': '+str(error))
     try:
+        import numpy as np
+        from app.conversation_core.sequential.detector import Detector
         root=Path(config['specialist']).resolve()
         if (root/'models').is_dir():root=root/'models'
         before=files_snapshot(root)
@@ -370,8 +373,15 @@ def worker(version,run):
         'instrumentation':'TRANSPARENT_TIMING_PROXIES_NO_PREDICTIONS_REPLACED'}
     write(Path(run)/version/'resultado.json',result)
     errors=[r['audio'] for r in rows if r['item'].get('status')!='completado' or r['item'].get('report_error') or r['medium_state']=='ATTEMPT_FAILED' or r['item'].get('context_asr_recovery_error')]
-    missing=[r['audio'] for r in rows if version=='r78' and not r['specialist_proof']['executed_and_source_bound']]
-    result.update(errors=errors,specialist_not_proven=missing,execution_diagnostics={r['audio']:r['specialist_proof'] for r in rows},status='VERIFIED_RUN' if not errors and not missing and batch.last_report_path else 'INCOMPLETE_OR_ERROR')
+    # Un audio sin texto útil no ejecuta el especialista por diseño
+    # (SKIPPED_NO_TEXT): no es un fallo del piloto ni prueba de ejecución.
+    # Se reporta aparte y no convierte una corrida correcta en salida 3.
+    no_text=[r['audio'] for r in rows if version=='r78'
+        and r['specialist_proof'].get('state')=='NO_USEFUL_ASR_TEXT'
+        and ((r['item'].get('analytics_metadata') or {}).get('local_learned_runtime') or {}).get('status')=='SKIPPED_NO_TEXT']
+    missing=[r['audio'] for r in rows if version=='r78' and not r['specialist_proof']['executed_and_source_bound']
+        and r['audio'] not in no_text]
+    result.update(errors=errors,specialist_not_proven=missing,specialist_skipped_no_text=no_text,execution_diagnostics={r['audio']:r['specialist_proof'] for r in rows},status='VERIFIED_RUN' if not errors and not missing and batch.last_report_path else 'INCOMPLETE_OR_ERROR')
     write(Path(run)/version/'resultado.json',result)
     return 0 if result['status']=='VERIFIED_RUN' else 3
 
@@ -430,7 +440,8 @@ def comparison(run):
     check=load_workbook(Path(run)/'COMPARATIVO_R77_R78.xlsx',read_only=True);assert check['Comparativo'].max_row==len(after)+1;check.close()
     return (left['status']=='VERIFIED_RUN' and right['status']=='VERIFIED_RUN'
         and len(after)==20 and set(before)==set(after)
-        and all(row.get('specialist_proof',{}).get('executed_and_source_bound') is True for row in after.values()))
+        and all(row.get('specialist_proof',{}).get('executed_and_source_bound') is True
+            or row.get('specialist_proof',{}).get('state')=='NO_USEFUL_ASR_TEXT' for row in after.values()))
 
 
 def sample(config,run):

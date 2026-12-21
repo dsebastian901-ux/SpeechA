@@ -52,6 +52,8 @@ class BatchService:
         self.checkpoint_path = None
         self.partial_report_every = 10
         self.relation_origin = None
+        self.manual_context = {}
+        self.manual_context_by_audio = {}
 
     def _runtime_context(self):
         from app.services.local_learned_runtime import configuration_identity
@@ -61,7 +63,9 @@ class BatchService:
             'bradescard_policy_history_sha256':policy_identity(),
             'engine_fingerprint': runtime_state.engine_fingerprint(),
             'runtime': whisper_service.get_runtime_configuration(),
-            'mode': 'A' if self.has_relation_excel() else 'B',
+            'mode': self.audit_mode(),
+            'manual_context': dict(self.manual_context),
+            'manual_context_by_audio': {k: dict(v) for k, v in self.manual_context_by_audio.items()},
             'minimum_score': self.relation_service.get_minimum_score(),
             'duration_policy': runtime_state.duration_policy(),
             'authorized_statuses': sorted(self.relation_service.authorized_statuses),
@@ -460,6 +464,35 @@ class BatchService:
             self.relation_enabled
             and self.relation_excel
         )
+
+    def audit_mode(self):
+        from app.services.audit_context import audit_mode
+        manual = dict(self.manual_context)
+        for value in self.manual_context_by_audio.values():
+            manual.update(value)
+        return audit_mode(self.has_relation_excel(), manual)
+
+    def set_manual_context(self, context=None, per_audio=None):
+        """Modalidad C: datos manuales de lote y/o por audio (nombre o ruta)."""
+        from app.services.audit_context import normalize_manual_context
+        self.manual_context = normalize_manual_context(context)
+        self.manual_context_by_audio = {
+            str(k): normalize_manual_context(v)
+            for k, v in (per_audio or {}).items() if normalize_manual_context(v)}
+        return self.audit_mode()
+
+    def manual_context_for(self, item):
+        merged = dict(self.manual_context)
+        for key in (str(item.get("path") or ""), Path(str(item.get("path") or "")).name):
+            merged.update(self.manual_context_by_audio.get(key) or {})
+        return merged
+
+    def add_audio_sources(self, sources, extract_dir):
+        """Carga audios individuales, carpetas o ZIP (extracción segura)."""
+        from app.services.audit_context import expand_audio_sources
+        files = expand_audio_sources(sources, extract_dir)
+        self.set_files(files)
+        return files
 
     def get_relation_service(self):
         return self.relation_service
@@ -900,6 +933,10 @@ class BatchService:
                     continue
 
                 operational_context = {}
+                manual_context = self.manual_context_for(item)
+                if record is None and manual_context:
+                    operational_context = dict(manual_context)
+                    operational_context.setdefault("archivo_original", Path(item["path"]).name)
 
                 if record is not None:
                     # El mismo contexto completo que usa el reanálisis. Recortar
@@ -998,7 +1035,7 @@ class BatchService:
                         "cumple_puntaje": bool(cumple_puntaje),
                         "estatus_autorizado": None,
                         "tiene_nombre_final": None,
-                        "modo": "SOLO_AUDIOS",
+                        "modo": self.audit_mode(),
                         "motivo": (
                             f"score {score:.1f} >= mínimo {minimum_score:.1f}"
                             if cumple_puntaje
@@ -1067,6 +1104,22 @@ class BatchService:
                 if decision.get('short_duration_approval'):
                     duration_validation.update(valid=True,result='APROBADO_DURACION_MENOR',reason=decision['motivo'])
                 # Un mismo dictamen en checkpoint, reporte y metadatos.
+                from app.services.audit_context import coverage_evaluation
+                coverage_context = dict(operational_context)
+                if record is not None:
+                    coverage_context.update(record.to_dict())
+                coverage = coverage_evaluation(
+                    self.audit_mode(), coverage_context, analytics_metadata, decision)
+                analytics_metadata["audit_coverage"] = coverage
+                classification["audit_mode"] = coverage["mode"]
+                classification["coverage_pct"] = coverage["coverage_pct"]
+                classification["not_verifiable"] = coverage["not_verifiable"]
+                classification["review_causes"] = coverage["review_causes"]
+                classification["hangup_origin"] = coverage["hangup"]["origin"]
+                if coverage["mode"] != "CON_EXCEL":
+                    classification["dictaminacion_autonoma"] = (
+                        (analytics_metadata.get("status_validation") or {}).get("detected_status"))
+                    classification["mal_dictaminado"] = None
                 analytics_metadata["final_result"] = operational_class
                 analytics_metadata["shared_classification"] = decision
                 from app.services.quality_decision import compliance_status_for

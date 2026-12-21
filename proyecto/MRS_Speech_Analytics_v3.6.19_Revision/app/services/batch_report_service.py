@@ -241,7 +241,7 @@ class BatchReportService:
             'Estatus CCC registrado','Motivos CCC expresados','Motivo CCC registrado','Pregunta motivo CCC',
             'Origen motivo CCC','Coincidencia motivo CCC','Incumplimiento CCC','Revisión CCC','Evidencia CCC']
         _index = _headers.index('MRS detectado')
-        _headers[_index:_index] = ['Especialista local', 'Modelo especialista',
+        _headers[_index:_index] = ['Modalidad auditoría','Cobertura evaluación %','Criterios no verificables','Causas REVISAR','Quién termina la llamada','Dictaminación autónoma','Especialista local', 'Modelo especialista',
                                   'Validación nota gestor', 'Evidencia nota gestor',
                                   'Conciliación penalizaciones', 'Ruta normativa parcialidades']
 
@@ -767,6 +767,12 @@ class BatchReportService:
             "Revisión CCC": json.dumps((metadata.get('bradescard_policy_validation') or {}).get('review_reasons',[]),ensure_ascii=False),
             "Evidencia CCC": json.dumps((metadata.get('bradescard_policy_validation') or {}).get('evidence',[]),ensure_ascii=False),
             "Penalizaciones": " | ".join(penalty_text),
+            "Modalidad auditoría": (metadata.get('audit_coverage') or {}).get('mode',''),
+            "Cobertura evaluación %": (metadata.get('audit_coverage') or {}).get('coverage_pct'),
+            "Criterios no verificables": ", ".join((metadata.get('audit_coverage') or {}).get('not_verifiable') or []),
+            "Causas REVISAR": ", ".join((metadata.get('audit_coverage') or {}).get('review_causes') or []),
+            "Quién termina la llamada": ((metadata.get('audit_coverage') or {}).get('hangup') or {}).get('origin','INDETERMINADO'),
+            "Dictaminación autónoma": (metadata.get('status_validation') or {}).get('detected_status',''),
             "Especialista local": (metadata.get('local_learned_runtime') or {}).get('status','NOT_CONFIGURED'),
             "Modelo especialista": (metadata.get('local_learned_runtime') or {}).get('model_id',''),
             "Validación nota gestor": (metadata.get('management_note_validation') or {}).get('state','NOT_EVALUATED'),
