@@ -5,7 +5,7 @@ echo MRS Speech Analytics - Reparador unico del entorno y preflight r78
 echo En una sola ejecucion: localiza y prueba los entornos virtuales previos
 echo (r76-py312 y variantes), importa todas las dependencias de ambos
 echo motores, localiza MiniLM/cabeza ONNX y Whisper small/medium con hashes,
-echo busca ruedas locales antes que cualquier descarga y prueba inferencia
+echo reutiliza dependencias existentes sin reinstalarlas y prueba inferencia
 echo real. No descarga modelos, no sobrescribe instalaciones, no procesa audios.
 echo El Python inicial solo es bootstrap: el trabajo corre en el entorno
 echo validado, el mismo que usara INICIAR_VALIDACION_R78.cmd.
@@ -19,11 +19,12 @@ if not defined BOOT (
   pause
   exit /b 3
 )
-%BOOT% reparar_preflight_r78.py %*
+%BOOT% -B -X utf8 reparar_preflight_r78.py %*
 set CODIGO=%ERRORLEVEL%
 echo.
 if "%CODIGO%"=="0" (
-  echo ESTADO COMPLETO verificado con inferencia real de ambos motores.
+  echo El verificador termino con salida 0. Esto por si solo NO acredita inferencia.
+  echo Solo es valido el estado y recibo emitidos por Python en esta ejecucion.
   echo Siguiente paso: INICIAR_VALIDACION_R78.cmd para el piloto de 23.
 ) else (
   echo ESTADO DEGRADADO: no continuar con los 23 audios.

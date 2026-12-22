@@ -17,10 +17,15 @@ import json
 import sys
 from pathlib import Path
 
+import uuid
+if __name__=='__main__':
+    sys.dont_write_bytecode=True
+    sys.pycache_prefix=str(Path(__file__).resolve().parent/('.no-cache-'+uuid.uuid4().hex))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from entorno_r78 import (ejecutar_inferencias, localizar_whisper,
                          resolver_entorno)
-from localizar_modelos_r78 import MINILM_ORIGEN, locate, repair
+from localizar_modelos_r78 import MINILM_ORIGEN, locate, repair, verificar_destino
+from identidad_real01 import inferencia_acreditada
 
 
 def _ask(prompt: str) -> bool:
@@ -34,30 +39,32 @@ def diagnose(extra_roots=None, destino=None, reparar=True, ask=None,
              runner=None, paquete=None) -> dict:
     paquete = Path(paquete) if paquete else Path(__file__).resolve().parent
     entorno = resolver_entorno(extra_roots or None, paquete,
-                               runner=runner, ask=ask)
+                               runner=runner, ask=None)
     elegido = entorno.get("elegido") or {}
     informe = locate(extra_roots)
     destino = Path(destino) if destino else Path.cwd() / "modelos_reparados_r78"
-    reparacion = repair(informe, destino) if reparar else None
+    try:reparacion = repair(informe, destino) if reparar else None
+    except (OSError,ValueError) as exc:reparacion={"carpeta_modelos_reparados":str(destino),"acciones":[],"error":str(exc)}
+    if reparacion:destino=Path(reparacion['carpeta_modelos_reparados'])
+    efectivo=verificar_destino(destino)
     whisper = localizar_whisper(extra_roots or None, paquete)
 
-    mini_ok = all(informe["minilm"][f]["verificado"] for f in
-                  ("config.json", "tokenizer.json")) and (
-        informe["minilm"]["model_quint8_avx2.onnx"]["verificado"]
-        or (destino / "mini" / "model_quint8_avx2.onnx").is_file())
-    cabeza_ok = informe["cabeza_onnx_hechos"]["verificado"] is not None
+    mini_ok=all(v['ok'] for v in efectivo['mini'].values())
+    cabeza_ok=efectivo['cabeza']['autorizada'] and informe['cabeza_onnx_hechos']['verificado'] is not None
     whisper_ok = all(v["presente"] for v in whisper.values())
     entorno_ok = entorno["estado_entorno"] == "COMPLETO"
 
     # Todos los bloqueos juntos, en una pasada: entorno, modelos, Whisper.
     bloqueos: list[str] = []
+    if reparacion and reparacion.get("error"):bloqueos.append(reparacion["error"])
+    if not mini_ok:bloqueos.append("MiniLM efectivo no coincide con sus SHA autorizados")
     if not entorno_ok:
         bloqueos += [f"entorno: {b}" for b in entorno["bloqueos"]]
     faltantes = []
     for fname in ("config.json", "tokenizer.json", "model_quint8_avx2.onnx"):
         entry = informe["minilm"][fname]
         reparado = (destino / "mini" / fname).is_file()
-        if not entry["verificado"] and not reparado:
+        if not efectivo["mini"][fname]["ok"]:
             bloqueos.append(f"MiniLM {fname} no verificado "
                             f"(esperado en {entry['ruta_esperada']})")
             faltantes.append({
@@ -109,11 +116,11 @@ def diagnose(extra_roots=None, destino=None, reparar=True, ask=None,
             destino / "incremental" / "real01", whisper, runner=runner,
             cabeza_sha256_esperado=informe["cabeza_onnx_hechos"]
             ["verificado"]["sha256_obtenido"])
-        if not inferencia.get("ok"):
+        if not inferencia_acreditada(inferencia):
             bloqueos.append("inferencia real no correcta: "
                             f"{inferencia.get('error') or inferencia}")
     completo = bool(entorno_ok and mini_ok and cabeza_ok and whisper_ok
-                    and inferencia.get("ok"))
+                    and inferencia_acreditada(inferencia) and not bloqueos)
     return {
         "schema": "mrs-r78-reparacion-preflight-2",
         "estado_final_segundo_motor": "COMPLETO" if completo else "DEGRADADO",
@@ -145,7 +152,7 @@ def diagnose(extra_roots=None, destino=None, reparar=True, ask=None,
         "dependencias_opcionales": elegido.get("opcionales", {}),
         "identidad_cabeza": informe["cabeza_onnx_hechos"].get(
             "identidad_autorizada"),
-        "whisper": whisper, "localizacion": informe,
+        "whisper": whisper, "destino_verificado":efectivo,"cierre_operativo":False,"localizacion": informe,
         "reparacion": reparacion, "inferencia": inferencia,
         "faltantes": faltantes,
         "siguiente_paso": ("Ejecutar INICIAR_VALIDACION_R78.cmd; usará el "
@@ -159,6 +166,8 @@ def diagnose(extra_roots=None, destino=None, reparar=True, ask=None,
 
 
 def main(argv=None) -> int:
+    from identificacion_paquete import anunciar
+    anunciar()
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--raiz", action="append", default=[],
                     help="Raíz adicional acotada de búsqueda (repetible)")

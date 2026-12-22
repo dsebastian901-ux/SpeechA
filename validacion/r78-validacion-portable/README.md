@@ -1,3 +1,9 @@
+> Auditoría correctiva independiente: ver ../r78-auditoria-real01/INFORME.md.
+> La cabeza principal exige el SHA autorizado por la usuaria, no solo manifiestos.
+> INICIAR usa ahora el controlador real de 23. El registrador antiguo no acredita
+> procesamiento ni cierre operativo. Las copias contaminadas permanecen intactas;
+> se utiliza una carpeta nueva, indicada en el informe. No se reinstalan dependencias.
+
 # Validación portable r78 — un solo paquete, un solo entorno
 
 No es instalador y no modifica la instalación actual; trabaja en su carpeta.

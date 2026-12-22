@@ -182,7 +182,8 @@ def test_sin_entorno_completo_diagnostico_unico_sin_inventar(tmp_path):
     informe = ent.resolver_entorno([str(docs)], paquete, runner=_runner({}))
     assert informe["estado_entorno"] == "DEGRADADO"
     assert any("falta numpy" in b for b in informe["bloqueos"])
-    assert "wheelhouse" in informe["accion_exacta"]
+    assert "no se instala" in informe["accion_exacta"]
+    assert "crear el venv" not in informe["accion_exacta"]
     assert "No se descargó" in informe["accion_exacta"]
     assert ent.leer_seleccion(paquete) is None  # nada persistido si degrada
 
@@ -246,9 +247,10 @@ def test_inferencia_es_puerta_de_completo(tmp_path, monkeypatch):
 
     ok = reparar.diagnose([str(docs)], tmp_path / "dest",
                           runner=runner_inferencia_ok, paquete=paquete)
-    assert ok["estado_final_segundo_motor"] == "COMPLETO"
+    # A mocked ok=True does not accredit these dummy bytes/manifests.
+    assert ok["estado_final_segundo_motor"] == "DEGRADADO"
     assert ok["python_elegido"] == str(venv_py)
-    assert ok["inferencia"]["ejecutada"] is True
+    assert ok["inferencia"]["ejecutada"] is False
 
     def runner_inferencia_mal(cmd, input_text=None, timeout=300):
         if "mini_dir" in (input_text or ""):
@@ -259,4 +261,15 @@ def test_inferencia_es_puerta_de_completo(tmp_path, monkeypatch):
     mal = reparar.diagnose([str(docs)], tmp_path / "dest2",
                            runner=runner_inferencia_mal, paquete=paquete)
     assert mal["estado_final_segundo_motor"] == "DEGRADADO"
-    assert any("inferencia" in b for b in mal["bloqueos_todos"])
+    assert mal["bloqueos_todos"] and mal["inferencia"]["ok"] is False
+
+
+def test_existing_deployed_ctranslate2_is_supported_without_reinstallation():
+    # The exact unchanged Windows lock, not an arbitrary version range.
+    lock=ROOT/'packaging/windows/requirements-win64.lock'
+    assert 'ctranslate2==4.8.5' in lock.read_text()
+    good=ent.evaluar_probe('fixture-python',_probe_data(versions={'ctranslate2':'4.8.5'}))
+    assert good['completo'] and good['dependencias']['ctranslate2']['pin_ok']
+    for unsupported in ('0.0.0','4.8.3'):
+        bad=ent.evaluar_probe('fixture-python',_probe_data(versions={'ctranslate2':unsupported}))
+        assert not bad['completo']

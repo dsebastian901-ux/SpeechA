@@ -4,6 +4,7 @@ El localizador seleccionaba incremental/semillas (etapa intermedia
 sintética) en vez de incremental/real01 (entrenada con llamadas reales),
 aunque ambos manifiestos coincidían. real01 es la única autorizada.
 """
+import pytest
 import hashlib
 import importlib.util
 import json
@@ -63,6 +64,12 @@ def _etapa(base: Path, nombre: str, head: bytes, *, previous=None,
             "original_weights_reproduced": False, "selected": False}),
             encoding="utf-8")
     return folder
+
+
+@pytest.fixture(autouse=True)
+def fixture_identity_only(monkeypatch):
+    # Structural fixtures are NOT trained real01 weights or semantic evidence.
+    monkeypatch.setattr(loc,'REAL01_SHA256',_sha(b'REAL01'*20))
 
 
 def _privado(tmp_path, *, con_real=True, con_semillas=True):
@@ -160,24 +167,11 @@ def test_reparacion_aparta_copia_semillas_contaminada(tmp_path):
     (contaminado / "hechos.int8.onnx").write_bytes(b"SEMILLAS" * 20)
     (contaminado / "version.json").write_text("{}", encoding="utf-8")
     rep = loc.repair(informe, destino)
-    final = contaminado / "hechos.int8.onnx"
-    assert final.read_bytes() == b"REAL01" * 20
-    apartados = list(contaminado.glob("hechos.int8.onnx.contaminado-*"))
-    assert len(apartados) == 1
-    assert apartados[0].read_bytes() == b"SEMILLAS" * 20  # preservado
-    assert rep["identidad_cabeza"]["sha256_hechos"] == _sha(b"REAL01" * 20)
-    # Paquete completo copiado y segunda pasada sin sobrescribir.
-    for nombre in ("version.json", "learning.json", "reconstruction.json",
-                   "estado.npz", "registro.json"):
-        assert (contaminado / nombre).is_file()
-    assert (contaminado / "privacy" / "hechos.int8.onnx").is_file()
-    # La copia reparada también acredita identidad real01.
-    assert loc.clasificar_cabeza(final)["autorizada"] is True
-    rep2 = loc.repair(informe, destino)
-    assert all(list(a.values())[0]["accion"] == "ya_existia_no_sobrescrito"
-               for a in rep2["acciones"])
-    # Originales intactos.
-    assert (real / "hechos.int8.onnx").read_bytes() == b"REAL01" * 20
+    assert (contaminado/'hechos.int8.onnx').read_bytes()==b'SEMILLAS'*20
+    final=Path(rep['carpeta_modelos_reparados'])/'incremental/real01/hechos.int8.onnx'
+    assert final.read_bytes()==b'REAL01'*20
+    assert loc.clasificar_cabeza(final)['autorizada'] is True
+    assert (real/'hechos.int8.onnx').read_bytes()==b'REAL01'*20
 
 
 def test_inferencia_bloquea_semillas_en_carpeta_real01(tmp_path):
