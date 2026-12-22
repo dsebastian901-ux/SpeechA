@@ -36,3 +36,17 @@ Con las cifras reportadas, Small promedia 137.33 s por audio (3158.57/23), super
 - El paquete portable es de REANÁLISIS, no de operación desde audio. No usa aprobación de baseline como autorización r79 ni solicita aprobar una baseline distinta.
 
 Los resultados de pruebas y el comparativo estructural se publicarán con su alcance; las llamadas privadas permanecen fuera de GitHub.
+
+## Resultados comprobados del candidato
+
+Código/ZIP: `275c245c1ba52fa15bf783cda64411016967732a`. Regresión completa del producto: `6e67ba97c79ba3092350664b8bca2aaa2bf9afd8`; los 258 archivos de la aplicación son idénticos en ambos commits. Después solo se ajustaron el lanzador y sus pruebas, validados por separado. La regresión completa recorrió 177 archivos: **4,321 aprobadas, 31 omitidas, 0 fallos, 0 errores**, en 812.89 segundos. El commit y los hashes de fuentes son idénticos al inicio/final. Las omisiones son condiciones de disponibilidad declaradas por los tests, incluida la prueba nativa de memoria Windows que no aplica en Linux. Los intentos interrumpidos durante correcciones no se cuentan como regresión aprobada. El lanzador final añade una prueba positiva/negativa de análisis anidado: el nombre técnico audio.wav no puede sustituir al audio externo en los recibos. También redirige HOME, USERPROFILE y cachés a la ejecución aislada y desactiva telemetría ORT. Sus pruebas locales finales aprobaron 36 casos y omitieron 1 comprobación nativa Windows en Linux; Windows prueba además esa comprobación.
+
+Windows Server 2022/Python 3.12: **313 aprobadas, 0 fallos/errores/omisiones**, incluida memoria nativa, en [esta ejecución](https://github.com/dsebastian901-ux/SpeechA/actions/runs/51183008664). Es una comprobación de código/contratos, no un piloto en Windows 11 físico ni inferencia con los pesos privados MRS.
+
+Comparación reproducible de 26 contratos sintéticos por revisión: r77, r78 y r79 conservan exactamente score, calidad, estatus, penalizaciones y bloqueos en ese alcance sin nuevas observaciones aprendidas. Se ejercitan contexto financiero manual y ausencia de Excel, no un catálogo CCC activado artificialmente. No acredita mejora semántica ni sustituye el comparativo de las 23 llamadas. Script: `comparar_contratos.py --revision 275c245 --output CARPETA_NUEVA`; resultados en COMPARATIVO_CONTRATOS.json.
+
+Los 44 archivos protegidos permanecen idénticos a la base: matriz/configuración excepto identidad de versión, núcleo especializado y arquitectura, reglas de mora/fecha/calidad, PEN003, reportes productivos, main y controles de identidad/baseline. Se documentan hashes en PROTEGIDOS.json.
+
+Paquete único `MRS_R79_Focal_275c245.zip`, 6,147,441 bytes, SHA-256 `45c1a3e2d82a20d9b31b0eebe14e564b17162bb7ed13fed681acae7f85f6f619`. CRC y los 744 archivos verificados. El worker real extraído rechaza permiso r78, ausencia del modelo real y código alterado, con salida 3 y sin resultados simulados. La autorización de prueba se refiere únicamente a un checkpoint sintético de integridad; no autoriza datos reales. No se reinstalan dependencias.
+
+**No se acredita cierre operativo ni aceptación de los 23, reducción a 1 REVISAR, cero falsas aprobaciones, mejora causal humana o 62.5/h.** La entrega permite la validación focal local con autorización r79 específica. No se solicita otra corrida completa. PR #9 permanece en borrador sin fusionar.
