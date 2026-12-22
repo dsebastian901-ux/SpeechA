@@ -1,0 +1,72 @@
+{
+  "schema": "mrs-r78-independent-real01-final-1",
+  "codigo_validado": "e09f1158f843e96ecedfd00b3d3da38dd6d51b58",
+  "referencia_auditada": "4bee4ce8b347d4afcec0b41c1e9f54098f72054e",
+  "regresion_completa": {
+    "source_commit_start": "e09f1158f843e96ecedfd00b3d3da38dd6d51b58",
+    "source_commit_end": "e09f1158f843e96ecedfd00b3d3da38dd6d51b58",
+    "source_unchanged_during_run": true,
+    "test_files": 176,
+    "ordering": "previous_junit_balanced",
+    "wall_seconds": 827.8287079290021,
+    "tests": 4318,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 30,
+    "passed": 4288,
+    "all_passed": true
+  },
+  "windows_server": {
+    "commit": "e09f1158f843e96ecedfd00b3d3da38dd6d51b58",
+    "url": "https://github.com/dsebastian901-ux/SpeechA/actions/runs/50984536237",
+    "passed": 234,
+    "skipped": 0,
+    "failures": 0,
+    "windows11_acceptance": false
+  },
+  "producto_protegido": {
+    "archivos": 257,
+    "todos_identicos": true
+  },
+  "paquete_anterior_disponible": false,
+  "json_original_completo_disponible": false,
+  "entrega_anterior_4bee4ce_acreditada": false,
+  "real01_sha256_autorizado_por_usuario": "a479b4dbc3bc011742f01c224f9e7b322f83f091eb8d91beae3abf88d0b5bf49",
+  "semillas_sha256_rechazado": "1bc193a5bc7ee2a4206dc934a9d960162db526b4ba7cc076e6ee9b16cc766420",
+  "inferencia_ort_fixture_real": true,
+  "inferencia_pesos_mrs_reales": false,
+  "audios_reales_procesados": 0,
+  "audios_reales_requeridos": 23,
+  "cierre_operativo": false,
+  "alcance": "Auditoría correctiva de código e integridad; fixtures estructurales explícitos. No es aceptación Windows 11 ni comprensión semántica medida.",
+  "bloqueos": [
+    "Sin ZIP anterior ni JSON completo, su ejecución histórica no se acredita",
+    "Modelos completos MRS/Whisper y 23 audios reales no disponibles aquí"
+  ],
+  "modelos_descargados": false,
+  "entrenamiento": false,
+  "dependencias_reinstaladas": false,
+  "instalador": false,
+  "reglas_modificadas": false,
+  "reportes_productivos_modificados": false,
+  "paquete": {
+    "zip": "MRS_R78_Correctivo_Real01_e09f115.zip",
+    "bytes": 4137278,
+    "sha256": "e589090151d2fc76f43c19333db447cdae7257cf006bb7bc03d032489b79fa6b",
+    "commit": "e09f1158f843e96ecedfd00b3d3da38dd6d51b58",
+    "manifest_files": 500,
+    "all_hashes_verified": true,
+    "crc_ok": true,
+    "tamper_rejected": true,
+    "banner_verified": true,
+    "cold_exit": 3,
+    "cierre_operativo": false
+  },
+  "prueba_negativa_extraido": {
+    "estado": "DEGRADADO",
+    "salida": 3,
+    "sin_modelos_completos": true,
+    "sin_instalar": true,
+    "cierre_operativo": false
+  }
+}
