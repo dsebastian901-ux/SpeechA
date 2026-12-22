@@ -48,9 +48,30 @@ def test_rechaza_genericos_whisper_y_localiza_privado(tmp_path, monkeypatch):
     real.mkdir(parents=True)
     head = b"HECHOS" * 50
     (real / "hechos.int8.onnx").write_bytes(head)
-    (real / "version.json").write_text(json.dumps(
-        {"hechos.int8.onnx": _sha(head)}), encoding="utf-8")
     (real / "estado.npz").write_bytes(b"npz")
+    (real / "registro.json").write_text("{}", encoding="utf-8")
+    rec = {"schema": "mrs-r75-reconstructed-backbone-1",
+           "original_weights_reproduced": False,
+           "privacy_sha256": _sha(b"privacidad")}
+    (real / "reconstruction.json").write_text(json.dumps(rec),
+                                              encoding="utf-8")
+    (real / "privacy").mkdir()
+    (real / "privacy" / "hechos.int8.onnx").write_bytes(b"privacidad")
+    (real / "version.json").write_text(json.dumps({
+        "contract": _sha(b"contrato"), "encoder": _sha(b"encoder"),
+        "schema": loc.SCHEMA_ETIQUETAS, "previous": _sha(b"semillas"),
+        "added": 3465, "corrected": 0, "skipped": 0, "total": 3475,
+        "synthetic": 10, "estado.npz": _sha(b"npz"),
+        "registro.json": _sha(b"{}"), "hechos.int8.onnx": _sha(head),
+        "reconstruction_sha256": _sha(
+            (real / "reconstruction.json").read_bytes())}), encoding="utf-8")
+    (real / "learning.json").write_text(json.dumps({
+        "conversations": 1541, "added": 3465, "changed": 0, "skipped": 0,
+        "methods": {"RULE_ASSISTED_TEXT": 3465},
+        "annotations_sha256": _sha(b"anotaciones"),
+        "human_confirmations_added": 0,
+        "original_weights_reproduced": False, "selected": False}),
+        encoding="utf-8")
 
     informe = loc.locate([str(tmp_path)], amplio=False)
     for name in contents:

@@ -212,7 +212,16 @@ def test_inferencia_es_puerta_de_completo(tmp_path, monkeypatch):
                        "candidatos": []}
                    for n in ("config.json", "tokenizer.json",
                              "model_quint8_avx2.onnx")},
-        "cabeza_onnx_hechos": {"verificado": ver(real / "hechos.int8.onnx"),
+        "cabeza_onnx_hechos": {"verificado": {
+                                   **ver(real / "hechos.int8.onnx"),
+                                   "autorizada": True,
+                                   "etapa_detectada": "real01_autorizada",
+                                   "identidad": {"etapa": "real01_autorizada",
+                                                 "sha256_hechos": "a"}},
+                               "identidad_autorizada": {
+                                   "etapa": "real01_autorizada",
+                                   "sha256_hechos": "a"},
+                               "solo_semillas": False, "rechazadas": [],
                                "ruta_esperada": "x", "candidatos": [],
                                "estado_npz": []},
         "respaldos_zip": [], "rechazados": [], "raices_buscadas": []}

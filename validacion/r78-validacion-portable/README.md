@@ -60,11 +60,31 @@ identifica **todos** los bloqueos en una sola ejecución.
    - Comparte solo la evidencia anonimizada; nunca audios, notas ni datos
      de clientes.
 
-Actualización del lanzador sobre un paquete ya reparado: reemplazar solo
-`INICIAR_VALIDACION_R78.cmd`, `lanzar_r78.py` y `validar_r78.py` en la
-carpeta del paquete. Conservar `entorno_validado_r78.json`,
-`modelos_reparados_r78`, checkpoints y evidencia existentes; no repetir
-la reparación del entorno.
+Identidad de la cabeza ONNX (hallazgo crítico posterior a 4632676): el
+localizador podía seleccionar `incremental/semillas` (etapa intermedia
+sintética) en vez de `incremental/real01` (etapa `real` entrenada con
+llamadas reales; backbone -> semillas -> real01). Ahora solo real01
+autoriza COMPLETO, validando conjuntamente ONNX, `version.json`
+(hashes, schema de etiquetas, encoder, cadena `previous` desde
+semillas, conteos), `learning.json` y `reconstruction.json`, sin
+hardcodear el hash privado. Semillas se reporta rechazada y nunca se
+presenta como real01; si solo existe semillas, DEGRADADO explícito. La
+identidad verificada se propaga a inferencia (hash contrastado antes de
+cargar), evidencia y checkpoint; una copia contaminada previa en
+`modelos_reparados_r78` o un checkpoint de otra cabeza se apartan
+preservándolos (sufijo `.contaminado-*`) y la corrida usa identidad
+separada, sin borrar ni sobrescribir originales.
+
+Actualización consolidada sobre un paquete ya reparado (lanzador +
+identidad, sin repetir la reparación del entorno): reemplazar solo
+`INICIAR_VALIDACION_R78.cmd`, `REPARAR_PREFLIGHT_R78.cmd`,
+`lanzar_r78.py`, `validar_r78.py`, `entorno_r78.py`,
+`localizar_modelos_r78.py`, `reparar_preflight_r78.py` y `README.md` en
+la carpeta del paquete. Conservar `entorno_validado_r78.json` y el
+entorno validado; ejecutar una vez `REPARAR_PREFLIGHT_R78.cmd` para que
+revalide la identidad real01 y aparte cualquier copia de semillas en
+`modelos_reparados_r78` (no se repite la reparación de dependencias).
+Solo con COMPLETO e identidad real01, `INICIAR_VALIDACION_R78.cmd`.
 
 Causa raíz corregida (bfa2961): los CMD ejecutaban `py -3` del sistema, sin
 numpy, en vez del venv r76 validado, y la puerta de dependencias era parcial;

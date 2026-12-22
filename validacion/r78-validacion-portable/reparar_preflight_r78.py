@@ -71,8 +71,18 @@ def diagnose(extra_roots=None, destino=None, reparar=True, ask=None,
                            "documentado (Apache-2.0) y verificar su SHA.")})
     if not cabeza_ok:
         estado = informe["cabeza_onnx_hechos"]["estado_npz"]
-        bloqueos.append("cabeza ONNX de hechos no verificada "
-                        f"(esperada en {informe['cabeza_onnx_hechos']['ruta_esperada']})")
+        if informe["cabeza_onnx_hechos"].get("solo_semillas"):
+            bloqueos.append(
+                "cabeza real01 autorizada no localizada; solo existe "
+                "semillas (etapa intermedia sintética) y no se sustituye "
+                f"(esperada en {informe['cabeza_onnx_hechos']['ruta_esperada']})")
+        elif informe["cabeza_onnx_hechos"].get("rechazadas"):
+            bloqueos.append("identidad real01 no acreditada: " + "; ".join(
+                f"{r['etapa_detectada']} en {r['ruta']}: {r['motivo']}"
+                for r in informe["cabeza_onnx_hechos"]["rechazadas"]))
+        else:
+            bloqueos.append("cabeza ONNX de hechos real01 no verificada "
+                            f"(esperada en {informe['cabeza_onnx_hechos']['ruta_esperada']})")
         faltantes.append({
             "archivo": "hechos.int8.onnx + version.json",
             "ruta_esperada": informe["cabeza_onnx_hechos"]["ruta_esperada"],
@@ -96,7 +106,9 @@ def diagnose(extra_roots=None, destino=None, reparar=True, ask=None,
     if entorno_ok and mini_ok and cabeza_ok and whisper_ok:
         inferencia = ejecutar_inferencias(
             elegido["ruta"], destino / "mini",
-            destino / "incremental" / "real01", whisper, runner=runner)
+            destino / "incremental" / "real01", whisper, runner=runner,
+            cabeza_sha256_esperado=informe["cabeza_onnx_hechos"]
+            ["verificado"]["sha256_obtenido"])
         if not inferencia.get("ok"):
             bloqueos.append("inferencia real no correcta: "
                             f"{inferencia.get('error') or inferencia}")
@@ -131,6 +143,8 @@ def diagnose(extra_roots=None, destino=None, reparar=True, ask=None,
         "entorno": entorno,
         "dependencias": elegido.get("dependencias", {}),
         "dependencias_opcionales": elegido.get("opcionales", {}),
+        "identidad_cabeza": informe["cabeza_onnx_hechos"].get(
+            "identidad_autorizada"),
         "whisper": whisper, "localizacion": informe,
         "reparacion": reparacion, "inferencia": inferencia,
         "faltantes": faltantes,

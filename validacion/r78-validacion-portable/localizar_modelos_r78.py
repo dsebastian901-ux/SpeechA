@@ -21,7 +21,17 @@ Este módulo:
   verificando identidad por SHA-256 antes de usarlos.
 - Localiza la cabeza ``hechos.int8.onnx`` + ``version.json`` (también
   dentro de ZIP de respaldo, solo listando; extracción únicamente con
-  autorización explícita a carpeta nueva).
+  autorización explícita a carpeta nueva). Identidad autorizada: SOLO
+  ``incremental/real01``, la etapa ``real`` del entrenamiento r76
+  (backbone -> semillas -> real con llamadas reales; ``real_readout``
+  parte de semillas y exporta ``real01`` con ``learning.json``).
+  ``incremental/semillas`` es la etapa intermedia sintética (semillas +
+  diálogos, ``previous=None``, todo sintético, sin ``learning.json``):
+  jamás sustituye a real01 ni se presenta como tal. La identidad se
+  valida conjuntamente (ONNX + manifiesto ``version.json`` + etiquetas
+  + ``learning.json`` + ``reconstruction.json`` + cadena ``previous``),
+  sin hardcodear el hash privado: la fuente de identidad es el propio
+  manifiesto de entrenamiento junto a la carpeta ``real01``.
 - Repara solo lo recuperable copiando archivos VERIFICADOS a una carpeta
   nueva ``modelos_reparados_r78`` (o ensamblando las partes ahí); nunca
   sobrescribe ni mueve instalaciones anteriores, nunca descarga.
@@ -64,6 +74,37 @@ TARGET_NAMES = {"config.json", "tokenizer.json", "model_quint8_avx2.onnx",
                 "hechos.int8.onnx", "version.json", "estado.npz",
                 "model.onnx", "model_quantized.onnx"}
 MAX_DIRS = 30000
+# Identidad de la cabeza autorizada. Etapa final del entrenamiento r76:
+# backbone -> semillas (sintético) -> real01 (llamadas reales). El Detector
+# de validación r76/r78 carga incremental/real01; semillas nunca lo sustituye.
+ETAPA_AUTORIZADA = "real01"
+ETAPA_SEMILLAS = "semillas"
+# Etiquetas del contrato del detector (conversation_core/sequential/
+# contract.py FIELDS); version.json guarda schema=digest(FIELDS). Se
+# reproduce aquí porque el paquete portable es autónomo; una prueba de
+# regresión lo contrasta contra el contrato real del repositorio.
+ETIQUETAS_CABEZA = {
+    "actor": "GESTOR TITULAR FAMILIAR TERCERO DESCONOCIDO".split(),
+    "intencion": "IDENTIFICAR NEGOCIAR INFORMAR LOCALIZAR ACLARAR CONTACTAR OTRO".split(),
+    "accion": ("IDENTIDAD DESCONOCIMIENTO AUSENCIA OFERTA COMPROMISO "
+               "TENTATIVA RECHAZO RETRACTACION PAGO_PREVIO PAGO_NEGADO "
+               "COMPROBANTE MEDIO RECADO_PROPUESTO RECADO_ACEPTADO "
+               "RECADO_RECHAZADO AVISO_GENERAL IMPORTE MORA_DETALLADA "
+               "CONSENTIMIENTO TRANSFERENCIA QUEJA ARCO PRESION OTRO").split(),
+    "tiempo": "PASADO PRESENTE FUTURO INCIERTO".split(),
+    "condicion": "NINGUNA CONDICIONAL PREGUNTA INCIERTA".split(),
+    "aceptacion": "SI NO NO_APLICA DUDOSA".split(),
+    "negacion": "SI NO DUDOSA".split(),
+}
+SCHEMA_ETIQUETAS = hashlib.sha256(json.dumps(
+    ETIQUETAS_CABEZA, ensure_ascii=False, sort_keys=True,
+    separators=(",", ":")).encode()).hexdigest()
+FUENTE_IDENTIDAD = (
+    "manifiesto de entrenamiento junto a incremental/real01: "
+    "version.json (hashes hechos/estado/registro, schema de etiquetas, "
+    "encoder, previous=sha256 del version.json de semillas, conteos "
+    "sintéticos/reales) + learning.json (conversaciones reales) + "
+    "reconstruction.json; sin hash privado hardcodeado")
 
 
 def sha256(path: Path) -> str:
@@ -156,6 +197,149 @@ def _reject_reason(path: Path) -> str:
             f"{spec['bytes'] if spec else '?'}; no se acepta sin verificar")
 
 
+def _es_sha256(valor) -> bool:
+    return isinstance(valor, str) and len(valor) == 64 and all(
+        c in "0123456789abcdef" for c in valor.lower())
+
+
+def clasificar_cabeza(path: Path) -> dict:
+    """Identidad conjunta de una cabeza hechos.int8.onnx.
+
+    Autorizada solo si es la etapa real01 del entrenamiento con llamadas
+    reales y todo concuerda: carpeta real01, version.json con hashes de
+    hechos/estado/registro, schema de etiquetas del contrato, encoder,
+    previous (cadena desde semillas), conteos no todo sintéticos,
+    learning.json de conversaciones reales y reconstruction.json íntegro.
+    Una cabeza de semillas se clasifica como tal y nunca como real01.
+    """
+    path = Path(path)
+    folder = path.parent
+    bloqueos: list[str] = []
+    digest = sha256(path) if path.is_file() else None
+    meta = None
+    version = folder / "version.json"
+    if version.is_file():
+        try:
+            meta = json.loads(version.read_text(encoding="utf-8-sig"))
+            if not isinstance(meta, dict):
+                meta = None
+                bloqueos.append("version.json no es un objeto JSON")
+        except Exception as exc:
+            bloqueos.append(f"version.json ilegible: {type(exc).__name__}")
+    else:
+        bloqueos.append("sin version.json hermano (manifiesto ausente)")
+    learning = None
+    if (folder / "learning.json").is_file():
+        try:
+            learning = json.loads(
+                (folder / "learning.json").read_text(encoding="utf-8-sig"))
+        except Exception:
+            bloqueos.append("learning.json ilegible")
+    if meta is not None:
+        if meta.get("hechos.int8.onnx") != digest:
+            bloqueos.append("hash de hechos.int8.onnx no coincide con "
+                            "version.json (manifiesto cruzado o alterado)")
+        for nombre in ("estado.npz", "registro.json"):
+            hermano = folder / nombre
+            if not hermano.is_file():
+                bloqueos.append(f"falta {nombre} del paquete de la etapa")
+            elif meta.get(nombre) != sha256(hermano):
+                bloqueos.append(f"hash de {nombre} no coincide con "
+                                "version.json (paquete mezclado)")
+        if meta.get("schema") != SCHEMA_ETIQUETAS:
+            bloqueos.append("schema de etiquetas no coincide con el "
+                            "contrato del detector")
+        if not _es_sha256(meta.get("encoder")):
+            bloqueos.append("encoder ausente o inválido en version.json")
+        if not _es_sha256(meta.get("previous")):
+            bloqueos.append("sin cadena previous hacia semillas "
+                            "(previous ausente: etapa inicial/sintética)")
+        total = meta.get("total")
+        sinteticos = meta.get("synthetic")
+        if not isinstance(total, int) or total <= 0:
+            bloqueos.append("total de entrenamiento ausente o inválido")
+        elif not isinstance(sinteticos, int) or sinteticos >= total:
+            bloqueos.append("entrenamiento todo sintético "
+                            "(sin llamadas reales incorporadas)")
+        agregados = meta.get("added")
+        corregidos = meta.get("corrected")
+        if not (isinstance(agregados, int) and isinstance(corregidos, int)
+                and agregados + corregidos > 0):
+            bloqueos.append("sin hechos reales agregados/corregidos "
+                            "en version.json")
+        rec = folder / "reconstruction.json"
+        if not rec.is_file():
+            bloqueos.append("sin reconstruction.json de la etapa real")
+        else:
+            if meta.get("reconstruction_sha256") != sha256(rec):
+                bloqueos.append("reconstruction.json no coincide con "
+                                "version.json")
+            try:
+                spec = json.loads(rec.read_text(encoding="utf-8-sig"))
+                if spec.get("schema") != "mrs-r75-reconstructed-backbone-1" \
+                        or spec.get("original_weights_reproduced") is not False:
+                    bloqueos.append("reconstruction.json de origen inválido")
+                privacidad = spec.get("privacy_sha256")
+                if privacidad:
+                    prior = folder / "privacy" / "hechos.int8.onnx"
+                    if not prior.is_file() or sha256(prior) != privacidad:
+                        bloqueos.append("cabeza de privacidad no coincide "
+                                        "con reconstruction.json")
+            except Exception:
+                bloqueos.append("reconstruction.json ilegible")
+    if learning is None:
+        if not any("learning" in b for b in bloqueos):
+            bloqueos.append("sin learning.json (no acredita etapa real "
+                            "con llamadas reales)")
+    elif not (isinstance(learning.get("conversations"), int)
+              and learning["conversations"] > 0
+              and _es_sha256(learning.get("annotations_sha256"))
+              and isinstance(learning.get("methods"), dict)):
+        bloqueos.append("learning.json sin conversaciones reales/"
+                        "anotaciones verificables")
+    nombre_carpeta = folder.name.lower()
+    es_semillas = nombre_carpeta == ETAPA_SEMILLAS or (
+        meta is not None and not _es_sha256(meta.get("previous"))
+        and isinstance(meta.get("total"), int)
+        and meta.get("synthetic") == meta.get("total")
+        and learning is None)
+    if nombre_carpeta != ETAPA_AUTORIZADA:
+        bloqueos.append(f"carpeta de etapa '{folder.name}' no es "
+                        f"'{ETAPA_AUTORIZADA}' autorizada")
+    if es_semillas:
+        etapa = ETAPA_SEMILLAS
+    elif nombre_carpeta == ETAPA_AUTORIZADA and not bloqueos:
+        etapa = "real01_autorizada"
+    elif nombre_carpeta == ETAPA_AUTORIZADA:
+        etapa = "real01_incompatible"
+    else:
+        etapa = "desconocida"
+    return {
+        "ruta": str(path), "bytes": path.stat().st_size if path.is_file() else None,
+        "sha256_obtenido": digest,
+        "sha256_esperado": meta.get("hechos.int8.onnx") if meta else None,
+        "sha256_ok": bool(meta) and meta.get("hechos.int8.onnx") == digest,
+        "version_json": str(version) if version.is_file() else None,
+        "etapa_detectada": etapa,
+        "autorizada": etapa == "real01_autorizada",
+        "bloqueos_identidad": bloqueos,
+        "identidad": {
+            "etapa": etapa,
+            "sha256_hechos": digest,
+            "previous_semillas_sha256": meta.get("previous") if meta else None,
+            "schema_etiquetas": meta.get("schema") if meta else None,
+            "encoder": meta.get("encoder") if meta else None,
+            "total": meta.get("total") if meta else None,
+            "sinteticos": meta.get("synthetic") if meta else None,
+            "agregados_reales": meta.get("added") if meta else None,
+            "corregidos_reales": meta.get("corrected") if meta else None,
+            "conversaciones_reales": (learning.get("conversations")
+                                      if isinstance(learning, dict) else None),
+            "fuente_identidad": FUENTE_IDENTIDAD,
+        },
+    }
+
+
 def locate(extra_roots: list[str] | None = None, amplio: bool = True) -> dict:
     """Localiza candidatos sin modificar nada. Devuelve informe completo."""
     roots = default_roots(extra_roots, amplio=amplio)
@@ -231,25 +415,40 @@ def locate(extra_roots: list[str] | None = None, amplio: bool = True) -> dict:
                             "completas_5": complete,
                             "bytes_total": sum(p.stat().st_size for p in plist)})
     informe["minilm"]["partes"] = partes_info
-    # Cabeza de hechos + version.json hermano.
+    # Cabeza de hechos: SOLO real01 autorizada verifica. Semillas (etapa
+    # intermedia sintética) se reporta rechazada con motivo y jamás se
+    # selecciona ni se presenta como real01, aunque su manifiesto coincida.
     cabeza = {"ruta_esperada": "<privado>/models/incremental/real01/hechos.int8.onnx",
-              "candidatos": [], "verificado": None, "estado_npz": []}
+              "etapa_autorizada": ETAPA_AUTORIZADA,
+              "fuente_identidad": FUENTE_IDENTIDAD,
+              "candidatos": [], "verificado": None, "rechazadas": [],
+              "solo_semillas": False, "estado_npz": []}
     for path in found.get("hechos.int8.onnx", []):
-        version = path.parent / "version.json"
-        cand = {"ruta": str(path), "bytes": path.stat().st_size,
-                "sha256_obtenido": sha256(path),
-                "version_json": str(version) if version.is_file() else None,
-                "sha256_esperado": None, "sha256_ok": False}
-        if version.is_file():
-            try:
-                meta = json.loads(version.read_text(encoding="utf-8-sig"))
-                cand["sha256_esperado"] = meta.get("hechos.int8.onnx")
-                cand["sha256_ok"] = cand["sha256_esperado"] == cand["sha256_obtenido"]
-            except Exception as exc:  # version.json ilegible: no se acepta
-                cand["error_version_json"] = type(exc).__name__
+        # La cabeza de privacidad dentro de real01/privacy es copia de la
+        # etapa anterior por diseño; no es candidata a cabeza principal.
+        if path.parent.name.lower() == "privacy":
+            continue
+        cand = clasificar_cabeza(path)
         cabeza["candidatos"].append(cand)
-        if cand["sha256_ok"] and cabeza["verificado"] is None:
-            cabeza["verificado"] = cand
+        if not cand["autorizada"]:
+            cabeza["rechazadas"].append({
+                "ruta": cand["ruta"], "etapa_detectada": cand["etapa_detectada"],
+                "sha256_obtenido": cand["sha256_obtenido"],
+                "motivo": ("cabeza de semillas (etapa intermedia sintética); "
+                           "no sustituye a real01 entrenada con llamadas "
+                           "reales" if cand["etapa_detectada"] == ETAPA_SEMILLAS
+                           else "identidad real01 no acreditada: "
+                           + "; ".join(cand["bloqueos_identidad"]))})
+    autorizadas = [c for c in cabeza["candidatos"] if c["autorizada"]]
+    if autorizadas:
+        # Original del privado antes que la copia en modelos_reparados.
+        autorizadas.sort(key=lambda c: (
+            "modelos_reparados_r78" in c["ruta"].replace("\\", "/"),
+            c["ruta"].lower()))
+        cabeza["verificado"] = autorizadas[0]
+        cabeza["identidad_autorizada"] = autorizadas[0]["identidad"]
+    cabeza["solo_semillas"] = bool(cabeza["candidatos"]) and all(
+        c["etapa_detectada"] == ETAPA_SEMILLAS for c in cabeza["candidatos"])
     cabeza["estado_npz"] = [str(p) for p in found.get("estado.npz", [])]
     informe["cabeza_onnx_hechos"] = cabeza
     # Respaldos ZIP: solo listar miembros relevantes, sin extraer.
@@ -328,18 +527,86 @@ def repair(informe: dict, destino: Path) -> dict:
                     "sha256": digest}})
             break
     ver_head = informe["cabeza_onnx_hechos"]["verificado"]
-    if ver_head:
-        acciones.append({"hechos.int8.onnx": _copy_verified(
-            Path(ver_head["ruta"]), real_dest / "hechos.int8.onnx")})
-        if ver_head.get("version_json"):
-            acciones.append({"version.json": _copy_verified(
-                Path(ver_head["version_json"]), real_dest / "version.json")})
-    return {"carpeta_modelos_reparados": str(destino), "acciones": acciones}
+    if ver_head and ver_head.get("autorizada"):
+        # Paquete completo de la etapa real01 (el Detector exige version +
+        # reconstruction + privacy; la identidad exige estado/registro).
+        origen = Path(ver_head["ruta"]).parent
+        for nombre in ("hechos.int8.onnx", "version.json", "learning.json",
+                       "reconstruction.json", "estado.npz", "registro.json"):
+            fuente = origen / nombre
+            if fuente.is_file():
+                acciones.append({nombre: _copy_identity(
+                    fuente, real_dest / nombre)})
+        privacidad = origen / "privacy" / "hechos.int8.onnx"
+        if privacidad.is_file():
+            acciones.append({"privacy/hechos.int8.onnx": _copy_identity(
+                privacidad, real_dest / "privacy" / "hechos.int8.onnx")})
+    return {"carpeta_modelos_reparados": str(destino), "acciones": acciones,
+            "identidad_cabeza": (ver_head.get("identidad")
+                                 if ver_head else None)}
 
 
-def inference_probe(mini_dir: Path, real_dir: Path) -> dict:
-    """Inferencia real MiniLM + cabeza. Presencia no basta."""
-    result = {"ejecutada": False, "ok": False}
+def _copy_identity(src: Path, dest: Path) -> dict:
+    """Copia verificada del paquete real01 a modelos_reparados.
+
+    Si el destino ya existe con OTRO hash (p. ej. la cabeza de semillas
+    copiada por el localizador anterior), se aparta preservándolo con
+    sufijo trazable y se copia el autorizado: nunca se sobrescribe el
+    original del privado ni se borra la copia contaminada.
+    """
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    esperado = sha256(src)
+    if dest.exists():
+        actual = sha256(dest)
+        if actual == esperado:
+            return {"destino": str(dest), "accion": "ya_existia_no_sobrescrito",
+                    "sha256": actual}
+        apartado = dest.with_name(
+            f"{dest.name}.contaminado-{actual[:8]}")
+        n = 1
+        while apartado.exists():
+            n += 1
+            apartado = dest.with_name(
+                f"{dest.name}.contaminado-{actual[:8]}-{n}")
+        os.replace(dest, apartado)
+        tmp = dest.with_suffix(dest.suffix + ".tmp")
+        shutil.copyfile(src, tmp)
+        os.replace(tmp, dest)
+        return {"destino": str(dest),
+                "accion": "reemplazo_seguro_contaminado_apartado",
+                "apartado": str(apartado), "sha256_contaminado": actual,
+                "sha256": sha256(dest)}
+    tmp = dest.with_suffix(dest.suffix + ".tmp")
+    shutil.copyfile(src, tmp)
+    os.replace(tmp, dest)
+    return {"destino": str(dest), "accion": "copiado_verificado",
+            "sha256": sha256(dest)}
+
+
+def inference_probe(mini_dir: Path, real_dir: Path,
+                    identidad_esperada: dict | None = None) -> dict:
+    """Inferencia real MiniLM + cabeza real01. Presencia no basta.
+
+    Antes de cargar se revalida la identidad conjunta de la cabeza en
+    ``real_dir``: una copia de semillas ahí bloquea la inferencia.
+    """
+    clasificacion = clasificar_cabeza(Path(real_dir) / "hechos.int8.onnx") \
+        if (Path(real_dir) / "hechos.int8.onnx").is_file() else None
+    result = {"ejecutada": False, "ok": False,
+              "identidad_cabeza": (clasificacion["identidad"]
+                                   if clasificacion else None)}
+    if clasificacion is None or not clasificacion["autorizada"]:
+        result["error"] = ("cabeza no autorizada en la carpeta de "
+                           "inferencia: " + (
+                               clasificacion["etapa_detectada"] + " "
+                               + "; ".join(clasificacion["bloqueos_identidad"])
+                               if clasificacion else "ausente"))
+        return result
+    if identidad_esperada and identidad_esperada.get("sha256_hechos") \
+            != clasificacion["sha256_obtenido"]:
+        result["error"] = ("hash de la cabeza a inferir distinto de la "
+                           "identidad real01 verificada en preflight")
+        return result
     try:
         import numpy as np
         import onnxruntime as ort

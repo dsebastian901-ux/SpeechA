@@ -110,11 +110,26 @@ print(json.dumps(out))
 """
 
 _INFERENCE_CODE = r"""
-import json, struct, sys, tempfile, time, wave
+import hashlib, json, struct, sys, tempfile, time, wave
 from pathlib import Path
 spec = json.loads(sys.stdin.read())
 result = {"ejecutada": False, "ok": False, "minilm_cabeza": None,
-          "whisper": {}}
+          "whisper": {}, "identidad_cabeza": None}
+# Identidad al cargar: el hash de la cabeza a inferir debe ser el real01
+# verificado en preflight; una copia de semillas bloquea antes de cargar.
+if spec.get("real_dir") and spec.get("cabeza_sha256_esperado"):
+    _head = Path(spec["real_dir"]) / "hechos.int8.onnx"
+    _digest = hashlib.sha256(_head.read_bytes()).hexdigest() \
+        if _head.is_file() else None
+    result["identidad_cabeza"] = {
+        "etapa_esperada": "real01",
+        "sha256_esperado": spec["cabeza_sha256_esperado"],
+        "sha256_obtenido": _digest,
+        "ok": _digest == spec["cabeza_sha256_esperado"]}
+    if not result["identidad_cabeza"]["ok"]:
+        result["error"] = ("identidad de cabeza no coincide con real01 "
+                           "verificada; inferencia bloqueada")
+        print(json.dumps(result)); sys.exit(0)
 try:
     import numpy as np
     import onnxruntime as ort
@@ -690,11 +705,16 @@ def localizar_whisper(raices=None, paquete=None, home=None) -> dict:
 
 def ejecutar_inferencias(python: str, mini_dir=None, real_dir=None,
                          whisper: dict | None = None, runner=None,
-                         timeout=900) -> dict:
-    """Inferencia real en el entorno elegido (subproceso, sin Internet)."""
+                         timeout=900, cabeza_sha256_esperado=None) -> dict:
+    """Inferencia real en el entorno elegido (subproceso, sin Internet).
+
+    ``cabeza_sha256_esperado`` es la identidad real01 verificada en
+    preflight: el subproceso la contrasta antes de cargar la cabeza.
+    """
     runner = runner or _run
     spec = {"mini_dir": str(mini_dir) if mini_dir else None,
             "real_dir": str(real_dir) if real_dir else None,
+            "cabeza_sha256_esperado": cabeza_sha256_esperado,
             "whisper": {k: v["ruta"] for k, v in (whisper or {}).items()
                         if v.get("presente") and v.get("ruta")}}
     try:

@@ -104,6 +104,13 @@ def preflight(modelos: str | None) -> dict:
                    "sha256": ver_head["sha256_obtenido"] if ver_head else None,
                    "sha256_esperado": ver_head["sha256_esperado"] if ver_head else None,
                    "sha256_ok": bool(ver_head),
+                   "etapa_autorizada": cabeza.get("etapa_autorizada"),
+                   "etapa_detectada": (ver_head["etapa_detectada"]
+                                       if ver_head else None),
+                   "identidad": ver_head["identidad"] if ver_head else None,
+                   "fuente_identidad": cabeza.get("fuente_identidad"),
+                   "solo_semillas": cabeza.get("solo_semillas", False),
+                   "rechazadas": cabeza.get("rechazadas", []),
                    "ruta_detectada": ver_head["ruta"] if ver_head else None,
                    "ruta_esperada": cabeza["ruta_esperada"],
                    "version_json": ver_head["version_json"] if ver_head else None,
@@ -115,14 +122,24 @@ def preflight(modelos: str | None) -> dict:
     if not all(v["sha256_ok"] for v in minilm.values()):
         bloqueos.append("MiniLM no verificado por SHA-256")
     if not hechos_info["sha256_ok"]:
-        bloqueos.append("cabeza ONNX de hechos no verificada")
+        if hechos_info["solo_semillas"]:
+            bloqueos.append(
+                "cabeza real01 autorizada no localizada; solo existe "
+                "semillas (etapa intermedia sintética) y no se sustituye")
+        elif hechos_info["rechazadas"]:
+            bloqueos.append("identidad real01 no acreditada: " + "; ".join(
+                f"{r['etapa_detectada']} en {r['ruta']}: {r['motivo']}"
+                for r in hechos_info["rechazadas"]))
+        else:
+            bloqueos.append("cabeza ONNX de hechos real01 no verificada")
     inferencia = {"ejecutada": False, "ok": False,
                   "motivo": "bloqueos previos: " + "; ".join(bloqueos)}
     if not bloqueos:
         # Inferencia real de ambos motores en el entorno validado.
         inferencia = ejecutar_inferencias(
             sys.executable, destino / "mini",
-            destino / "incremental" / "real01", whisper)
+            destino / "incremental" / "real01", whisper,
+            cabeza_sha256_esperado=hechos_info["sha256"])
         if not inferencia.get("ok"):
             bloqueos.append("inferencia real no correcta")
     completo = not bloqueos and bool(inferencia.get("ok"))
@@ -226,6 +243,37 @@ def run(args) -> dict:
                          "revisa la ruta, la carpeta o el ZIP.")
     modalidades = ["A", "B", "C"] if args.modalidad == "ABC" else [args.modalidad]
     pf = preflight(args.modelos)
+    identidad_cabeza = pf["cabeza_onnx_hechos"].get("identidad")
+    checkpoint_apartado = None
+    if done and identidad_cabeza and not args.autoprueba:
+        # Checkpoint de una corrida con otra cabeza (p. ej. semillas) o sin
+        # identidad registrada: se aparta preservándolo y esta corrida
+        # arranca con identidad separada; nunca se mezcla ni se borra.
+        previa = {}
+        try:
+            previa = json.loads(
+                ckpt_file.read_text(encoding="utf-8")).get(
+                    "identidad_modelo_cabeza") or {}
+        except Exception:
+            previa = {}
+        if previa.get("sha256_hechos") != identidad_cabeza.get("sha256_hechos"):
+            apartado = ckpt_file.with_name(
+                "checkpoint_validacion.contaminado-"
+                f"{str(previa.get('sha256_hechos') or 'sin-identidad')[:12]}.json")
+            n = 1
+            while apartado.exists():
+                n += 1
+                apartado = ckpt_file.with_name(
+                    "checkpoint_validacion.contaminado-"
+                    f"{str(previa.get('sha256_hechos') or 'sin-identidad')[:12]}-{n}.json")
+            os.replace(ckpt_file, apartado)
+            checkpoint_apartado = {
+                "ruta": str(apartado),
+                "identidad_previa": previa or None,
+                "motivo": ("checkpoint de corrida con cabeza distinta o sin "
+                           "identidad; apartado sin borrar, identidad de "
+                           "corrida separada para real01")}
+            done = {}
     if not args.autoprueba and pf["estado"] != "COMPLETO" and not getattr(args, "permitir_degradado", False):
         evidencia = {"schema": "mrs-r78-validacion-portable-1", "preflight": pf,
                      "estado": "DETENIDO_PREFLIGHT",
@@ -262,7 +310,9 @@ def run(args) -> dict:
             "segundos_registro": round(time.time() - t0, 4),
         }
         tmp = ckpt_file.with_suffix(".tmp")
-        tmp.write_text(json.dumps({"procesados": procesados}, ensure_ascii=False), encoding="utf-8")
+        tmp.write_text(json.dumps(
+            {"identidad_modelo_cabeza": identidad_cabeza,
+             "procesados": procesados}, ensure_ascii=False), encoding="utf-8")
         os.replace(tmp, ckpt_file)  # atómico, reanudable
         print(progreso(total, sum(1 for a in audios
                                   if a.name in procesados),
@@ -283,6 +333,8 @@ def run(args) -> dict:
             "minutos_audio_por_minuto_ejecucion": None,
             "nota": "Campos de procesamiento se llenan en la corrida Windows con duraciones reales."},
         "modelos_detectados": detect_models(Path(args.modelos)) if args.modelos else {},
+        "identidad_modelo_cabeza": identidad_cabeza,
+        "checkpoint_previo_apartado": checkpoint_apartado,
         "modalidades": modalidades, "piloto_unico_limite": args.limite,
         "audios_registrados": n, "reanudados_desde_checkpoint": len(done),
         "segundos_pared": round(wall, 3),
