@@ -182,3 +182,46 @@ def test_malformed_diagnostic_record_cannot_abort_normative_pipeline(record):
     r=finish(begin(),{'context_asr_recovery':record})
     assert r['measurement_error'] and r['normative_evaluation_changed'] is False
     assert record==original and r['inference_count_available'] is False
+
+
+@pytest.mark.parametrize('failure',[False,True])
+def test_nested_source_pass_cannot_rebind_real_audio_receipt_to_audio_wav(failure):
+    from types import SimpleNamespace
+    m=focal_module();current={'audio':None};seen=[]
+    def analyze(t):
+        seen.append(current['audio'])
+        if t.file_name=='audio.wav':
+            if failure:raise RuntimeError('explicit nested test error')
+            return
+        observed(SimpleNamespace(file_name='audio.wav'))
+        seen.append(current['audio'])
+    observed=m.source_observer(analyze,current)
+    if failure:
+        with pytest.raises(RuntimeError):observed(SimpleNamespace(file_name='SOURCE_FIXTURE.wav'))
+    else:observed(SimpleNamespace(file_name='SOURCE_FIXTURE.wav'))
+    assert seen and all(name=='SOURCE_FIXTURE.wav' for name in seen)
+    assert current['audio'] is None
+
+
+def test_focal_worker_environment_protects_originals_and_redirects_caches(tmp_path):
+    import subprocess,sys
+    from pathlib import Path
+    m=focal_module();run=tmp_path/'run';run.mkdir();(run/'inputs').mkdir()
+    settings=tmp_path/'old-settings';settings.mkdir()
+    outside=tmp_path/'MUST_NOT_BE_WRITTEN'
+    code=f'''import importlib.util,os,socket
+from pathlib import Path
+spec=importlib.util.spec_from_file_location('focal', {str(Path(m.__file__))!r})
+m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+m.isolate(Path({str(run)!r}),'r79',Path({str(settings)!r}))
+assert Path.home()==Path({str(run/'r79/profile')!r})
+assert Path(os.environ['HF_HOME']).is_relative_to(Path({str(run)!r}))
+for action in (lambda:Path({str(outside)!r}).write_text('bad'),lambda:Path({str(run/'inputs/bad')!r}).write_text('bad'),lambda:socket.create_connection(('127.0.0.1',1))):
+ try:action()
+ except (PermissionError,RuntimeError):pass
+ else:raise AssertionError('Isolation gate did not block')
+Path({str(run/'r79/profile/allowed')!r}).write_text('test fixture')
+'''
+    result=subprocess.run([sys.executable,'-I','-B','-c',code],capture_output=True,text=True)
+    assert result.returncode==0,result.stderr
+    assert not outside.exists() and not (run/'inputs/bad').exists()

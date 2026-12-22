@@ -40,7 +40,9 @@ def isolate(run,version,settings):
     tmp=profile/'tmp';tmp.mkdir()
     os.environ.update(MRS_DATA_DIR=str(profile),APPDATA=str(profile),LOCALAPPDATA=str(profile),
         HF_HUB_OFFLINE='1',TRANSFORMERS_OFFLINE='1',HF_HUB_DISABLE_TELEMETRY='1',
-        PYTHONDONTWRITEBYTECODE='1',TEMP=str(tmp),TMP=str(tmp),TMPDIR=str(tmp))
+        PYTHONDONTWRITEBYTECODE='1',TEMP=str(tmp),TMP=str(tmp),TMPDIR=str(tmp),
+        HOME=str(profile),USERPROFILE=str(profile),XDG_CACHE_HOME=str(profile/'cache'),
+        HF_HOME=str(profile/'hf'),HUGGINGFACE_HUB_CACHE=str(profile/'hf/hub'))
     import tempfile
     tempfile.tempdir=str(tmp);sys.dont_write_bytecode=True
     sys.pycache_prefix=str(tmp/'unused-cache')
@@ -60,6 +62,17 @@ def isolate(run,version,settings):
     sys.addaudithook(audit)
 
 
+def source_observer(function,current):
+    def observed(transcription,*args,**kwargs):
+        previous=current['audio']
+        # Internal norm() calls use audio.wav. Their receipts still belong to
+        # the outer source, including the subsequent rubric reevaluation.
+        if previous is None:current['audio']=transcription.file_name
+        try:return function(transcription,*args,**kwargs)
+        finally:current['audio']=previous
+    return observed
+
+
 def worker(run,version):
     m=check_package();config=read(run/'config.json');settings=Path(config['settings'])
     authorize(read(run/'inputs/authorization.json'),sha(run/'inputs/checkpoint.json'),m['versions']['r79'])
@@ -68,16 +81,15 @@ def worker(run,version):
     sys.path.insert(0,str(ROOT/'engines'/version))
     os.environ['MRS_CONVERSATIONAL_MODELS']=config['models']
     os.environ.pop('MRS_R76_PRIVADO',None)
+    import onnxruntime as ort
+    ort.disable_telemetry_events()
     from identidad_real01 import archivo_real01,instalar_guardia_onnx
     archivo_real01(Path(config['models'])/'incremental/real01/hechos.int8.onnx')
     current={'audio':None};receipts=instalar_guardia_onnx(lambda:current['audio']) if version in ('r78','r79') else []
     from app.services.analytics_service import AnalyticsService as A
     from app.services.checkpoint_reanalysis import reanalyze_checkpoint
     original=A.analyze_transcription
-    def observed(t,*args,**kwargs):
-        current['audio']=t.file_name
-        return original(t,*args,**kwargs)
-    A.analyze_transcription=observed
+    A.analyze_transcription=source_observer(original,current)
     began=time.perf_counter()
     result=reanalyze_checkpoint(run/'inputs/checkpoint.json',run/version/'results',acoustic=False)
     payload=read(result['checkpoint']);errors=[];missing=[]
