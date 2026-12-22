@@ -28,7 +28,7 @@ def worker(cases):
         for mode in ('WITHOUT_EXCEL','FINANCIAL_CONTEXT_NO_EXCEL_LABEL'):
             context={} if mode=='WITHOUT_EXCEL' else {'fecha':'2026-12-01','fecha_asignacion':'2026-12-01','asignacion':'1PV','vencimiento':'2026-12-10','pago_minimo':500}
             t=T('SYNTHETIC_CONTRACT.wav','',text,duration_seconds=120,segments=[{'text':text,'start':0.,'end':120.}])
-            a=A.analyze_transcription(t,context,_apply_local_learning=False)
+            a=A.analyze_transcription(t,context)
             m=a.metadata;rows.append({'case':name,'mode':mode,'score':a.compliance_score,
                 'quality':m['shared_classification']['clasificacion'],
                 'status':m['status_validation'].get('detected_status'),

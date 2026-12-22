@@ -154,3 +154,22 @@ def test_terminal_actor_only_recovery_does_not_ask_asr_again():
     assert {r['action'] for r in routed}=={'HUMAN_ATTRIBUTION','REVIEW_EXISTING_EVIDENCE'}
     assert not needs_recovery(meta)
     assert meta['shared_classification']['clasificacion']=='REVISAR'
+
+
+def test_direct_worker_rechecks_scope_before_loading_models_or_creating_profile(tmp_path,monkeypatch):
+    m=focal_module();monkeypatch.setattr(m,'check_package',lambda:{'versions':{'r79':'b'*40}})
+    import json
+    (tmp_path/'inputs').mkdir();(tmp_path/'inputs/checkpoint.json').write_text('{}')
+    (tmp_path/'config.json').write_text(json.dumps({'settings':str(tmp_path/'old_settings')}))
+    (tmp_path/'inputs/authorization.json').write_text(json.dumps({'scope':'ISOLATED_R78_PILOT_ONLY'}))
+    with pytest.raises(ValueError,match='autorización explícita R79'):m.worker(tmp_path,'r79')
+    assert not (tmp_path/'r79/profile').exists()
+
+
+def test_windows_memory_query_is_real_when_available():
+    import sys
+    if sys.platform!='win32':pytest.skip('Native Windows process counters')
+    from app.services.pipeline_telemetry import memory
+    m=memory()
+    assert m['rss_bytes']>0 and m['process_peak_rss_bytes']>=m['rss_bytes']
+    assert not m.get('memory_measurement_error')

@@ -13,14 +13,20 @@ def memory():
                 _fields_=[('cb',wintypes.DWORD),('PageFaultCount',wintypes.DWORD)]+[(n,ctypes.c_size_t) for n in ('PeakWorkingSetSize','WorkingSetSize','QuotaPeakPagedPoolUsage','QuotaPagedPoolUsage','QuotaPeakNonPagedPoolUsage','QuotaNonPagedPoolUsage','PagefileUsage','PeakPagefileUsage')]
             c=Counters();c.cb=ctypes.sizeof(c)
             kernel=ctypes.WinDLL('kernel32',use_last_error=True);kernel.GetCurrentProcess.restype=wintypes.HANDLE
-            if not ctypes.WinDLL('psapi').GetProcessMemoryInfo(kernel.GetCurrentProcess(),ctypes.byref(c),c.cb):raise OSError('GetProcessMemoryInfo')
+            query=ctypes.WinDLL('psapi',use_last_error=True).GetProcessMemoryInfo
+            query.argtypes=[wintypes.HANDLE,ctypes.POINTER(Counters),wintypes.DWORD]
+            query.restype=wintypes.BOOL
+            if not query(kernel.GetCurrentProcess(),ctypes.byref(c),c.cb):raise ctypes.WinError(ctypes.get_last_error())
             return {'rss_bytes':c.WorkingSetSize,'process_peak_rss_bytes':c.PeakWorkingSetSize}
         import resource
         peak=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024
         from pathlib import Path
         rss=int(Path('/proc/self/statm').read_text().split()[1])*os.sysconf('SC_PAGE_SIZE')
         return {'rss_bytes':rss,'process_peak_rss_bytes':peak}
-    except (OSError,ImportError,ValueError,IndexError):return {'rss_bytes':None,'process_peak_rss_bytes':None}
+    except Exception as error:
+        # Optional telemetry must never abort a normative evaluation. A failed
+        # measurement remains missing, not a fabricated zero or a success.
+        return {'rss_bytes':None,'process_peak_rss_bytes':None,'memory_measurement_error':type(error).__name__}
 
 
 def begin():

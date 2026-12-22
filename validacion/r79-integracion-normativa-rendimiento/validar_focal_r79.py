@@ -62,6 +62,7 @@ def isolate(run,version,settings):
 
 def worker(run,version):
     m=check_package();config=read(run/'config.json');settings=Path(config['settings'])
+    authorize(read(run/'inputs/authorization.json'),sha(run/'inputs/checkpoint.json'),m['versions']['r79'])
     isolate(run,version,settings)
     sys.path.insert(0,str(ROOT/'engines'/version))
     os.environ['MRS_CONVERSATIONAL_MODELS']=config['models']
@@ -141,6 +142,8 @@ def main():
     run=a.output.resolve()/('focal-r79-'+uuid.uuid4().hex)
     if any(run.is_relative_to(x) for x in (models,settings,source.parent)):raise ValueError('Elija una salida fuera de originales, modelos y configuración')
     run.mkdir(parents=True);(run/'inputs').mkdir();shutil.copy2(source,run/'inputs/checkpoint.json')
+    shutil.copy2(a.authorization,run/'inputs/authorization.json')
+    authorize(read(run/'inputs/authorization.json'),sha(run/'inputs/checkpoint.json'),m['versions']['r79'])
     watched=[source,a.authorization,*[settings/n for n in ('app_settings.json','approval_rules.json','bradescard_policy_history.json') if (settings/n).is_file()],*[p for p in models.rglob('*') if p.is_file()]]
     before={str(p):sha(p) for p in watched};write(run/'inputs/originales.json',before)
     write(run/'config.json',{'models':str(models),'settings':str(settings),'commit':m['versions']['r79']})
