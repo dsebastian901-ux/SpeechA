@@ -173,3 +173,12 @@ def test_windows_memory_query_is_real_when_available():
     m=memory()
     assert m['rss_bytes']>0 and m['process_peak_rss_bytes']>=m['rss_bytes']
     assert not m.get('memory_measurement_error')
+
+
+@pytest.mark.parametrize('record',[{'groups':[None]}, {'groups':[{'attempts':[{'start':'bad','end':5}]}]}])
+def test_malformed_diagnostic_record_cannot_abort_normative_pipeline(record):
+    from app.services.pipeline_telemetry import begin,finish
+    original=deepcopy(record)
+    r=finish(begin(),{'context_asr_recovery':record})
+    assert r['measurement_error'] and r['normative_evaluation_changed'] is False
+    assert record==original and r['inference_count_available'] is False

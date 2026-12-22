@@ -1266,7 +1266,8 @@ class BatchService:
             'errors':batch_errors,'workers':1,'scope':'CURRENT_INVOCATION_INCLUDING_EXPORTS'}
         if output_directory:
             target=self._get_checkpoint_path(output_directory).parent/'rendimiento_lote.json'
-            target.write_text(json.dumps(self.batch_telemetry,ensure_ascii=False,indent=2),encoding='utf-8')
+            try:target.write_text(json.dumps(self.batch_telemetry,ensure_ascii=False,indent=2),encoding='utf-8')
+            except OSError as error:self.batch_telemetry['telemetry_export_error']=type(error).__name__
         return results
 
     def generate_partial_report(self, output_directory):

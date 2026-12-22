@@ -33,7 +33,7 @@ def begin():
     return {'wall':perf_counter(),'cpu':process_time(),**memory()}
 
 
-def finish(start,item):
+def _finish(start,item):
     recovery=item.get('context_asr_recovery') or {}
     stage=recovery.get('stage_seconds') or {}
     groups=recovery.get('groups') or []
@@ -57,3 +57,14 @@ def finish(start,item):
         'logical_cpus':os.cpu_count(),'cpu_scope':'WHOLE_PROCESS_NOT_EXCLUSIVE_AUDIO',
         'memory_scope':'PROCESS_SNAPSHOT_AND_PROCESS_LIFETIME_PEAK_NOT_AUDIO_PEAK',
         'end_to_end_excludes_final_batch_export':True}
+
+
+def finish(start,item):
+    try:return _finish(start,item)
+    except Exception as error:
+        # Corrupt historical diagnostic records cannot abort the lot. Keep
+        # the failed measurement explicit and leave all normative facts alone.
+        return {'schema':'mrs-r79-pipeline-measurement-1','measurement_error':type(error).__name__,
+            'wall_seconds':max(0.,perf_counter()-start['wall']),
+            'cpu_process_seconds':max(0.,process_time()-start['cpu']),
+            'normative_evaluation_changed':False,'inference_count_available':False}

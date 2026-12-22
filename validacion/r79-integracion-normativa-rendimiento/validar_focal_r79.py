@@ -63,6 +63,7 @@ def isolate(run,version,settings):
 def worker(run,version):
     m=check_package();config=read(run/'config.json');settings=Path(config['settings'])
     authorize(read(run/'inputs/authorization.json'),sha(run/'inputs/checkpoint.json'),m['versions']['r79'])
+    if not settings.is_dir() or settings.is_symlink():raise ValueError('Carpeta de preferencias congeladas inexistente o enlazada; no se sustituye por LEGACY')
     isolate(run,version,settings)
     sys.path.insert(0,str(ROOT/'engines'/version))
     os.environ['MRS_CONVERSATIONAL_MODELS']=config['models']
@@ -138,6 +139,7 @@ def main():
     if a.worker:return worker(a.run,a.worker)
     if not all((a.checkpoint,a.models,a.settings,a.authorization)):p.error('Indique --checkpoint --models --settings --authorization. Lea LEEME.md; no ejecuta ASR.')
     source=a.checkpoint.resolve();models=a.models.resolve();settings=a.settings.resolve()
+    if not source.is_file() or not models.is_dir() or not settings.is_dir():raise ValueError('Seleccione checkpoint, modelos y preferencias existentes; no se sustituyen políticas por defecto')
     authorize(read(a.authorization),sha(source),m['versions']['r79'])
     run=a.output.resolve()/('focal-r79-'+uuid.uuid4().hex)
     if any(run.is_relative_to(x) for x in (models,settings,source.parent)):raise ValueError('Elija una salida fuera de originales, modelos y configuración')
