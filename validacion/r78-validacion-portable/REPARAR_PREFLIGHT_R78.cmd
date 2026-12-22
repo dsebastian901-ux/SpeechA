@@ -23,7 +23,8 @@ if not defined BOOT (
 set CODIGO=%ERRORLEVEL%
 echo.
 if "%CODIGO%"=="0" (
-  echo PREFLIGHT TECNICO COMPLETO. NO es cierre operativo ni prueba de los 23 audios.
+  echo El verificador termino con salida 0. Esto por si solo NO acredita inferencia.
+  echo Solo es valido el estado y recibo emitidos por Python en esta ejecucion.
   echo Siguiente paso: INICIAR_VALIDACION_R78.cmd para el piloto de 23.
 ) else (
   echo ESTADO DEGRADADO: no continuar con los 23 audios.

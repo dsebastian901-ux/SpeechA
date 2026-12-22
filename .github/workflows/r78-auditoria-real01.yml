@@ -36,7 +36,7 @@ jobs:
         shell: pwsh
         run: |
           $env:PYTHONPATH = (Join-Path $PWD 'proyecto/MRS_Speech_Analytics_v3.6.19_Revision')
-          python -m pytest -q --tb=short --junitxml=piloto.xml validacion/r78-windows11/test_validar.py validacion/r78-windows11/test_baseline.py
+          python -m pytest -q --tb=short --junitxml=piloto.xml validacion/r78-windows11/test_validar.py validacion/r78-windows11/test_baseline.py validacion/r78-auditoria-real01/test_cmd.py
       - name: Bounded synthetic JUnit diagnostics
         if: always()
         shell: python

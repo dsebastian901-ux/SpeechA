@@ -20,6 +20,7 @@ El nuevo auditor `identificacion_paquete.py --anterior RUTA` compara los scripts
 | MiniLM reparado podía aceptarse por existir el archivo | Se verifican nuevamente todos los SHA efectivos en el destino; no basta origen ni presencia |
 | El reparador podía alterar la copia contaminada existente | Se conserva toda la carpeta existente y se utiliza otra carpeta nueva `-verificado-...`; las rutas efectivas se propagan a la inferencia |
 | Comprobar el hash antes de abrir la ruta en ORT no prueba los bytes realmente cargados | La sesión se construye con los mismos bytes comprobados. El recibo nace después de `run()` real y contiene hash, tamaño y sesión; privacy es auxiliar y no cuenta como cabeza principal |
+| El CMD podía anunciar éxito por una salida 0 incluso de `--help` | La consola ya no infiere COMPLETO de un código de salida; el estado pertenece al informe Python y su recibo |
 | El padre confiaba en `ok` del subproceso sin exigir salida 0 y recibo | Ambos son obligatorios; también las pruebas de MiniLM y Small/Medium. Un booleano aislado no acredita inferencia |
 | El registrador portable no transcribía ni calificaba audios | Su salida no acredita procesamiento y devuelve bloqueo para una corrida real. INICIAR apunta al controlador genuino existente, BatchService, configurado para 23 audios |
 | El piloto genuino estaba fijado a 20 | Se conserva ese contrato para sus usuarios y se añade la cantidad explícita 23, con entradas reales, copias/hash de originales, perfil aislado, evaluación, exportación y comprobación final |
