@@ -11,8 +11,13 @@ import argparse, hashlib, importlib.metadata, importlib.util, json, os, platform
 from pathlib import Path
 
 AUDIO_EXT = {".wav", ".mp3", ".m4a", ".ogg", ".flac", ".opus", ".wma"}
-DEPS = ["faster_whisper", "onnxruntime", "numpy", "openpyxl", "av", "tokenizers", "ctranslate2"]
-PINS = {"faster_whisper": "1.2.1", "openpyxl": "3.1.5", "av": "15.1.0", "tokenizers": "0.23.3", "ctranslate2": "4.9.3"}
+# Inventario integral y pines: entorno_r78 (única fuente; REPARAR e INICIAR
+# comparten el entorno validado persistido y revalidado en cada arranque).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from entorno_r78 import (DEPENDENCIAS, asegurar_entorno,  # noqa: E402
+                         ejecutar_inferencias, localizar_whisper,
+                         probe_python)
+DEPS = [mod for mod, _dist, _uso, _pins in DEPENDENCIAS]
 # MiniLM autorizado (manifest.json del detector): SHA-256 esperados.
 MINILM_SHA = {
  "config.json": "6300193cb75e01cf80c96decef7187dfb33094d97cc1490b7ead6ff134476e4e",
@@ -43,24 +48,13 @@ def detect_models(root: Path) -> dict:
 
 
 def dep_versions() -> dict:
-    out = {}
-    for d in DEPS:
-        try:
-            out[d] = {"presente": True, "version": importlib.metadata.version(d.replace("_", "-")),
-                      "pin_autorizado": PINS.get(d)}
-        except Exception:
-            out[d] = {"presente": importlib.util.find_spec(d) is not None, "version": None,
-                      "pin_autorizado": PINS.get(d)}
-        pin = PINS.get(d)
-        out[d]["pin_ok"] = (out[d]["version"] == pin) if pin else None
-    return out
+    """Inventario completo importado en ESTE Python (sys.executable).
 
+    main() reejecuta antes en el entorno validado si el bootstrap no lo es;
+    aquí se reportan juntos todos los faltantes y pines que no coinciden.
+    """
+    return probe_python(sys.executable)
 
-def _find(root: Path, name: str):
-    if not root or not root.exists():
-        return None
-    hits = [q for q in root.rglob(name) if q.is_file()]
-    return hits[0] if hits else None
 
 
 def preflight(modelos: str | None) -> dict:
@@ -74,21 +68,16 @@ def preflight(modelos: str | None) -> dict:
     COMPLETO solo si todo verifica y la inferencia corre.
     """
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from localizar_modelos_r78 import inference_probe, locate, repair
+    from localizar_modelos_r78 import locate, repair
     roots = [Path(modelos)] if modelos else []
     roots += [Path(os.environ[k]) for k in ("MRS_MODELOS", "WHISPER_MODELS")
               if os.environ.get(k)]
     roots.append(Path(r"C:\MRS_Desarrollo\SpeechA\proyecto\MRS_Speech_Analytics_v3.6.19_Revision\data\models"))
-    deps = dep_versions()
+    entorno = dep_versions()
+    deps = entorno.get("dependencias", {})
     faltantes = [d for d, v in deps.items() if not v["presente"]]
     pins_mal = [d for d, v in deps.items() if v["pin_ok"] is False]
-    whisper = {}
-    for name in ("small", "medium"):
-        hit = next((h for r in roots if r.exists()
-                    and (h := _find(r, "model.bin"))
-                    and name in str(h).lower()), None)
-        whisper[name] = {"presente": hit is not None,
-                         "ruta": str(hit) if hit else None}
+    whisper = localizar_whisper([modelos] if modelos else None)
     informe = locate([modelos] if modelos else None, amplio=False)
     destino = Path.cwd() / "modelos_reparados_r78"
     reparacion = repair(informe, destino)
@@ -119,16 +108,27 @@ def preflight(modelos: str | None) -> dict:
                    "ruta_esperada": cabeza["ruta_esperada"],
                    "version_json": ver_head["version_json"] if ver_head else None,
                    "candidatos": cabeza["candidatos"]}
+    bloqueos = list(entorno.get("bloqueos", []))
+    if not all(v["presente"] for v in whisper.values()):
+        bloqueos += [f"Whisper {n} no localizado"
+                     for n, v in whisper.items() if not v["presente"]]
+    if not all(v["sha256_ok"] for v in minilm.values()):
+        bloqueos.append("MiniLM no verificado por SHA-256")
+    if not hechos_info["sha256_ok"]:
+        bloqueos.append("cabeza ONNX de hechos no verificada")
     inferencia = {"ejecutada": False, "ok": False,
-                  "motivo": "faltan componentes verificados"}
-    if all(v["sha256_ok"] for v in minilm.values()) and hechos_info["sha256_ok"]:
-        inferencia = inference_probe(destino / "mini",
-                                     destino / "incremental" / "real01")
-    completo = (not faltantes and not pins_mal
-                and all(v["presente"] for v in whisper.values())
-                and all(v["sha256_ok"] for v in minilm.values())
-                and hechos_info["sha256_ok"] and inferencia.get("ok"))
+                  "motivo": "bloqueos previos: " + "; ".join(bloqueos)}
+    if not bloqueos:
+        # Inferencia real de ambos motores en el entorno validado.
+        inferencia = ejecutar_inferencias(
+            sys.executable, destino / "mini",
+            destino / "incremental" / "real01", whisper)
+        if not inferencia.get("ok"):
+            bloqueos.append("inferencia real no correcta")
+    completo = not bloqueos and bool(inferencia.get("ok"))
     return {"estado": "COMPLETO" if completo else "DEGRADADO",
+            "python": sys.executable, "entorno": entorno,
+            "bloqueos_todos": bloqueos,
             "dependencias": deps, "dependencias_faltantes": faltantes,
             "pines_no_coinciden": pins_mal, "whisper": whisper,
             "minilm": minilm, "cabeza_onnx_hechos": hechos_info,
@@ -257,6 +257,13 @@ def main(argv=None) -> int:
                     help="Continuar aceptando estado DEGRADADO explícito")
     ap.add_argument("--preflight", action="store_true", help="Solo verificaciones previas")
     args = ap.parse_args(argv)
+    if not args.autoprueba:
+        # Mismo entorno validado que REPARAR: se revalida la selección
+        # persistida y, si el bootstrap no es el entorno completo, se
+        # reejecuta ahí una sola vez. Sin entorno completo, el preflight
+        # reporta todos los bloqueos y no se procesa ningún audio.
+        asegurar_entorno(Path(__file__), list(argv) if argv is not None
+                         else sys.argv[1:])
     if args.preflight:
         pf = preflight(args.modelos)
         print(json.dumps(pf, ensure_ascii=False, indent=2))

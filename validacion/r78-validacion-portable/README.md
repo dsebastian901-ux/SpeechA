@@ -1,41 +1,63 @@
-# Validación portable r78
+# Validación portable r78 — un solo paquete, un solo entorno
 
-Un solo inicio: doble clic en `INICIAR_VALIDACION_R78.cmd`. No es instalador
-y no modifica la instalación actual; trabaja en su carpeta.
+No es instalador y no modifica la instalación actual; trabaja en su carpeta.
+No hay que descargar un paquete por cada dependencia faltante: el reparador
+identifica **todos** los bloqueos en una sola ejecución.
 
-1. Indica audios, carpeta o ZIP (prioriza los 23 históricos con exceso de
-   REVISAR si están disponibles; piloto único de 23, no 20+23).
-2. Excel opcional y modalidad A (con Excel), B (sin Excel), C (manual) o
-   ABC sobre el mismo conjunto.
-3. Genera `evidencia_r78/EVIDENCIA_VALIDACION_R78.json` anonimizada con
-   dependencias, modelos detectados, tiempos y recursos. Si se interrumpe,
-   reejecutar reanuda desde `checkpoint_validacion.json`.
-4. Comparte solo la evidencia anonimizada; nunca audios, notas ni datos de
-   clientes.
+## Orden de uso
 
-Autoprueba sin modelos: `py -3 validar_r78.py --autoprueba`.
-Objetivo 62.5 audios/hora (500 en 8 h) no se declara alcanzado sin medición
-real en Windows 11 Ultra 7/32 GB.
+1. Doble clic en `REPARAR_PREFLIGHT_R78.cmd`.
+   - El Python inicial (`py -3` o `python`) es solo *bootstrap* sin
+     dependencias: localiza los entornos virtuales previos
+     (`mrs-r76-venv-py312` junto a `mrs-r76-privado` y variantes r75-r78 en
+     Documentos/Descargas/Escritorio, `C:\MRS_Desarrollo\SpeechA` y la carpeta
+     del paquete), prueba cada candidato importando **todas** las
+     dependencias de ambos motores (numpy, onnx, onnxruntime, tokenizers,
+     ctranslate2, faster-whisper, av, openpyxl, jsonschema,
+     huggingface-hub) con los pines autorizados para su Python x64, y
+     reutiliza el compatible previamente validado.
+   - La elección se persiste en `entorno_validado_r78.json` y se revalida en
+     cada arranque: `INICIAR_VALIDACION_R78.cmd` usa exactamente el mismo
+     entorno, sin depender del PATH.
+   - Localiza MiniLM y la cabeza ONNX en instalaciones anteriores (privado
+     r76 `models\mini` y `models\incremental\real01`, respaldos ZIP solo
+     listados), explica rechazos (los `config.json`/`tokenizer.json` de
+     Whisper no son MiniLM), copia/ensambla solo archivos con SHA-256
+     verificado a `modelos_reparados_r78` sin sobrescribir originales ni
+     descargar, y localiza Whisper small/medium sin tocar sus líneas base.
+   - Si ningún entorno está completo, busca primero ruedas locales
+     (wheelhouse/caché pip). Solo con ruedas locales verificadas y tu
+     confirmación crea un venv aislado nuevo junto al paquete e instala con
+     `--no-index` (sin Internet). Sin ruedas locales no descarga nada: el
+     informe deja la acción exacta.
+   - Prueba inferencia real de ambos motores en el entorno elegido (MiniLM +
+     cabeza y Whisper small/medium sobre silencio local). COMPLETO solo si
+     entorno, modelos e inferencia verifican.
+   - Informe: `INFORME_REPARACION_PREFLIGHT_R78.json` con Python bootstrap
+     (`sys.executable`), candidatos y motivos de rechazo, rutas, versiones,
+     hashes, bloqueos completos e inferencia.
+2. Solo con estado COMPLETO, doble clic en `INICIAR_VALIDACION_R78.cmd`:
+   revalida el mismo entorno y el preflight; si da DEGRADADO se detiene sin
+   procesar audios (ya no se ofrece continuar degradado).
+   - Indica audios, carpeta o ZIP (prioriza los 23 históricos; piloto único
+     de 23, no 20+23), Excel opcional y modalidad A, B, C o ABC.
+   - Genera `evidencia_r78/EVIDENCIA_VALIDACION_R78.json` anonimizada. Si se
+     interrumpe, reejecutar reanuda desde `checkpoint_validacion.json`.
+   - Comparte solo la evidencia anonimizada; nunca audios, notas ni datos
+     de clientes.
 
-## Preparación (antes del piloto)
+Causa raíz corregida (bfa2961): los CMD ejecutaban `py -3` del sistema, sin
+numpy, en vez del venv r76 validado, y la puerta de dependencias era parcial;
+por eso la inferencia no se ejecutó. Ahora el bootstrap solo localiza y
+prueba entornos, y todo el trabajo corre en el entorno validado.
 
 - Espacio requerido: el paquete ocupa menos de 1 MB; deja al menos 2 GB
-  libres para evidencia, checkpoints y extracción temporal de ZIP (los
-  modelos Whisper/MiniLM/ONNX ya existentes no se copian ni descargan).
-- Tiempo estimado de preparación: 2 a 5 minutos (extraer, doble clic y
-  preflight), distinto del tiempo de procesamiento de los audios.
-- Al iniciar, el preflight verifica dependencias con pines, Whisper
-  small/medium, MiniLM y la cabeza ONNX con SHA-256. Si falta algo, lo lista
-  y se detiene antes de procesar audios; continuar exige aceptar el estado
-  DEGRADADO explícito. Sin pesos ONNX el segundo motor no interpreta.
-- Si el preflight da DEGRADADO, doble clic en `REPARAR_PREFLIGHT_R78.cmd`
-  antes que nada: localiza MiniLM/cabeza en instalaciones anteriores
-  (privado r76 `models\mini` y `models\incremental\real01`, Descargas,
-  Documentos, Escritorio, `C:\MRS_Desarrollo\SpeechA`, respaldos ZIP solo
-  listados), explica rechazos (los `config.json`/`tokenizer.json` de
-  Whisper no son MiniLM), copia/ensambla solo archivos con SHA verificado a
-  `modelos_reparados_r78` sin sobrescribir originales ni descargar, prueba
-  inferencia real y deja `INFORME_REPARACION_PREFLIGHT_R78.json`. No
-  continuar con los 23 audios hasta estado COMPLETO con inferencia.
+  libres para evidencia, checkpoints, modelos reparados (~118 MB si se
+  ensambla MiniLM) y un eventual venv aislado. Los modelos existentes no se
+  copian ni descargan.
+- Tiempo estimado de preparación: 2 a 5 minutos (extraer, doble clic,
+  diagnóstico e inferencia), distinto del procesamiento de los audios.
+- Objetivo 62.5 audios/hora (500 en 8 h) no se declara alcanzado sin
+  medición real en Windows 11 Ultra 7/32 GB.
 - Detalle de modelos, metodología y piloto de 23:
   `validacion/r78-segunda-etapa/PREPARACION_PILOTO.md`.
