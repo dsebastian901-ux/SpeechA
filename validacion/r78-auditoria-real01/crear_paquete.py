@@ -17,6 +17,7 @@ def build(output,revision='HEAD',resultados=None):
         if Path(full).suffix in {'.py','.cmd','.json'}:values[Path(full).name]=git('show',commit+':'+full)
     for name in ('validar.py','baseline.py','REFERENCIAS_WHISPER.json'):
         values[name]=git('show',commit+':validacion/r78-windows11/'+name)
+    values['.gitignore']=git('show',commit+':validacion/r78-validacion-portable/.gitignore')
     values['INFORME_AUDITORIA.md']=git('show',commit+':validacion/r78-auditoria-real01/INFORME.md')
     values['LEEME.md']=git('show',commit+':validacion/r78-auditoria-real01/LEEME.md')
     for name in list(values):

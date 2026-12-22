@@ -278,15 +278,20 @@ def evaluar_probe(ruta: str, data: dict) -> dict:
         entry = dict((data.get("dependencias") or {}).get(dist)
                      or {"presente": False, "version": None, "error": "sin datos"})
         pin = pin_para(dist, menor)
+        # 4.8.5 is the unchanged deployed Windows lock; 4.9.3 was already
+        # accepted by the legacy r76 environment validator. No upgrade.
+        accepted={pin} if pin else set()
+        if dist=='ctranslate2':accepted.add('4.8.5')
         entry.update(modulo=mod, uso=uso, pin_autorizado=pin,
-                     pin_ok=(entry.get("version") == pin) if pin else None)
+                     pines_compatibles=sorted(accepted),
+                     pin_ok=(entry.get("version") in accepted) if pin else None)
         if not entry["presente"]:
             bloqueos.append(
                 f"falta {dist} ({mod}): {entry.get('error') or 'no importable'}")
-        elif pin and entry.get("version") != pin:
+        elif pin and not entry["pin_ok"]:
             bloqueos.append(
                 f"{dist} {entry.get('version')} no coincide con el pin "
-                f"autorizado {pin} para Python 3.{menor}")
+                f"autorizado {pin if len(accepted)==1 else sorted(accepted)} para Python 3.{menor}")
         elif pin:
             pin_ok_count += 1
         deps[dist] = entry
@@ -618,17 +623,11 @@ def resolver_entorno(raices=None, paquete=None, home=None, runner=None,
         "accion_exacta": (
             "Entorno validado y persistido; REPARAR e INICIAR lo reutilizan "
             "revalidándolo en cada arranque." if completo else
-            "No continuar con el piloto. En una sola ejecución ya quedaron "
-            "listados todos los bloqueos por candidato. Para resolver sin "
-            "descargar paquete por dependencia: (a) verificar que el venv "
-            "r76 (mrs-r76-venv-py312 junto a mrs-r76-privado) siga en la "
-            "computadora, o (b) aportar un wheelhouse local con las ruedas "
-            "win_amd64 de los pines autorizados y reejecutar "
-            "REPARAR_PREFLIGHT_R78.cmd aceptando crear el venv aislado, o "
-            "(c) autorizar expresamente la descarga documentada desde PyPI "
-            "de esos pines (procedencia PyPI, licencias de cada paquete, "
-            "versiones en 'bloqueos'/pines) para instalarla solo en un venv "
-            "aislado nuevo. No se descargó ni se instaló nada."),
+            "No continuar con el piloto. Seleccione uno de sus entornos "
+            "virtuales existentes que importe las dependencias compatibles "
+            "indicadas en bloqueos/pines. Se conserva el venv actual: no se "
+            "instala, actualiza ni descarga ninguna dependencia, ni se crea "
+            "un entorno nuevo en esta operación. No se descargó ni instaló nada."),
     }
 
 

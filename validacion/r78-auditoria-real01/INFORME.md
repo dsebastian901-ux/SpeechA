@@ -26,6 +26,7 @@ El nuevo auditor `identificacion_paquete.py --anterior RUTA` compara los scripts
 | El piloto genuino estaba fijado a 20 | Se conserva ese contrato para sus usuarios y se añade la cantidad explícita 23, con entradas reales, copias/hash de originales, perfil aislado, evaluación, exportación y comprobación final |
 | La ruta productiva podía cargar una cabeza distinta de la comprobada | También se instrumentan las sesiones realmente usadas por BatchService y se guardan recibos por audio. Si falta ese recibo, no se acredita el especialista |
 | Riesgo de scripts mezclados o pyc conservado | Paquete fijado a un commit, SHA de todos los archivos, identificación visible y prefijo de bytecode nuevo/no escrito antes de importar los módulos operativos |
+| Pines de entorno discordantes con el lock distribuido | Se acepta CTranslate2 4.8.5 del lock intacto y se conserva 4.9.3 admitido antes; ninguna otra versión se autoriza. Se mantiene la prueba de inferencia. No se cambia el binario ni el primer motor |
 | Reparación del entorno incompatible con la instrucción actual | Los puntos de entrada solo reutilizan el venv validado. No ofrecen instalación, no ejecutan pip ni crean un venv durante esta operación |
 
 Semillas rechazada: `1bc193a5bc7ee2a4206dc934a9d960162db526b4ba7cc076e6ee9b16cc766420`. Las otras comprobaciones conjuntas de version.json, etiquetas, estado, registro, learning y reconstruction se conservan. No se modifican pesos.

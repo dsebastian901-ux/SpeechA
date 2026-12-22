@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.no-cache-*/
+entorno_validado_r78.json
+INFORME_*.json
+config.local.json
+EJECUCIONES/
+evidencia_r78/
+modelos_reparados_r78*/
+checkpoint*.json
