@@ -45,6 +45,11 @@ import json
 import os
 import shutil
 import zipfile
+import tempfile
+import sys
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from identidad_real01 import REAL01_SHA256
 from pathlib import Path
 
 # MiniLM autorizado: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
@@ -215,7 +220,10 @@ def clasificar_cabeza(path: Path) -> dict:
     path = Path(path)
     folder = path.parent
     bloqueos: list[str] = []
+    if path.is_symlink() or any(p.is_symlink() for p in path.parents):bloqueos.append('Enlace no permitido para identidad real01')
     digest = sha256(path) if path.is_file() else None
+    if digest != REAL01_SHA256:
+        bloqueos.append('SHA de cabeza distinto del real01 autorizado por la usuaria')
     meta = None
     version = folder / "version.json"
     if version.is_file():
@@ -235,6 +243,8 @@ def clasificar_cabeza(path: Path) -> dict:
                 (folder / "learning.json").read_text(encoding="utf-8-sig"))
         except Exception:
             bloqueos.append("learning.json ilegible")
+    if learning is not None and not isinstance(learning,dict):
+        learning=None;bloqueos.append("learning.json no es un objeto")
     if meta is not None:
         if meta.get("hechos.int8.onnx") != digest:
             bloqueos.append("hash de hechos.int8.onnx no coincide con "
@@ -469,14 +479,13 @@ def locate(extra_roots: list[str] | None = None, amplio: bool = True) -> dict:
 
 def _copy_verified(src: Path, dest: Path) -> dict:
     dest.parent.mkdir(parents=True, exist_ok=True)
+    expected=sha256(src)
     if dest.exists():
-        return {"destino": str(dest), "accion": "ya_existia_no_sobrescrito",
-                "sha256": sha256(dest)}
-    tmp = dest.with_suffix(dest.suffix + ".tmp")
-    shutil.copyfile(src, tmp)
-    os.replace(tmp, dest)
-    return {"destino": str(dest), "accion": "copiado_verificado",
-            "sha256": sha256(dest)}
+        if dest.is_symlink() or sha256(dest)!=expected:raise ValueError('Destino existente incompatible; no sobrescrito: '+str(dest))
+        return {"destino":str(dest),"accion":"ya_existia_no_sobrescrito","sha256":expected,"coincide_origen":True}
+    with src.open('rb') as source, dest.open('xb') as target:shutil.copyfileobj(source,target)
+    if sha256(dest)!=expected or sha256(src)!=expected:raise ValueError('Copia incompleta o fuente modificada')
+    return {"destino":str(dest),"accion":"copiado_verificado","sha256":expected}
 
 
 def repair(informe: dict, destino: Path) -> dict:
@@ -485,6 +494,19 @@ def repair(informe: dict, destino: Path) -> dict:
     Nunca sobrescribe ni mueve originales. Devuelve rutas reparadas.
     """
     destino = Path(destino)
+    candidatos=[]
+    for fname in ("config.json","tokenizer.json","model_quint8_avx2.onnx"):
+        ver=informe['minilm'][fname]['verificado']
+        if ver:candidatos.append((Path(ver['ruta']),destino/'mini'/fname))
+    head=informe['cabeza_onnx_hechos']['verificado']
+    if head:
+        origin=Path(head['ruta']).parent
+        for source in origin.rglob('*'):
+            if source.is_file():candidatos.append((source,destino/'incremental/real01'/source.relative_to(origin)))
+    conflict=any((destino/'mini'/n).is_file() and sha256(destino/'mini'/n)!=spec['sha256'] for n,spec in MINILM_SPEC.items())
+    if conflict or any(target.exists() and sha256(source)!=sha256(target) for source,target in candidatos):
+        destino.parent.mkdir(parents=True,exist_ok=True)
+        destino=Path(tempfile.mkdtemp(prefix=destino.name+'-verificado-',dir=destino.parent))
     acciones = []
     mini_dest = destino / "mini"
     real_dest = destino / "incremental" / "real01"
@@ -528,6 +550,8 @@ def repair(informe: dict, destino: Path) -> dict:
             break
     ver_head = informe["cabeza_onnx_hechos"]["verificado"]
     if ver_head and ver_head.get("autorizada"):
+        actual=clasificar_cabeza(Path(ver_head["ruta"]))
+        if not actual["autorizada"]:raise ValueError("La fuente real01 cambió después de localizarla")
         # Paquete completo de la etapa real01 (el Detector exige version +
         # reconstruction + privacy; la identidad exige estado/registro).
         origen = Path(ver_head["ruta"]).parent
@@ -546,41 +570,19 @@ def repair(informe: dict, destino: Path) -> dict:
                                  if ver_head else None)}
 
 
-def _copy_identity(src: Path, dest: Path) -> dict:
-    """Copia verificada del paquete real01 a modelos_reparados.
+def verificar_destino(destino):
+    destino=Path(destino);mini={}
+    for name,spec in MINILM_SPEC.items():
+        p=destino/'mini'/name
+        mini[name]={'ruta':str(p),'sha256_obtenido':sha256(p) if p.is_file() and not p.is_symlink() else None}
+        mini[name]['ok']=mini[name]['sha256_obtenido']==spec['sha256']
+    p=destino/'incremental/real01/hechos.int8.onnx'
+    head=clasificar_cabeza(p)
+    return {'mini':mini,'cabeza':head,'ok':all(v['ok'] for v in mini.values()) and head['autorizada']}
 
-    Si el destino ya existe con OTRO hash (p. ej. la cabeza de semillas
-    copiada por el localizador anterior), se aparta preservándolo con
-    sufijo trazable y se copia el autorizado: nunca se sobrescribe el
-    original del privado ni se borra la copia contaminada.
-    """
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    esperado = sha256(src)
-    if dest.exists():
-        actual = sha256(dest)
-        if actual == esperado:
-            return {"destino": str(dest), "accion": "ya_existia_no_sobrescrito",
-                    "sha256": actual}
-        apartado = dest.with_name(
-            f"{dest.name}.contaminado-{actual[:8]}")
-        n = 1
-        while apartado.exists():
-            n += 1
-            apartado = dest.with_name(
-                f"{dest.name}.contaminado-{actual[:8]}-{n}")
-        os.replace(dest, apartado)
-        tmp = dest.with_suffix(dest.suffix + ".tmp")
-        shutil.copyfile(src, tmp)
-        os.replace(tmp, dest)
-        return {"destino": str(dest),
-                "accion": "reemplazo_seguro_contaminado_apartado",
-                "apartado": str(apartado), "sha256_contaminado": actual,
-                "sha256": sha256(dest)}
-    tmp = dest.with_suffix(dest.suffix + ".tmp")
-    shutil.copyfile(src, tmp)
-    os.replace(tmp, dest)
-    return {"destino": str(dest), "accion": "copiado_verificado",
-            "sha256": sha256(dest)}
+
+def _copy_identity(src: Path, dest: Path) -> dict:
+    return _copy_verified(src,dest)
 
 
 def inference_probe(mini_dir: Path, real_dir: Path,
@@ -611,6 +613,8 @@ def inference_probe(mini_dir: Path, real_dir: Path,
         import numpy as np
         import onnxruntime as ort
         from tokenizers import Tokenizer
+        from identidad_real01 import instalar_guardia_onnx
+        sesiones=instalar_guardia_onnx()
     except Exception as exc:
         result["error"] = f"dependencia ausente: {type(exc).__name__}: {exc}"
         return result
@@ -634,6 +638,8 @@ def inference_probe(mini_dir: Path, real_dir: Path,
         head = ort.InferenceSession(str(real_dir / "hechos.int8.onnx"),
                                     opts, providers=["CPUExecutionProvider"])
         logits = head.run(None, {"x": vectors.astype(np.float32)})[0]
+        result["sesiones_real01"]=sesiones
+        if not sesiones:raise ValueError("Falta recibo de sesión real01")
         if not np.isfinite(logits).all() or logits.size == 0:
             raise ValueError("salida de la cabeza no finita o vacía")
         result.update(ejecutada=True, ok=True,

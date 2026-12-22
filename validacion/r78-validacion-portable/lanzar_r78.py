@@ -28,6 +28,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
+import uuid
+if __name__=='__main__':
+    sys.dont_write_bytecode=True
+    sys.pycache_prefix=str(Path(__file__).resolve().parent/('.no-cache-'+uuid.uuid4().hex))
 sys.path.insert(0, str(AQUI))
 from entorno_r78 import asegurar_entorno  # noqa: E402
 
@@ -231,7 +235,7 @@ def ejecutar(sel: Seleccion, runner=None, extra: list[str] | None = None,
                 encoding="utf-8")).get("estado")
         except (OSError, ValueError):
             estado = None
-    if not evidencia.is_file() or estado == "DETENIDO_PREFLIGHT":
+    if not evidencia.is_file() or estado != "PROCESAMIENTO_REAL_VERIFICADO":
         error = ("El procesamiento salió con código 0 pero no hay evidencia "
                  f"válida en {evidencia} (estado={estado!r}); no se "
                  "declara éxito.")
@@ -363,6 +367,8 @@ def seleccionar_grafico() -> Seleccion | None:
 
 
 def main(argv: list[str] | None = None, selector=None, runner=None) -> int:
+    from identificacion_paquete import anunciar
+    anunciar()
     argv = list(sys.argv[1:] if argv is None else argv)
     # Mismo entorno validado que REPARAR, revalidado en cada arranque; si
     # el bootstrap no es ese entorno, se reejecuta ahí una sola vez con

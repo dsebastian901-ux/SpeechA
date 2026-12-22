@@ -170,3 +170,41 @@ def test_policy_history_can_be_frozen_without_changing_installation_and_is_appen
     V.write(new,{**old,'revisions':[{'version':'rewritten'}]})
     second=tmp_path/'second';second.mkdir()
     with pytest.raises(ValueError,match='conservar'):V.sample(c,second)
+
+
+def _known(tmp_path,monkeypatch):
+    p,w,f=proposal(tmp_path);a=approve(f)
+    prop=N.read(f);appr=N.read(a)
+    monkeypatch.setattr(N,'KNOWN_PROPOSAL_ID',prop['proposal_id'])
+    monkeypatch.setattr(N,'KNOWN_APPROVAL_ID',appr['approval_id'])
+    monkeypatch.setattr(N,'KNOWN_APPROVED_DATE',appr['approved_utc'][:10])
+    # Mover el registro a la estructura real REGISTROS_BASELINE/baseline-*
+    reg=tmp_path/'previo'/'REGISTROS_BASELINE'/('baseline-'+prop['proposal_id'])
+    reg.mkdir(parents=True)
+    import shutil;shutil.copy2(f,reg/'proposal.json');shutil.copy2(a,reg/'approval.json')
+    return p,w,reg/'approval.json'
+
+def test_discover_known_approval_recognizes_existing_record(tmp_path,monkeypatch):
+    p,w,a=_known(tmp_path,monkeypatch)
+    found,detail=N.discover_known_approval(p['small'],p['medium'],{},extra_roots=[tmp_path/'previo'])
+    assert found is not None and found[0]==a.resolve()
+    assert detail['estado']=='RECONOCIDA' and detail['scope']=='ISOLATED_R78_PILOT_ONLY'
+    assert set(detail['models']['small']['files_sha256'])==N.CORE
+
+def test_discover_known_approval_absent_documents_without_creating(tmp_path,monkeypatch):
+    p,w,a=_known(tmp_path,monkeypatch)
+    found,detail=N.discover_known_approval(p['small'],p['medium'],{},extra_roots=[tmp_path/'vacio'])
+    assert found is None and detail['estado']=='NO_LOCALIZADA'
+    assert not list((tmp_path/'vacio').rglob('approval.json')) if (tmp_path/'vacio').exists() else True
+
+def test_discover_known_approval_hash_mismatch_blocks(tmp_path,monkeypatch):
+    p,w,a=_known(tmp_path,monkeypatch)
+    Path(p['small'],'model.bin').write_bytes(b'OTRO_MODELO_NO_APROBADO')
+    with pytest.raises(ValueError):
+        N.discover_known_approval(p['small'],p['medium'],{},extra_roots=[tmp_path/'previo'])
+
+def test_discover_known_approval_wrong_id_not_recognized(tmp_path,monkeypatch):
+    p,w,a=_known(tmp_path,monkeypatch)
+    monkeypatch.setattr(N,'KNOWN_APPROVAL_ID','0'*32)
+    found,detail=N.discover_known_approval(p['small'],p['medium'],{},extra_roots=[tmp_path/'previo'])
+    assert found is None and detail['estado']=='NO_LOCALIZADA'

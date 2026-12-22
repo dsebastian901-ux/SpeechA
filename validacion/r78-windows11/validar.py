@@ -16,6 +16,9 @@ import traceback
 import uuid
 
 ROOT=Path(__file__).resolve().parent
+if __name__=='__main__':
+    sys.dont_write_bytecode=True
+    sys.pycache_prefix=str(ROOT/('.no-cache-'+uuid.uuid4().hex))
 if str(ROOT) not in sys.path:sys.path.insert(0,str(ROOT))
 EXTENSIONS={'.wav','.mp3','.m4a','.ogg','.flac','.aac','.wma'}
 FIELDS=('audio_dir','relation_excel','small','medium','specialist','settings_dir')
@@ -150,6 +153,13 @@ def configure_imports(version):
     ort.disable_telemetry_events()
 
 
+def guard_module():
+    folder=ROOT if (ROOT/'identidad_real01.py').is_file() else ROOT.parent/'r78-validacion-portable'
+    sys.path.insert(0,str(folder))
+    import identidad_real01
+    return identidad_real01
+
+
 def verify_models(config):
     """Existing model validators plus real technical forward probes, no audio evidence."""
     # Importar dentro de cada bloque: una dependencia ausente debe producir
@@ -197,6 +207,10 @@ def verify_models(config):
         from app.conversation_core.sequential.detector import Detector
         root=Path(config['specialist']).resolve()
         if (root/'models').is_dir():root=root/'models'
+        guard=guard_module();head_path=root/'incremental/real01/hechos.int8.onnx'
+        result['identity_real01']={'expected_sha256':guard.REAL01_SHA256,'observed_sha256':sha(head_path) if head_path.is_file() else None,'path':str(head_path)}
+        guard.archivo_real01(head_path)
+        receipts=guard.instalar_guardia_onnx()
         before=files_snapshot(root)
         required=['mini/config.json','mini/tokenizer.json','mini/model_quint8_avx2.onnx',
                   'incremental/real01/version.json','incremental/real01/hechos.int8.onnx']
@@ -212,6 +226,7 @@ def verify_models(config):
             raw=detector.privacy.runtime.run(None,{'x':x})[0]
             if not np.isfinite(raw).all():raise ValueError('Salida de privacidad no finita')
         if before!=files_snapshot(root):raise ValueError('El especialista cambió durante la comprobación')
+        if not receipts:raise ValueError('No existe recibo de ejecución real01 de la sesión cargada')
         result['specialist_root']=str(root)
         result['components']['minilm']={'state':'VERIFIED_AND_PROBED','features_shape':list(x.shape),
             'repository':'sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2',
@@ -219,7 +234,7 @@ def verify_models(config):
             'identity_checked_against_bundled_manifest':True}
         result['components']['incremental']={'state':'VERIFIED_AND_PROBED','model_id':detector.model_id,
             'files_sha256':before,'privacy_head_present':detector.privacy is not None,
-            'incremental_npz_required_for_inference':False,'independent_training_provenance_proven':False}
+            'loaded_real01_sessions':receipts,'authorized_real01_sha256':guard.REAL01_SHA256,'incremental_npz_required_for_inference':False,'independent_training_provenance_proven':False}
     except Exception as error:
         for name in ('minilm','incremental'):
             result['components'][name]={'state':'ERROR','error':str(error)}
@@ -346,6 +361,8 @@ def worker(version,run):
     os.environ['MRS_CONVERSATIONAL_MODELS']=verified['specialist_root']
     model_id=verified['components']['incremental']['model_id']
     events,current=install_timers(version,model_id)
+    receipts=guard_module().instalar_guardia_onnx(lambda:current['audio']) if version=='r78' else []
+    if version=='r78':guard_module().archivo_real01(Path(verified['specialist_root'])/'incremental/real01/hechos.int8.onnx')
     from app.services.batch_service import BatchService
     batch=BatchService();audios=sorted((Path(run)/'inputs/audios').iterdir())
     batch.set_files(audios);batch.set_relation_excel(Path(run)/'inputs/relacion.xlsx')
@@ -358,6 +375,10 @@ def worker(version,run):
     for item in batch.items:
         name=Path(item['path']).name;sample=[e for e in events if e['audio']==name]
         proof=specialist_proof(item,sample,model_id) if version=='r78' else {'executed_and_source_bound':False,'baseline':'ORIGINAL_R77_NO_FORCED_INTEGRATION'}
+        if version=='r78':
+            proof['loaded_real01_sessions']=[r for r in receipts if r.get('audio')==name]
+            proof['loaded_real01_verified']=bool(proof['loaded_real01_sessions'])
+            proof['executed_and_source_bound']=bool(proof['executed_and_source_bound'] and proof['loaded_real01_verified'])
         rows.append({'audio':name,'item':item,'specialist_proof':proof,
             'timing':{stage:sum(e['seconds'] for e in sample if e['stage']==stage) for stage in
                 ('small_total','medium_total','minilm','specialist_head','privacy_head','interpretation_total','specialist_load_or_reuse','normative_rubric','normative_gate')},
@@ -439,8 +460,8 @@ def comparison(run):
     wb.save(Path(run)/'COMPARATIVO_R77_R78.xlsx')
     check=load_workbook(Path(run)/'COMPARATIVO_R77_R78.xlsx',read_only=True);assert check['Comparativo'].max_row==len(after)+1;check.close()
     return (left['status']=='VERIFIED_RUN' and right['status']=='VERIFIED_RUN'
-        and len(after)==20 and set(before)==set(after)
-        and all(row.get('specialist_proof',{}).get('executed_and_source_bound') is True
+        and len(after)==(read(Path(run)/'config.json') if (Path(run)/'config.json').is_file() else {}).get('sample_size',20) and set(before)==set(after)
+        and all((row.get('specialist_proof',{}).get('executed_and_source_bound') is True and row.get('specialist_proof',{}).get('loaded_real01_verified') is True and any(r.get('sha256_cargado')==guard_module().REAL01_SHA256 and r.get('ejecutada') is True for r in row.get('specialist_proof',{}).get('loaded_real01_sessions',[])))
             or row.get('specialist_proof',{}).get('state')=='NO_USEFUL_ASR_TEXT' for row in after.values()))
 
 
@@ -450,9 +471,11 @@ def sample(config,run):
     if not Path(config['settings_dir']).is_dir():raise ValueError('Seleccione la carpeta data existente para conservar preferencias')
     for key in ('audio_dir','small','medium','specialist','settings_dir'):
         if not disjoint(run,config[key]):raise ValueError('La ejecución debe estar fuera de '+key)
-    audios=sorted(p for p in folder.iterdir() if p.is_file() and p.suffix.lower() in EXTENSIONS)[:20]
-    if len(audios)!=20:raise ValueError('Se requieren al menos 20 audios; no se rellenará con ejemplos')
-    if len({p.stem.casefold() for p in audios})!=20:raise ValueError('Nombres base duplicados: sus JSON colisionarían')
+    size=config.get('sample_size',20)
+    if size not in (20,23):raise ValueError('Muestra autorizada: 20 o 23 audios reales')
+    audios=sorted(p for p in folder.iterdir() if p.is_file() and p.suffix.lower() in EXTENSIONS)[:size]
+    if len(audios)!=size:raise ValueError(f'Se requieren al menos {size} audios; no se rellenará con ejemplos')
+    if len({p.stem.casefold() for p in audios})!=size:raise ValueError('Nombres base duplicados: sus JSON colisionarían')
     target=Path(run)/'inputs/audios';target.mkdir(parents=True)
     inventory=[]
     for p in audios:
@@ -491,10 +514,12 @@ def windows11_client(platform_name=None,version=None):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--cantidad',type=int,choices=(20,23),default=20)
     parser.add_argument('--worker',choices=['preflight','r77','r78']);parser.add_argument('--run',type=Path)
     parser.add_argument('--config',type=Path,default=ROOT/'config.local.json')
     args=parser.parse_args()
     if args.worker:
+        package_integrity()
         try:return worker(args.worker,args.run)
         except Exception as error:
             write(args.run/args.worker/'ERROR.json',{'error':str(error),'traceback':traceback.format_exc(),'python':sys.version,'platform':platform.platform()})
@@ -504,10 +529,11 @@ def main():
     if sys.platform=='win32' and not windows11_client():
         raise ValueError('Este paquete está destinado a Windows 11 cliente (build >= 22000); Windows Server no equivale a esa validación')
     manifest=package_integrity()
+    print('MRS r78 | paquete '+str(manifest.get('package_version'))+' | commit '+manifest['versions']['r78'],flush=True)
     if args.config.exists():config=normalize_config(read(args.config))
     else:
         print('Rutas existentes. No copie modelos ni modifique la instalación. Enter confirma cada ruta.')
-        titles={'audio_dir':'Carpeta con 20 audios (si hay más, primeros 20 por nombre)',
+        titles={'audio_dir':f'Carpeta con {args.cantidad} audios reales',
             'relation_excel':'Excel de relación','small':'Carpeta Whisper Small CT2',
             'medium':'Carpeta Whisper Medium CT2','specialist':'Carpeta models de MiniLM/incremental',
             'settings_dir':'Carpeta data de su instalación actual (solo lectura)'}
@@ -527,6 +553,26 @@ def main():
                 except ValueError as error:print('RUTA RECHAZADA:',error)
         config=normalize_config(config)
         write(args.config,config)
+    if not config.get('approved_baseline'):
+        # Reconocer la aprobación existente del piloto aislado (19-dic-2026)
+        # sin pedir otra ni autorizar hashes nuevos. Si el registro original
+        # no está en esta computadora, se documenta y se bloquea antes de
+        # procesar; si está pero no coincide, también bloquea.
+        from baseline import discover_known_approval
+        found,detail=discover_known_approval(config['small'],config['medium'],config)
+        if found is None:
+            print('BLOQUEADO_BASELINE: '+detail['motivo'],file=sys.stderr)
+            print('Proposal ID buscado: '+detail['proposal_id']+' | Approval ID buscado: '+detail['approval_id']+' | Scope: '+detail['scope'],file=sys.stderr)
+            print('No se creó ninguna aprobación nueva. Se continúa solo al preflight para dejar modelos.json BLOCKED_MODELS; no se procesará ningún audio.',file=sys.stderr)
+            config['baseline_discovery']=detail
+        else:
+            approval_file,approval_sha,detail=found
+            config['approved_baseline']=str(approval_file)
+            config['approved_baseline_sha256']=approval_sha
+            config=normalize_config(config)
+            write(args.config,config)
+            print('Baseline aprobada reconocida (piloto aislado r78): approval_id='+detail['approval_id']+' proposal_id='+detail['proposal_id']+' scope='+detail['scope'],flush=True)
+    config['sample_size']=args.cantidad
     run=ROOT/'EJECUCIONES'/('piloto-'+time.strftime('%Y%m%d-%H%M%S')+'-'+uuid.uuid4().hex[:8]);run.mkdir(parents=True,exist_ok=False)
     print('Resultados privados:',run,flush=True);write(run/'config.json',config);write(run/'paquete.json',manifest)
     inventory=sample(config,run)
@@ -547,7 +593,7 @@ def main():
         'worker_exit_codes':codes,'originals_changed':changed,'models_changed':model_changes,
         'windows11_executed':windows11_client(),
         'platform':platform.platform(),'python':sys.version,'customer_audio_results_sent_externally':False,
-        'human_accuracy_validated':False,'installer_generated':False,'versions':manifest['versions']}
+        'cierre_operativo':False,'real_audio_count_required':args.cantidad,'human_accuracy_validated':False,'installer_generated':False,'versions':manifest['versions']}
     result['whisper_references']={name:models['components'][name].get('reference') for name in ('small','medium')}
     write(run/'RESUMEN.json',result)
     print(result['status'],'— resultados en',run)

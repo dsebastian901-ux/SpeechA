@@ -4,6 +4,7 @@ from datetime import datetime,timezone
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
 import uuid
@@ -174,6 +175,125 @@ def approved_reference(file,name,folder):
         'historical_authenticity_proven':False,'historical_manifest_reconstructed':False,
         'historical_model_bin_matches':m['historical_model_bin_matches'],
         'historical_weight_reference':m['historical_weight_reference']}
+
+
+# Aprobación ya existente (19-dic-2026 UTC) para el piloto aislado r78.
+# No es una autorización nueva ni general: solo se reconoce si el registro
+# local original coincide exactamente en IDs, alcance, fecha y hashes.
+KNOWN_PROPOSAL_ID='fa86dd3db8164a16aee949215df68c5d'
+KNOWN_APPROVAL_ID='f42e4a98034f4ae5966c4896e8e1d111'
+KNOWN_APPROVED_DATE='2026-12-19'
+_SKIP_SEARCH={'site-packages','.git','__pycache__','node_modules','.venv','venv','engines','EJECUCIONES'}
+
+def _approval_candidates(roots):
+    seen=set();found=[]
+    for root in roots:
+        try:root=Path(root).expanduser().resolve()
+        except Exception:continue
+        if not root.is_dir() or root.is_symlink():continue
+        stack=[(root,0)]
+        while stack:
+            folder,depth=stack.pop()
+            if str(folder) in seen:continue
+            seen.add(str(folder))
+            if len(seen)>20000:return found
+            try:entries=sorted(folder.iterdir(),key=lambda p:p.name.lower())
+            except OSError:continue
+            for entry in entries:
+                if entry.is_symlink():continue
+                if entry.is_dir():
+                    if depth<5 and entry.name not in _SKIP_SEARCH and not entry.name.lower().startswith('mrs-r76-venv'):
+                        stack.append((entry,depth+1))
+                elif entry.name=='approval.json' and (
+                        folder.name.startswith('baseline-')
+                        or folder.parent.name=='REGISTROS_BASELINE'):
+                    found.append(entry)
+    return found
+
+def default_baseline_roots(config=None,extra=None):
+    roots=[]
+    for value in (extra or []):roots.append(value)
+    for key in ('MRS_R78_BASELINE','MRS_R78_REGISTROS_BASELINE'):
+        if os.environ.get(key):roots.append(os.environ[key])
+    roots += [ROOT,ROOT.parent,Path.cwd()]
+    if config:
+        for key in ('small','medium','specialist','settings_dir','audio_dir'):
+            if config.get(key):
+                p=Path(config[key])
+                roots += [p,p.parent,p.parent.parent]
+    home=Path.home()
+    roots += [home/'Documents',home/'Documentos',home/'Downloads',home/'Descargas',
+              home/'Desktop',home/'Escritorio',home,
+              Path(r'C:\MRS_Desarrollo\SpeechA'),Path(r'C:\MRS_Piloto'),
+              Path(r'D:\MRS_Piloto')]
+    out=[];seen=set()
+    for r in roots:
+        k=str(r)
+        if k not in seen:seen.add(k);out.append(r)
+    return out
+
+def validate_known_approval(file,small,medium):
+    """Valida la aprobación conocida contra los modelos actuales.
+
+    Devuelve (approval_path, sha256, detalle). Cualquier discrepancia de
+    IDs, alcance, fecha, rutas registradas o hashes bloquea: nunca se
+    autoriza un hash nuevo ni se amplía el alcance a producción.
+    """
+    file=Path(file).resolve();a,p,proposal=load_approval(file)
+    if p.get('proposal_id')!=KNOWN_PROPOSAL_ID:
+        raise ValueError('proposal_id no coincide con la aprobación conocida del piloto r78')
+    if a.get('approval_id')!=KNOWN_APPROVAL_ID:
+        raise ValueError('approval_id no coincide con la aprobación conocida del piloto r78')
+    if a.get('scope')!=SCOPE or p.get('scope')!=SCOPE:
+        raise ValueError('alcance distinto de ISOLATED_R78_PILOT_ONLY')
+    if not str(a.get('approved_utc','')).startswith(KNOWN_APPROVED_DATE):
+        raise ValueError('fecha de aprobación distinta de 2026-12-19 UTC')
+    refs={}
+    for name,folder in (('small',small),('medium',medium)):
+        expected,ref=approved_reference(file,name,folder)
+        refs[name]={'files_sha256':expected,'reference':ref}
+    detail={'proposal_id':p['proposal_id'],'approval_id':a['approval_id'],
+        'scope':a['scope'],'approved_utc':a['approved_utc'],
+        'operator':a['operator'],'proposal_sha256':a['proposal_sha256'],
+        'approval_sha256':sha(file),'approval_path':str(file),
+        'proposal_path':str(proposal),'models':refs,
+        'historical_authenticity_proven':False,
+        'vigencia':'sin vencimiento registrado; alcance limitado al piloto aislado r78'}
+    return file,sha(file),detail
+
+def discover_known_approval(small,medium,config=None,extra_roots=None):
+    """Busca el registro original local; no crea ni aprueba nada.
+
+    Si no aparece, devuelve None con el motivo exacto en el segundo valor
+    para documentarlo antes de pedir cualquier autorización nueva. Si
+    aparece con los IDs conocidos pero no valida, lanza ValueError.
+    """
+    candidates=_approval_candidates(default_baseline_roots(config,extra_roots))
+    matched=[];rejected=[]
+    for file in candidates:
+        try:
+            a=read(file)
+            if a.get('approval_id')!=KNOWN_APPROVAL_ID:continue
+            matched.append(file)
+        except Exception as error:
+            rejected.append({'ruta':str(file),'error':str(error)})
+    if not matched:
+        return None,{'estado':'NO_LOCALIZADA','proposal_id':KNOWN_PROPOSAL_ID,
+            'approval_id':KNOWN_APPROVAL_ID,'scope':SCOPE,
+            'candidatos_revisados':len(candidates),'rechazados':rejected,
+            'motivo':('No se encontró approval.json con el approval_id conocido '
+                      'en REGISTROS_BASELINE de las raíces acotadas; el registro '
+                      'original vive fuera del repositorio/paquete y no se '
+                      'reconstruye ni se aprueba otro hash automáticamente.')}
+    if len(matched)>1:
+        # Copias idénticas del mismo registro son aceptables; contenido
+        # distinto con el mismo ID bloquea por ambigüedad.
+        digests={sha(f) for f in matched}
+        if len(digests)!=1:
+            raise ValueError('Varios approval.json con el mismo approval_id y contenido distinto; bloqueo por ambigüedad')
+    file,digest,detail=validate_known_approval(matched[0],small,medium)
+    detail['estado']='RECONOCIDA';detail['copias_localizadas']=[str(f) for f in matched]
+    return (file,digest,detail),detail
 
 
 def main():
