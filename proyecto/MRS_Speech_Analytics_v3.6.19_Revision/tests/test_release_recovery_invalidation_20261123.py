@@ -5,8 +5,8 @@ from app.services import batch_runtime_state
 
 
 def test_new_release_and_recovery_schema_invalidate_old_results():
-    # La usuaria exige identificar r78; conservar el contrato de invalidación.
-    assert ENGINE_REVISION == "3.6.19-r78-pipeline-evidencias-desarrollo"
+    # La instrucción r79 exige una nueva identidad; conservar el contrato de invalidación.
+    assert ENGINE_REVISION == "3.6.19-r79-integracion-normativa-rendimiento-desarrollo"
     assert SCHEMA == 2
 
 

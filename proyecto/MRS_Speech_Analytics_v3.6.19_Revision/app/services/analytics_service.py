@@ -243,6 +243,7 @@ class AnalyticsService:
         operational_context: Optional[Dict] = None,
         *, learned_observations: Optional[Dict] = None, _apply_local_learning: bool = True,
         _learned_attempt: Optional[Dict] = None, _apply_status_policy: bool = True,
+        _learned_facts: Optional[Dict] = None,
     ) -> AnalyticsModel:
         """
         Ejecuta el análisis local de una transcripción.
@@ -396,6 +397,7 @@ class AnalyticsService:
             text,
             operational_context=enriched_context,
             **({"_learned_attempt": _learned_attempt} if _learned_attempt is not None else {}),
+            **({"_learned_facts": _learned_facts} if _learned_facts is not None else {}),
         )
         compliance_finished = perf_counter()
 
@@ -593,6 +595,15 @@ class AnalyticsService:
         analysis.metadata['conversation_fact_metrics'] = metrics()
         from app.services.recovery_requests import requests
         analysis.metadata['evidence_recovery_requests'] = requests(analysis.metadata)
+        analysis.metadata['recovery_resolution_audit']={
+            'requests':analysis.metadata['evidence_recovery_requests'],
+            'groups':[{'group_index':g.get('group_index'),'third_listening_state':g.get('third_listening_state'),
+                'rules':[{'rule':r.get('rule'),'state':r.get('state'),
+                    'matching_evidence':r.get('matching_evidence') or []} for r in g.get('rules') or []]}
+                for g in context_audio_validation.get('fact_validations') or []],
+            'acoustic_speaker_identification_performed':False,
+            'execution_alone_resolves_findings':False}
+
         analysis_finished = perf_counter()
         analysis.metadata['analysis_stage_seconds'] = {
             'preparation': preparation_finished - analysis_started,
@@ -1121,7 +1132,7 @@ class AnalyticsService:
         cls,
         text: str,
         operational_context: Optional[Dict] = None,
-        *, _learned_attempt: Optional[Dict] = None,
+        *, _learned_attempt: Optional[Dict] = None, _learned_facts: Optional[Dict] = None,
     ) -> Dict:
         """
         Motor de calidad y cumplimiento basado en el Manual Operativo
@@ -2155,6 +2166,17 @@ class AnalyticsService:
 
         from app.services.negotiation_resolution import resolve_negotiation
         active_negotiation = resolve_negotiation(text, segments, parsed_call_date)
+        from app.services.learned_rubric_facts import accepted_plan
+        learned_plan=accepted_plan(_learned_facts,text,segments,
+            {'confirmed':bool(titular and contact_type=='TITULAR')},active_negotiation)
+        if learned_plan:
+            from copy import deepcopy
+            active_negotiation=deepcopy(active_negotiation)
+            active_negotiation.update(kind='ACCEPTED',plan_scope_proven=True,
+                plan_text=learned_plan['evidence'],single_terms=None)
+            active_negotiation['commitment']={'accepted':True,'declined':False,'conditional':False,
+                'evidence':learned_plan['evidence'],'position':learned_plan['position'],
+                'contextual_confirmation_events':[], 'source':learned_plan['source']}
         commitment_confirmation = active_negotiation['commitment']
         accepted_schedule = active_negotiation['schedule']
         formalization_pattern=r'\b(?:genero|generamos|confirmo|confirmamos|activamos) (?:su |el |un )?convenio\b'
@@ -2220,6 +2242,11 @@ class AnalyticsService:
         if reviewed_plan:
             promise_date=reviewed_plan['date'];promise_date_text=promise_date.isoformat()
             promise_date_evidence=reviewed_plan['evidence']
+        if learned_plan:
+            learned_date=cls._extract_payment_promise_date_details('pago el '+learned_plan['date_literal'],call_date)
+            if learned_date['date'] is not None:
+                promise_date=learned_date['date'];promise_date_text=learned_date['text']
+                promise_date_evidence=learned_plan['evidence']
         # Recalcular el contexto tras vincular la confirmación actual.
         promise_is_future = bool(promise_date and parsed_call_date and promise_date > parsed_call_date)
         prior_cue_in_promise = bool(re.search(
@@ -2730,7 +2757,7 @@ class AnalyticsService:
         # convenio nacen de su aceptación en la conversación, no de PP en
         # la fila original. Ofertas prohibidas y fraude se validan aparte.
         from app.services.operational_outcome_resolution import amount_confirmed_for_agreement
-        confirmed_agreement_amount=bool(reviewed_plan) or amount_confirmed_for_agreement(
+        confirmed_agreement_amount=bool(learned_plan or reviewed_plan) or amount_confirmed_for_agreement(
             text,segments,commitment_confirmation,accepted_schedule)
         final_own_terms=active_negotiation['single_terms'] if not reviewed_plan else None
         if final_own_terms:confirmed_agreement_amount=True
@@ -3281,6 +3308,8 @@ class AnalyticsService:
             privacy_validation['evidence'].append(dict(confirmed_evidence, speaker_role='GESTOR',
                 recipient_role='TERCERO', confirmed=True, review_required=False,
                 attribution_source='EXPLICIT_USER_DISCLOSURE_CONFIRMATION'))
+        from app.services.privacy_state import state as privacy_state
+        privacy_validation['state']=privacy_state(privacy_validation,{'confirmed':bool(titular)})
         uncertain_disclosure = privacy_validation["review_required"]
         if privacy_validation["confirmed_disclosure"]:
             add_penalty(
@@ -4368,6 +4397,7 @@ class AnalyticsService:
         negotiation_validation = {
             'source':'LOCAL_AUDIO_CONTEXT' if reviewed_plan else 'PRIMARY_TRANSCRIPT',
             'active_negotiation':active_negotiation,
+            'learned_plan_input':learned_plan,
             'handoffs':handoffs(text),
             'payment_purpose':payment_purpose(commitment_confirmation.get('evidence','')),
             'reviewed_payment_plan':({**reviewed_plan,'date':reviewed_plan['date'].isoformat()} if reviewed_plan else None),

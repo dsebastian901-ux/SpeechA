@@ -1,0 +1,1040 @@
+{
+  "full_regression_commit": "6e67ba97c79ba3092350664b8bca2aaa2bf9afd8",
+  "final_package_commit": "275c245c1ba52fa15bf783cda64411016967732a",
+  "all_product_files_identical": true,
+  "product_file_count": 258,
+  "files": [
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/admin_entry.py",
+      "sha256": "ac0662252ca8b9a8e701ac05b7646d05a35fb2025326f3e829932ac6903cc933"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ai/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ai/language_detector.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ai/transcription_service.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ai/whisper_service.py",
+      "sha256": "3d29fc344a3deeebd9bfc98e296c2eed5f53467a8e218a1045752d67eea2f3b5"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/analytics/legal_engine.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/analytics/negotiation_engine.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/analytics/quality_engine.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/analytics/speech_engine.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/config/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/config/app_info.py",
+      "sha256": "bd16c743a08eece50fd01d335fb38ae7dfb5fd577084e7ef03ce4051d6267cac"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/config/approval_rules.py",
+      "sha256": "3739964d7156f2fdf911aa460d887bebae9b472aefc9e2361afda803d79fb384"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/config/bradescard_20261219_catalog.json",
+      "sha256": "a33dab468bcfff1e973859a86700251ad1858293013f5e8926be87122290aa00"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/config/payment_places.py",
+      "sha256": "e601219f4815ebb0d8fccbf120ab3dffec27bdbb204e4a22d14b5ad7e2a3f3cd"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/config/release.py",
+      "sha256": "3bd2e7915ee6d427bf0dc5b6eadcdb20ee7ef43535253fae78253fb2fd44cc3f"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/config/runtime_paths.py",
+      "sha256": "de58985003f035c8cf58bf9485159e82438b0d69328dc6ec66c12a685a41a5c3"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/config/settings.py",
+      "sha256": "7fa93235e733a1dc5a750dc99af514271ab05e800b730bb7c35adba1a12870b9"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/__init__.py",
+      "sha256": "c3230623fbe4c199183d787ddb078b6012ecdedcd4abae905d8b6e5c49bcef42"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/acoustics.py",
+      "sha256": "384eed4ae0d99c6953df2906fa660e53e993bfb075a70fb7aff9f4146017d5df"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/cache.py",
+      "sha256": "f6a0a0029a8e0bb35470e86d1220d737797d4a18dfe44d1d5d21cdc5e0956345"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/compliance.py",
+      "sha256": "2f7e1555da535ef3a6bd63e19aa92d83fdefbfc28901964ec7a9ef1c4e8e1b7d"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/contract.py",
+      "sha256": "b1b0f131c285011dd00d684f35747b15bc9c405eccf89670f8a84ce7cc7418f5"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/datasets.py",
+      "sha256": "8ede287f273816a7b1b1da5c1fc60f005df279e2e5f472c0ddb6527681bee6a4"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/financial_policy.py",
+      "sha256": "ef81fe723f9a16f957fc5c820b9b7cc58a61ed50dd3a1586d80963d408731024"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/hybrid.py",
+      "sha256": "ad4c78c25f1c05e33d06ca4ca026fdc9bb2893349f9c94b66ee189cc50927b08"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/hybrid_onnx.py",
+      "sha256": "15888e33a605cf8032f1e742abedd1cf1d90c0adac894d64b4ba7576fa9b7a52"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/local_language.py",
+      "sha256": "06706afe50a5150bacc0322142e1d0bfc20e0867e52d0508f656e48ec95278ea"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/notes.py",
+      "sha256": "073da8ad4e2f376bc2f10ffe67c2d06d4bad3be77cdbe132a9339e123c31319d"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/resolution.py",
+      "sha256": "a932544f0bc0766183544359f54b0ab02f1f15d80b10033d64254bbead45f17a"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/roles.py",
+      "sha256": "f9b0b505b198b989ec18893bd5d2f5529ac3231fe7d4e05160774d4aa10c2d5c"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/sequential/__init__.py",
+      "sha256": "ec66ef9269a0af437ab39bab61a3b0055a7fe728da22911cb352bab784cfef46"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/sequential/citations.py",
+      "sha256": "24818d7ef4d92c642aeef90655a475b04b56c336b7c6d0f38660f5977f004c31"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/sequential/contract.py",
+      "sha256": "989b1278f29f2dc9b0c5c53786a6a0cb37995aa02fc6603024c0a2b4a93fce49"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/sequential/detector.py",
+      "sha256": "ca88e5098498bcd088c63fcaa5e848816bd2d37e876b148eac09ab308e3289f3"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/sequential/evidence_index.py",
+      "sha256": "5ec198f510144edf646512dc7f63a83d25c87e2356d37dbfdb1c601e57192a3f"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/sequential/financial_memory.py",
+      "sha256": "6092f7ad5a044a108b52fcf37050edeca1dda8ca3b25bcf8ea81164073c8aa7b"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/sequential/interpreter.py",
+      "sha256": "37f1f7dfa9054221dac86917529a9321b10870bc3c3cfd598f275b1301768c56"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/sequential/manifest.json",
+      "sha256": "9ac5d9d70b491c540746cc5b2b43f656f92c91581b47dfcb6c6c29f6fa1b9095"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/sequential/memory.py",
+      "sha256": "20eaa25763f723992542b6e6e4cfc49cf4a67db7a73cc32e9e926e0b029dacf2"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/sequential/privacy.py",
+      "sha256": "80ef4d428eee81524f1f7c7d2c5072985bc0655cfb84a98d1d12168f2bdb1168"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/sequential/privacy_identity.json",
+      "sha256": "73d4a1e97a2c00de2bc3e7d418795e278ea22bf6ec7096bb096f7d2bba99753e"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/service.py",
+      "sha256": "3ba25ac8f1a908e0734594b6a26adfc9d9b6b5bac4f0380e2aca4d1937e0dc3a"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/conversation_core/specialized.py",
+      "sha256": "f745fdaf5ba4eca1647d79e8f0ecb86d7bf16355b58346c14f1fbf37c901229f"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/core/__init__.py",
+      "sha256": "1375ec9a079413f4d2f0c99e0f0c6d0c7db93dcfd7c4e259c6b41c15247cc8ed"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/core/application.py",
+      "sha256": "8a4cde0bc47550a2b2233165faf93eaac8b91024f417447185748c4e9da38792"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/core/exceptions.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/core/logger.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/core/process_manager.py",
+      "sha256": "107bb82ec58b78f826ea528b5287fabc742de77619c39596d5c2a1ec7be7097c"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/core/project_manager.py",
+      "sha256": "75a0738761343a1b4495aac03addcf5547a2d57670b859c080f27bd447bfc97f"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/database/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/logs/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/models/analytics_model.py",
+      "sha256": "08a72a8bf5c70d8d6e9544fa2e218181cb158163332351728906fa5c99b129f7"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/models/model.py",
+      "sha256": "fa500362ec81d642d1839e16cb83ee2d22dcc59fd71b16a0088b668b71ecacc2"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/models/transcriptions.py",
+      "sha256": "9acf6e3c0f92d27516bf470052126a660174a7377460cfcad093de0528c6b93b"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/packaging_check.py",
+      "sha256": "e26e50b34ac171a59c5ec3cd96c514855409352eaf9674a7e75308ed307d3320"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/reports/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/resources/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/resources/logos/mrs_logo.png",
+      "sha256": "7a863a199b72ff8228e0e07a2d4b61a14518e8a5319fe91b8512034afb1634f9"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/security/__init__.py",
+      "sha256": "b5f590f514e550a7ba41b06825d123965c8d738373b2f9ac6a77026ce6678b80"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/security/offline_accounts.py",
+      "sha256": "eb1f0e30a9e9b2f6be656f3150afdd35a14b86086618881108bf27849f86dc30"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/ablation_review.py",
+      "sha256": "6f9de08cf4d4e0137e761668aa04d87e94eb3e0eedafebcf38b44537339d1f4d"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/accepted_schedule_evidence.py",
+      "sha256": "c583d60b7f946f7a055a5d769cbe06c370bc71eb4c4355ed93b8d4097bf559a2"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/access_service.py",
+      "sha256": "fe2c186208c78c30abc4301d29e7a0a5ec7fc30edf8fc11a2d79fab8d5b51aca"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/account_source_validation.py",
+      "sha256": "8e90a2dbbd3fd1eee9b83054010ce2b55be15307cf8b79679085928b9dbeed91"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/active_clarification_evidence.py",
+      "sha256": "89b3779a44c7f3c609eeda8ab24cb52fff436d1697267744d376eeb553ce8fed"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/amount_review_service.py",
+      "sha256": "4ff92a0c840e2118ae89b968e219dce61f6c32967c5053ac5bdcf41c312b38f5"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/analytics_service.py",
+      "sha256": "42f4e5cbf7919bb35e39dbfb130cc30b356fcf252ec104c7cfe6f11f70606183"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/application_identity.py",
+      "sha256": "d7acfdcf822f46f0176e0de3009ea532dd2f656320b880bbae33548b8837ea14"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/approval_resolution.py",
+      "sha256": "adca6e55da3bcb63ca54eaf3019c1c36c203fc1959e6e7735802b07d5ed9261d"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/arco_applicability.py",
+      "sha256": "815bf919dffd99e8630239c735e8cf8652df47b3cecb7dd3a2a793dad64a4382"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/arco_context_evidence.py",
+      "sha256": "d19a70e4a2af3c3f433767dfe07a04e019ade1645fb343d40986f0b73f27225e"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/arco_dialogue_evidence.py",
+      "sha256": "be8789c6dff6c3a4c4b0883ab98487a847a3cffd9933a0b9ae8c2b2475b7a5a9"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/arco_official_channel.py",
+      "sha256": "55bbbee93d6bae9effc726ef70b66d2fcd3f84dd6eee7655cc9eebeeadab1a1a"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/arco_validation.py",
+      "sha256": "cfbee26d60c016a5c3113f6590c5354f597694bb12527482661bf666386b030e"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/arrears_claim_evidence.py",
+      "sha256": "61e8000764696d8b066a746d34b61674fae4a65d691adeb622b98fddb7e7383e"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/asr_amount_recovery.py",
+      "sha256": "c9e5f688562929e1d1928a28262d45e487dc0057848755e1a59708d105de176a"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/asr_evidence_quality.py",
+      "sha256": "6ff3a0fd0b150d2886b200c1e2d717aaacbaf5ddc59c8abcdda02fba715c2652"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/audio_block_evidence.py",
+      "sha256": "c894effefdb127a771d4c3911d43e462193233860d199647517741e262b1bda0"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/audio_block_review.py",
+      "sha256": "c59e02f0c11f1f8180baf78350abfaf20b7c8a5c2fabcbef85c155f92b885c74"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/audio_service.py",
+      "sha256": "a6881c9eef19842e5f0c978078e558d58e7f434d4f69a4ac85d111ccee65d0fd"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/audit_context.py",
+      "sha256": "7cccec47e8422de890851ec6e5f335cfd1fc35dda73862ac7c328a759a17c433"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/balance_context_evidence.py",
+      "sha256": "fa32d04de84ea799a471d09cbda281ae28b5c926246dd7026ac8c2db250ef039"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/bank_service_evidence.py",
+      "sha256": "1feeea035f90c89daeeec93523a54b8045b06c7bf40011bd3e4ca1eae7d046ec"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/base_service.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/batch_data_diagnostics.py",
+      "sha256": "924c93d61d6141bca739e9d6548d8ecac74b30135dcce4e6872e9111f28a90df"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/batch_report_service.py",
+      "sha256": "ced5f88ba3184fec953a9b0011d96250716b864024754933f869faf2da4f5134"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/batch_runtime_state.py",
+      "sha256": "c61ebeddde768c0cd70a06a5dae30ae366d44b1dca8452387118517c34bad494"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/batch_service.py",
+      "sha256": "b0de3aa6be03655453b836c957b63486258cd5b210a382fe1aef96cf4a22b8ae"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/bradescard_policy.py",
+      "sha256": "a0ce07cbbe4f10d3e032b561128ee3af547b21f8fdf3b479f7f073b02dd53eb6"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/bradescard_report.py",
+      "sha256": "6fd3cbcd83a173f65ac652e284d18bf8aff44ea0b6c7a569b6c12450077c85fb"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/call_wait_evidence.py",
+      "sha256": "ab66fddaba24ebbed0740970f350114e304c9320080ad4d6ea2d6d4383d651d3"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/checkpoint_amount_recovery.py",
+      "sha256": "35aafa017c7c9f4d972c98549d56a86aa9ef85244b8c72087340206ffdc0b48a"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/checkpoint_comparison.py",
+      "sha256": "d21c05d2ad3a7ebd241351de8b82e39fb53ddcfea62f4b4366cff6921af10721"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/checkpoint_human_review.py",
+      "sha256": "81c72fa94d12bfa539070c7bb7ef3d0d96b000bc714c316d519bfb3e2a2b6293"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/checkpoint_mora_update.py",
+      "sha256": "2420e99d22932f1f332f2860b8dadce7195418223ba6f8140d6b7d5ff70dab00"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/checkpoint_output.py",
+      "sha256": "b068d359261d0977bde133a4daa6970b03ff2e269ae722116c3841072e1ba6eb"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/checkpoint_privacy_review.py",
+      "sha256": "c999d4ff1856ccb7c9a64fd2ebe2f8d5d6f10bcce3b7add5655cd2d0a1c55195"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/checkpoint_reanalysis.py",
+      "sha256": "085200d7005918e2392c455918d8358ebdaa9f421be14edc76d308b225ab2c95"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/checkpoint_rebuild.py",
+      "sha256": "375f17a318452fd53e8bc56172b2fbede748450146520263b1c1465ce9f01112"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/checkpoint_recado_batch_review.py",
+      "sha256": "a3667760dd7af5a1ac488275e876bbef156f3e5f1f40e2f0dd345fb677ef1150"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/checkpoint_review_import.py",
+      "sha256": "a4820178a6141c73f22d05208599572059d492d34632390fdc9396fd650d6385"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/checkpoint_storage.py",
+      "sha256": "1e34d364df1f2ecb7f62d25cec1beea722d2ca4924443ae0ba77f54352e7b1fb"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/chronological_payment_plans.py",
+      "sha256": "8faa87018352f44a34349b2cc9059ed337858d55a7c03d6c60489df5eeb854de"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/classification_policy.py",
+      "sha256": "9d09ecd218bc4f46561a16680e137f4bca7e366e3d4dda8a54f89c9bb0da67d4"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/consolidated_report_service.py",
+      "sha256": "8df2465b7414054c615563894e861f5df8a8f3132ce1da7c81db725b0cfe8ad5"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/contact_dialogue_resolution.py",
+      "sha256": "0c69f1e3972d7df3c421054f2cf4dc04e0a82864f323b303273e2c9eb4071127"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/contact_evidence_graph.py",
+      "sha256": "e2cb7693bd462181a3da11b0acdd00287a1718ba1b1337bc588e5556f5d287df"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/context_audio_recovery.py",
+      "sha256": "f0c60166ec7ee295e5d58440abe64266efae8407ce396eb3a6afe72f2c166859"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/context_evidence_policy.py",
+      "sha256": "19662db6bb494ada2b9b63414ac52234211c5e831fd91ac0e22840606614b1f9"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/context_fact_consensus.py",
+      "sha256": "6282739fcb6967cf4953b361015528175f2e58c251269492eaf25c36038251de"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/context_financial_fields.py",
+      "sha256": "88184a451dd97659a4d8147146cae734d30ca55dc8e22328f74407a860885bcc"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/context_recovery_report.py",
+      "sha256": "a5ef75a7a9cdd25344ec008da3b314267624de03a42552f1c04f958b615eae29"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/context_rule_scope.py",
+      "sha256": "2611a01e9dbe0baebabe912c8541695768ca4e27ce7cc874e33d9cc4b716dbb7"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/context_rules.py",
+      "sha256": "f71176dde75b80c4beac1164d5335f9f494ec308d68981e48b184994dc4e5d0b"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/contextual_identity_evidence.py",
+      "sha256": "69e6e234067fc171ffb586edecfa2bbf429703a199398badf0f285afd8112d21"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/conversation_cache.py",
+      "sha256": "42f05c96acb29e940131c5473c294b53ba8d4ebc307dc68f3306cc079d1714eb"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/conversation_evidence.py",
+      "sha256": "145dfbd72c1c8bb45675bef9f6902f85a6408855d995bcd0b91c122c554d033d"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/conversation_fact_report.py",
+      "sha256": "0026b3aa5ed1b0f7d7785ed8f4b9d416ddf353eb1e3b9637711171d91dcf584e"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/conversation_facts.py",
+      "sha256": "581c137d7266ca70fb1d7c0e945832eb62e8c94a428f5138ec444ba0bc49ccca"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/conversation_timeline.py",
+      "sha256": "e159a6fbaf0e0b8abac1b0a402cac5404abee0c70c5a93fab710cb79cd17393f"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/corrected_label_export.py",
+      "sha256": "a7ee57e60d1bcb283425ffaa6bff67165c7ef96164a304eafd5351705700c64c"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/current_payment_amounts.py",
+      "sha256": "e55bd492ebcaa30e90a7171efc8628b8defd3fffaaaca437f9f790c5a544601a"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/dashboard_service.py",
+      "sha256": "9ce0b76633446ce09d3591c0f862358dfbbd0a138fdfe971f881a5779196f782"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/death_followup_evidence.py",
+      "sha256": "1a5300aa6536ebf2522d88b982edbc414d1799be55af8ba905f986e3acc985b6"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/declarative_evidence.py",
+      "sha256": "104bdbe33c340f842fd6d416ac613f30c803af8751c0f6ff5a8dac53e8d5e3a1"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/definitive_rejection.py",
+      "sha256": "5c9c15688623365c396d6c20fed9ca08f52e36746c68b3b4c64fa3c2e5c5b888"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/dialogue_confirmation_evidence.py",
+      "sha256": "3ea8b45f716813cd1f62a7ecdb443df152575389b87d5897110abc580e68089c"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/dialogue_evaluation.py",
+      "sha256": "2b4b4638e67e68dfd21c6c76791180c9766694b4b17fd2be9d02724e5ad4adf0"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/document_request_facts.py",
+      "sha256": "977a13b10190f968ae7bf0c54b7759bf353b884b5281ee6f45e4119db9512cbd"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/excel_rows.py",
+      "sha256": "d97fdbfe52be45841ac2dbd163bb0e5a1409e858e504f9faa5b014a38dee14da"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/family_contact_review.py",
+      "sha256": "55300443d3f2f67db80c80a827352846b82167192a247329b37f68b2a3f2505d"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/final_validation_confirmation.py",
+      "sha256": "7f93def46e82c04be882ba225d5a0408a1c97a7837bb839a9ffc9d8beb9eb564"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/financial_review_service.py",
+      "sha256": "6540bb50e14541a9a6550e6765d91ff31fc781db7db9891a6ffd54a4552d3b76"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/generic_arrears_policy.py",
+      "sha256": "3810df381a38e975602d13779d9c3deb974deaba15f8139f0b45be32a4dea569"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/grave_date_policy.py",
+      "sha256": "6b30a75cdfb4ffca8c8ffe66a5d5adeff14cf9866d7dc8c95a36974c1b980b09"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/historical_report_audit.py",
+      "sha256": "b795b12a98c33f268b3c4c007cb3f6b15b203f28c1828d3ca6d4373ef8c41617"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/historical_report_exports.py",
+      "sha256": "67e18e75f01127ff25e681a07ca697d0a3ee051742c5a82f874aa97cc247a160"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/historical_report_service.py",
+      "sha256": "da17e986dea7e7204e4d86a4c95378b2a91fc93e6646be701aef7b2eaeb7a6ca"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/historical_report_tables.py",
+      "sha256": "cf5d29cf7ec86408bf4fd6210c217f44361d5e9a12d019d9c211056c9f341e8b"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/history_service.py",
+      "sha256": "c33861113a20a6d51cf41e4760e5f34fbdd9e1b5bd980c357ae5e361b85d6a14"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/home_warning_review.py",
+      "sha256": "b9c0b669b780ec0501b80fabf8eb3625703dc1d266358b858008beaad2984244"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/installment_validation.py",
+      "sha256": "e4b010f7f8a509b2e3905828b01209e7f57aad70ebbd9384c61c8cc146f007ef"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/learned_batch_evidence.py",
+      "sha256": "8259858be14bde40e9486b07fc2242748421b35003ada01937c91e7e61e96fa3"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/learned_quality.py",
+      "sha256": "2a1672f2b7ad3c26dcc264189761359fa487b083b032ed7148de483866b4347e"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/learned_rubric_facts.py",
+      "sha256": "5547aa93894c2628dd742dfe594d73c749847191896750c8f69c60eb2b93fbf1"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/listening_lifecycle.py",
+      "sha256": "728821c1ee95e0be221fde3f138a00fa784b7d13ebd3575c46f0f9fa84a2d8d2"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/local_io.py",
+      "sha256": "cc05c8bf1a636e787cef9d71aaed497deef80cc9b3be6d4dcaa12f867a0e0ad6"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/local_learned_runtime.py",
+      "sha256": "24d516c605f1b6d094d86168429f8d0c1b1a1f406ef1e4f9bd19d080413135cc"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/local_model_catalog.py",
+      "sha256": "c4fa80e5d243a9b426b914d90c3c2e55cb4d6d3f9b5949df88a412e47728d4f8"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/local_semantic_facts.py",
+      "sha256": "b8dfca3174fd637ccd21905b17533a2809a074d6aebaab1252ca04e0526d0c57"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/management_subject_evidence.py",
+      "sha256": "1f12ff914a4936dfec8e1529093a2cf05d7ce3b925210e6e4c965de1128b7a5f"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/medium_review_plan.py",
+      "sha256": "18ace8b4223c39ccf415b45546c9f6967948f48bd4c9aacf3f8b7595a4e5f38b"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/message_contact_evidence.py",
+      "sha256": "8c162b9b15c3a2bacb8c7178d9abd31ad2f70d5d5fdd107bf9975996a2ce801e"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/message_dialogue_evidence.py",
+      "sha256": "e00fc1e73f0b2f4b73e71616dae9226b320d2fb256f482500e0e2aa04454f758"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/message_exchange.py",
+      "sha256": "8b5368fc05c3fe86e0d42cbbcd8e1f32300ac87889aef41b3936753c20968581"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/message_workflow.py",
+      "sha256": "d243c44f62b75623e537b0eee23277885489bd520c7b36d867688cb1c1ba3d74"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/minor_failure_policy.py",
+      "sha256": "9e8998a2d1c8548b9696e5676f51966788303c0a5078a77149f8f40ad025b40d"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/mora_payment_policy.py",
+      "sha256": "02d326d295385e0f72905f7139e66ee5e89a024cc35b6af3fa0c38bcb0b6a6c2"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/negotiation_chronology.py",
+      "sha256": "9215994fdad9036501815268d436ee7bb1ff88c8e47c255d98e4ca84b52c1525"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/negotiation_resolution.py",
+      "sha256": "3f6a8ba3cb230e77a6a2b1e6fea78ad7f7da5d28209d352ddbffb3f90f7b2614"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/nonpayment_report_service.py",
+      "sha256": "0679e01504a3a60a500e6ff3fe459dc0c5831cda824e134ef921c04d6e94364a"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/offline_model_service.py",
+      "sha256": "401dce68b9b4ed2e630d4433b04d478e1e344eaba0102fdb15d0cfa4e664de13"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/operational_outcome_resolution.py",
+      "sha256": "56d0c6bc97839c90c19059fa96afb9d3d1c8f18875e1e53269ed7283834fbec4"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/operational_script_evidence.py",
+      "sha256": "2527986548fa1ee9fde2bc96859ade4513eb53e6e22ce16578be502282c8bb4e"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/payment_brand_forms.py",
+      "sha256": "5e85c8f7e0ffef5609dcdd9768d62532c04e6716c25ad360962922ab6cd2aef7"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/payment_choice_evidence.py",
+      "sha256": "48d2c061e04eaa39c68777090a749d8f9b52ecbc0581fe5228b3030bbe54a972"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/payment_dialogue_frames.py",
+      "sha256": "e9bbb677b03716d27a16171578ede5073ada8fa4eb08761f788a02599125182c"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/payment_instruction_validation.py",
+      "sha256": "5caac954ccf970c89792b437c12a5ec0cb00d60469c555b4b719836b3eb0734f"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/payment_intent_frames.py",
+      "sha256": "dc57871a2c4f6325c4812937c9be7a9d2ba71853dff9c11eaf787f835022ea7e"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/payment_lifecycle.py",
+      "sha256": "cbff4de2fcf7ec3812af98e7ecb39712e4763514f846036391ac14a2e3f6688d"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/payment_reference_validation.py",
+      "sha256": "c2d5053a50d52e592142d5fbd231670eea74b5dc5f633d90c39b179d26a0f760"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/payment_reply_scope.py",
+      "sha256": "5d771ab2772174d4a0aaaf01e8b3042869599c7bc479ab4561c4662daebadf17"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/payment_sequence_evidence.py",
+      "sha256": "006865c3daaf3caee6c2be8e7c6d3a1e2e9e41df4e5f26dcb075125544d3aa6d"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/pending_alert_report.py",
+      "sha256": "b6aff55df77475cad9c7056bffc3910b5610efdae334f22212535121a936598f"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/pending_review_report.py",
+      "sha256": "f86da2e9b06c80ff11fc37e46776e8f3402ee0090d2bd3caedba8f7b517dd091"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/pipeline_telemetry.py",
+      "sha256": "146ef01c31e8369ba6de4fcfb7e2459cfea16e10c0b9fdbf8eb0fbdc2a29869e"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/privacy_disclosure_review.py",
+      "sha256": "b66f583302ae0161b80f6f0082b5386d1546570e313e7454756bcf1e8a5f10e2"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/privacy_state.py",
+      "sha256": "be9778e29f26f27f82695650cf23a5b865ef61e90f33ab6e89a9094c901863a5"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/project_service.py",
+      "sha256": "4829d624e07053c7eea438ca42e443bd95ca33520ad3a6c3b892fa9afc88fb1c"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/quality_decision.py",
+      "sha256": "0083133131f7bf9825ad002ea0125c7598ce498d7d88b5121d5237b686929e8c"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/recado_acceptance_review.py",
+      "sha256": "396641fd534bf9d5f67a5eca09124733f1be26a2c44cf33570bbf803d862ed70"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/recado_receipt_resolution.py",
+      "sha256": "a10e3bd4128f2afca590d9d4c11836c272a8e67945fddff956ac5889654b87a7"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/recovered_payment_place_facts.py",
+      "sha256": "fc0233d870177e405dcf9da6f792d86b57850dabba02fa746f0ada8102b6b540"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/recovery_requests.py",
+      "sha256": "341afcc92f2d9a8bef49e1fa23eed7326050e60018865109479ea400d4a144d5"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/relation_service.py",
+      "sha256": "4076497eefcfcc9cfa0933b6af17521aa539b77f9d2a8ecb8889502af7f9ba49"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/report_service.py",
+      "sha256": "e2c7fb579429a5c83937f377f28b63fe7ecc12c207f05ab7603500c97805e346"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/report_supervisor_groups.py",
+      "sha256": "7ed658726e713fd8140f445ea1cc408283aeddad598af8bd7b195598591103e9"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/reported_payment_amounts.py",
+      "sha256": "0fedb8de091c066d7873dfbdb16f09874f302be224b97f16141f8181340e62a7"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/retagging_report.py",
+      "sha256": "248ccaa8ab08a61c4231fe3771c0c5b051ae11a447a5a684a8891495929af9a6"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/review_service.py",
+      "sha256": "a4b2d43b199120a228c861e73c0de8a470e17a104309f5463bd8dbf2399a2fec"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/reviewed_payment_plan.py",
+      "sha256": "36224a73c14cf02fbe572ab8dbfe237c94c8be753d00718afec09c3dc998b07f"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/rule_audit_report.py",
+      "sha256": "57af9b1626d803e413d5e711d91d334c2cef648bf6d39ac0a6f496760735c1e5"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/scoped_institutional_speech.py",
+      "sha256": "648833b8875bc9af47abcd25dbf3cdfcf4aaa793c72ae8dd01ff79b3801f8835"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/settings_service.py",
+      "sha256": "038090571957aec8632cf6dd97dacf3e446e6bed77fd19ee53232a80c80c7d1c"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/short_call_policy.py",
+      "sha256": "70edf0a3f8c9e4274c8de9360c2cf0cfd70d91862fd104e33999964f784f8ff4"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/specialist_execution.py",
+      "sha256": "8478798928ae4302f8e282fc3192fece19329bfb13b07c41fe3d4741b39e2f2f"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/speech_scope.py",
+      "sha256": "34881b4ecdd703976075773d04323baa93aff19a0f5c013b89c323516cf30576"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/status_message_evidence.py",
+      "sha256": "70be16910c8755455751e7f0596be3bccf83ae0750535c5f0bcaa60708373480"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/status_output_label.py",
+      "sha256": "ea5c0e584b15d060197a5b65c3871a357a63c56faad004bfe35ef2e8a4d97443"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/supplemental_rule_checks.py",
+      "sha256": "3cdc0fb0702244653d42d084456fde60fc0f41c2297d13cf7b9a4dc6a838f7e5"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/transcription_services.py",
+      "sha256": "22aa3850e3bf41ea1b4b6add1b1b254e75509efaab1fd339890beee244d09808"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/treatment_evidence.py",
+      "sha256": "d6869211a76f504d13c65826ad065ccf07fdfd59d299768110f8520dc8780b7e"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/validation_exchange.py",
+      "sha256": "2515c481030fea8760d82b6578e4c0a94a53c392b72f0203aff12eb8e55dbdb9"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/verified_excel_relation.py",
+      "sha256": "2fb59a528f1237c6b86dd07cafa98697f19a846ee1e1c0819ad865b60359bdff"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/whisper_service.py",
+      "sha256": "de54b66677b5ffd90d5a026078a02f80b557336fc4f9f4d01a199ad8b4f51c65"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/services/whisper_service_BACKUP.py",
+      "sha256": "fc3438f19aff341d0c2b63887825de015642a199996ff63444e182a660262d3e"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/__init__.py",
+      "sha256": "74fb2b97c2db5de964220c455a7b04a0468d3ea71ce38b83679d9ac7f55fe8a6"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/access_dialogs.py",
+      "sha256": "cf560261090a97408de55550486e7623cdc433543726bd681737686457329872"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/assets/icon_analyze.png",
+      "sha256": "d972fc241e4a9b51b056d27a7c81ae27eb68e00ed6b49b953449a500ea8f686f"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/assets/icon_evaluate.png",
+      "sha256": "788f8d55af3c50d10351f3107c009c7ef7012956325547c18f4a8281e0041e0f"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/assets/icon_results.png",
+      "sha256": "441d7fd985b35df55f22c54347383d1cd98ec00de287a6fa7862802ee43ad7fc"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/assets/icon_transcribe.png",
+      "sha256": "0cc8bef83462cb9763393eac4a2f3b97f2689db6ecf9861b75e772bc377dd447"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/assets/mrs_logo.jpg",
+      "sha256": "5790fecfc9115d2d11fca6ad7ce56ce1a72a28f40063216d9d436f4737fd8209"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/assets/mrs_logo_round.png",
+      "sha256": "8a68aefd09617f4a0586314d753e4dc5bde487309b0cce483cb70d5cce68699a"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/components/avatar.py",
+      "sha256": "c4721a073ea61fdc5abe3a21b4b0528e7ca0f23ced534a1f96231ef8e030a583"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/components/icon_factory.py",
+      "sha256": "82a9df99ee547556f120bcd5a2c9d711e711556df12e05b58914b6aac693feec"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/components/left_menu.py",
+      "sha256": "231ae87df861aec754fb90a6a09d71edb348c9fba07e19832ff34fad70ad8a29"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/components/logo.py",
+      "sha256": "506d2884f7b2823f7a8802670eb06842dfda81f3c26e174bd13381c38b3d47fd"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/components/metric_card.py",
+      "sha256": "d188f7268d4ecbf4f7513ca5ba1c217fb0430af436cfc0148ef454c785fdaea9"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/components/status_badge.py",
+      "sha256": "c23106b90299f34e868c10825b4a6798647508f7c0f9a20769407ce0b0881483"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/components/status_bar.py",
+      "sha256": "7827c02772b70e0ae5f65f7c0f1925bdfcae99f18e8feee286975167342dba28"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/components/top_bar.py",
+      "sha256": "ffcc181eef0cc181af4db1a0ccd5d6575fc27f020026b7542c61c3d4390e678d"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/components/work_area.py",
+      "sha256": "ce0e0f3583a195027a71e473bad339dbcf40335a01ef53226b2a52161ae036ae"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/layout/__init__.py",
+      "sha256": "16c88d3bcdb9b0f315d2c4c89de5e02c3199c50bee2f3a007d1efcea3e719755"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/layout/app_header.py",
+      "sha256": "1e71dbb058f2f4005f719b79cf75660b1ca946f8b1764d9369eb0e082c053c8f"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/layout/dashboard.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/layout/footer.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/layout/main_layout.py",
+      "sha256": "594c3cdd7bcbb835c330ba7226a88df9a73a2ceef41f72ebaeada94243a7f423"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/layout/sidebar.py",
+      "sha256": "d5a6aae24ad03c640edf9638d952d180ebfce1a3e2d0e2f564238097408c91e5"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/main_window.py",
+      "sha256": "bd613d5c4843d2bbec2b6ee95455f119ca41864e318cca6ebec9ca555e7a4316"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/themes/__init__.py",
+      "sha256": "2081e808d2faff00e2448dd9bdc1367b28eb7139bd60623cdf8618212a97d649"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/themes/colors.py",
+      "sha256": "21ce5f46a0924e55772278fd137049c7a4b4380b79e0ddcb40064dae1c7ed1fd"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/themes/dimensions.py",
+      "sha256": "badaf4dc47e581fda2d8ee5e0e9a0156f172c7cc780e1ea56faf0a3c678aca3f"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/themes/fonts.py",
+      "sha256": "04bd3adb2890c9ca484ec50bae6f7fb0e3dc346f55670b329badcca3e696bc3e"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/themes/spacing.py",
+      "sha256": "0ccf0c994aa183db1dcb1a0877d5d753b440c706b0b044b405c3b13369a47630"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/themes/styles.py",
+      "sha256": "137120b6f1ebdb920612595b69899e0a584fec52b9e2aad5db8d82b083296f57"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/themes/theme.py",
+      "sha256": "2081e808d2faff00e2448dd9bdc1367b28eb7139bd60623cdf8618212a97d649"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/views/__init__.py",
+      "sha256": "15dd968c665eaf99ca13a945b8a401579a60c878f8389c4bf69bdc48e34461a8"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/views/analytics_view.py",
+      "sha256": "f1da145c41ceb55e44ad0d1dc7fc4baf0ed42002a0d6c4181639dda5a50de2ac"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/views/audio_player_view.py",
+      "sha256": "44e4b8ac702c595a4141acca79dc1dc0e9a27e875e11064d95d063828fc06c11"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/views/audio_view.py",
+      "sha256": "a977b53142b8f7ed204eaefcb7ac675234e1fb2164f5400bfbf605fda289530c"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/views/batch_view.py",
+      "sha256": "0ef1fc58e6c1d02d9a592f6ecb6834a3807a99eb00a9269f9f4017792033d273"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/views/consolidated_reports_dialog.py",
+      "sha256": "d317184b1309de82e032905491036962b4ef68ac11ef165390f40ee1116cc631"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/views/dashboard_view.py",
+      "sha256": "1e6f0f23dec18872b805f0aeb842968b78e32be39fbcf7732cc51ddff553ba5e"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/views/historical_reports_panel.py",
+      "sha256": "d4e143e834c357d48bb7462e6ebcefdf7954c01231ca0616c1d912f9899b14f2"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/views/history_view.py",
+      "sha256": "b1d1fb94c526bc5228747b5502cc24a18494ebdc500f483b3d7dd595cee21371"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/views/new_project_view.py",
+      "sha256": "93670c17f43a6aadb0a932993d23f0f3801235f7fc27f58b862ddc8d93c79d19"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/views/open_project_view.py",
+      "sha256": "3bd6ac0918aa4e2ea47d0f58ff3832cf5558302750ec9c7761905ee14b134eca"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/views/reports_view.py",
+      "sha256": "7a93b434a99d8e692162f69b787bbb921f23c0bdb40cd8b777c288f5e50216bc"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/views/settings_view.py",
+      "sha256": "22724451025363d073d67242f5ce3ef73d19c565a67d474633e2f1e052d75b56"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/views/transcription_view.py",
+      "sha256": "4d50acd816608420492ed15f81adf3ffbb4099b8258402f2e8b29dac8e928e06"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/ui/widgets/chart_card.py",
+      "sha256": "8f272593c76867317953ae8caa1408dec547f57b526d1943cd29ec1560ad62bd"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/utils/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/utils/audio_utils.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/utils/file_utils.py",
+      "sha256": "560f03fe25440939819029a71decaabd4d9f748d7fb91b9f06fd86410bfceffd"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/workers/__init__.py",
+      "sha256": "88e454069777f4dbdf726dac4dd55909d775557122f7059d34cf025eb00b3dbb"
+    },
+    {
+      "file": "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app/workers/transcription_worker.py",
+      "sha256": "038fef18d156980f951988a7f8220a08e7c35f964846d4d7c280e4d2966f6199"
+    }
+  ]
+}

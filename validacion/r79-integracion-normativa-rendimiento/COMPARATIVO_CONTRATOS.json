@@ -1,0 +1,1105 @@
+{
+  "scope": "SYNTHETIC_NORMATIVE_CONTRACTS_NOT_PILOT_OR_MODEL_ACCURACY",
+  "models_executed": false,
+  "asr_executed": false,
+  "revisions": {
+    "r77": "0eef59c3c77c9a94691add8e0dbee43efcadf4aa",
+    "r78": "6ce4effe19b7c847233ccdc80b0bab8f03fcb85e",
+    "r79": "275c245c1ba52fa15bf783cda64411016967732a"
+  },
+  "cases_per_version": 26,
+  "results": {
+    "r77": [
+      {
+        "case": "offer_only",
+        "mode": "WITHOUT_EXCEL",
+        "score": 65.0,
+        "quality": "NO_APROBADO_MENOR_80",
+        "status": "",
+        "penalty_ids": [
+          "PEN001",
+          "PEN_SIN_INTENTO_NEGOCIACION"
+        ],
+        "blocking_codes": []
+      },
+      {
+        "case": "offer_only",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 80.0,
+        "quality": "REVISAR",
+        "status": "",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": [
+          "PAYMENT_OUTCOME_NOT_CONFIRMED"
+        ]
+      },
+      {
+        "case": "firm",
+        "mode": "WITHOUT_EXCEL",
+        "score": 65.0,
+        "quality": "NO_APROBADO_MENOR_80",
+        "status": "NO DEFINE FECHA DE PAGO",
+        "penalty_ids": [
+          "PEN001",
+          "PEN_SIN_INTENTO_NEGOCIACION"
+        ],
+        "blocking_codes": []
+      },
+      {
+        "case": "firm",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 50.0,
+        "quality": "NO_APROBADO_MENOR_80",
+        "status": "CONVENIO",
+        "penalty_ids": [
+          "PEN001",
+          "PEN_CONV_WHATSAPP",
+          "PEN_CONV_LUGARES"
+        ],
+        "blocking_codes": []
+      },
+      {
+        "case": "refusal",
+        "mode": "WITHOUT_EXCEL",
+        "score": 65.0,
+        "quality": "NO_APROBADO_MENOR_80",
+        "status": "NEGATIVA DE PAGO",
+        "penalty_ids": [
+          "PEN001",
+          "PEN_SIN_INTENTO_NEGOCIACION"
+        ],
+        "blocking_codes": []
+      },
+      {
+        "case": "refusal",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 65.0,
+        "quality": "NO_APROBADO_MENOR_80",
+        "status": "NEGATIVA DE PAGO",
+        "penalty_ids": [
+          "PEN001",
+          "PEN_SIN_INTENTO_NEGOCIACION"
+        ],
+        "blocking_codes": []
+      },
+      {
+        "case": "conditional",
+        "mode": "WITHOUT_EXCEL",
+        "score": 80.0,
+        "quality": "REVISAR",
+        "status": "",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": [
+          "UNIDENTIFIED_CONTACT"
+        ]
+      },
+      {
+        "case": "conditional",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 80.0,
+        "quality": "REVISAR",
+        "status": "",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": [
+          "UNIDENTIFIED_CONTACT"
+        ]
+      },
+      {
+        "case": "installments",
+        "mode": "WITHOUT_EXCEL",
+        "score": 65.0,
+        "quality": "NO_APROBADO_MENOR_80",
+        "status": "NO DEFINE FECHA DE PAGO",
+        "penalty_ids": [
+          "PEN001",
+          "PEN_SIN_INTENTO_NEGOCIACION"
+        ],
+        "blocking_codes": []
+      },
+      {
+        "case": "installments",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 50.0,
+        "quality": "NO_APROBADO_MENOR_80",
+        "status": "CONVENIO",
+        "penalty_ids": [
+          "PEN001",
+          "PEN_CONV_WHATSAPP",
+          "PEN_CONV_LUGARES"
+        ],
+        "blocking_codes": []
+      },
+      {
+        "case": "prior_payment",
+        "mode": "WITHOUT_EXCEL",
+        "score": 80.0,
+        "quality": "FALLA_MINIMA",
+        "status": "NO DEFINE FECHA DE PAGO",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": []
+      },
+      {
+        "case": "prior_payment",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 80.0,
+        "quality": "FALLA_MINIMA",
+        "status": "NO DEFINE FECHA DE PAGO",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": []
+      },
+      {
+        "case": "bank_clarification",
+        "mode": "WITHOUT_EXCEL",
+        "score": 80.0,
+        "quality": "REVISAR",
+        "status": "",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": [
+          "UNIDENTIFIED_CONTACT"
+        ]
+      },
+      {
+        "case": "bank_clarification",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 80.0,
+        "quality": "REVISAR",
+        "status": "",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": [
+          "UNIDENTIFIED_CONTACT"
+        ]
+      },
+      {
+        "case": "unknown",
+        "mode": "WITHOUT_EXCEL",
+        "score": 0.0,
+        "quality": "FALLA_GRAVE",
+        "status": "NO CONOCEN A DEUDOR",
+        "penalty_ids": [
+          "PEN001",
+          "PEN_ARCO_OMISION"
+        ],
+        "blocking_codes": [
+          "ARCO_INCOMPLETE",
+          "CONFIRMED_CRITICAL_FAILURE",
+          "CONFIRMED_INVALIDATING_PENALTY"
+        ]
+      },
+      {
+        "case": "unknown",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 0.0,
+        "quality": "FALLA_GRAVE",
+        "status": "NO CONOCEN A DEUDOR",
+        "penalty_ids": [
+          "PEN001",
+          "PEN_ARCO_OMISION"
+        ],
+        "blocking_codes": [
+          "ARCO_INCOMPLETE",
+          "CONFIRMED_CRITICAL_FAILURE",
+          "CONFIRMED_INVALIDATING_PENALTY"
+        ]
+      },
+      {
+        "case": "disclosure",
+        "mode": "WITHOUT_EXCEL",
+        "score": 0.0,
+        "quality": "FALLA_GRAVE",
+        "status": "",
+        "penalty_ids": [
+          "PEN001",
+          "PEN003"
+        ],
+        "blocking_codes": [
+          "CONFIRMED_CRITICAL_FAILURE",
+          "CONFIRMED_INVALIDATING_PENALTY",
+          "CRITICAL_PEN003",
+          "CONFIRMED_DISCLOSURE",
+          "STATUS_INVALID",
+          "MESSAGE_RECEIPT_NOT_CONFIRMED",
+          "MESSAGE_BODY_NOT_CONFIRMED",
+          "CALLBACK_NOT_CONFIRMED"
+        ]
+      },
+      {
+        "case": "disclosure",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 0.0,
+        "quality": "FALLA_GRAVE",
+        "status": "",
+        "penalty_ids": [
+          "PEN001",
+          "PEN003"
+        ],
+        "blocking_codes": [
+          "CONFIRMED_CRITICAL_FAILURE",
+          "CONFIRMED_INVALIDATING_PENALTY",
+          "CRITICAL_PEN003",
+          "CONFIRMED_DISCLOSURE",
+          "STATUS_INVALID",
+          "MESSAGE_RECEIPT_NOT_CONFIRMED",
+          "MESSAGE_BODY_NOT_CONFIRMED",
+          "CALLBACK_NOT_CONFIRMED"
+        ]
+      },
+      {
+        "case": "recipient_information",
+        "mode": "WITHOUT_EXCEL",
+        "score": 80.0,
+        "quality": "REVISAR",
+        "status": "",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": [
+          "STATUS_INVALID",
+          "MESSAGE_RECEIPT_NOT_CONFIRMED",
+          "MESSAGE_BODY_NOT_CONFIRMED",
+          "CALLBACK_NOT_CONFIRMED"
+        ]
+      },
+      {
+        "case": "recipient_information",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 80.0,
+        "quality": "REVISAR",
+        "status": "",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": [
+          "STATUS_INVALID",
+          "MESSAGE_RECEIPT_NOT_CONFIRMED",
+          "MESSAGE_BODY_NOT_CONFIRMED",
+          "CALLBACK_NOT_CONFIRMED"
+        ]
+      },
+      {
+        "case": "recado",
+        "mode": "WITHOUT_EXCEL",
+        "score": 80.0,
+        "quality": "REVISAR",
+        "status": "",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": [
+          "STATUS_INVALID",
+          "MESSAGE_BODY_NOT_CONFIRMED",
+          "CALLBACK_NOT_CONFIRMED"
+        ]
+      },
+      {
+        "case": "recado",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 80.0,
+        "quality": "REVISAR",
+        "status": "",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": [
+          "STATUS_INVALID",
+          "MESSAGE_BODY_NOT_CONFIRMED",
+          "CALLBACK_NOT_CONFIRMED"
+        ]
+      },
+      {
+        "case": "refused_message",
+        "mode": "WITHOUT_EXCEL",
+        "score": 80.0,
+        "quality": "APROBADO",
+        "status": "SE NIEGAN A TOMAR RECADO",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": []
+      },
+      {
+        "case": "refused_message",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 80.0,
+        "quality": "APROBADO",
+        "status": "SE NIEGAN A TOMAR RECADO",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": []
+      },
+      {
+        "case": "home_warning",
+        "mode": "WITHOUT_EXCEL",
+        "score": 65.0,
+        "quality": "NO_APROBADO_MENOR_80",
+        "status": "",
+        "penalty_ids": [
+          "PEN001",
+          "PEN_SIN_INTENTO_NEGOCIACION"
+        ],
+        "blocking_codes": []
+      },
+      {
+        "case": "home_warning",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 0.0,
+        "quality": "FALLA_GRAVE",
+        "status": "",
+        "penalty_ids": [
+          "PEN001",
+          "PEN_SIN_INTENTO_NEGOCIACION",
+          "PEN012"
+        ],
+        "blocking_codes": [
+          "CONFIRMED_CRITICAL_FAILURE",
+          "CONFIRMED_INVALIDATING_PENALTY",
+          "CRITICAL_PEN012",
+          "NO_COLLECTION_ATTEMPT"
+        ]
+      }
+    ],
+    "r78": [
+      {
+        "case": "offer_only",
+        "mode": "WITHOUT_EXCEL",
+        "score": 65.0,
+        "quality": "NO_APROBADO_MENOR_80",
+        "status": "",
+        "penalty_ids": [
+          "PEN001",
+          "PEN_SIN_INTENTO_NEGOCIACION"
+        ],
+        "blocking_codes": []
+      },
+      {
+        "case": "offer_only",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 80.0,
+        "quality": "REVISAR",
+        "status": "",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": [
+          "PAYMENT_OUTCOME_NOT_CONFIRMED"
+        ]
+      },
+      {
+        "case": "firm",
+        "mode": "WITHOUT_EXCEL",
+        "score": 65.0,
+        "quality": "NO_APROBADO_MENOR_80",
+        "status": "NO DEFINE FECHA DE PAGO",
+        "penalty_ids": [
+          "PEN001",
+          "PEN_SIN_INTENTO_NEGOCIACION"
+        ],
+        "blocking_codes": []
+      },
+      {
+        "case": "firm",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 50.0,
+        "quality": "NO_APROBADO_MENOR_80",
+        "status": "CONVENIO",
+        "penalty_ids": [
+          "PEN001",
+          "PEN_CONV_WHATSAPP",
+          "PEN_CONV_LUGARES"
+        ],
+        "blocking_codes": []
+      },
+      {
+        "case": "refusal",
+        "mode": "WITHOUT_EXCEL",
+        "score": 65.0,
+        "quality": "NO_APROBADO_MENOR_80",
+        "status": "NEGATIVA DE PAGO",
+        "penalty_ids": [
+          "PEN001",
+          "PEN_SIN_INTENTO_NEGOCIACION"
+        ],
+        "blocking_codes": []
+      },
+      {
+        "case": "refusal",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 65.0,
+        "quality": "NO_APROBADO_MENOR_80",
+        "status": "NEGATIVA DE PAGO",
+        "penalty_ids": [
+          "PEN001",
+          "PEN_SIN_INTENTO_NEGOCIACION"
+        ],
+        "blocking_codes": []
+      },
+      {
+        "case": "conditional",
+        "mode": "WITHOUT_EXCEL",
+        "score": 80.0,
+        "quality": "REVISAR",
+        "status": "",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": [
+          "UNIDENTIFIED_CONTACT"
+        ]
+      },
+      {
+        "case": "conditional",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 80.0,
+        "quality": "REVISAR",
+        "status": "",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": [
+          "UNIDENTIFIED_CONTACT"
+        ]
+      },
+      {
+        "case": "installments",
+        "mode": "WITHOUT_EXCEL",
+        "score": 65.0,
+        "quality": "NO_APROBADO_MENOR_80",
+        "status": "NO DEFINE FECHA DE PAGO",
+        "penalty_ids": [
+          "PEN001",
+          "PEN_SIN_INTENTO_NEGOCIACION"
+        ],
+        "blocking_codes": []
+      },
+      {
+        "case": "installments",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 50.0,
+        "quality": "NO_APROBADO_MENOR_80",
+        "status": "CONVENIO",
+        "penalty_ids": [
+          "PEN001",
+          "PEN_CONV_WHATSAPP",
+          "PEN_CONV_LUGARES"
+        ],
+        "blocking_codes": []
+      },
+      {
+        "case": "prior_payment",
+        "mode": "WITHOUT_EXCEL",
+        "score": 80.0,
+        "quality": "FALLA_MINIMA",
+        "status": "NO DEFINE FECHA DE PAGO",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": []
+      },
+      {
+        "case": "prior_payment",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 80.0,
+        "quality": "FALLA_MINIMA",
+        "status": "NO DEFINE FECHA DE PAGO",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": []
+      },
+      {
+        "case": "bank_clarification",
+        "mode": "WITHOUT_EXCEL",
+        "score": 80.0,
+        "quality": "REVISAR",
+        "status": "",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": [
+          "UNIDENTIFIED_CONTACT"
+        ]
+      },
+      {
+        "case": "bank_clarification",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 80.0,
+        "quality": "REVISAR",
+        "status": "",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": [
+          "UNIDENTIFIED_CONTACT"
+        ]
+      },
+      {
+        "case": "unknown",
+        "mode": "WITHOUT_EXCEL",
+        "score": 0.0,
+        "quality": "FALLA_GRAVE",
+        "status": "NO CONOCEN A DEUDOR",
+        "penalty_ids": [
+          "PEN001",
+          "PEN_ARCO_OMISION"
+        ],
+        "blocking_codes": [
+          "ARCO_INCOMPLETE",
+          "CONFIRMED_CRITICAL_FAILURE",
+          "CONFIRMED_INVALIDATING_PENALTY"
+        ]
+      },
+      {
+        "case": "unknown",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 0.0,
+        "quality": "FALLA_GRAVE",
+        "status": "NO CONOCEN A DEUDOR",
+        "penalty_ids": [
+          "PEN001",
+          "PEN_ARCO_OMISION"
+        ],
+        "blocking_codes": [
+          "ARCO_INCOMPLETE",
+          "CONFIRMED_CRITICAL_FAILURE",
+          "CONFIRMED_INVALIDATING_PENALTY"
+        ]
+      },
+      {
+        "case": "disclosure",
+        "mode": "WITHOUT_EXCEL",
+        "score": 0.0,
+        "quality": "FALLA_GRAVE",
+        "status": "",
+        "penalty_ids": [
+          "PEN001",
+          "PEN003"
+        ],
+        "blocking_codes": [
+          "CONFIRMED_CRITICAL_FAILURE",
+          "CONFIRMED_INVALIDATING_PENALTY",
+          "CRITICAL_PEN003",
+          "CONFIRMED_DISCLOSURE",
+          "STATUS_INVALID",
+          "MESSAGE_RECEIPT_NOT_CONFIRMED",
+          "MESSAGE_BODY_NOT_CONFIRMED",
+          "CALLBACK_NOT_CONFIRMED"
+        ]
+      },
+      {
+        "case": "disclosure",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 0.0,
+        "quality": "FALLA_GRAVE",
+        "status": "",
+        "penalty_ids": [
+          "PEN001",
+          "PEN003"
+        ],
+        "blocking_codes": [
+          "CONFIRMED_CRITICAL_FAILURE",
+          "CONFIRMED_INVALIDATING_PENALTY",
+          "CRITICAL_PEN003",
+          "CONFIRMED_DISCLOSURE",
+          "STATUS_INVALID",
+          "MESSAGE_RECEIPT_NOT_CONFIRMED",
+          "MESSAGE_BODY_NOT_CONFIRMED",
+          "CALLBACK_NOT_CONFIRMED"
+        ]
+      },
+      {
+        "case": "recipient_information",
+        "mode": "WITHOUT_EXCEL",
+        "score": 80.0,
+        "quality": "REVISAR",
+        "status": "",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": [
+          "STATUS_INVALID",
+          "MESSAGE_RECEIPT_NOT_CONFIRMED",
+          "MESSAGE_BODY_NOT_CONFIRMED",
+          "CALLBACK_NOT_CONFIRMED"
+        ]
+      },
+      {
+        "case": "recipient_information",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 80.0,
+        "quality": "REVISAR",
+        "status": "",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": [
+          "STATUS_INVALID",
+          "MESSAGE_RECEIPT_NOT_CONFIRMED",
+          "MESSAGE_BODY_NOT_CONFIRMED",
+          "CALLBACK_NOT_CONFIRMED"
+        ]
+      },
+      {
+        "case": "recado",
+        "mode": "WITHOUT_EXCEL",
+        "score": 80.0,
+        "quality": "REVISAR",
+        "status": "",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": [
+          "STATUS_INVALID",
+          "MESSAGE_BODY_NOT_CONFIRMED",
+          "CALLBACK_NOT_CONFIRMED"
+        ]
+      },
+      {
+        "case": "recado",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 80.0,
+        "quality": "REVISAR",
+        "status": "",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": [
+          "STATUS_INVALID",
+          "MESSAGE_BODY_NOT_CONFIRMED",
+          "CALLBACK_NOT_CONFIRMED"
+        ]
+      },
+      {
+        "case": "refused_message",
+        "mode": "WITHOUT_EXCEL",
+        "score": 80.0,
+        "quality": "APROBADO",
+        "status": "SE NIEGAN A TOMAR RECADO",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": []
+      },
+      {
+        "case": "refused_message",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 80.0,
+        "quality": "APROBADO",
+        "status": "SE NIEGAN A TOMAR RECADO",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": []
+      },
+      {
+        "case": "home_warning",
+        "mode": "WITHOUT_EXCEL",
+        "score": 65.0,
+        "quality": "NO_APROBADO_MENOR_80",
+        "status": "",
+        "penalty_ids": [
+          "PEN001",
+          "PEN_SIN_INTENTO_NEGOCIACION"
+        ],
+        "blocking_codes": []
+      },
+      {
+        "case": "home_warning",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 0.0,
+        "quality": "FALLA_GRAVE",
+        "status": "",
+        "penalty_ids": [
+          "PEN001",
+          "PEN_SIN_INTENTO_NEGOCIACION",
+          "PEN012"
+        ],
+        "blocking_codes": [
+          "CONFIRMED_CRITICAL_FAILURE",
+          "CONFIRMED_INVALIDATING_PENALTY",
+          "CRITICAL_PEN012",
+          "NO_COLLECTION_ATTEMPT"
+        ]
+      }
+    ],
+    "r79": [
+      {
+        "case": "offer_only",
+        "mode": "WITHOUT_EXCEL",
+        "score": 65.0,
+        "quality": "NO_APROBADO_MENOR_80",
+        "status": "",
+        "penalty_ids": [
+          "PEN001",
+          "PEN_SIN_INTENTO_NEGOCIACION"
+        ],
+        "blocking_codes": []
+      },
+      {
+        "case": "offer_only",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 80.0,
+        "quality": "REVISAR",
+        "status": "",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": [
+          "PAYMENT_OUTCOME_NOT_CONFIRMED"
+        ]
+      },
+      {
+        "case": "firm",
+        "mode": "WITHOUT_EXCEL",
+        "score": 65.0,
+        "quality": "NO_APROBADO_MENOR_80",
+        "status": "NO DEFINE FECHA DE PAGO",
+        "penalty_ids": [
+          "PEN001",
+          "PEN_SIN_INTENTO_NEGOCIACION"
+        ],
+        "blocking_codes": []
+      },
+      {
+        "case": "firm",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 50.0,
+        "quality": "NO_APROBADO_MENOR_80",
+        "status": "CONVENIO",
+        "penalty_ids": [
+          "PEN001",
+          "PEN_CONV_WHATSAPP",
+          "PEN_CONV_LUGARES"
+        ],
+        "blocking_codes": []
+      },
+      {
+        "case": "refusal",
+        "mode": "WITHOUT_EXCEL",
+        "score": 65.0,
+        "quality": "NO_APROBADO_MENOR_80",
+        "status": "NEGATIVA DE PAGO",
+        "penalty_ids": [
+          "PEN001",
+          "PEN_SIN_INTENTO_NEGOCIACION"
+        ],
+        "blocking_codes": []
+      },
+      {
+        "case": "refusal",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 65.0,
+        "quality": "NO_APROBADO_MENOR_80",
+        "status": "NEGATIVA DE PAGO",
+        "penalty_ids": [
+          "PEN001",
+          "PEN_SIN_INTENTO_NEGOCIACION"
+        ],
+        "blocking_codes": []
+      },
+      {
+        "case": "conditional",
+        "mode": "WITHOUT_EXCEL",
+        "score": 80.0,
+        "quality": "REVISAR",
+        "status": "",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": [
+          "UNIDENTIFIED_CONTACT"
+        ]
+      },
+      {
+        "case": "conditional",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 80.0,
+        "quality": "REVISAR",
+        "status": "",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": [
+          "UNIDENTIFIED_CONTACT"
+        ]
+      },
+      {
+        "case": "installments",
+        "mode": "WITHOUT_EXCEL",
+        "score": 65.0,
+        "quality": "NO_APROBADO_MENOR_80",
+        "status": "NO DEFINE FECHA DE PAGO",
+        "penalty_ids": [
+          "PEN001",
+          "PEN_SIN_INTENTO_NEGOCIACION"
+        ],
+        "blocking_codes": []
+      },
+      {
+        "case": "installments",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 50.0,
+        "quality": "NO_APROBADO_MENOR_80",
+        "status": "CONVENIO",
+        "penalty_ids": [
+          "PEN001",
+          "PEN_CONV_WHATSAPP",
+          "PEN_CONV_LUGARES"
+        ],
+        "blocking_codes": []
+      },
+      {
+        "case": "prior_payment",
+        "mode": "WITHOUT_EXCEL",
+        "score": 80.0,
+        "quality": "FALLA_MINIMA",
+        "status": "NO DEFINE FECHA DE PAGO",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": []
+      },
+      {
+        "case": "prior_payment",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 80.0,
+        "quality": "FALLA_MINIMA",
+        "status": "NO DEFINE FECHA DE PAGO",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": []
+      },
+      {
+        "case": "bank_clarification",
+        "mode": "WITHOUT_EXCEL",
+        "score": 80.0,
+        "quality": "REVISAR",
+        "status": "",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": [
+          "UNIDENTIFIED_CONTACT"
+        ]
+      },
+      {
+        "case": "bank_clarification",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 80.0,
+        "quality": "REVISAR",
+        "status": "",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": [
+          "UNIDENTIFIED_CONTACT"
+        ]
+      },
+      {
+        "case": "unknown",
+        "mode": "WITHOUT_EXCEL",
+        "score": 0.0,
+        "quality": "FALLA_GRAVE",
+        "status": "NO CONOCEN A DEUDOR",
+        "penalty_ids": [
+          "PEN001",
+          "PEN_ARCO_OMISION"
+        ],
+        "blocking_codes": [
+          "ARCO_INCOMPLETE",
+          "CONFIRMED_CRITICAL_FAILURE",
+          "CONFIRMED_INVALIDATING_PENALTY"
+        ]
+      },
+      {
+        "case": "unknown",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 0.0,
+        "quality": "FALLA_GRAVE",
+        "status": "NO CONOCEN A DEUDOR",
+        "penalty_ids": [
+          "PEN001",
+          "PEN_ARCO_OMISION"
+        ],
+        "blocking_codes": [
+          "ARCO_INCOMPLETE",
+          "CONFIRMED_CRITICAL_FAILURE",
+          "CONFIRMED_INVALIDATING_PENALTY"
+        ]
+      },
+      {
+        "case": "disclosure",
+        "mode": "WITHOUT_EXCEL",
+        "score": 0.0,
+        "quality": "FALLA_GRAVE",
+        "status": "",
+        "penalty_ids": [
+          "PEN001",
+          "PEN003"
+        ],
+        "blocking_codes": [
+          "CONFIRMED_CRITICAL_FAILURE",
+          "CONFIRMED_INVALIDATING_PENALTY",
+          "CRITICAL_PEN003",
+          "CONFIRMED_DISCLOSURE",
+          "STATUS_INVALID",
+          "MESSAGE_RECEIPT_NOT_CONFIRMED",
+          "MESSAGE_BODY_NOT_CONFIRMED",
+          "CALLBACK_NOT_CONFIRMED"
+        ]
+      },
+      {
+        "case": "disclosure",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 0.0,
+        "quality": "FALLA_GRAVE",
+        "status": "",
+        "penalty_ids": [
+          "PEN001",
+          "PEN003"
+        ],
+        "blocking_codes": [
+          "CONFIRMED_CRITICAL_FAILURE",
+          "CONFIRMED_INVALIDATING_PENALTY",
+          "CRITICAL_PEN003",
+          "CONFIRMED_DISCLOSURE",
+          "STATUS_INVALID",
+          "MESSAGE_RECEIPT_NOT_CONFIRMED",
+          "MESSAGE_BODY_NOT_CONFIRMED",
+          "CALLBACK_NOT_CONFIRMED"
+        ]
+      },
+      {
+        "case": "recipient_information",
+        "mode": "WITHOUT_EXCEL",
+        "score": 80.0,
+        "quality": "REVISAR",
+        "status": "",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": [
+          "STATUS_INVALID",
+          "MESSAGE_RECEIPT_NOT_CONFIRMED",
+          "MESSAGE_BODY_NOT_CONFIRMED",
+          "CALLBACK_NOT_CONFIRMED"
+        ]
+      },
+      {
+        "case": "recipient_information",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 80.0,
+        "quality": "REVISAR",
+        "status": "",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": [
+          "STATUS_INVALID",
+          "MESSAGE_RECEIPT_NOT_CONFIRMED",
+          "MESSAGE_BODY_NOT_CONFIRMED",
+          "CALLBACK_NOT_CONFIRMED"
+        ]
+      },
+      {
+        "case": "recado",
+        "mode": "WITHOUT_EXCEL",
+        "score": 80.0,
+        "quality": "REVISAR",
+        "status": "",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": [
+          "STATUS_INVALID",
+          "MESSAGE_BODY_NOT_CONFIRMED",
+          "CALLBACK_NOT_CONFIRMED"
+        ]
+      },
+      {
+        "case": "recado",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 80.0,
+        "quality": "REVISAR",
+        "status": "",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": [
+          "STATUS_INVALID",
+          "MESSAGE_BODY_NOT_CONFIRMED",
+          "CALLBACK_NOT_CONFIRMED"
+        ]
+      },
+      {
+        "case": "refused_message",
+        "mode": "WITHOUT_EXCEL",
+        "score": 80.0,
+        "quality": "APROBADO",
+        "status": "SE NIEGAN A TOMAR RECADO",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": []
+      },
+      {
+        "case": "refused_message",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 80.0,
+        "quality": "APROBADO",
+        "status": "SE NIEGAN A TOMAR RECADO",
+        "penalty_ids": [
+          "PEN001"
+        ],
+        "blocking_codes": []
+      },
+      {
+        "case": "home_warning",
+        "mode": "WITHOUT_EXCEL",
+        "score": 65.0,
+        "quality": "NO_APROBADO_MENOR_80",
+        "status": "",
+        "penalty_ids": [
+          "PEN001",
+          "PEN_SIN_INTENTO_NEGOCIACION"
+        ],
+        "blocking_codes": []
+      },
+      {
+        "case": "home_warning",
+        "mode": "FINANCIAL_CONTEXT_NO_EXCEL_LABEL",
+        "score": 0.0,
+        "quality": "FALLA_GRAVE",
+        "status": "",
+        "penalty_ids": [
+          "PEN001",
+          "PEN_SIN_INTENTO_NEGOCIACION",
+          "PEN012"
+        ],
+        "blocking_codes": [
+          "CONFIRMED_CRITICAL_FAILURE",
+          "CONFIRMED_INVALIDATING_PENALTY",
+          "CRITICAL_PEN012",
+          "NO_COLLECTION_ATTEMPT"
+        ]
+      }
+    ]
+  },
+  "r79_matches_r78_without_new_learned_observations": true,
+  "human_accuracy_validated": false,
+  "operational_closure": false
+}

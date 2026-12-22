@@ -40,6 +40,7 @@ class BatchService:
     def __init__(self):
         self.items: List[Dict[str, Any]] = []
         self.batch_elapsed_seconds = 0.0
+        self.batch_telemetry = {}
         self.model_was_loaded_at_start = False
         self.relation_service = RelationService()
         self.relation_excel = None
@@ -726,6 +727,9 @@ class BatchService:
             item["copy_seconds"] = 0.0
             item["checkpoint_seconds"] = 0.0
             item_started = perf_counter()
+            from app.services.pipeline_telemetry import begin as telemetry_begin, finish as telemetry_finish
+            telemetry_start=telemetry_begin()
+            asr_counts_before=dict(getattr(whisper_service,"inference_counters",{}))
 
             if progress_callback:
                 progress_callback(
@@ -1190,6 +1194,8 @@ class BatchService:
                 checkpoint_started = perf_counter()
                 self._save_checkpoint(output_directory, completed=False)
                 item["checkpoint_seconds"] = max(0.0, perf_counter() - checkpoint_started)
+                item["pipeline_telemetry"]=telemetry_finish(telemetry_start,item)
+                item["pipeline_telemetry"]["primary_service_counters"]={k:v-asr_counts_before.get(k,0) for k,v in getattr(whisper_service,"inference_counters",{}).items()}
 
                 # Reporte incremental de seguridad.
                 # Se actualiza cada 10 audios finalizados para no penalizar el rendimiento.
@@ -1220,6 +1226,7 @@ class BatchService:
 
         self.batch_elapsed_seconds = previous_elapsed + max(0.0, perf_counter() - batch_started)
 
+        export_started=perf_counter()
         # Actualiza una última vez el reporte parcial antes del reporte final.
         if self.items and output_directory:
             try:
@@ -1253,6 +1260,14 @@ class BatchService:
         # errores, el checkpoint queda recuperable y no aparenta éxito total.
         batch_errors = sum(1 for batch_item in self.items if batch_item.get("status") == "error")
         self._save_checkpoint(output_directory, completed=(batch_errors == 0))
+        self.batch_telemetry={'wall_seconds':perf_counter()-batch_started,
+            'export_and_final_checkpoint_seconds':perf_counter()-export_started,
+            'items':len(self.items),'completed':sum(i.get('status')=='completado' for i in self.items),
+            'errors':batch_errors,'workers':1,'scope':'CURRENT_INVOCATION_INCLUDING_EXPORTS'}
+        if output_directory:
+            target=self._get_checkpoint_path(output_directory).parent/'rendimiento_lote.json'
+            try:target.write_text(json.dumps(self.batch_telemetry,ensure_ascii=False,indent=2),encoding='utf-8')
+            except OSError as error:self.batch_telemetry['telemetry_export_error']=type(error).__name__
         return results
 
     def generate_partial_report(self, output_directory):
