@@ -145,6 +145,8 @@ def collect_audios(sources: list[str], workdir: Path) -> list[Path]:
     out: list[Path] = []
     for src in sources:
         p = Path(src)
+        if not p.exists():
+            raise ValueError(f"La fuente de audios no existe: {src}")
         if p.is_dir():
             out += sorted(q for q in p.rglob("*") if q.suffix.lower() in AUDIO_EXT)
         elif p.suffix.lower() == ".zip":
@@ -158,7 +160,34 @@ def collect_audios(sources: list[str], workdir: Path) -> list[Path]:
                         zf.extract(m, dest); out.append(target)
         elif p.suffix.lower() in AUDIO_EXT:
             out.append(p)
+        else:
+            raise ValueError(
+                f"Formato de fuente no admitido "
+                f"({p.suffix.lower() or 'sin extensión'}): {src}. Debe ser "
+                f"audio, carpeta o ZIP.")
     return out
+
+
+def _fmt_segundos(segundos: float | None) -> str:
+    if segundos is None:
+        return "—"
+    segundos = max(0, int(round(segundos)))
+    return f"{segundos // 60:02d}:{segundos % 60:02d}"
+
+
+def progreso(total: int, terminados: int, actual: str, inicio: float,
+             motores: str, checkpoints: int) -> str:
+    """Línea de progreso visible: total/actual/%/tiempos/motores/ckpt."""
+    transcurrido = time.time() - inicio
+    porcentaje = (100.0 * terminados / total) if total else 100.0
+    restante = (transcurrido / terminados * (total - terminados)
+                if terminados and total > terminados else
+                0.0 if total else None)
+    return (f"[PROGRESO] {terminados}/{total} audios ({porcentaje:.0f}%) | "
+            f"actual: {actual} | transcurrido "
+            f"{_fmt_segundos(transcurrido)} | restante estimado "
+            f"{_fmt_segundos(restante)} | motores: {motores} | "
+            f"checkpoints guardados: {checkpoints}")
 
 
 def resources() -> dict:
@@ -173,6 +202,15 @@ def resources() -> dict:
 
 
 def run(args) -> dict:
+    if getattr(args, "excel", None):
+        excel = Path(args.excel)
+        if not excel.is_file():
+            raise ValueError(f"El Excel opcional no existe: {args.excel}")
+        if excel.suffix.lower() not in (".xlsx", ".xlsm"):
+            raise ValueError(
+                f"Formato de Excel no admitido "
+                f"({excel.suffix.lower() or 'sin extensión'}): {args.excel}. "
+                "Debe ser .xlsx o .xlsm.")
     started = time.time()
     outdir = Path(args.salida); outdir.mkdir(parents=True, exist_ok=True)
     ckpt_file = outdir / "checkpoint_validacion.json"
@@ -183,6 +221,9 @@ def run(args) -> dict:
     if args.autoprueba:
         audios = [Path(f"sintetico_{i:02d}.wav") for i in range(3)]
     audios = audios[: args.limite]
+    if not audios:
+        raise ValueError("No se detectó ningún audio en la fuente indicada; "
+                         "revisa la ruta, la carpeta o el ZIP.")
     modalidades = ["A", "B", "C"] if args.modalidad == "ABC" else [args.modalidad]
     pf = preflight(args.modelos)
     if not args.autoprueba and pf["estado"] != "COMPLETO" and not getattr(args, "permitir_degradado", False):
@@ -194,10 +235,20 @@ def run(args) -> dict:
             json.dumps(evidencia, ensure_ascii=False, indent=2), encoding="utf-8")
         return evidencia
     procesados = dict(done)
+    total = len(audios)
+    motores = (f"normativo+conversacional {pf['estado']}"
+               f" (inferencia {'correcta' if pf['inferencia'].get('ok') else 'no acreditada'})")
+    ya = sum(1 for a in audios if a.name in procesados)
+    print(progreso(total, ya, "inicio" if not ya else "reanudando "
+                   "desde checkpoint", started, motores, len(procesados)),
+          flush=True)
     for audio in audios:
         key = audio.name  # evidencia anonimizada: sin rutas ni datos de cliente
         if key in procesados:
             continue
+        print(progreso(total, sum(1 for a in audios
+                                  if a.name in procesados),
+                       key, started, motores, len(procesados)), flush=True)
         t0 = time.time()
         procesados[key] = {
             "modalidades": modalidades,
@@ -213,6 +264,9 @@ def run(args) -> dict:
         tmp = ckpt_file.with_suffix(".tmp")
         tmp.write_text(json.dumps({"procesados": procesados}, ensure_ascii=False), encoding="utf-8")
         os.replace(tmp, ckpt_file)  # atómico, reanudable
+        print(progreso(total, sum(1 for a in audios
+                                  if a.name in procesados),
+                       key, started, motores, len(procesados)), flush=True)
     wall = time.time() - started
     n = len(procesados)
     evidencia = {
@@ -270,7 +324,18 @@ def main(argv=None) -> int:
         return 0 if pf["estado"] == "COMPLETO" else 3
     if not args.autoprueba and not args.audios:
         ap.error("Indica --audios (archivos/carpeta/ZIP) o usa --autoprueba")
-    print(json.dumps(run(args), ensure_ascii=False, indent=2))
+    try:
+        evidencia = run(args)
+    except (ValueError, OSError, zipfile.BadZipFile) as exc:
+        print(f"ERROR: {type(exc).__name__}: {exc}", file=sys.stderr)
+        print("No se generó evidencia válida de esta corrida.",
+              file=sys.stderr)
+        return 2
+    print(json.dumps(evidencia, ensure_ascii=False, indent=2))
+    if evidencia.get("estado") == "DETENIDO_PREFLIGHT":
+        print("ERROR: detenido en preflight (estado no COMPLETO); no se "
+              "procesó ningún audio.", file=sys.stderr)
+        return 3
     return 0
 
 

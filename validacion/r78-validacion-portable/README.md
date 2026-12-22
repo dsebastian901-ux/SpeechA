@@ -36,15 +36,35 @@ identifica **todos** los bloqueos en una sola ejecución.
    - Informe: `INFORME_REPARACION_PREFLIGHT_R78.json` con Python bootstrap
      (`sys.executable`), candidatos y motivos de rechazo, rutas, versiones,
      hashes, bloqueos completos e inferencia.
-2. Solo con estado COMPLETO, doble clic en `INICIAR_VALIDACION_R78.cmd`:
-   revalida el mismo entorno y el preflight; si da DEGRADADO se detiene sin
-   procesar audios (ya no se ofrece continuar degradado).
-   - Indica audios, carpeta o ZIP (prioriza los 23 históricos; piloto único
-     de 23, no 20+23), Excel opcional y modalidad A, B, C o ABC.
-   - Genera `evidencia_r78/EVIDENCIA_VALIDACION_R78.json` anonimizada. Si se
-     interrumpe, reejecutar reanuda desde `checkpoint_validacion.json`.
+2. Solo con estado COMPLETO, doble clic en `INICIAR_VALIDACION_R78.cmd`.
+   El CMD es bootstrap mínimo: no captura rutas ni concatena argumentos
+   (corrección de los hallazgos sobre 7661dba: con comillas
+   `No se esperaba Noviembre.xlsx""==""` y sin comillas
+   `unrecognized arguments: Noviembre.xlsx`). Delega en `lanzar_r78.py`,
+   que revalida el mismo entorno, corre el preflight como fase separada
+   (si da DEGRADADO se detiene sin procesar audios) y abre un selector
+   gráfico Windows (Tkinter estándar) para audio, carpeta o ZIP, Excel
+   opcional, modalidad A, B, C o ABC y carpeta de resultados, con
+   alternativa de consola si no hay interfaz gráfica. Las rutas se
+   normalizan y validan en Python (espacios, comillas, acentos y
+   paréntesis se conservan) y viajan como argumentos estructurados sin
+   shell. Durante el procesamiento muestra progreso (total, actual,
+   porcentaje, tiempos, motores y checkpoints). Solo anuncia la
+   evidencia si el procesamiento termina con código 0 y el archivo es
+   válido; ante error muestra el motivo exacto, deja
+   `DIAGNOSTICO_LANZADOR_R78.json` y la ventana queda abierta.
+   - Prioriza los 23 históricos; piloto único de 23, no 20+23.
+   - Genera `EVIDENCIA_VALIDACION_R78.json` anonimizada en la carpeta de
+     resultados elegida. Si se interrumpe, reejecutar reanuda desde
+     `checkpoint_validacion.json`.
    - Comparte solo la evidencia anonimizada; nunca audios, notas ni datos
      de clientes.
+
+Actualización del lanzador sobre un paquete ya reparado: reemplazar solo
+`INICIAR_VALIDACION_R78.cmd`, `lanzar_r78.py` y `validar_r78.py` en la
+carpeta del paquete. Conservar `entorno_validado_r78.json`,
+`modelos_reparados_r78`, checkpoints y evidencia existentes; no repetir
+la reparación del entorno.
 
 Causa raíz corregida (bfa2961): los CMD ejecutaban `py -3` del sistema, sin
 numpy, en vez del venv r76 validado, y la puerta de dependencias era parcial;

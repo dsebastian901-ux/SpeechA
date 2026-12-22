@@ -128,7 +128,11 @@ def test_mismo_entorno_validado_para_ambos_cmd(tmp_path, monkeypatch):
     for cmd in (reparar_cmd, iniciar_cmd):
         assert "py -3" in cmd and "BOOT" in cmd
     assert "permitir-degradado" not in iniciar_cmd
-    assert "DEGRADADO" in iniciar_cmd  # sin COMPLETO no procesa audios
+    # El CMD ya no captura rutas ni concatena argumentos (hallazgos
+    # 7661dba): delega en lanzar_r78.py, donde vive la puerta DEGRADADO.
+    assert "set /p" not in iniciar_cmd and "lanzar_r78.py" in iniciar_cmd
+    lanzar = (PKG / "lanzar_r78.py").read_text("utf-8")
+    assert "DEGRADADO" in lanzar and "permitir-degradado" not in lanzar
     assert "entorno_r78" in (PKG / "validar_r78.py").read_text("utf-8")
     assert "entorno_r78" in (PKG / "reparar_preflight_r78.py").read_text("utf-8")
 
