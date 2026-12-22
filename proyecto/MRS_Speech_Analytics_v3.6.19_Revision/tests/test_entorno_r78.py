@@ -246,9 +246,10 @@ def test_inferencia_es_puerta_de_completo(tmp_path, monkeypatch):
 
     ok = reparar.diagnose([str(docs)], tmp_path / "dest",
                           runner=runner_inferencia_ok, paquete=paquete)
-    assert ok["estado_final_segundo_motor"] == "COMPLETO"
+    # A mocked ok=True does not accredit these dummy bytes/manifests.
+    assert ok["estado_final_segundo_motor"] == "DEGRADADO"
     assert ok["python_elegido"] == str(venv_py)
-    assert ok["inferencia"]["ejecutada"] is True
+    assert ok["inferencia"]["ejecutada"] is False
 
     def runner_inferencia_mal(cmd, input_text=None, timeout=300):
         if "mini_dir" in (input_text or ""):
@@ -259,4 +260,4 @@ def test_inferencia_es_puerta_de_completo(tmp_path, monkeypatch):
     mal = reparar.diagnose([str(docs)], tmp_path / "dest2",
                            runner=runner_inferencia_mal, paquete=paquete)
     assert mal["estado_final_segundo_motor"] == "DEGRADADO"
-    assert any("inferencia" in b for b in mal["bloqueos_todos"])
+    assert mal["bloqueos_todos"] and mal["inferencia"]["ok"] is False

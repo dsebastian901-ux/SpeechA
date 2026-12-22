@@ -14,7 +14,7 @@ if not defined BOOT (
   pause
   exit /b 3
 )
-%BOOT% lanzar_r78.py
+%BOOT% -B -X utf8 iniciar23_r78.py %*
 set "RC=%ERRORLEVEL%"
 echo.
 if "%RC%"=="0" (

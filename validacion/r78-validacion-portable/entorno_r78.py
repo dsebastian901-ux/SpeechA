@@ -110,9 +110,15 @@ print(json.dumps(out))
 """
 
 _INFERENCE_CODE = r"""
-import hashlib, json, struct, sys, tempfile, time, wave
+import hashlib, json, struct, sys, tempfile, time, wave, socket, uuid
+def sin_red(*args,**kwargs):raise RuntimeError("OPERACION_100_POR_CIENTO_LOCAL")
+socket.socket.connect=sin_red
+socket.socket.connect_ex=sin_red
+socket.create_connection=sin_red
 from pathlib import Path
 spec = json.loads(sys.stdin.read())
+sys.dont_write_bytecode=True
+sys.pycache_prefix=str(Path(spec["guard_dir"])/(".no-cache-"+uuid.uuid4().hex))
 result = {"ejecutada": False, "ok": False, "minilm_cabeza": None,
           "whisper": {}, "identidad_cabeza": None}
 # Identidad al cargar: el hash de la cabeza a inferir debe ser el real01
@@ -137,6 +143,9 @@ try:
 except Exception as exc:
     result["error"] = f"dependencia ausente: {type(exc).__name__}: {exc}"
     print(json.dumps(result)); sys.exit(0)
+sys.path.insert(0,spec['guard_dir'])
+from identidad_real01 import instalar_guardia_onnx
+sesiones=instalar_guardia_onnx()
 result["ejecutada"] = True
 ok = True
 if spec.get("mini_dir") and spec.get("real_dir"):
@@ -209,7 +218,8 @@ if spec.get("whisper"):
     except Exception as exc:
         ok = False
         result["whisper"] = {"error": f"{type(exc).__name__}: {exc}"}
-result["ok"] = bool(ok and (result["minilm_cabeza"] or {}).get("ok", True)
+result["sesiones_real01"]=sesiones
+result["ok"] = bool(ok and sesiones and (result["minilm_cabeza"] or {}).get("ok", False)
                     and all(v.get("ok") for v in result["whisper"].values()
                             if isinstance(v, dict)))
 print(json.dumps(result))
@@ -227,7 +237,7 @@ def pin_para(dist: str, version_menor: int | None) -> str | None:
 
 def _run(cmd, input_text=None, timeout=300):
     proc = subprocess.run(cmd, input=input_text, capture_output=True,
-                          text=True, timeout=timeout)
+                          text=True, encoding="utf-8", timeout=timeout, env=dict(os.environ,PYTHONDONTWRITEBYTECODE="1",PYTHONUTF8="1",HF_HUB_OFFLINE="1",TRANSFORMERS_OFFLINE="1",HF_HUB_DISABLE_TELEMETRY="1"))
     return proc.returncode, proc.stdout or "", proc.stderr or ""
 
 
@@ -237,7 +247,7 @@ def probe_python(python: str, runner=None) -> dict:
     spec = {"requeridas": [[m, d] for m, d, _u, _p in DEPENDENCIAS],
             "opcionales": [list(o) for o in OPCIONALES]}
     try:
-        code, stdout, stderr = runner([str(python), "-c", _PROBE_CODE],
+        code, stdout, stderr = runner([str(python), "-I", "-B", "-X", "utf8", "-c", _PROBE_CODE],
                                       json.dumps(spec), 240)
         data = json.loads(stdout.strip().splitlines()[-1])
     except Exception as exc:
@@ -642,7 +652,7 @@ def asegurar_entorno(script: Path, argv: list[str], paquete=None,
         print(f"Usando el entorno validado: {elegido['ruta']} "
               f"(Python {elegido.get('python')})")
         (exec_fn or os.execv)(elegido["ruta"],
-                              [elegido["ruta"], str(Path(script).resolve()),
+                              [elegido["ruta"], "-B", "-X", "utf8", str(Path(script).resolve()),
                                *argv])
     informe["reejecutado_en_entorno_validado"] = bool(
         elegido.get("completo") and destino == actual)
@@ -711,18 +721,22 @@ def ejecutar_inferencias(python: str, mini_dir=None, real_dir=None,
     ``cabeza_sha256_esperado`` es la identidad real01 verificada en
     preflight: el subproceso la contrasta antes de cargar la cabeza.
     """
+    from identidad_real01 import REAL01_SHA256, inferencia_acreditada
+    if cabeza_sha256_esperado!=REAL01_SHA256:
+        return {'ok':False,'ejecutada':False,'error':'Identidad esperada no es la autorizada por la usuaria'}
     runner = runner or _run
-    spec = {"mini_dir": str(mini_dir) if mini_dir else None,
+    spec = {"guard_dir":str(Path(__file__).resolve().parent),"mini_dir": str(mini_dir) if mini_dir else None,
             "real_dir": str(real_dir) if real_dir else None,
             "cabeza_sha256_esperado": cabeza_sha256_esperado,
             "whisper": {k: v["ruta"] for k, v in (whisper or {}).items()
                         if v.get("presente") and v.get("ruta")}}
     try:
-        code, stdout, stderr = runner([str(python), "-c", _INFERENCE_CODE],
+        code, stdout, stderr = runner([str(python), "-I", "-B", "-X", "utf8", "-c", _INFERENCE_CODE],
                                       json.dumps(spec), timeout)
         data = json.loads(stdout.strip().splitlines()[-1])
         data["python_inferencia"] = str(python)
         data["codigo_salida"] = code
+        data["ok"]=bool(code==0 and inferencia_acreditada(data) and (data.get("minilm_cabeza") or {}).get("ok") is True and all((data.get("whisper",{}).get(n) or {}).get("ok") is True for n in ("small","medium")))
         return data
     except Exception as exc:
         return {"ejecutada": False, "ok": False,

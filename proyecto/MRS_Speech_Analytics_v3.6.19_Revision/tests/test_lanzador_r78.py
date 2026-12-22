@@ -106,13 +106,13 @@ def test_recorrido_completo_seleccion_a_procesamiento(tmp_path, capsys):
         fuente=f'"{carpeta}"', excel=f'"{excel}"', modalidad="ABC",
         resultados=str(salida)))
     # Preflight ya acreditado COMPLETO en Windows; aquí se ejerce el
-    # procesamiento real de validar_r78.py como subproceso estructurado.
+    # registro de validar_r78.py; no equivale a procesamiento real.
     # --permitir-degradado solo para esta prueba local sin modelos: el
     # lanzador de producción nunca lo pasa.
     codigo = lanzar.ejecutar(sel, extra=["--permitir-degradado"],
                              preflight=False)
     out = capsys.readouterr().out
-    assert codigo == 0 and "Procesamiento exitoso" in out
+    assert codigo == 3 and "Procesamiento exitoso" not in out
     assert "[PROGRESO] 2/2 audios (100%)" in out
     assert "motores:" in out and "checkpoints guardados: 2" in out
     evidencia = json.loads(
@@ -163,7 +163,7 @@ def test_validar_directo_rutas_con_espacios_sin_argumentos_sueltos(tmp_path):
          "--modalidad", "ABC", "--salida", str(salida),
          "--permitir-degradado"],
         capture_output=True, text=True, shell=False)
-    assert proc.returncode == 0, proc.stderr
+    assert proc.returncode == 3, proc.stderr
     assert "unrecognized arguments" not in proc.stderr
     assert "[PROGRESO]" in proc.stdout
     assert (salida / "EVIDENCIA_VALIDACION_R78.json").exists()

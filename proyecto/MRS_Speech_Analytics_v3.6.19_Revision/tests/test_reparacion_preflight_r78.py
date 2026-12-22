@@ -47,6 +47,7 @@ def test_rechaza_genericos_whisper_y_localiza_privado(tmp_path, monkeypatch):
     real = tmp_path / "mrs-r76-privado" / "models" / "incremental" / "real01"
     real.mkdir(parents=True)
     head = b"HECHOS" * 50
+    monkeypatch.setattr(loc,"REAL01_SHA256",_sha(head))
     (real / "hechos.int8.onnx").write_bytes(head)
     (real / "estado.npz").write_bytes(b"npz")
     (real / "registro.json").write_text("{}", encoding="utf-8")

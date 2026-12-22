@@ -13,6 +13,10 @@ from pathlib import Path
 AUDIO_EXT = {".wav", ".mp3", ".m4a", ".ogg", ".flac", ".opus", ".wma"}
 # Inventario integral y pines: entorno_r78 (única fuente; REPARAR e INICIAR
 # comparten el entorno validado persistido y revalidado en cada arranque).
+import uuid
+if __name__=='__main__':
+    sys.dont_write_bytecode=True
+    sys.pycache_prefix=str(Path(__file__).resolve().parent/('.no-cache-'+uuid.uuid4().hex))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from entorno_r78 import (DEPENDENCIAS, asegurar_entorno,  # noqa: E402
                          ejecutar_inferencias, localizar_whisper,
@@ -68,7 +72,8 @@ def preflight(modelos: str | None) -> dict:
     COMPLETO solo si todo verifica y la inferencia corre.
     """
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from localizar_modelos_r78 import locate, repair
+    from localizar_modelos_r78 import locate, repair, verificar_destino
+    from identidad_real01 import inferencia_acreditada
     roots = [Path(modelos)] if modelos else []
     roots += [Path(os.environ[k]) for k in ("MRS_MODELOS", "WHISPER_MODELS")
               if os.environ.get(k)]
@@ -80,7 +85,10 @@ def preflight(modelos: str | None) -> dict:
     whisper = localizar_whisper([modelos] if modelos else None)
     informe = locate([modelos] if modelos else None, amplio=False)
     destino = Path.cwd() / "modelos_reparados_r78"
-    reparacion = repair(informe, destino)
+    try:reparacion = repair(informe, destino)
+    except (OSError,ValueError) as exc:reparacion={"carpeta_modelos_reparados":str(destino),"acciones":[],"error":str(exc)}
+    destino=Path(reparacion["carpeta_modelos_reparados"])
+    efectivo=verificar_destino(destino)
     minilm = {}
     for fname, entry in informe["minilm"].items():
         if fname in ("partes", "nombres_compatibles"):
@@ -89,7 +97,7 @@ def preflight(modelos: str | None) -> dict:
         reparado = destino / "mini" / fname
         minilm[fname] = {
             "presente": bool(ver) or reparado.is_file(),
-            "sha256_ok": bool(ver) or reparado.is_file(),
+            "sha256_ok": efectivo["mini"][fname]["ok"],
             "bytes": ver["bytes"] if ver else (reparado.stat().st_size if reparado.is_file() else None),
             "bytes_esperados": entry["esperado_bytes"],
             "sha256_esperado": entry["esperado_sha256"],
@@ -98,7 +106,7 @@ def preflight(modelos: str | None) -> dict:
             "ruta_esperada": entry["ruta_esperada"],
             "candidatos": entry["candidatos"]}
     cabeza = informe["cabeza_onnx_hechos"]
-    ver_head = cabeza["verificado"]
+    ver_head = efectivo["cabeza"] if efectivo["cabeza"]["autorizada"] and cabeza["verificado"] else None
     hechos_info = {"presente": ver_head is not None,
                    "bytes": ver_head["bytes"] if ver_head else None,
                    "sha256": ver_head["sha256_obtenido"] if ver_head else None,
@@ -116,6 +124,7 @@ def preflight(modelos: str | None) -> dict:
                    "version_json": ver_head["version_json"] if ver_head else None,
                    "candidatos": cabeza["candidatos"]}
     bloqueos = list(entorno.get("bloqueos", []))
+    if reparacion.get("error"):bloqueos.append(reparacion["error"])
     if not all(v["presente"] for v in whisper.values()):
         bloqueos += [f"Whisper {n} no localizado"
                      for n, v in whisper.items() if not v["presente"]]
@@ -140,9 +149,9 @@ def preflight(modelos: str | None) -> dict:
             sys.executable, destino / "mini",
             destino / "incremental" / "real01", whisper,
             cabeza_sha256_esperado=hechos_info["sha256"])
-        if not inferencia.get("ok"):
+        if not inferencia_acreditada(inferencia):
             bloqueos.append("inferencia real no correcta")
-    completo = not bloqueos and bool(inferencia.get("ok"))
+    completo = not bloqueos and inferencia_acreditada(inferencia)
     return {"estado": "COMPLETO" if completo else "DEGRADADO",
             "python": sys.executable, "entorno": entorno,
             "bloqueos_todos": bloqueos,
@@ -150,7 +159,7 @@ def preflight(modelos: str | None) -> dict:
             "pines_no_coinciden": pins_mal, "whisper": whisper,
             "minilm": minilm, "cabeza_onnx_hechos": hechos_info,
             "rechazados_no_minilm": informe["rechazados"],
-            "reparacion": reparacion, "inferencia": inferencia,
+            "reparacion": reparacion, "inferencia": inferencia,"destino_verificado":efectivo,"cierre_operativo":False,
             "sin_internet": True,
             "nota": ("Funcionamiento completo del segundo motor verificado "
                      "con inferencia real." if completo else
@@ -323,7 +332,7 @@ def run(args) -> dict:
         "schema": "mrs-r78-validacion-portable-1",
         "plataforma": platform.platform(), "python": platform.python_version(),
         "dependencias": detect_deps(), "preflight": pf,
-        "estado_funcionamiento": pf["estado"],
+        "estado_funcionamiento": pf["estado"],"estado":"SOLO_REGISTRO_NO_PROCESAMIENTO","cierre_operativo":False,
         "rendimiento": {"segundos_total": round(wall, 3),
             "segundos_por_audio": round(wall / n, 3) if n else None,
             "segundos_motor_normativo": None, "segundos_segundo_motor": None,
@@ -350,6 +359,8 @@ def run(args) -> dict:
 
 
 def main(argv=None) -> int:
+    from identificacion_paquete import anunciar
+    anunciar()
     ap = argparse.ArgumentParser(description="Validación portable MRS Speech Analytics r78")
     ap.add_argument("--audios", nargs="*", default=[], help="Audios, carpetas o ZIP")
     ap.add_argument("--excel", default=None, help="Excel opcional (modalidad A)")
@@ -388,7 +399,7 @@ def main(argv=None) -> int:
         print("ERROR: detenido en preflight (estado no COMPLETO); no se "
               "procesó ningún audio.", file=sys.stderr)
         return 3
-    return 0
+    return 0 if args.autoprueba else 3
 
 
 if __name__ == "__main__":
