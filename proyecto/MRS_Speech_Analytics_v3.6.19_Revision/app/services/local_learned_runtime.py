@@ -128,6 +128,19 @@ def apply_configured(analysis,transcription,context):
             elapsed=effective['local_learned_runtime']['seconds']
             stages['local_specialist']=elapsed
             stages['total']+=elapsed
+        before_decision=original_analysis.metadata.get('shared_classification') or {}
+        after_decision=effective.get('shared_classification') or {}
+        def codes(d):return sorted({f.get('code') for f in d.get('decision_findings') or [] if f.get('severity') in {'REVIEW','CRITICAL'}})
+        before_codes=codes(before_decision);after_codes=codes(after_decision)
+        effective['normative_change_audit']={
+            'source_sha256':trace.get('source'),'execution_receipt':deepcopy(execution_receipt),
+            'before':{'score':original_analysis.compliance_score,'quality':before_decision.get('clasificacion'),'blocking_codes':before_codes},
+            'after':{'score':analysis.compliance_score,'quality':after_decision.get('clasificacion'),'blocking_codes':after_codes},
+            'resolved_codes':sorted(set(before_codes)-set(after_codes)),
+            'added_codes':sorted(set(after_codes)-set(before_codes)),
+            'rubric_reexecuted':recalculated,'human_accuracy_validated':False,
+            'causal_improvement_accredited':False,
+            'scope':'OBSERVED_CODE_EFFECT_NOT_HUMAN_ADJUDICATED_IMPROVEMENT'}
         effective['rubric_score_before_blocking_rules']=analysis.compliance_score
         original_analysis.observations=deepcopy(analysis.observations)
         original_analysis.set_compliance_score(analysis.compliance_score)

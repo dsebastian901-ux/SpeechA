@@ -38,16 +38,26 @@ def reconcile_attempt(analysis, transcription, context, output, source_base):
         e['index'] for e in trace.get('events',[])
         if (e.get('fields') or {}).get('actor')=='GESTOR'
         and (e.get('fields') or {}).get('accion')=='OFERTA']}}
+    from app.services.learned_rubric_facts import accepted_plan
+    n=analysis.metadata.get('negotiation_validation') or {}
+    agreement=accepted_plan({'trace':trace},transcription.text,transcription.segments,
+        analysis.metadata.get('contact_validation') or {},n.get('active_negotiation') or {})
+    agreement_eligible=bool(agreement and audit.get('propagated') and not
+        (analysis.metadata.get('convenio_payment_validation') or {}).get('applies'))
+    attempt_eligible=bool(applicable and valid_attempt(observation,transcription.text))
     # Human source validation and disputed observations retain their priority.
-    if (not applicable or audit.get('not_propagated_reason')=='CURRENT_VALIDATED_HUMAN_EVIDENCE'
-            or not valid_attempt(observation,transcription.text)):
+    if (not (attempt_eligible or agreement_eligible)
+            or audit.get('not_propagated_reason')=='CURRENT_VALIDATED_HUMAN_EVIDENCE'):
+
         trace['effective_metadata']['penalty_reconciliation']={
             'state':'NO_ELIGIBLE_SOURCE_BOUND_CORRECTION','rubric_reexecuted':False,
             'score_changed':False,'trained_model_modified':False}
         return analysis,output,False
     from app.services.analytics_service import AnalyticsService as A
     updated=A.analyze_transcription(transcription,context,_apply_local_learning=False,
-                                    _learned_attempt=observation,_apply_status_policy=False)
+                                    _learned_attempt=observation if attempt_eligible else None,
+                                    _learned_facts={'trace':trace} if agreement_eligible else None,
+                                    _apply_status_policy=False)
     # Use the same already-observed source events. No second inference or
     # synthetic transcript, and no saved label/management note enters them.
     updated.metadata['conversation_facts']=deepcopy(trace['effective_metadata']['conversation_facts'])
@@ -64,7 +74,12 @@ def reconcile_attempt(analysis, transcription, context, output, source_base):
         'score_changed':analysis.compliance_score!=updated.compliance_score,
         'penalties_before':deepcopy(before),'penalties_after':deepcopy(after),
         'source_sha256':trace['source'],'evidence_indices':observation['resolution']['evidence'],
-        'authority':'OBSERVED_ATTEMPT_NOT_ACCEPTED_AGREEMENT',
+        'authority':'EXISTING_RUBRIC_WITH_SOURCE_BOUND_FACTS',
+        'affected_rules':(['COLLECTION_ATTEMPT'] if attempt_eligible else [])+
+            (['AGREEMENT_OBLIGATIONS','DATE_POLICY','AMOUNT_POLICY','STATUS'] if agreement_eligible else []),
+        'agreement_input_consumed':bool((updated.metadata.get('negotiation_validation') or {}).get('learned_plan_input')),
+        'penalty_ids_removed':sorted({p['id'] for p in before}-{p['id'] for p in after}),
+        'penalty_ids_added':sorted({p['id'] for p in after}-{p['id'] for p in before}),
         'trained_model_modified':False,'weights_modified':False}
     return updated,output,True
 

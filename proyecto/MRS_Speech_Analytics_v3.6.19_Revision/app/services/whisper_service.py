@@ -138,6 +138,10 @@ class WhisperService:
     # CARGAR MODELO
     # =========================================================
 
+    def _count_inference(self,name):
+        if not hasattr(self,"inference_counters"):self.inference_counters={}
+        self.inference_counters[name]=self.inference_counters.get(name,0)+1
+
     def load_model(
         self,
         model_name: Optional[str] = None,
@@ -189,6 +193,7 @@ class WhisperService:
             == requested_config
             and getattr(self,"_loaded_model_identity",None)==model_identity
         ):
+            self._count_inference("model_reuses")
             return
 
         # -----------------------------------------------------
@@ -203,6 +208,7 @@ class WhisperService:
                 == requested_config
                 and getattr(self,"_loaded_model_identity",None)==model_identity
             ):
+                self._count_inference("model_reuses")
                 return
 
             try:
@@ -229,6 +235,7 @@ class WhisperService:
 
                 from app.services.local_model_catalog import imported_model_info
                 provenance=imported_model_info(local_source)
+                self._count_inference("model_loads")
                 self._model = new_model
                 self._loaded_model_identity=model_identity
                 self._model_provenance=provenance
@@ -291,6 +298,7 @@ class WhisperService:
             if not source:
                 source=local_model_source(str(model_source))
                 inspect_model(source,'medium')  # Never label Small as Medium.
+            previous_model=reviewer._model
             reviewer.load_model(model_name=source,device='cpu',compute_type='int8')
             if identity != local_model_identity(str(model_source)):
                 raise ValueError('El modelo Medium cambió durante su carga; no se usa esa lectura.')
@@ -298,11 +306,14 @@ class WhisperService:
             self._verified_medium_source=source
             review_model=reviewer._model
         load_seconds=time.perf_counter()-began
+        model_reused=bool(cached and previous_model is review_model)
         record=reviewer._collect_context(audio_path,data,relation,metadata,review_model,
             'Faster-Whisper:medium',focused=True,**({'existing_record':existing_record}if existing_record is not None else{}))
         if record:
             from app.services.context_audio_recovery import record_digest
             record.setdefault('stage_seconds',{})['model_load_or_reuse']=load_seconds
+            record['model_reused']=model_reused
+            record['model_configuration']={'model':str(model_source),'device':'cpu','compute_type':'int8'}
             record['record_sha256']=record_digest(record)
         return record
 
@@ -831,6 +842,7 @@ class WhisperService:
             if len(clip) == 0:
                 raise ValueError("Ventana de audio vacía")
             with self._transcription_lock:
+                self._count_inference("amount_window_attempts")
                 generated, _ = model.transcribe(
                     clip, language=language, task="transcribe", beam_size=beam,
                     vad_filter=False, word_timestamps=True,
@@ -867,6 +879,7 @@ class WhisperService:
 
         with self._transcription_lock:
 
+            self._count_inference("primary_decode_attempts")
             segment_generator, information = (
                 selected_model.transcribe(
                     str(path),

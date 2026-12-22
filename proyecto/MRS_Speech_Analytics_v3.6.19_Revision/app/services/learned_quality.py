@@ -218,12 +218,10 @@ def integrate(metadata,score,transcription,trace,resolution,plan,status,role,int
     audit['source_bound_conflicts_propagated']=len(conflict_evidence)
     # Learned privacy is an alert, never PEN003 confirmation. Even when
     # outcome propagation is refused it must reach the normative gate.
-    flags=(trace.get('privacy') or {}).get('possible_disclosures') or []
-    if flags:
-        privacy=deepcopy(combined.get('privacy_validation') or {})
-        privacy.update(review_required=True,learned_alerts=deepcopy(flags))
-        privacy.setdefault('reason','Información protegida con emisor/receptor pendientes de corroborar.')
-        combined['privacy_validation']=privacy
+    from app.services.privacy_state import reconcile as reconcile_privacy
+    reconciled_privacy,flags=reconcile_privacy(combined,trace,transcription.text)
+    if flags or (trace.get('privacy') or {}).get('possible_disclosures'):
+        combined['privacy_validation']=reconciled_privacy
     if audit.get('propagated'):
         previous=str(metadata.get('quality_contact_type') or '')
         previous_scope=('TITULAR' if previous=='TITULAR' else

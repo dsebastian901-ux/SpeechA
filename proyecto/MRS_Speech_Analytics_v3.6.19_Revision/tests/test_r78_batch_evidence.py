@@ -213,22 +213,33 @@ def test_rubric_only_adds_source_bound_attempt_fact_and_keeps_all_rules_and_poin
     baseline=function(original)
     class RemoveNewFact(ast.NodeTransformer):
         def visit_ImportFrom(self,node):
+            if node.module in {'app.services.learned_rubric_facts','app.services.privacy_state'}:return None
             if node.module=='app.services.learned_batch_evidence':
                 assert ast.unparse(node)=='from app.services.learned_batch_evidence import valid_attempt'
                 return None
             return node
+        def visit_If(self,node):
+            if isinstance(node.test,ast.Name) and node.test.id=='learned_plan':return None
+            return self.generic_visit(node)
+        def visit_Dict(self,node):
+            pairs=[(k,v) for k,v in zip(node.keys,node.values) if not(isinstance(k,ast.Constant) and k.value=='learned_plan_input')]
+            node.keys=[k for k,v in pairs];node.values=[v for k,v in pairs]
+            return self.generic_visit(node)
         def visit_Assign(self,node):
+            if any(isinstance(t,ast.Name) and t.id=='learned_plan' for t in node.targets):return None
+            if any(isinstance(t,ast.Subscript) and isinstance(t.value,ast.Name) and t.value.id=='privacy_validation' and isinstance(t.slice,ast.Constant) and t.slice.value=='state' for t in node.targets):return None
             if any(isinstance(t,ast.Name) and t.id=='learned_attempt' for t in node.targets):
                 assert ast.unparse(node)=='learned_attempt = valid_attempt(_learned_attempt, text)'
                 return None
             return self.generic_visit(node)
         def visit_BoolOp(self,node):
             node=self.generic_visit(node)
-            node.values=[v for v in node.values if not (isinstance(v,ast.Name) and v.id=='learned_attempt')]
-            return node
+            node.values=[v for v in node.values if not (isinstance(v,ast.Name) and v.id in {'learned_attempt','learned_plan'})]
+            return node.values[0] if len(node.values)==1 else node
     current=RemoveNewFact().visit(current)
-    index=next(i for i,a in enumerate(current.args.kwonlyargs) if a.arg=='_learned_attempt')
-    current.args.kwonlyargs.pop(index);current.args.kw_defaults.pop(index)
+    for arg in ('_learned_attempt','_learned_facts'):
+        index=next(i for i,a in enumerate(current.args.kwonlyargs) if a.arg==arg)
+        current.args.kwonlyargs.pop(index);current.args.kw_defaults.pop(index)
     assert ast.dump(current,include_attributes=False)==ast.dump(baseline,include_attributes=False)
 
 
