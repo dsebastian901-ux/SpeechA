@@ -19,10 +19,10 @@ class FocalCheckpoint(unittest.TestCase):
 
     def test_direct_and_pointer(self):
         p=self.write('checkpoint.json',{'items':self.items})
-        self.assertEqual(resolve_focal_checkpoint(p),p)
+        self.assertEqual(resolve_focal_checkpoint(p),p.resolve())
         before=p.read_bytes()
         result=self.write('resultado.json',{'checkpoint':'checkpoint.json'})
-        self.assertEqual(resolve_focal_checkpoint(result),p)
+        self.assertEqual(resolve_focal_checkpoint(result),p.resolve())
         self.assertEqual(before,p.read_bytes())
 
     def test_missing_empty_wrong_count(self):
@@ -44,7 +44,7 @@ class FocalCheckpoint(unittest.TestCase):
             return hashlib.sha256((json.dumps(item,ensure_ascii=False,separators=(',',':'))+'\n').encode()).hexdigest()
         doc={'items':self.items,'recovery_provenance':{'kind':'RECONSTRUCTED_FROM_R78_PER_AUDIO_DETAIL','recovered_count':23,'asr_reexecuted':False,'members':[{'item_sha256':digest(i)} for i in self.items]}}
         p=self.write('recuperado.json',doc)
-        self.assertEqual(resolve_focal_checkpoint(p),p)
+        self.assertEqual(resolve_focal_checkpoint(p),p.resolve())
         self.items[0]['result']['texto']='alterado'
         with self.assertRaises(ValueError):
             resolve_focal_checkpoint(self.write('recuperado.json',doc))
