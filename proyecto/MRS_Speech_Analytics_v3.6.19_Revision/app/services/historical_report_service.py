@@ -138,7 +138,15 @@ def metrics(rows):
     for name,values in {
         'individual_evaluation_date':[bool(r.get('evaluation_timestamp')) for r in rows],
         'individual_version_provenance':[bool(r.get('per_call_version') or r.get('analysis_engine_fingerprint')) for r in rows],
-        'complete_required_fields':[all(r.get('coverage',{}).get(k) is True for k in ('transcription','normative_evaluation','gestor','supervisor','mora','excel_linked')) for r in rows],
+        # Completa en su modalidad: con cobertura registrada manda ella
+        # (B/C no exigen Excel); sin registro se conserva el criterio previo.
+        'complete_required_fields':[
+            (r.get('audit_coverage',{}).get('complete_in_mode') is True)
+            if r.get('audit_coverage',{}).get('mode') else
+            all(r.get('coverage',{}).get(k) is True for k in ('transcription','normative_evaluation','gestor','supervisor','mora','excel_linked'))
+            for r in rows],
+        'audit_complete_in_mode':[r.get('audit_coverage',{}).get('complete_in_mode') is True for r in rows],
+        'audit_partial_in_mode':[r.get('audit_coverage',{}).get('complete_in_mode') is False for r in rows],
     }.items():
         yes=sum(values);coverage[name]={'available':yes,'negative':len(rows)-yes,'not_available':0,
             'percentage':percentage(yes,len(rows),'LLAMADAS ÚNICAS SELECCIONADAS: DISPONIBILIDAD DEL CAMPO')}
@@ -153,7 +161,12 @@ def metrics(rows):
         'quality_sum':quality_sum,'quality_average':round(quality_sum/len(conclusive),2) if conclusive else None,
         'review':len(review),'ambiguous_history':sum(r.get('ambiguous_history',False) for r in rows),
         'technical_errors':sum(technical_error(r) for r in rows),
+        # Sin relación en modalidad A no es lo mismo que modalidad B/C sin
+        # Excel: se cuentan por separado y la ausencia legítima no penaliza.
         'without_excel':sum(r['classification']=='SIN_RELACION_EXCEL' or r.get('coverage',{}).get('excel_linked') is False for r in rows) if any(r.get('coverage',{}).get('excel_linked') is not None for r in rows) else None,
+        'without_excel_relation':sum(r['classification']=='SIN_RELACION_EXCEL' for r in rows),
+        'no_excel_mode_calls':sum(r.get('audit_coverage',{}).get('mode') in {'SIN_EXCEL','SIN_EXCEL_MANUAL'} for r in rows),
+        'audit_modes':dict(Counter(r.get('audit_coverage',{}).get('mode') or 'SIN_REGISTRO' for r in rows)),
         'excluded_calls':len(rows)-len(conclusive),'exclusion_reasons':dict(exclusions),
         'severe':sum(r['severe'] for r in rows),'severe_evidence_states':dict(severe_states),
         'minor':sum(r['classification']=='FALLA_MINIMA' for r in rows),

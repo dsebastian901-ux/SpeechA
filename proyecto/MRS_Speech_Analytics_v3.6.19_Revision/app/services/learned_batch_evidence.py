@@ -91,7 +91,9 @@ def _key(value):
 
 def management_note(context):
     """Read only explicit note columns on the already-linked relation row."""
-    aliases={'nota_gestion','notas_gestion','nota_del_gestor','nota_de_gestion'}
+    # Mismos alias que la captura manual (audit_context.MANUAL_FIELDS),
+    # incluido 'nota': una nota capturada a mano no es NO_NOTE.
+    aliases={'nota_gestion','notas_gestion','nota_del_gestor','nota_de_gestion','nota'}
     candidates=[]
     for scope,data in [('context',context),('datos_excel_original',context.get('datos_excel_original') or {})]:
         for key,value in data.items():
@@ -118,6 +120,9 @@ def verify_note(metadata, transcription, context, trace=None, outcome=None):
             'inference_executed_for_note':False}
     if note is not None:
         result['note_sha256']=hashlib.sha256(note.encode()).hexdigest()
+        # Texto local para el reporte de la propia llamada (nunca se publica);
+        # sin él el fragmento de respaldo no se puede contrastar.
+        result['note_text']=note
         if trace is None:
             result.update(state='SPECIALIST_NOT_EXECUTED',claims=[])
         else:
@@ -133,7 +138,8 @@ def verify_note(metadata, transcription, context, trace=None, outcome=None):
         'installment_window':deepcopy(n.get('installment_window') or {}),
         'unresolved_accepted_plan':deepcopy(n.get('unresolved_accepted_plan') or {}),
         'authority':'EXISTING_MRS_NORMATIVE_VALIDATORS',
-        'learned_multi_part_promotion_supported':False,
+        'learned_multi_part_promotion_supported':True,
+        'learned_multi_part_max_installments':3,
         'restructure_authorization_inferred':False}
 
 

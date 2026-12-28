@@ -1199,7 +1199,13 @@ def financial_answer_evidence(text,segments=()):
 
 @shared_evidence
 def assess_home_recovery_warning(text,segments=(),mora=''):
-    applies=mora in {'1PV','2PV'};evidence=[]
+    applies=mora in {'1PV','2PV'};evidence=[];attribution_resolved=[]
+    def _actor(unit,match):
+        # Atribución independiente del diálogo para esta frase exacta;
+        # nunca se finge confirmación acústica de voz.
+        from app.services.conversation_timeline import role_evidence
+        s=normalize(unit['text']);at=normalize(text).find(s)
+        return role_evidence(text,segments,at+match.start())if at>=0 else {}
     if applies:
         for unit in sentence_evidence(text,segments):
             s=normalize(unit['text'])
@@ -1213,7 +1219,14 @@ def assess_home_recovery_warning(text,segments=(),mora=''):
                     or re.search(r'\b(?:dice que|dijo que|me dijeron que)\b[^.!?]{0,90}$',prefix)
                     or '?' in s or '¿' in s):continue
             if unit['speaker_role'] in {'TITULAR','TERCERO','INTERLOCUTOR'}:continue
-            evidence.append(dict(unit,phrase=match.group(),confirmed=unit['speaker_role']=='GESTOR'))
+            actor=_actor(unit,match)
+            if actor.get('speaker_role') in {'TITULAR','TERCERO','INTERLOCUTOR'}:
+                attribution_resolved.append(dict(unit,phrase=match.group(),
+                    resolution='EMISOR_RECEPTOR_ATRIBUIDO',role_evidence=actor))
+                continue
+            evidence.append(dict(unit,phrase=match.group(),
+                confirmed=unit['speaker_role']=='GESTOR' or actor.get('speaker_role')=='GESTOR',
+                role_evidence=actor))
     # La cobranza en bienes es un riesgo en cualquier mora. Sin atribución
     # de emisor conserva revisión; no se convierte en una amenaza confirmada.
     for unit in sentence_evidence(text,segments):
@@ -1226,13 +1239,20 @@ def assess_home_recovery_warning(text,segments=(),mora=''):
             before=s[max(0,match.start()-100):match.start()]
             if re.search(r'\b(?:no|nunca|jamas) (?:van a |va a |vamos a |pueden |podran )?(?:recuperar|cobrar)\b',match.group()):continue
             if re.search(r'\b(?:no|nunca|jamas|sin|me dijeron que|me dijo que|dijo que|dice que|supongamos que)\b[^.!?]{0,70}$',before):continue
-            from app.services.conversation_timeline import role_evidence
-            at=normalize(text).find(s)
-            actor=role_evidence(text,segments,at+match.start())if at>=0 else{}
+            actor=_actor(unit,match)
+            if actor.get('speaker_role') in {'TITULAR','TERCERO','INTERLOCUTOR'}:
+                attribution_resolved.append(dict(unit,phrase=match.group(),
+                    resolution='EMISOR_RECEPTOR_ATRIBUIDO',role_evidence=actor))
+                continue
             evidence.append(dict(unit,phrase=match.group(),confirmed=unit['speaker_role']=='GESTOR'or actor.get('speaker_role')=='GESTOR',
                 role_evidence=actor,method='COBRO_EN_BIENES_CON_ATRIBUCION_DEL_DIALOGO'))
     confirmed=any(e['confirmed'] for e in evidence)
-    return {'applies':bool(applies or evidence),'confirmed':confirmed,'review_required':bool(evidence) and not confirmed,'evidence':evidence}
+    # Una frase confirmada no borra otra sin atribuir de la misma llamada.
+    review=any(not e['confirmed'] for e in evidence)
+    return {'applies':bool(applies or evidence),'confirmed':confirmed,
+            'review_required':review,'evidence':evidence,
+            'attribution_resolved':attribution_resolved,
+            'acoustic_voice_confirmed':False}
 
 
 def _documentary_cancellation_exchange(text, segments):

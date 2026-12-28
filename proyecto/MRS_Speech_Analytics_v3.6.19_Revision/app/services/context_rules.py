@@ -103,3 +103,35 @@ def announced_hangup(text, segments=()):
         elif '?' not in value and '¿' not in value:
             unilateral.append(unit)
     return {'unilateral': unilateral, 'callback': callback}
+
+
+def holder_hangup_evidence(text, segments=()):
+    """Cuelgue anunciado por el titular, con atribución de hablante.
+
+    Nunca se infiere del último hablante, de texto entre corchetes, de una
+    cita del gestor ni de una frase sin atribuir: sin evidencia
+    conversacional atribuida (o metadatos acústicos fuera de esta función)
+    el responsable del cierre queda indeterminado.
+    """
+    pattern = re.compile(
+        r'\b(?:ya le voy a colgar|voy a colgar|te voy a colgar|yo le cuelgo|'
+        r'le voy a colgar|voy a colgar la llamada|voy a terminar la llamada)\b')
+    evidence = []
+    for unit in sentence_evidence(text, segments):
+        if unit['speaker_role'] != 'TITULAR':
+            continue
+        value = normalize(unit['text'])
+        if '?' in value or '¿' in value or '[' in unit['text']:
+            continue
+        match = pattern.search(value)
+        if not match:
+            continue
+        from app.services.speech_scope import nonassertive_prefix
+        if (nonassertive_prefix(value, match.start())
+                or re.search(r'\b(?:no|nunca|dice que|dijo que|si)\s*$',
+                             value[:match.start()])):
+            continue
+        evidence.append(dict(unit, phrase=match.group(),
+                             attribution_source='TITULAR_ANNOUNCED_HANGUP',
+                             acoustic_voice_confirmed=False))
+    return evidence

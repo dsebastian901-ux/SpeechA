@@ -219,14 +219,24 @@ def test_rubric_only_adds_source_bound_attempt_fact_and_keeps_all_rules_and_poin
                 return None
             return node
         def visit_If(self,node):
-            if isinstance(node.test,ast.Name) and node.test.id=='learned_plan':return None
+            # r80: consumo multipartes y guarda de plan no validado cuelgan
+            # de learned_plan; el resto de la rúbrica sigue intacto.
+            if any(isinstance(n,ast.Name) and n.id=='learned_plan'
+                   for n in ast.walk(node.test)):return None
             return self.generic_visit(node)
         def visit_Dict(self,node):
-            pairs=[(k,v) for k,v in zip(node.keys,node.values) if not(isinstance(k,ast.Constant) and k.value=='learned_plan_input')]
+            pairs=[(k,v) for k,v in zip(node.keys,node.values) if not(isinstance(k,ast.Constant) and k.value in {'learned_plan_input','holder_hangup_evidence','hangup_attribution_basis'})]
             node.keys=[k for k,v in pairs];node.values=[v for k,v in pairs]
             return self.generic_visit(node)
         def visit_Assign(self,node):
-            if any(isinstance(t,ast.Name) and t.id=='learned_plan' for t in node.targets):return None
+            if any(isinstance(t,ast.Name) and t.id in {'learned_plan','holder_hangup'} for t in node.targets):return None
+            if any(isinstance(t,ast.Name) and t.id=='explicit_holder_hangup' for t in node.targets):
+                # r80: cuelgue solo con anuncio atribuido al titular; se
+                # restaura la forma previa para comparar el resto intacto.
+                return ast.parse("explicit_holder_hangup = any_of([\n"
+                    "            \"voy a colgar\", \"ya le voy a colgar\", \"te voy a colgar\",\n"
+                    "            \"yo le cuelgo\",\n"
+                    "        ]) and not explicit_agent_hangup").body[0]
             if any(isinstance(t,ast.Subscript) and isinstance(t.value,ast.Name) and t.value.id=='privacy_validation' and isinstance(t.slice,ast.Constant) and t.slice.value=='state' for t in node.targets):return None
             if any(isinstance(t,ast.Name) and t.id=='learned_attempt' for t in node.targets):
                 assert ast.unparse(node)=='learned_attempt = valid_attempt(_learned_attempt, text)'

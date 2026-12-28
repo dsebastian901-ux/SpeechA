@@ -270,6 +270,13 @@ def enrich(item,row):
         'attribution':'NO DETERMINABLE SIN AUDITORÍA' if not row['human_audit']['verified'] else 'AUDITORÍA HUMANA REGISTRADA'}
     linkage=_dict(item.get('excel_relation_validation') or metadata.get('excel_relation_validation') or metadata.get('verified_excel_relation') or metadata.get('excel_linkage') or _dict(metadata.get('learned_integration')).get('excel_relation'))
     linked=True if linkage.get('valid') is True or linkage.get('verified') is True or linkage.get('state') in {'VERIFIED','LINKED'} else False if linkage.get('valid') is False or linkage.get('verified') is False or row['classification']=='SIN_RELACION_EXCEL' else None
+    audit_coverage=_dict(metadata.get('audit_coverage'))
+    row['audit_coverage']={'mode':audit_coverage.get('mode'),
+        'coverage_pct':audit_coverage.get('coverage_pct'),
+        'not_verifiable':list(audit_coverage.get('not_verifiable') or []),
+        'review_causes':list(audit_coverage.get('review_causes') or []),
+        'complete_in_mode':(not (audit_coverage.get('not_verifiable') or [])
+                            if audit_coverage else None)}
     row['coverage']={'transcription':bool(text.strip()) if 'texto' in _dict(item.get('result')) else None,
         'normative_evaluation':True if row['classification'] not in {'SIN DICTAMEN','ERROR'} and (item.get('classification') or metadata.get('shared_classification')) else None,
         'gestor':None if row['gestor'] in {'SIN GESTOR',ND,''} else True,

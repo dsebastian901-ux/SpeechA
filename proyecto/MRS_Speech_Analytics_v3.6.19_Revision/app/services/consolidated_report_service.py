@@ -32,7 +32,12 @@ MOTIVE_ADVICE = {
 }
 
 CALL_HEADERS = ['Fecha llamada', 'Día', 'Tarjeta Excel', 'Gestor', 'Supervisor', 'Archivo audio',
-                'Clasificación reportada', 'Puntaje', 'Motivo no pago', 'Falla grave reportada', 'Lote origen']
+                'Clasificación reportada', 'Puntaje', 'Motivo no pago', 'Falla grave reportada', 'Lote origen',
+                'Modalidad auditoría', 'Tipo auditoría cobertura', 'Cobertura evaluación %',
+                'Criterios no verificables', 'Causas REVISAR', 'Estatus registrado',
+                'Dictaminación autónoma', 'Coincidencia dictaminación', 'Estado conciliación',
+                'Auditoría normativa calidad antes/después', 'Validación nota gestor',
+                'Fragmento respaldo nota']
 ERROR_HEADERS = CALL_HEADERS + ['Código error', 'Categoría error', 'Descripción error', 'Grave',
                                 'Evidencia localizada', 'Ventana ASR (s)', 'Contexto ASR (no prueba del error)',
                                 'Estado de evidencia']
@@ -194,8 +199,60 @@ def _record(item, source, *, saved_only=False):
                   'evidence':evidence,'origin':'EVALUACION_CCC_GUARDADA' if labels else 'NO_DOCUMENTADO_EN_ORIGEN'}
     else:
         motive = detect_nonpayment(item)
-    record = {'file': filename, 'card': card, 'gestor': str(relation.get('gestor') or 'SIN GESTOR'),
-              'supervisor': str(relation.get('supervisor') or 'SIN SUPERVISOR'), 'date': actual_date,
+    coverage = metadata.get('audit_coverage') or {}
+    status_validation = metadata.get('status_validation') or {}
+    manual = item.get('manual_context') or {}
+    registered_status = str(relation.get('estatus_grabacion')
+                            or manual.get('estatus_grabacion') or '')
+    audit_mode = str(coverage.get('mode') or classification.get('audit_mode') or '')
+    if audit_mode in {'SIN_EXCEL', 'SIN_EXCEL_MANUAL'} and not registered_status:
+        dictation_match = 'NO APLICA — SIN DICTAMINACIÓN ORIGINAL'
+    elif status_validation.get('matches') is True:
+        dictation_match = 'COINCIDE'
+    elif status_validation.get('matches') is False:
+        dictation_match = 'NO COINCIDE'
+    else:
+        dictation_match = 'NO DETERMINADO'
+    reconciliation = metadata.get('penalty_reconciliation') or {}
+    normative_audit = metadata.get('normative_change_audit') or {}
+    specialist_status = str((metadata.get('local_learned_runtime') or {}).get('status') or '')
+    note_validation = metadata.get('management_note_validation') or {}
+    transcript_text = str(result.get('texto') or '')
+    note_fragments = []
+    for claim in note_validation.get('claims') or []:
+        if not isinstance(claim, dict):
+            continue
+        start, end = claim.get('start'), claim.get('end')
+        fragment = (transcript_text[start:end]
+                    if type(start) is int and type(end) is int
+                    and 0 <= start < end <= len(transcript_text) else '')
+        note_fragments.append(fragment or str(claim.get('quote') or ''))
+    audit_fields = {
+        'audit_mode': audit_mode,
+        'coverage_type': ('SIN_COBERTURA_REGISTRADA' if not coverage else
+                          'COMPLETA_EN_SU_MODALIDAD'
+                          if not (coverage.get('not_verifiable') or []) else 'PARCIAL'),
+        'coverage_pct': coverage.get('coverage_pct'),
+        'not_verifiable': ', '.join(coverage.get('not_verifiable') or []),
+        'review_causes': ', '.join(coverage.get('review_causes') or []),
+        'registered_status': registered_status,
+        'autonomous_status': str(status_validation.get('detected_status') or ''),
+        'dictation_match': dictation_match,
+        'reconciliation_state': str(reconciliation.get('state') or
+                                    ('ESPECIALISTA_NO_EJECUTADO'
+                                     if specialist_status in {'NOT_CONFIGURED', 'SKIPPED_NO_TEXT', ''}
+                                     else 'SIN_CONCILIACION_REGISTRADA')),
+        'normative_quality_change': (
+            f"{(normative_audit.get('before') or {}).get('quality', '')} → "
+            f"{(normative_audit.get('after') or {}).get('quality', '')}"
+            if normative_audit else ''),
+        'note_state': str(note_validation.get('state') or 'NOT_EVALUATED'),
+        'note_fragment': ' | '.join(f for f in note_fragments if f),
+    }
+    record = {'file': filename, 'card': card,
+              'gestor': str(relation.get('gestor') or manual.get('gestor') or 'SIN GESTOR'),
+              'supervisor': str(relation.get('supervisor') or manual.get('supervisor') or 'SIN SUPERVISOR'),
+              'date': actual_date, **audit_fields,
               'date_basis': date_basis, 'classification': raw_class,
               'score': item.get('compliance_score', analytics.get('compliance_score')),
               'motive': motive['primary'], 'motive_evidence': ' | '.join(dict.fromkeys(e['text'] for e in motive['evidence'])),
@@ -219,7 +276,13 @@ def _record(item, source, *, saved_only=False):
 def _call_row(r):
     return [r['date'].isoformat() if r['date'] else '', DAYS[r['date'].weekday()] if r['date'] else '',
             r['card'], r['gestor'], r['supervisor'], r['file'], r['classification'], r['score'],
-            r['motive'], 'SI' if r['severe'] else 'NO', r['source']]
+            r['motive'], 'SI' if r['severe'] else 'NO', r['source'],
+            r.get('audit_mode', ''), r.get('coverage_type', ''), r.get('coverage_pct'),
+            r.get('not_verifiable', ''), r.get('review_causes', ''),
+            r.get('registered_status', ''), r.get('autonomous_status', ''),
+            r.get('dictation_match', ''), r.get('reconciliation_state', ''),
+            r.get('normative_quality_change', ''), r.get('note_state', ''),
+            r.get('note_fragment', '')]
 
 
 def _error_rows(calls, severe_only=False):
@@ -423,6 +486,13 @@ class ConsolidatedReportService:
             'Estado de evidencia','Evidencia localizada','Ventana ASR (s)','Contexto ASR'],
             [_call_row(r)+[e['code'],e['category'],e['reason'],e['state'],e['evidence'],e['window'],r['context']]
              for r in calls for e in r.get('pending_observations',[])])
+        sheet('REVISAR', CALL_HEADERS,
+              [_call_row(r) for r in calls if r['classification'] == 'REVISAR'])
+        sheet('AUDITORIAS_COMPLETAS', CALL_HEADERS,
+              [_call_row(r) for r in calls
+               if r.get('coverage_type') == 'COMPLETA_EN_SU_MODALIDAD'])
+        sheet('AUDITORIAS_PARCIALES', CALL_HEADERS,
+              [_call_row(r) for r in calls if r.get('coverage_type') == 'PARCIAL'])
         examples = cls._examples(report)
         sheet('FALLAS_GRAVES' if family == 'GRAVES' else 'EJEMPLOS', ERROR_HEADERS, [row for r,e,row in examples])
         if report['level'] == 'DETALLADO':

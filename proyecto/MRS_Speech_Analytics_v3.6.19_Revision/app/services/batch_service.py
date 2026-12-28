@@ -938,6 +938,10 @@ class BatchService:
 
                 operational_context = {}
                 manual_context = self.manual_context_for(item)
+                if manual_context:
+                    # Trazable en checkpoint/reporte: modalidad C muestra
+                    # los datos capturados, no columnas Excel en blanco.
+                    item["manual_context"] = dict(manual_context)
                 if record is None and manual_context:
                     operational_context = dict(manual_context)
                     operational_context.setdefault("archivo_original", Path(item["path"]).name)
@@ -1123,7 +1127,11 @@ class BatchService:
                 if coverage["mode"] != "CON_EXCEL":
                     classification["dictaminacion_autonoma"] = (
                         (analytics_metadata.get("status_validation") or {}).get("detected_status"))
-                    classification["mal_dictaminado"] = None
+                    # Sin dictaminación original no hay MAL DICTAMINADO; en
+                    # modalidad C con estatus manual capturado sí procede
+                    # la comparación contra ese original.
+                    if not str(coverage_context.get("estatus_grabacion") or "").strip():
+                        classification["mal_dictaminado"] = None
                 analytics_metadata["final_result"] = operational_class
                 analytics_metadata["shared_classification"] = decision
                 from app.services.quality_decision import compliance_status_for

@@ -1,0 +1,91 @@
+# Informe r80 — segundo motor y reportes
+
+Base: `codex/r79-integracion-normativa-rendimiento` en
+`68e2ac0bbd984d62ba74cc0ee8042efa652ce56d`. Rama de trabajo local:
+`muse/r80-segundo-motor-reportes`. Sin cambios a reglas MRS, ponderaciones,
+criterios de aprobación ni políticas LEGACY_MRS/CCC; lector de Excel
+probado intacto. PEN003 intacto.
+
+## Causas raíz corregidas
+
+1. El segundo motor solo consumía planes de un pago: un convenio aceptado
+   en 2–3 parcialidades vinculado a fuente no llegaba a los validadores
+   existentes y quedaba pendiente sin causa normativa. Ahora
+   `accepted_plan` entrega las parcialidades (monto/fecha únicos, en orden,
+   con evidencia y timestamps, titular confirmado, resolución FIRME sin
+   conflicto, aceptación del titular; vetos por rechazo, transferencia,
+   tentativo o condicional posterior) y `build_schedule` las parsea para
+   que importe, fechas, ventana, comprobante y lugares los validen las
+   reglas MRS existentes. Sin parseo completo no hay promoción y queda
+   REVISAR con causa explícita. No se infiere autorización de
+   reestructura. Planes de más de 3 parcialidades quedan pendientes de
+   revisión: los validadores existentes solo soportan 2–3 y no se inventó
+   un criterio nuevo.
+2. Titular cuelga se detectaba por subcadena en cualquier hablante. Ahora
+   exige anuncio atribuido al titular en la evidencia por oración (sin
+   preguntas, corchetes ni condicionales) o metadatos acústicos; nunca
+   último hablante. `acoustic_voice_confirmed` permanece falso: no se
+   finge verificación acústica.
+3. El aviso de recuperación a domicilio mantenía REVISAR aunque la frase
+   estuviera atribuida independientemente al receptor; ahora esa
+   atribución lo resuelve y una frase confirmada no borra otra sin
+   atribuir.
+4. El reporte de lote nunca detectaba Modo B/C (buscaba `SOLO_AUDIOS`
+   mientras los productores escriben `SIN_EXCEL`/`SIN_EXCEL_MANUAL`), así
+   que B/C recibían columnas de Modo A, hoja `SIN_RELACION_EXCEL` y MAL
+   DICTAMINADO recalculado sin dictaminación original. Corregido de punta
+   a punta: modalidad declarada, dictaminación autónoma separada,
+   `NO APLICA — SIN DICTAMINACIÓN ORIGINAL`, sin hoja SIN_RELACION en B/C.
+5. Completas y parciales se mezclaban y los denominadores incluían
+   REVISAR. Ahora hay hojas `AUDITORIAS_COMPLETAS`/`AUDITORIAS_PARCIALES`,
+   cobertura y criterios no verificables por modalidad, denominador
+   concluyente declarado y causas REVISAR agregadas fuera de los
+   indicadores definitivos. Igual en consolidado e histórico (la
+   completitud se juzga dentro de su modalidad; B/C legítimo ya no cuenta
+   como «sin relación Excel»).
+6. Conciliación (`penalty_reconciliation`), auditoría normativa
+   (`normative_change_audit`) y nota de gestión contra audio eran JSON
+   crudo o invisibles. Ahora son columnas legibles: estado de conciliación
+   (incluido `ESPECIALISTA_NO_EJECUTADO`), score antes/después,
+   penalizaciones removidas/agregadas, códigos bloqueantes
+   resueltos/agregados, texto de nota, afirmaciones y fragmento exacto de
+   respaldo con offsets. El alias manual `nota` se reconoce.
+7. El reanálisis de checkpoint no generaba cobertura ni comparativo;
+   ahora registra clasificación/score/estatus antes y después en
+   `COMPARATIVO_REANALISIS` sin declarar mejora (requiere adjudicación
+   humana) y respeta B/C sin dictaminación original.
+
+## Pruebas ejecutadas (conteos reales, no aprobación)
+
+- Línea base r79 limpia antes de cambiar comportamiento: 4,322 pasadas,
+  0 fallos, 0 errores, 33 omitidas, 4,355 pruebas, 177 archivos.
+- Pruebas nuevas r80 (`tests/test_r80_segundo_motor_reportes.py`):
+  multipartes positivo y vetos (sin par, duplicado, 4 parcialidades,
+  condicional, rechazo posterior, contacto no confirmado, horario ya
+  confirmado), consumo por la rúbrica existente con obligaciones cobradas,
+  titular cuelga atribuido/no atribuido, aviso a domicilio resuelto/sin
+  resolver, reportes B y C, separación completas/parciales y denominador
+  concluyente, alias `nota`.
+- Dirigidas de áreas tocadas: 345 pasadas, 1 omitida y 1 fallo inicial en
+  la guarda AST de rúbrica, corregido declarando las adiciones r80 sin
+  debilitar el resto de la comparación.
+- Regresión completa r80 final: 4,337 pasadas, 0 fallos, 0 errores,
+  33 omitidas, 4,370 pruebas, 178 archivos, fuente sin cambios durante la
+  corrida. Dos corridas previas expusieron 1 y 2 fallos de reporte
+  (modalidad en reanálisis y columnas financieras Modo B/C); se
+  corrigieron y se re-ejecutó la regresión completa hasta verde.
+- Exportaciones sintéticas anonimizadas generadas y abiertas con
+  `verificar_reportes.py`: lote B (completa+parcial, sin hoja
+  SIN_RELACION, denominador 1, causa REVISAR), lote C (MAL DICTAMINADO
+  contra estatus manual), consolidado e histórico verificados en JSON.
+
+## Limitaciones honestas
+
+- No acredita cierre operativo, REVISAR ≤5%, cero falsas aprobaciones ni
+  500 audios/8 h: requiere tu Windows y adjudicación humana.
+- Causas que necesitan evidencia acústica/de metadatos
+  (CONTEXT_AUDIO_*, UNCERTAIN_DISCLOSURE parcial) siguen en REVISAR sin
+  esa evidencia; no se desactivó ningún control.
+- La aprobación baseline r78 no se creó ni se extendió a r80.
+- Sin instalador definitivo; paquete de actualización sobre la
+  instalación existente con respaldo previo y verificación SHA-256.

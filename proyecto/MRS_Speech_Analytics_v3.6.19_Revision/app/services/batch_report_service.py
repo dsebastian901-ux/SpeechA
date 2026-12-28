@@ -210,6 +210,11 @@ class BatchReportService:
                                  'Solicitud comprobante/ticket', 'Canal comprobante', 'Evidencia solicitud comprobante']
 
     MODE_B_HEADERS += HEADERS[-5:]
+    # Confirmación financiera también aplica con datos manuales (C), en el
+    # mismo orden que Modo A y sin duplicar parcialidades ya presentes.
+    _fin = MODE_B_HEADERS.index('Parcialidades finales confirmadas')
+    MODE_B_HEADERS[_fin:_fin] = ['Confirmación financiera', 'Saldo ASR original',
+                                 'Saldo confirmado por usuario']
 
     ARCO_HEADERS = [
         "Mención derechos ARCO",
@@ -241,9 +246,15 @@ class BatchReportService:
             'Estatus CCC registrado','Motivos CCC expresados','Motivo CCC registrado','Pregunta motivo CCC',
             'Origen motivo CCC','Coincidencia motivo CCC','Incumplimiento CCC','Revisión CCC','Evidencia CCC']
         _index = _headers.index('MRS detectado')
-        _headers[_index:_index] = ['Modalidad auditoría','Cobertura evaluación %','Criterios no verificables','Causas REVISAR','Quién termina la llamada','Dictaminación autónoma','Especialista local', 'Modelo especialista',
-                                  'Validación nota gestor', 'Evidencia nota gestor',
-                                  'Conciliación penalizaciones', 'Ruta normativa parcialidades']
+        _headers[_index:_index] = ['Modalidad auditoría','Tipo auditoría cobertura','Cobertura evaluación %','Criterios no verificables','Causas REVISAR','Quién termina la llamada','Dictaminación autónoma','Especialista local', 'Modelo especialista',
+                                  'Validación nota gestor', 'Nota gestor texto', 'Afirmaciones nota',
+                                  'Fragmento respaldo nota', 'Resultado afirmaciones nota', 'Evidencia nota gestor',
+                                  'Conciliación penalizaciones', 'Estado conciliación',
+                                  'Score antes conciliación', 'Score después conciliación',
+                                  'Penalizaciones removidas', 'Penalizaciones agregadas',
+                                  'Auditoría normativa calidad antes/después',
+                                  'Códigos bloqueantes resueltos', 'Códigos bloqueantes agregados',
+                                  'Rúbrica reejecutada', 'Ruta normativa parcialidades']
 
     @staticmethod
     def _yes_no(value) -> str:
@@ -642,7 +653,20 @@ class BatchReportService:
             or ("CUMPLE" if classification.get("cumple_puntaje") else "NO CUMPLE")
         ).strip().upper()
 
-        if status and status.get("valid") is False and status.get("review_required"):
+        # Modalidad y dictaminación original: sin Excel (B) o sin estatus
+        # manual capturado (C) no existe original contra el que dictaminar;
+        # nunca se fabrica MAL DICTAMINADO por ausencia externa.
+        manual = item.get("manual_context") or {}
+        coverage = metadata.get("audit_coverage") or {}
+        audit_mode = str(coverage.get("mode") or classification.get("audit_mode")
+                         or classification.get("modo") or "").strip().upper()
+        original_status = str(relation.get("estatus_grabacion")
+                              or manual.get("estatus_grabacion") or "").strip()
+        if audit_mode in {"SIN_EXCEL", "SIN_EXCEL_MANUAL"} and not original_status:
+            dictamen = "NO APLICA — SIN DICTAMINACIÓN ORIGINAL"
+            motivo_dictamen = ("Modalidad sin Excel: la dictaminación autónoma "
+                               "se reporta por separado; no hay MAL DICTAMINADO.")
+        elif status and status.get("valid") is False and status.get("review_required"):
             dictamen = "REVISAR"
             motivo_dictamen = cls._join_reasons(status.get("reasons") or [])
         elif status and status.get("valid") is False:
@@ -654,6 +678,21 @@ class BatchReportService:
         else:
             dictamen = "NO DETERMINADO"
             motivo_dictamen = ""
+        # Conciliación y auditoría normativa legibles (no solo JSON crudo).
+        reconciliation = metadata.get("penalty_reconciliation") or {}
+        normative_audit = metadata.get("normative_change_audit") or {}
+        specialist_status = str((metadata.get("local_learned_runtime") or {}).get("status") or "")
+        if reconciliation:
+            reconciliation_state = str(reconciliation.get("state") or "REGISTRADA")
+        elif specialist_status in {"NOT_CONFIGURED", "SKIPPED_NO_TEXT", ""}:
+            reconciliation_state = "ESPECIALISTA_NO_EJECUTADO"
+        else:
+            reconciliation_state = "SIN_CONCILIACION_REGISTRADA"
+        note_validation = metadata.get("management_note_validation") or {}
+        note_claims = [c for c in note_validation.get("claims") or [] if isinstance(c, dict)]
+        coverage_type = ("SIN_COBERTURA_REGISTRADA" if not coverage else
+                         "COMPLETA_EN_SU_MODALIDAD" if not (coverage.get("not_verifiable") or [])
+                         else "PARCIAL")
 
         invalidating_failure = any(
             isinstance(f, dict) and f.get("invalidates") is True
@@ -706,10 +745,10 @@ class BatchReportService:
             "Carpeta de etiqueta corregida": ('NO_APROBADOS_MENOR_80' if physical=='NO_APROBADO_MENOR_80' else 'APROBADAS_DURACION_MENOR' if physical=='APROBADO_DURACION_MENOR' else output_label.get('folder')) if label_applied else '',
             "Archivo original": item.get("file_name") or Path(str(item.get("path") or "")).name,
             "Nombre final": output_name,
-            "Gestor": relation.get("gestor") or "",
-            "Supervisor": relation.get("supervisor") or "",
-            "Estatus Excel": relation.get("estatus_grabacion") or "",
-            "Mora": relation.get("asignacion") or "",
+            "Gestor": relation.get("gestor") or manual.get("gestor") or "",
+            "Supervisor": relation.get("supervisor") or manual.get("supervisor") or "",
+            "Estatus Excel": relation.get("estatus_grabacion") or manual.get("estatus_grabacion") or "",
+            "Mora": relation.get("asignacion") or manual.get("asignacion") or manual.get("mora") or "",
             "Campaña": relation.get("campana") or "",
             "Corte aplicado": negotiation.get("cut_applied") if negotiation.get("cut_applied") is not None else "",
             "Fecha de pago calculada": negotiation.get("calculated_payment_date") or "",
@@ -767,17 +806,41 @@ class BatchReportService:
             "Revisión CCC": json.dumps((metadata.get('bradescard_policy_validation') or {}).get('review_reasons',[]),ensure_ascii=False),
             "Evidencia CCC": json.dumps((metadata.get('bradescard_policy_validation') or {}).get('evidence',[]),ensure_ascii=False),
             "Penalizaciones": " | ".join(penalty_text),
-            "Modalidad auditoría": (metadata.get('audit_coverage') or {}).get('mode',''),
-            "Cobertura evaluación %": (metadata.get('audit_coverage') or {}).get('coverage_pct'),
-            "Criterios no verificables": ", ".join((metadata.get('audit_coverage') or {}).get('not_verifiable') or []),
-            "Causas REVISAR": ", ".join((metadata.get('audit_coverage') or {}).get('review_causes') or []),
-            "Quién termina la llamada": ((metadata.get('audit_coverage') or {}).get('hangup') or {}).get('origin','INDETERMINADO'),
+            "Modalidad auditoría": coverage.get('mode',''),
+            "Tipo auditoría cobertura": coverage_type,
+            "Cobertura evaluación %": coverage.get('coverage_pct'),
+            "Criterios no verificables": ", ".join(coverage.get('not_verifiable') or []),
+            "Causas REVISAR": ", ".join(coverage.get('review_causes') or []),
+            "Quién termina la llamada": (coverage.get('hangup') or {}).get('origin','INDETERMINADO'),
             "Dictaminación autónoma": (metadata.get('status_validation') or {}).get('detected_status',''),
             "Especialista local": (metadata.get('local_learned_runtime') or {}).get('status','NOT_CONFIGURED'),
             "Modelo especialista": (metadata.get('local_learned_runtime') or {}).get('model_id',''),
-            "Validación nota gestor": (metadata.get('management_note_validation') or {}).get('state','NOT_EVALUATED'),
-            "Evidencia nota gestor": json.dumps(metadata.get('management_note_validation') or {},ensure_ascii=False),
-            "Conciliación penalizaciones": json.dumps(metadata.get('penalty_reconciliation') or {},ensure_ascii=False),
+            "Validación nota gestor": note_validation.get('state','NOT_EVALUATED'),
+            "Nota gestor texto": note_validation.get('note_text',''),
+            "Afirmaciones nota": " | ".join(str(c.get('quote') or '') for c in note_claims),
+            "Fragmento respaldo nota": " | ".join(
+                (transcription[c['start']:c['end']]
+                 if type(c.get('start')) is int and type(c.get('end')) is int
+                 and 0 <= c['start'] < c['end'] <= len(transcription) else '')
+                + (f" [{c.get('start')}–{c.get('end')}]"
+                   if c.get('start') is not None else '') for c in note_claims),
+            "Resultado afirmaciones nota": " | ".join(str(c.get('result') or '') for c in note_claims),
+            "Evidencia nota gestor": json.dumps(note_validation,ensure_ascii=False),
+            "Conciliación penalizaciones": json.dumps(reconciliation,ensure_ascii=False),
+            "Estado conciliación": reconciliation_state,
+            "Score antes conciliación": reconciliation.get('score_before',''),
+            "Score después conciliación": reconciliation.get('score_after',''),
+            "Penalizaciones removidas": ", ".join(reconciliation.get('penalty_ids_removed') or []),
+            "Penalizaciones agregadas": ", ".join(reconciliation.get('penalty_ids_added') or []),
+            "Auditoría normativa calidad antes/después": (
+                f"{(normative_audit.get('before') or {}).get('quality','')} → "
+                f"{(normative_audit.get('after') or {}).get('quality','')}"
+                if normative_audit else "ESPECIALISTA_NO_EJECUTADO"
+                if reconciliation_state == "ESPECIALISTA_NO_EJECUTADO" else ""),
+            "Códigos bloqueantes resueltos": ", ".join(normative_audit.get('resolved_codes') or []),
+            "Códigos bloqueantes agregados": ", ".join(normative_audit.get('added_codes') or []),
+            "Rúbrica reejecutada": cls._yes_no(normative_audit.get('rubric_reexecuted'))
+                if normative_audit else "",
             "Ruta normativa parcialidades": json.dumps(metadata.get('learned_financial_policy_route') or {},ensure_ascii=False),
             "Fallas críticas": cls._join_reasons(failures),
             "Reglas aplicadas": cls._rules_applied(metadata),
@@ -1036,14 +1099,17 @@ class BatchReportService:
 
         rows = [cls._row_from_item(item) for item in source_items]
 
-        # Modo B se identifica porque el Batch clasifica explícitamente como
-        # SOLO_AUDIOS. Si no existe esa marca, se conserva el reporte Modo A.
-        mode_b = bool(source_items) and all(
-            str((item.get("classification") or {}).get("modo") or "").strip().upper()
-            == "SOLO_AUDIOS"
-            for item in source_items
-            if item.get("classification")
-        )
+        # Modalidad real registrada por el lote (audit_coverage/clasificación):
+        # CON_EXCEL=A, SIN_EXCEL=B, SIN_EXCEL_MANUAL=C. Sin marca se conserva A.
+        def _item_mode(item):
+            meta = item.get("analytics_metadata") or (item.get("analytics") or {}).get("metadata") or {}
+            cls_item = item.get("classification") or {}
+            return str((meta.get("audit_coverage") or {}).get("mode")
+                       or cls_item.get("audit_mode") or cls_item.get("modo")
+                       or "").strip().upper()
+        modes = {_item_mode(item) for item in source_items if _item_mode(item)}
+        mode_b = bool(modes) and modes <= {"SIN_EXCEL", "SIN_EXCEL_MANUAL", "SOLO_AUDIOS"}
+        mode_c = "SIN_EXCEL_MANUAL" in modes
         headers = cls.MODE_B_HEADERS if mode_b else cls.HEADERS
 
         wb = Workbook()
@@ -1106,10 +1172,25 @@ class BatchReportService:
             ("PENDIENTES_PROCESAMIENTO", "PENDIENTE"),
         ]
         for sheet_name, category in category_sheets:
+            # Sin Excel no existe relación que corregir: la hoja no aplica.
+            if mode_b and category == "SIN_RELACION_EXCEL":
+                continue
             cws = wb.create_sheet(sheet_name[:31])
             cws.append(headers)
             for row in rows:
                 if str(row.get("Clasificación física") or "").upper() == category:
+                    cws.append([row.get(h, "") for h in headers])
+            cls._style_sheet(cws)
+
+        # Auditorías completas separadas de parciales según cobertura en su
+        # modalidad; REVISAR no se mezcla con indicadores definitivos.
+        for sheet_name, coverage_type in (
+                ("AUDITORIAS_COMPLETAS", "COMPLETA_EN_SU_MODALIDAD"),
+                ("AUDITORIAS_PARCIALES", "PARCIAL")):
+            cws = wb.create_sheet(sheet_name)
+            cws.append(headers)
+            for row in rows:
+                if row.get("Tipo auditoría cobertura") == coverage_type:
                     cws.append([row.get(h, "") for h in headers])
             cls._style_sheet(cws)
 
@@ -1198,8 +1279,43 @@ class BatchReportService:
         summary_ws.append(["INDICADOR", "VALOR"])
         summary_ws.append([
             "Modo de procesamiento",
-            "Modo B · Solo audios" if mode_b else "Modo A · Audios + Excel",
+            ("Modo C · Sin Excel + datos manuales" if mode_c else
+             "Modo B · Solo audios" if mode_b else "Modo A · Audios + Excel"),
         ])
+        if processed_only:
+            summary_ws.append(["Alcance del reporte",
+                               f"PARCIAL DE PROCESAMIENTO: {total} de {len(items)} audios del lote incluidos en este corte"])
+        # Denominadores declarados: REVISAR/SIN_RELACION_EXCEL/ERROR/PENDIENTE
+        # no entran al indicador concluyente de aprobación ni al score medio.
+        conclusive = [r for r in rows if r.get("Clasificación física") not in
+                      {"REVISAR", "SIN_RELACION_EXCEL", "ERROR", "PENDIENTE", "SIN_VOZ"}]
+        conclusive_scores = [float(r["Score"]) for r in conclusive
+                             if r.get("Score") not in ("", None)]
+        summary_ws.append(["Auditorías completas en su modalidad",
+                           sum(r.get("Tipo auditoría cobertura") == "COMPLETA_EN_SU_MODALIDAD" for r in rows)])
+        summary_ws.append(["Auditorías parciales por cobertura",
+                           sum(r.get("Tipo auditoría cobertura") == "PARCIAL" for r in rows)])
+        for _mode_name in ("CON_EXCEL", "SIN_EXCEL", "SIN_EXCEL_MANUAL"):
+            _count = sum(r.get("Modalidad auditoría") == _mode_name for r in rows)
+            if _count:
+                summary_ws.append([f"Llamadas modalidad {_mode_name}", _count])
+        summary_ws.append(["Denominador concluyente aprobación", len(conclusive)])
+        summary_ws.append(["% aprobación concluyente",
+                           round(100.0 * approved / len(conclusive), 2) if conclusive else 0.0])
+        summary_ws.append(["Score promedio concluyente",
+                           round(sum(conclusive_scores) / len(conclusive_scores), 2)
+                           if conclusive_scores else 0.0])
+        _cause_counts = Counter()
+        for r in rows:
+            if r.get("Clasificación física") == "REVISAR":
+                for _cause in str(r.get("Causas REVISAR") or "").split(","):
+                    if _cause.strip():
+                        _cause_counts[_cause.strip()] += 1
+        for _cause, _count in sorted(_cause_counts.items()):
+            summary_ws.append([f"Causa REVISAR: {_cause}", _count])
+        if _cause_counts:
+            summary_ws.append(["Nota causas REVISAR",
+                               "Una llamada puede tener varias causas; la suma puede superar el total REVISAR."])
         summary_ws.append(["Total audios", total])
         summary_ws.append(["Audios procesados", processed_total])
         summary_ws.append(["Pendientes de procesamiento", pending_processing])
@@ -1441,8 +1557,10 @@ class BatchReportService:
         if not processed:
             raise ValueError("Todavía no hay audios procesados para generar el reporte parcial.")
 
+        # Se pasa el lote completo para declarar el alcance (X de N);
+        # generate_report filtra a procesados con processed_only.
         return cls.generate_report(
-            items=processed,
+            items=items,
             output_directory=output_directory,
             minimum_score=minimum_score,
             report_filename="Reporte_Parcial_Lote.xlsx",

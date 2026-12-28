@@ -199,6 +199,44 @@ def reanalyze_checkpoint(checkpoint_path, output_directory=None, *, relation_exc
             decision = AnalyticsService.shared_quality_decision(
                 analysis.metadata, analysis.compliance_score, old.get("puntaje_minimo") or 80,
                 transcription.duration_seconds, base)
+            # Comparativo antes/después y cobertura por modalidad: el
+            # reanálisis no debe dejar modalidad/cobertura/causas en blanco
+            # ni perder la clasificación anterior.
+            previous_metadata = item.get("analytics_metadata") or {}
+            item["reanalysis_comparison"] = {
+                "previous_classification": old.get("clasificacion"),
+                "new_classification": decision["clasificacion"],
+                "previous_score": item.get("compliance_score"),
+                "new_score": analysis.compliance_score,
+                "previous_detected_status": (previous_metadata.get("status_validation") or {}).get("detected_status"),
+                "new_detected_status": (analysis.metadata.get("status_validation") or {}).get("detected_status"),
+                "human_adjudicated_improvement": False,
+            }
+            from app.services.audit_context import coverage_evaluation
+            _mode = ((previous_metadata.get("audit_coverage") or {}).get("mode")
+                     or old.get("audit_mode") or old.get("modo")
+                     or {"A": "CON_EXCEL", "B": "SIN_EXCEL",
+                         "CON_EXCEL": "CON_EXCEL", "SIN_EXCEL": "SIN_EXCEL",
+                         "SIN_EXCEL_MANUAL": "SIN_EXCEL_MANUAL"}.get(payload.get("mode"))
+                     or ("SIN_EXCEL_MANUAL" if item.get("manual_context")
+                         else "CON_EXCEL" if (relation.get("estatus_grabacion")
+                                              or relation.get("numero_de_tarjeta"))
+                         else "SIN_EXCEL"))
+            _coverage_context = dict(relation)
+            _coverage_context.update(item.get("manual_context") or {})
+            _coverage = coverage_evaluation(_mode, _coverage_context,
+                                            analysis.metadata, decision)
+            analysis.metadata["audit_coverage"] = _coverage
+            decision = {**decision, "audit_mode": _coverage["mode"],
+                        "coverage_pct": _coverage["coverage_pct"],
+                        "not_verifiable": _coverage["not_verifiable"],
+                        "review_causes": _coverage["review_causes"],
+                        "hangup_origin": _coverage["hangup"]["origin"]}
+            if _mode != "CON_EXCEL" and not str(
+                    _coverage_context.get("estatus_grabacion") or "").strip():
+                decision["mal_dictaminado"] = None
+                decision["dictaminacion_autonoma"] = (
+                    (analysis.metadata.get("status_validation") or {}).get("detected_status"))
             analysis.metadata["final_result"] = decision["clasificacion"]
             analysis.metadata["shared_classification"] = decision
             from app.services.quality_decision import compliance_status_for
@@ -249,6 +287,20 @@ def reanalyze_checkpoint(checkpoint_path, output_directory=None, *, relation_exc
     note.append(["Audios ausentes", relecturas['sin_audio']])
     note.append(["Modelo local ausente", relecturas['sin_modelo']])
     note.append(["Errores de relectura", relecturas['errores']])
+    comparison = workbook.create_sheet("COMPARATIVO_REANALISIS")
+    comparison.append(["Archivo", "Clasificación anterior", "Clasificación nueva",
+                       "Score anterior", "Score nuevo", "Estatus detectado anterior",
+                       "Estatus detectado nuevo", "Mejora adjudicada por humano"])
+    for _item in updated["items"]:
+        _cmp = _item.get("reanalysis_comparison") or {}
+        if _cmp:
+            comparison.append([_item.get("file_name", ""),
+                               _cmp.get("previous_classification"),
+                               _cmp.get("new_classification"),
+                               _cmp.get("previous_score"), _cmp.get("new_score"),
+                               _cmp.get("previous_detected_status"),
+                               _cmp.get("new_detected_status"),
+                               "NO — requiere adjudicación humana"])
     if mora_update is not None:
         note.append(['Moras faltantes recuperadas del Excel',mora_update['filled']])
         note.append(['Moras existentes conservadas',mora_update['already_present']])

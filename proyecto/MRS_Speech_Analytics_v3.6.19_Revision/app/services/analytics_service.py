@@ -34,7 +34,7 @@ from app.services.asr_amount_recovery import validated_entries
 from app.services.mora_payment_policy import payment_policy, two_installment_window, LIQUIDATION_MORAS
 from app.services.amount_review_service import amount_review_status
 from app.services.account_source_validation import validate_account_source
-from app.services.context_rules import unknown_debtor_statement, prohibited_threat, announced_hangup
+from app.services.context_rules import unknown_debtor_statement, prohibited_threat, announced_hangup, holder_hangup_evidence
 from app.services.operational_script_evidence import company_alias_evidence, receipt_request_evidence, remaining_payment_proposals
 from app.services.treatment_evidence import mistreatment_reports, dismissive_message_evidence, offensive_asr_variants
 from app.services.call_wait_evidence import assess_call_wait
@@ -2179,6 +2179,19 @@ class AnalyticsService:
                 'contextual_confirmation_events':[], 'source':learned_plan['source']}
         commitment_confirmation = active_negotiation['commitment']
         accepted_schedule = active_negotiation['schedule']
+        if learned_plan and learned_plan.get('multi_part') and not accepted_schedule['confirmed']:
+            # Multipartes/reestructura: horario vinculado a fuente para los
+            # validadores MRS existentes; sin parseo completo queda REVISAR.
+            from app.services.learned_rubric_facts import build_schedule
+            _schedule=build_schedule(learned_plan,lambda literal:
+                cls._extract_payment_promise_date_details(literal,call_date),
+                parsed_call_date.isoformat() if parsed_call_date else None)
+            if _schedule:
+                accepted_schedule=_schedule
+                active_negotiation['kind']='SCHEDULE'
+                active_negotiation['schedule']=accepted_schedule
+            else:
+                learned_plan=dict(learned_plan,multi_part_unvalidated=True)
         formalization_pattern=r'\b(?:genero|generamos|confirmo|confirmamos|activamos) (?:su |el |un )?convenio\b'
         named_agreement=bool(agent_statement(text,segments,formalization_pattern))
         from app.services.final_validation_confirmation import confirmed_validation_plan
@@ -2611,10 +2624,10 @@ class AnalyticsService:
         hangup_evidence = announced_hangup(text, segments)
         explicit_agent_hangup = bool(hangup_evidence['unilateral'])
         callback_proposed = bool(hangup_evidence['callback'])
-        explicit_holder_hangup = any_of([
-            "voy a colgar", "ya le voy a colgar", "te voy a colgar",
-            "yo le cuelgo",
-        ]) and not explicit_agent_hangup
+        # Solo anuncio atribuido al titular; nunca último hablante,
+        # corchetes ni frase sin atribuir.
+        holder_hangup = holder_hangup_evidence(text, segments)
+        explicit_holder_hangup = bool(holder_hangup) and not explicit_agent_hangup
 
         segments = context.get("_segments") or []
         duration_seconds = float(context.get("_duration_seconds") or 0.0)
@@ -2727,6 +2740,9 @@ class AnalyticsService:
             "trailing_silence_seconds": round(trailing_silence, 2),
             "explicit_agent_hangup": explicit_agent_hangup,
             "explicit_holder_hangup": explicit_holder_hangup,
+            "holder_hangup_evidence": holder_hangup,
+            "hangup_attribution_basis": ("TITULAR_ANNOUNCED_HANGUP" if explicit_holder_hangup
+                                          else "SIN_EVIDENCIA_ATRIBUIDA"),
             "abandonment_review": abandonment_review,
             "callback_proposed": callback_proposed,
             "callback_evidence": hangup_evidence['callback'],
@@ -4761,6 +4777,13 @@ class AnalyticsService:
         unresolved_plan=unresolved_accepted_plan(
             financial_plan_text,plan,schedule_dates,[]if active_negotiation['plan_scope_proven'] or reviewed_plan else segments)
         negotiation_validation['unresolved_accepted_plan']=unresolved_plan
+        if learned_plan and learned_plan.get('multi_part_unvalidated'):
+            # Parcialidades del especialista sin parseo completo/creciente:
+            # no se promueven ni se ocultan tras el compromiso general.
+            negotiation_validation['review_required']=True
+            negotiation_validation['valid']=False
+            negotiation_validation['reasons'].append(
+                'Plan de varias parcialidades sin importes/fechas validados por completo; revisar calendario antes de aprobar.')
         if contact_type=='TITULAR' and not payment_confirmation_case and unresolved_plan['review_required']:
             negotiation_validation['review_required']=True
             negotiation_validation['valid']=False
