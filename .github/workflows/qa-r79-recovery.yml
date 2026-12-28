@@ -1,0 +1,28 @@
+name: R79 checkpoint recovery and portable candidate
+on:
+  push:
+    branches: [codex/recovery-r79-20261228]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  focal:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validación focal de los 23 registros sintéticos
+        working-directory: validacion/r79-integracion-normativa-rendimiento
+        run: python -m unittest -v test_checkpoint_focal
+      - name: Generar paquete fijado sin datos ni modelos
+        run: python validacion/r79-integracion-normativa-rendimiento/crear_paquete.py --output dist/MRS_R79_FOCAL_RECOVERY_WINDOWS11.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MRS_R79_FOCAL_RECOVERY_WINDOWS11
+          path: dist/*
+          if-no-files-found: error

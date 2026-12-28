@@ -13,6 +13,54 @@ def write(p,v):
     p=Path(p);p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(v,ensure_ascii=False,indent=2),encoding='utf-8')
 
 
+def resolve_focal_checkpoint(reference):
+    """Resolve a pilot result pointer or validate the 23-item input read-only.
+    An explicitly recovered wrapper is never presented as the original hash.
+    """
+    origin=Path(reference).expanduser().resolve()
+    if not origin.is_file():
+        raise ValueError('No existe el archivo indicado. Seleccione resultado.json del piloto o el checkpoint recuperado de 23 audios.')
+    doc=read(origin)
+    source=origin
+    # Only an explicit checkpoint pointer, never a guessed search or SUMMARY.
+    if isinstance(doc,dict) and not isinstance(doc.get('items'),list):
+        pointer=doc.get('checkpoint')
+        if not isinstance(pointer,str) or not pointer.strip():
+            raise ValueError('El archivo no contiene items ni una ruta checkpoint del piloto.')
+        source=Path(pointer).expanduser()
+        if not source.is_absolute():source=origin.parent/source
+        source=source.resolve()
+        if not source.is_file():raise ValueError('El checkpoint señalado en resultado.json no existe: '+str(source))
+        doc=read(source)
+    items=doc.get('items') if isinstance(doc,dict) else None
+    if not isinstance(items,list) or len(items)!=23:
+        raise ValueError('El piloto focal requiere exactamente 23 registros, no '+str(len(items) if isinstance(items,list) else 0)+'.')
+    names=set()
+    for item in items:
+        if not isinstance(item,dict) or item.get('status')!='completado':
+            raise ValueError('El checkpoint contiene un registro sin finalizar.')
+        name=item.get('file_name')
+        data=item.get('result')
+        if not isinstance(name,str) or not name.strip() or name.casefold() in names:
+            raise ValueError('Nombre de audio ausente o duplicado.')
+        names.add(name.casefold())
+        if not isinstance(data,dict) or not str(data.get('texto') or '').strip() or not isinstance(data.get('segmentos'),list) or not data['segmentos']:
+            raise ValueError('Falta transcripción o segmentos de una llamada; no se reconstruirá evidencia ausente.')
+    recovery=doc.get('recovery_provenance')
+    if recovery is not None:
+        if not isinstance(recovery,dict) or recovery.get('kind')!='RECONSTRUCTED_FROM_R78_PER_AUDIO_DETAIL' or recovery.get('recovered_count')!=23 or recovery.get('asr_reexecuted') is not False:
+            raise ValueError('Procedencia del checkpoint recuperado inválida.')
+        members=recovery.get('members')
+        if not isinstance(members,list) or len(members)!=23:raise ValueError('Inventario de recuperación incompleto.')
+        for item,member in zip(items,members):
+            content=(json.dumps(item,ensure_ascii=False,separators=(',',':'))+'\n').encode('utf-8')
+            if not isinstance(member,dict) or hashlib.sha256(content).hexdigest()!=member.get('item_sha256'):
+                raise ValueError('Un registro recuperado no coincide con su huella de origen.')
+        print('RECUPERADO: 23 registros R78 íntegros; envoltura reconstruida, SHA nuevo. No es el JSON original.')
+    print('CHECKPOINT_VALIDADO: 23 registros; archivo '+str(source),flush=True)
+    return source
+
+
 def check_package():
     m=read(ROOT/'PAQUETE.json')
     for name,digest in m['files'].items():
@@ -139,7 +187,7 @@ def main():
     p=argparse.ArgumentParser();p.add_argument('--checkpoint',type=Path);p.add_argument('--models',type=Path);p.add_argument('--settings',type=Path);p.add_argument('--authorization',type=Path);p.add_argument('--output',type=Path,default=ROOT/'EJECUCIONES');p.add_argument('--prepare-authorization',type=Path);p.add_argument('--worker',choices=VERSIONS);p.add_argument('--run',type=Path);a=p.parse_args();m=check_package()
     if a.prepare_authorization:
         from datetime import datetime,timezone
-        source=a.prepare_authorization.resolve()
+        source=resolve_focal_checkpoint(a.prepare_authorization)
         print('Autoriza SOLO reanálisis de reglas r79 sobre el checkpoint indicado. No producción ni nueva transcripción. No amplía la aprobación Whisper r78.')
         operator=input('Nombre de quien autoriza: ').strip()
         if not operator or input('Escriba AUTORIZO REANALISIS R79 para registrar su aprobación: ').strip()!='AUTORIZO REANALISIS R79':raise ValueError('No autorizado')
@@ -150,7 +198,7 @@ def main():
         print('Registro nuevo AUTORIZACION_R79.json. No se ejecutó el análisis.');return 0
     if a.worker:return worker(a.run,a.worker)
     if not all((a.checkpoint,a.models,a.settings,a.authorization)):p.error('Indique --checkpoint --models --settings --authorization. Lea LEEME.md; no ejecuta ASR.')
-    source=a.checkpoint.resolve();models=a.models.resolve();settings=a.settings.resolve()
+    source=resolve_focal_checkpoint(a.checkpoint);models=a.models.resolve();settings=a.settings.resolve()
     if not source.is_file() or not models.is_dir() or not settings.is_dir():raise ValueError('Seleccione checkpoint, modelos y preferencias existentes; no se sustituyen políticas por defecto')
     authorize(read(a.authorization),sha(source),m['versions']['r79'])
     run=a.output.resolve()/('focal-r79-'+uuid.uuid4().hex)

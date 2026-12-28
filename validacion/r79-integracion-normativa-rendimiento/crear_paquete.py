@@ -21,8 +21,8 @@ def build(output,revision):
     values['.gitignore']=b'EJECUCIONES/\n*.local.json\nAUTORIZACION_R79.json\n'
     for name in values:
         if name.endswith('.cmd'):values[name]=values[name].replace(b'\r\n',b'\n').replace(b'\n',b'\r\n')
-    m={'schema':'mrs-r79-focal-replay-1','versions':versions,'branch':'codex/r79-integracion-normativa-rendimiento',
-        'package_version':'r79-focal-1','asr_reexecuted':False,'production_authorized':False,
+    m={'schema':'mrs-r79-focal-replay-1','versions':versions,'branch':'codex/recovery-r79-20261228',
+        'package_version':'r79-focal-2','asr_reexecuted':False,'production_authorized':False,
         'models_modified':False,'installer':False,'operational_closure':False,
         'files':{n:hashlib.sha256(raw).hexdigest() for n,raw in values.items()}}
     values['PAQUETE.json']=json.dumps(m,ensure_ascii=False,indent=2).encode()
