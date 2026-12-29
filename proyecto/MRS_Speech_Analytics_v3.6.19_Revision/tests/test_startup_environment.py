@@ -53,3 +53,19 @@ def test_main_ready_only_when_the_selected_interpreter_is_complete(monkeypatch,c
     monkeypatch.setattr(check,'missing_components',lambda:[])
     assert check.main()==0
     assert 'Componentes locales verificados'in capsys.readouterr().out
+
+
+def test_missing_optional_export_components_do_not_block_startup(monkeypatch,capsys):
+    def importer(name):
+        if name in {'docx','pptx'}:
+            raise ModuleNotFoundError(name)
+    assert check.missing_components(importer)==[]
+    assert [row[0] for row in check.optional_missing_components(importer)]==[
+        'python-docx','python-pptx']
+    monkeypatch.setattr(check,'missing_components',lambda:[])
+    monkeypatch.setattr(check,'optional_missing_components',
+                        lambda:[('python-pptx','ModuleNotFoundError','pptx')])
+    assert check.main()==0
+    output=capsys.readouterr().out
+    assert 'Opcional no disponible' in output and 'PowerPoint' in output
+    assert 'reportes Excel' in output

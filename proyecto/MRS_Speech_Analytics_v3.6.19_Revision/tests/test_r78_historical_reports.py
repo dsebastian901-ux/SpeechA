@@ -143,3 +143,18 @@ def test_management_priorities_and_word_preserve_reported_normative_evidence(tmp
     doc=Document(next(p for p in paths if p.suffix=='.docx'));text='\n'.join(p.text for p in doc.paragraphs)
     assert 'EVIDENCIA SINTÉTICA GUARDADA' in text and '12–15' in text
     assert 'Incrementos de puntaje automáticos' in text and 'descensos' in text
+
+
+def test_export_without_pptx_generates_xlsx_and_reports_unavailable(tmp_path,monkeypatch):
+    import sys
+    monkeypatch.setitem(sys.modules,'pptx',None)
+    d=H.load([checkpoint(tmp_path,'a.json',[call()])])
+    out=generate(d,tmp_path/'exports',formats=('xlsx','pptx','docx'))
+    paths=[Path(p) for p in out['files']]
+    assert any(p.suffix=='.xlsx' for p in paths)
+    assert any(p.suffix=='.docx' for p in paths)
+    assert not any(p.suffix=='.pptx' for p in paths)
+    assert out['unavailable_formats'][0]['format']=='pptx'
+    assert 'PowerPoint no disponible' in out['unavailable_formats'][0]['message']
+    manifest=json.loads(next(p for p in paths if p.name=='MANIFIESTO.json').read_text())
+    assert manifest['unavailable_formats'][0]['package']=='python-pptx'

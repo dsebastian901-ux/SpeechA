@@ -237,7 +237,13 @@ class HistoricalReportsPanel(ctk.CTkFrame):
                 if kind=='error':self.status.configure(text=data);messagebox.showerror('Reportes',data,parent=self);continue
                 operation,payload=data
                 if operation=='loaded':self.load_dataset(payload)
-                else:self.status.configure(text='Exportación terminada: '+payload['directory'])
+                else:
+                    unavailable=payload.get('unavailable_formats') or []
+                    text='Exportación terminada: '+payload['directory']
+                    if unavailable:
+                        text+=' | No generado: '+'; '.join(item['message'] for item in unavailable)
+                        messagebox.showwarning('Reportes',text,parent=self)
+                    self.status.configure(text=text)
         except Empty:pass
         if not self._destroyed:self.poll_id=self.after(100,self.poll)
 

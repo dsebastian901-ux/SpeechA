@@ -140,8 +140,15 @@ class ConsolidatedReportsDialog(ctk.CTkToplevel):
             self.status.configure(text='Lotes cargados. Las notas y datos faltantes se incluyen en el Excel; no se redictaminaron llamadas.')
         else:
             files = '\n'.join(result['files'].values())
-            self.status.configure(text=f"Reporte generado: {result['calls']} evaluaciones seleccionadas.")
-            messagebox.showinfo('Reportes generados', files, parent=self)
+            unavailable = result.get('unavailable_formats') or []
+            self.status.configure(text=f"Reporte generado: {result['calls']} evaluaciones seleccionadas."
+                                  + (' ' + ' '.join(item['message'] for item in unavailable) if unavailable else ''))
+            if unavailable:
+                messagebox.showwarning('Reportes generados con formato no disponible',
+                                       files + '\n\nNo generado: ' + '\n'.join(item['message'] for item in unavailable),
+                                       parent=self)
+            else:
+                messagebox.showinfo('Reportes generados', files, parent=self)
         self.generate_button.configure(state='normal' if self.dataset else 'disabled')
 
     def _close(self):

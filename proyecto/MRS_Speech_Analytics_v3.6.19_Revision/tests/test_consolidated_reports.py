@@ -204,3 +204,17 @@ def test_consolidation_and_word_generation_do_not_use_network(tmp_path,monkeypat
     monkeypatch.setattr(socket.socket,'connect',forbidden)
     data=C.load([checkpoint(tmp_path,'uno',[call(1,grave=True)])])
     assert C.generate(data,tmp_path/'out',family='GRAVES',formats=('xlsx','docx'))['calls']==1
+
+
+def test_word_unavailable_without_docx_but_excel_generated(tmp_path,monkeypatch):
+    import sys
+    monkeypatch.setitem(sys.modules,'docx',None)
+    # _word importa docx y docx.shared: None en sys.modules -> ImportError
+    monkeypatch.setitem(sys.modules,'docx.shared',None)
+    data=C.load([checkpoint(tmp_path,'uno',[call(1,grave=True)])])
+    out=C.generate(data,tmp_path/'out',family='GRAVES',formats=('xlsx','docx'))
+    assert set(out['files'])=={'xlsx'}
+    assert out['unavailable_formats'][0]['format']=='docx'
+    assert 'Word no disponible' in out['unavailable_formats'][0]['message']
+    with pytest.raises(ValueError,match='Word no disponible'):
+        C.generate(data,tmp_path/'out2',family='GRAVES',formats=('docx',))

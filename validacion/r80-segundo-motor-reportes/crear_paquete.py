@@ -21,7 +21,10 @@ def build(output: Path) -> dict:
     tracked = subprocess.check_output(
         ["git", "ls-files", "--",
          "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/app",
-         "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/main.py"],
+         "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/main.py",
+         # El chequeo de arranque viaja: docx/pptx opcionales no deben
+         # declarar inoperante el programa en la instalación de Danny.
+         "proyecto/MRS_Speech_Analytics_v3.6.19_Revision/tools/check_startup_environment.py"],
         cwd=ROOT, text=True).splitlines()
     # Archivos nuevos aún sin commit de la rama r80 también viajan.
     untracked = subprocess.check_output(
@@ -51,7 +54,7 @@ def build(output: Path) -> dict:
         "schema": "mrs-r80-actualizacion-1",
         "branch": branch,
         "base_commit": base,
-        "package_version": "r80-segundo-motor-reportes-3-actualizador-autolocaliza",
+        "package_version": "r80-segundo-motor-reportes-4-dependencias-opcionales",
         "installer": False,
         "production_authorized": False,
         "operational_closure": False,

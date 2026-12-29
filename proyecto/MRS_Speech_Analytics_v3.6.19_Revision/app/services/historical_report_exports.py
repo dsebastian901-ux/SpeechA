@@ -60,6 +60,20 @@ def generate(dataset,directory,*,rows=None,groups=None,formats=('xlsx','pptx','d
     rows=dataset['calls'] if rows is None else rows
     selected={r['call_key'] for r in rows}
     groups=H.groups(rows,groups)
+    # docx/pptx son exportaciones opcionales: si su paquete falta, ese
+    # formato se reporta no disponible y los demás sí se generan; nunca
+    # un ImportError crudo ni un éxito anunciado de un formato ausente.
+    unavailable=[]
+    def _optional(module,fmt,label,package):
+        if fmt not in formats:return None
+        try:
+            __import__(module);return True
+        except ImportError:
+            unavailable.append({'format':fmt,'label':label,'package':package,
+                'message':f'{label} no disponible: falta {package} en este entorno; no se generó ese formato.'})
+            return False
+    pptx_ok=_optional('pptx','pptx','PowerPoint','python-pptx')
+    docx_ok=_optional('docx','docx','Word','python-docx')
     root=Path(directory);root.mkdir(parents=True,exist_ok=True)
     target=Path(tempfile.mkdtemp(prefix='MRS_r78_Reportes_',dir=root));files=[]
     def check():
@@ -121,7 +135,7 @@ def generate(dataset,directory,*,rows=None,groups=None,formats=('xlsx','pptx','d
             sheet('Advertencias',['Advertencia'],[[w] for w in dataset['warnings']])
             p=target/'MRS_r78_Historico.xlsx';wb.save(p);files.append(p)
         check()
-        if 'pptx' in formats:
+        if 'pptx' in formats and pptx_ok:
             from pptx import Presentation
             from pptx.util import Inches,Pt
             all_groups=[('General',rows)]+list(groups.items())
@@ -174,7 +188,7 @@ def generate(dataset,directory,*,rows=None,groups=None,formats=('xlsx','pptx','d
             trend=f"Comparaciones: {len(transitions)}; cambios: {changed}. Incrementos de puntaje automáticos: {rises}; descensos: {falls}. Mejoras de evaluación confirmadas: {sum(h['verified_improvement'] for h in transitions)}; no equivale a desempeño del gestor."
             dated=defaultdict(list)
             for r in rs:dated[str(r['date'] or 'SIN FECHA')].append(r)
-            if 'docx' in formats:
+            if 'docx' in formats and docx_ok:
                 from docx import Document
                 from docx.shared import Inches
                 doc=Document();doc.add_heading('MRS · Reporte individual',0);doc.add_heading(name,1)
@@ -215,7 +229,7 @@ def generate(dataset,directory,*,rows=None,groups=None,formats=('xlsx','pptx','d
             if 'pdf' in formats:
                 from PIL import Image,ImageDraw
                 page=Image.new('RGB',(1240,1754),'white');draw=ImageDraw.Draw(page);y=65
-                lines=['MRS · Resumen individual',name]+_summary(rs)+[trend,'Prioridades / errores reportados:']+[f'{code}: {count} llamada(s)' for code,count in recurring[:4]]+['Prioridades completas y evidencia en el Word individual.','Fuente: evaluaciones guardadas; sin nueva escucha ni validación humana.']
+                lines=['MRS · Resumen individual',name]+_summary(rs)+[trend,'Prioridades / errores reportados:']+[f'{code}: {count} llamada(s)' for code,count in recurring[:4]]+['Word no disponible en este entorno: falta python-docx.' if 'docx' in formats and not docx_ok else 'Prioridades completas y evidencia en el Word individual.','Fuente: evaluaciones guardadas; sin nueva escucha ni validación humana.']
                 for line in lines:
                     for part in textwrap.wrap(str(line),78):draw.text((65,y),part,font=_font(20),fill='#162c4a');y+=31
                     y+=12
@@ -227,10 +241,11 @@ def generate(dataset,directory,*,rows=None,groups=None,formats=('xlsx','pptx','d
             'evaluations':sum(r['call_key'] in selected for r in dataset['evaluations']),
             'supervisor_groups':{g:sorted({r['supervisor'] for r in rs}) for g,rs in groups.items()},
             'sources':dataset['sources'],'warnings':dataset['warnings'],
+            'requested_formats':list(formats),'unavailable_formats':unavailable,
             'application_identity':__import__('app.services.application_identity',fromlist=['current']).current(),
             'files':[{'name':p.name,'bytes':p.stat().st_size,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for p in files]}
         p=target/'MANIFIESTO.json';p.write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding='utf-8');files.append(p)
-        return {'directory':str(target),'files':[str(p) for p in files],'metrics':metrics(rows)}
+        return {'directory':str(target),'files':[str(p) for p in files],'metrics':metrics(rows),'unavailable_formats':unavailable}
     except Exception:
         (target/'INCOMPLETO.txt').write_text('Exportación incompleta. No utilizar como entrega validada.',encoding='utf-8');raise
 

@@ -40,9 +40,15 @@ superados: usa solo este v3 con su SHA-256.
    semillas.
 6. Si bloquea, no escribe nada, la ventana queda abierta y el mensaje
    dice el motivo exacto y la siguiente acción. Si termina con estado
-   degradado declarado, el programa se actualizó pero el modelo, la
-   baseline o el venv no se localizaron: no proceses hasta resolverlo
-   con las rutas ya validadas.
+   degradado declarado, revisa los avisos: si el modelo, la baseline o
+   el venv no se localizaron, no proceses hasta resolverlo con las
+   rutas ya validadas; si el aviso es solo que falta `python-pptx` o
+   `python-docx`, la actualización sí se aplicó, puedes procesar y
+   generar reportes Excel, y solo la exportación PowerPoint o Word
+   queda no disponible hasta instalar ese paquete en el venv con tu
+   autorización (el actualizador no instala ni descarga nada). Solo
+   `openpyxl`, necesaria para los reportes Excel, bloquea la
+   actualización si falta.
 
 Para solo verificar sin escribir:
 `ACTUALIZAR_R80.cmd --destino "C:\ruta\al\programa" --verificar-solo`

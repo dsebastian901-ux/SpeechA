@@ -423,15 +423,28 @@ class ConsolidatedReportService:
         output_directory = Path(output_directory); output_directory.mkdir(parents=True, exist_ok=True)
         target = Path(tempfile.mkdtemp(prefix='Reporte_' + datetime.now().strftime('%Y%m%d_%H%M%S') + '_', dir=output_directory))
         files = {}
+        unavailable = []
         try:
             if 'xlsx' in formats:
                 files['xlsx'] = target/f'Reporte_{family}_{level}.xlsx'; cls._excel(report, files['xlsx'])
             if 'docx' in formats:
-                files['docx'] = target/f'Fallas_Graves_{level}.docx'; cls._word(report, files['docx'])
+                try:
+                    files['docx'] = target/f'Fallas_Graves_{level}.docx'; cls._word(report, files['docx'])
+                except ImportError:
+                    # Word es exportación opcional: sin python-docx se
+                    # reporta no disponible; el Excel sí se entrega.
+                    files.pop('docx', None)
+                    unavailable.append({'format': 'docx', 'label': 'Word',
+                                        'package': 'python-docx',
+                                        'message': 'Word no disponible: falta python-docx en este entorno; no se generó ese formato.'})
+                    if not files:
+                        raise ValueError('Word no disponible: falta python-docx en este entorno. '
+                                         'Genere el reporte en Excel o instale python-docx en el venv con autorización.')
         except Exception:
             shutil.rmtree(target); raise
         return {'files': {k: str(v) for k, v in files.items()}, 'calls': len(calls),
-                'severe_calls': sum(r['severe'] for r in calls), 'directory': str(target)}
+                'severe_calls': sum(r['severe'] for r in calls), 'directory': str(target),
+                'unavailable_formats': unavailable}
 
     @staticmethod
     def _examples(report):

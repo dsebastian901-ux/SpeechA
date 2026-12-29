@@ -23,10 +23,12 @@ def check(destination):
 
 
 def runtime_result():
-    from tools.check_startup_environment import missing_components
+    from tools.check_startup_environment import (
+        missing_components, optional_missing_components)
     missing = missing_components()
     if missing:
         raise RuntimeError('Componentes del runtime incompletos: ' + str(missing))
+    optional_missing = optional_missing_components()
     from app.admin_entry import ADMIN_TOOLS
     for name in ADMIN_TOOLS:
         assert callable(importlib.import_module('tools.' + name).main)
@@ -35,6 +37,7 @@ def runtime_result():
     from app.services.local_model_catalog import inspect_model
     result = {'frozen': bool(getattr(sys, 'frozen', False)), 'python': sys.version.split()[0],
               'admin_tools_imported': list(ADMIN_TOOLS), 'models': [], 'network_attempts': 0,
+              'optional_export_components_missing': [list(row) for row in optional_missing],
               'network_guard_scope': 'Python socket connects blocked; not OS firewall certification',
               'production_ready': False}
     original_connect, original_create = socket.socket.connect, socket.create_connection

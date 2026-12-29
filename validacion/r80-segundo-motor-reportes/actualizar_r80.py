@@ -16,7 +16,8 @@ sistema cuando el paquete se ejecuta desde otra carpeta (Descargas).
 Códigos de salida: 0 actualizado y verificado; 2 cancelado por la
 usuaria o uso/ruta inválida (sin escribir); 3 bloqueado en preflight
 (sin escribir); 4 actualizado o verificado con estado degradado
-declarado (modelo/baseline/venv no localizados); 5 fallo al aplicar
+declarado (modelo/baseline/venv no localizados o falta una dependencia
+opcional de exportación Word/PowerPoint); 5 fallo al aplicar
 (con respaldo para revertir).
 """
 from __future__ import annotations
@@ -36,7 +37,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 PROGRAM = ROOT / "programa"
 MANIFEST = ROOT / "PAQUETE.json"
-REQUIRED_IMPORTS = ("openpyxl", "docx", "pptx")
+# Clasificación por uso real: openpyxl sostiene los reportes Excel
+# centrales y es requerida para actualizar. docx/pptx solo se importan
+# perezosamente al exportar Word/PowerPoint: si faltan, la actualización
+# procede con estado degradado declarado y ese formato queda no
+# disponible, sin instalar ni descargar nada.
+REQUIRED_IMPORTS = ("openpyxl",)
+OPTIONAL_EXPORT_IMPORTS = {
+    "docx": {"format": "Word", "package": "python-docx"},
+    "pptx": {"format": "PowerPoint", "package": "python-pptx"},
+}
 OPTIONAL_IMPORTS = ("numpy", "onnxruntime", "faster_whisper")
 
 # Instalación conocida de Danny y raíz acotada de búsqueda. Solo tienen
@@ -286,10 +296,12 @@ def maybe_reexec_with_venv(destination: Path, argv, runner=subprocess.run):
               "Si faltan dependencias, la verificación lo dirá y no se "
               "instalará nada.")
         return None
+    if os.environ.get(ENV_REEXEC):
+        # Proceso hijo tras re-ejecutar: el padre ya anunció el venv;
+        # no repetir el mensaje.
+        return None
     print(f"Entorno virtual detectado: {interpreter.parent.parent}")
     print(f"Intérprete que se usará: {interpreter}")
-    if os.environ.get(ENV_REEXEC):
-        return None
     if Path(sys.executable).absolute() == interpreter:
         return None
     if Path(sys.prefix).absolute() == interpreter.parent.parent.absolute():
@@ -403,12 +415,19 @@ def preflight(destination: Path) -> dict:
             "Analytics: faltan app/ o main.py. No se escribió nada. "
             "Siguiente acción: elija la carpeta de la instalación "
             "existente (la que contiene app y main.py).")
-    missing = [name for name in REQUIRED_IMPORTS
-               if importlib.util.find_spec(name) is None]
+    def _missing(name):
+        try:
+            return importlib.util.find_spec(name) is None
+        except (ImportError, ValueError):
+            return True
+
+    missing = [name for name in REQUIRED_IMPORTS if _missing(name)]
     report["required_imports_missing"] = missing
+    report["optional_export_imports_missing"] = [
+        {"module": name, **info}
+        for name, info in OPTIONAL_EXPORT_IMPORTS.items() if _missing(name)]
     report["optional_imports_missing"] = [
-        name for name in OPTIONAL_IMPORTS
-        if importlib.util.find_spec(name) is None]
+        name for name in OPTIONAL_IMPORTS if _missing(name)]
     if missing:
         venv_note = (
             f"El venv localizado es {interpreter}; si este mensaje "
@@ -419,7 +438,8 @@ def preflight(destination: Path) -> dict:
             + "; ".join(str(path) for path in venv_checked) + ".")
         raise ValueError(
             "A este intérprete (" + sys.executable + ") le faltan "
-            "dependencias necesarias: " + ", ".join(missing) + ". "
+            "la dependencia necesaria para los reportes Excel: "
+            + ", ".join(missing) + ". "
             + venv_note + " No se instaló nada y no se escribió nada. "
             "Siguiente acción: verifique que el venv validado esté junto "
             "a la instalación (carpeta venv o .venv) y vuelva a ejecutar.")
@@ -468,6 +488,20 @@ def apply_update(destination: Path, manifest: dict) -> dict:
             "added": len(added), "verified_files": len(program_files)}
 
 
+def optional_export_warnings(report) -> list[str]:
+    """Avisos en español de formatos de exportación no disponibles."""
+    warnings = []
+    for item in report.get("optional_export_imports_missing", []):
+        warnings.append(
+            f"Formato {item['format']} no disponible: a este entorno le "
+            f"falta {item['package']}. La actualización continúa y los "
+            "reportes Excel funcionan; no se instaló ni descargó nada. "
+            f"Para habilitar {item['format']} después, con su "
+            "autorización, instale en el venv: "
+            f'"{sys.executable}" -m pip install {item["package"]}')
+    return warnings
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--destino", help="Carpeta del programa existente")
@@ -493,14 +527,18 @@ def main(argv=None) -> int:
         print(f"No se actualizó nada. Motivo: {error}")
         return 3
     print(json.dumps(report, ensure_ascii=False, indent=2))
+    for warning in optional_export_warnings(report):
+        print("AVISO: " + warning)
     degraded = (report["model_identity"]["state"] != "REAL01_LOCALIZADO"
                 or report["baseline"]["state"] != "RECONOCIDA_SOLO_ALCANCE_R78"
                 or report["venv_interpreter"] is None
-                or bool(report["optional_imports_missing"]))
+                or bool(report["optional_imports_missing"])
+                or bool(report["optional_export_imports_missing"]))
     if args.verificar_solo:
         print("Verificación terminada sin escribir nada."
-              + (" Estado degradado declarado: revise modelo, baseline "
-                 "y venv antes de procesar." if degraded else
+              + (" Estado degradado declarado: revise los avisos "
+                 "anteriores (modelo, baseline, venv o formatos de "
+                 "exportación opcionales)." if degraded else
                  " Todo localizado."))
         return 4 if degraded else 0
     try:
@@ -511,10 +549,12 @@ def main(argv=None) -> int:
     print(json.dumps(result, ensure_ascii=False, indent=2))
     if degraded:
         print("Programa actualizado y verificado, con estado degradado "
-              "declarado: el modelo, la baseline o el venv no se "
-              "localizaron en las rutas acotadas. No se creó ni extendió "
-              "ninguna aprobación; no procese hasta resolverlo con las "
-              "rutas ya validadas.")
+              "declarado: revise los avisos anteriores (modelo, "
+              "baseline, venv o formatos de exportación opcionales). "
+              "No se creó ni extendió ninguna aprobación. Si el aviso "
+              "es solo de un formato opcional, puede procesar y generar "
+              "reportes Excel; ese formato queda no disponible hasta "
+              "instalar su paquete en el venv con su autorización.")
         return 4
     print("Programa actualizado y verificado.")
     return 0

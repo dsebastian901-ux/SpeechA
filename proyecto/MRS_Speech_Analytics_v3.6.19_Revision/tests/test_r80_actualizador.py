@@ -188,3 +188,55 @@ def test_package_folder_itself_never_destination(tmp_path, monkeypatch):
     monkeypatch.setattr(updater, "ROOT", package)
     with pytest.raises(ValueError, match="carpeta del paquete"):
         updater.preflight(package / "programa")
+
+
+def _hide_modules(monkeypatch, missing):
+    real_find_spec = updater.importlib.util.find_spec
+    monkeypatch.setattr(
+        updater.importlib.util, "find_spec",
+        lambda name, *a, **k: None if name in missing
+        else real_find_spec(name, *a, **k))
+
+
+@pytest.mark.parametrize("module,formato,package", [
+    ("pptx", "PowerPoint", "python-pptx"),
+    ("docx", "Word", "python-docx"),
+])
+def test_missing_optional_export_dep_degrades_not_blocks(
+        tmp_path, monkeypatch, module, formato, package):
+    # Caso real Danny 2026-12-29: venv sin pptx bloqueaba todo.
+    install = make_install(tmp_path / "Rev")
+    _hide_modules(monkeypatch, {module})
+    report = updater.preflight(install)  # no bloquea
+    assert report["required_imports_missing"] == []
+    assert report["optional_export_imports_missing"] == [
+        {"module": module, "format": formato, "package": package}]
+    warnings = updater.optional_export_warnings(report)
+    assert len(warnings) == 1
+    assert formato in warnings[0] and package in warnings[0]
+    assert "pip install" in warnings[0]
+    assert "no se instaló" in warnings[0]
+
+
+def test_missing_openpyxl_still_blocks_without_writing(tmp_path, monkeypatch):
+    install = make_install(tmp_path / "Rev")
+    _hide_modules(monkeypatch, {"openpyxl"})
+    with pytest.raises(ValueError, match="openpyxl"):
+        updater.preflight(install)
+    assert not (install / "respaldos_r80").exists()
+
+
+def test_reexec_message_not_duplicated_in_child(tmp_path, monkeypatch, capsys):
+    install = make_install(tmp_path / "Rev")
+    make_venv(install / "venv")
+    monkeypatch.setenv(updater.ENV_REEXEC, "1")
+    assert updater.maybe_reexec_with_venv(install, []) is None
+    assert capsys.readouterr().out == ""
+    monkeypatch.delenv(updater.ENV_REEXEC)
+    class Done:
+        returncode = 4
+    assert updater.maybe_reexec_with_venv(
+        install, [], runner=lambda command, env: Done()) == 4
+    out = capsys.readouterr().out
+    assert out.count("Entorno virtual detectado") == 1
+    assert out.count("Intérprete que se usará") == 1

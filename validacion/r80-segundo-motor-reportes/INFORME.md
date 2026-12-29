@@ -168,3 +168,42 @@ correcta y de un venv junto al paquete, no junto a la instalación.
   y la aplicación salió 0 con respaldo previo y 259 archivos
   verificados por SHA-256. El paquete v2 queda superado; usar solo
   el v3 con su SHA-256.
+
+## Corrección v4 — dependencia opcional pptx (2026-12-29)
+
+- Fallo real de Danny: el v3 autolocalizó instalación y venv
+  (`C:\MRS_Desarrollo\SpeechA\.venv`), pero bloqueó sin escribir porque
+  a ese venv le falta `pptx`. Causa raíz: el actualizador trataba
+  `docx`/`pptx` como requeridas, cuando solo se importan
+  perezosamente al exportar Word/PowerPoint; el reporte Excel central
+  usa `openpyxl`.
+- Actualizador: dependencias clasificadas por uso real. Solo
+  `openpyxl` bloquea si falta. Si falta `python-docx` o
+  `python-pptx`, la actualización procede con estado degradado
+  declarado (salida 4), aviso en español de qué formato queda no
+  disponible y cómo habilitarlo después en el venv con autorización,
+  registrado en el reporte (`optional_export_imports_missing`). No se
+  instala ni descarga nada. Mensaje de venv detectado ya no se
+  duplica por la re-ejecución.
+- Exportación histórica y consolidada: sin `pptx`/`docx` ese formato
+  se omite y se reporta en `unavailable_formats` (y en el manifiesto
+  histórico); los demás formatos sí se generan y la UI anuncia el
+  formato no generado, nunca un éxito falso. Word como único formato
+  sin `python-docx` da error claro en español.
+- Chequeo de arranque (`tools/check_startup_environment.py`, ahora
+  incluido en el paquete): `docx`/`pptx` son opcionales; su ausencia
+  avisa y no declara inoperante el programa ni impide elegir ese
+  venv. Los componentes del núcleo siguen bloqueando.
+- Pruebas nuevas: falta pptx/docx degrada sin bloquear, falta
+  openpyxl bloquea sin escribir, exportación sin pptx genera Excel y
+  reporta PowerPoint no disponible, Word sin docx con Excel generado,
+  arranque sin opcionales y mensaje de venv único. Dirigidas
+  actualizador/arranque/reportes: 91 pasadas. Regresión completa:
+  **4,365 pasadas, 0 fallos, 33 omitidas**.
+- Paquete v4 verificado extrayéndolo fuera de una instalación
+  sintética en ruta con espacios, con venv sin `pptx` junto al
+  destino: `--verificar-solo` salió 4 degradado declarado sin
+  escribir y la aplicación salió 4 con respaldo previo y 260
+  archivos verificados por SHA-256, aviso PowerPoint no disponible
+  y mensaje de venv una sola vez. El paquete v3 queda superado; usar
+  solo el v4 con su SHA-256.
