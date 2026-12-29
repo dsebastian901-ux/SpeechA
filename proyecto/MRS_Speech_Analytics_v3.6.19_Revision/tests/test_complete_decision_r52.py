@@ -92,13 +92,22 @@ def test_partial_checkpoint_preserves_queue_and_separates_missing_excel(tmp_path
     saved=json.loads(Path(result['checkpoint']).read_text())
     assert result['evaluations']==1 and result['pending_preserved']==1
     assert saved['items'][1]==pending and not saved['completed']
-    assert saved['items'][0]['classification']['clasificacion']=='SIN_RELACION_EXCEL'
+    # Criterio Danny 2026-12-28: sin relación Excel se dictamina por el
+    # audio con cobertura parcial; no SIN_RELACION_EXCEL ni REVISAR.
+    _cls=saved['items'][0]['classification']
+    assert _cls['clasificacion']!='SIN_RELACION_EXCEL'
+    assert 'SIN_RELACION_EXCEL' in (_cls.get('not_verifiable_codes') or [])
+    # Si queda REVISAR, solo por duda de audio, nunca por la relación.
+    assert all(f.get('review_kind')!='NO_AUDIO'
+               for f in _cls.get('decision_findings',[])
+               if f.get('severity')=='REVIEW')
     assert source.read_bytes()==original
     book=load_workbook(result['report'],read_only=True,data_only=True)
     try:
         rows=list(book['RESULTADOS'].values);head=rows[0]
         assert rows[2][head.index('Resultado Final Operativo')]=='PENDIENTE DE PROCESAMIENTO'
-        assert rows[1][head.index('Resultado Final Operativo')]=='CORREGIR RELACIÓN CON EXCEL'
+        # Ya no se manda a corregir relación como resultado: REVISAR es por el audio.
+        assert rows[1][head.index('Resultado Final Operativo')]=='REVISAR MANUALMENTE'
         summary=dict(book['RESUMEN'].values)
         assert summary['Audios procesados']==1 and summary['Pendientes de procesamiento']==1
         assert book['RELACION_DATOS_ORIGEN'].max_row==3

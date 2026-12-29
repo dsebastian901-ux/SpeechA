@@ -1141,8 +1141,9 @@ class BatchReportService:
         for audit_sheet in audit_sheets:
             cls._style_sheet(audit_sheet)
 
-        from app.services.pending_review_report import add_pending_review_sheet
+        from app.services.pending_review_report import add_pending_review_sheet, add_not_verifiable_sheet
         cls._style_sheet(add_pending_review_sheet(wb,source_items))
+        cls._style_sheet(add_not_verifiable_sheet(wb,source_items))
         from app.services.pending_alert_report import add_pending_alert_sheet
         cls._style_sheet(add_pending_alert_sheet(wb,source_items))
         from app.services.batch_data_diagnostics import add_data_diagnostics
@@ -1288,7 +1289,8 @@ class BatchReportService:
         # Denominadores declarados: REVISAR/SIN_RELACION_EXCEL/ERROR/PENDIENTE
         # no entran al indicador concluyente de aprobación ni al score medio.
         conclusive = [r for r in rows if r.get("Clasificación física") not in
-                      {"REVISAR", "SIN_RELACION_EXCEL", "ERROR", "PENDIENTE", "SIN_VOZ"}]
+                      {"REVISAR", "SIN_RELACION_EXCEL", "ERROR", "PENDIENTE", "SIN_VOZ",
+                       "NO_VERIFICABLE"}]
         conclusive_scores = [float(r["Score"]) for r in conclusive
                              if r.get("Score") not in ("", None)]
         summary_ws.append(["Auditorías completas en su modalidad",
@@ -1319,7 +1321,15 @@ class BatchReportService:
         summary_ws.append(["Total audios", total])
         summary_ws.append(["Audios procesados", processed_total])
         summary_ws.append(["Pendientes de procesamiento", pending_processing])
-        summary_ws.append(["Procesados sin relación Excel", sum(r.get('Clasificación física')=='SIN_RELACION_EXCEL' for r in rows)])
+        summary_ws.append(["Procesados sin relación Excel", sum(
+            r.get('Clasificación física')=='SIN_RELACION_EXCEL'
+            or 'relacion_excel' in str(r.get('Criterios no verificables') or '')
+            for r in rows)])
+        summary_ws.append(["REVISAR solo duda de audio (tercera escucha)",
+                           sum(r.get('Clasificación física')=='REVISAR' for r in rows)])
+        summary_ws.append(["No verificables sin penalización (no-audio)",
+                           sum(1 for i in source_items
+                               if (i.get('classification') or {}).get('not_verifiable_codes'))])
         summary_ws.append(["Aprobados", approved])
         summary_ws.append(["De ellos, etiqueta corregida", sum(corrected_approval(i.get('classification')or{})for i in source_items)])
         from app.services.classification_policy import corrected_label_exportable

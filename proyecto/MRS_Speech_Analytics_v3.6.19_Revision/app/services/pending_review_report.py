@@ -103,17 +103,62 @@ def review_steps(item):
     evidence=[{'text':transcript[:12000],'start':None,'end':None,'speaker_role':'NO DETERMINADO',
       'method':'CONTEXTO_ASR_COMPLETO_PARA_COTEJO'if len(transcript)<=12000 else'CONTEXTO_ASR_TRUNCADO_A_12000_PARA_COTEJO'}]
   result.append({'code':code,'domain':domain,'reason':' | '.join(f.get('reasons')or[]),'action':action,
-    'source_field':field,'evidence':evidence,'dependent_status_codes':[v['code']for v in findings if v['code']in{'STATUS_INVALID','STATUS_NOT_CONFIRMED'}]})
+    'source_field':field,'evidence':evidence,'dependent_status_codes':[v['code']for v in findings if v['code']in{'STATUS_INVALID','STATUS_NOT_CONFIRMED'}],
+    'review_kind':f.get('review_kind')or'DUDA_AUDIO',
+    'third_listening_state':f.get('third_listening_state')or'PENDIENTE_DE_EJECUTAR',
+    'human_decision':f.get('human_decision')or action})
  return result
 
 
+def listening_readings(item):
+ """Qué se entendió en cada pasada focalizada, con fragmento y tiempos."""
+ metadata=item.get('analytics_metadata')or{}
+ context=metadata.get('context_audio_validation')or{}
+ readings=context.get('readings')or[]
+ rows=[]
+ for reading in readings:
+  if not isinstance(reading,dict):continue
+  rows.append({'pasada':reading.get('attempt'),'proposito':reading.get('purpose'),
+   'inicio_s':reading.get('start'),'fin_s':reading.get('end'),
+   'texto':str(reading.get('text')or'')[:350],'error':reading.get('error')or''})
+ return rows
+
+
+def not_verifiable_steps(item):
+ """Hallazgos no-audio: visibles, sin REVISAR y sin penalizar al gestor."""
+ classification=item.get('classification')or{}
+ return [{'code':f.get('code'),'reason':' | '.join(f.get('reasons')or[]),
+   'human_decision':f.get('human_decision')or'Completar o corregir el dato externo; no requiere escucha.'}
+  for f in classification.get('decision_findings',[])
+  if isinstance(f,dict) and f.get('severity')=='NO_VERIFICABLE']
+
+
 def add_pending_review_sheet(workbook,items):
+ # Criterio 2026-12-28: esta hoja es solo duda de audio tras tercera
+ # escucha, con la evidencia de cada pasada y la decisión humana.
  sheet=workbook.create_sheet('REVISION_PENDIENTE')
- sheet.append(['Llamada en lote','Audio','Fecha','Tarjeta Excel','Gestor','Supervisor','Puntaje','Causa','Código','Motivo','Acción concreta','Campo de evidencia','Fragmentos y tiempos','Códigos dependientes de estatus'])
+ sheet.append(['Llamada en lote','Audio','Fecha','Tarjeta Excel','Gestor','Supervisor','Puntaje','Causa','Código','Tipo de duda','Estado tercera escucha','Motivo','Qué debe decidir la persona','Acción concreta','Campo de evidencia','Fragmentos y tiempos','Qué se entendió en cada pasada','Códigos dependientes de estatus'])
  for n,item in enumerate(items,1):
   rel=item.get('relation')or{}
+  readings=json.dumps(listening_readings(item),ensure_ascii=False)
   for step in review_steps(item):
-   sheet.append([n,item.get('file_name',''),rel.get('fecha',''),rel.get('numero_de_tarjeta',''),rel.get('gestor',''),rel.get('supervisor',''),item.get('compliance_score'),step['domain'],step['code'],step['reason'],step['action'],step['source_field'],json.dumps(step['evidence'],ensure_ascii=False),', '.join(step['dependent_status_codes'])])
+   sheet.append([n,item.get('file_name',''),rel.get('fecha',''),rel.get('numero_de_tarjeta',''),rel.get('gestor',''),rel.get('supervisor',''),item.get('compliance_score'),step['domain'],step['code'],step['review_kind'],step['third_listening_state'],step['reason'],step['human_decision'],step['action'],step['source_field'],json.dumps(step['evidence'],ensure_ascii=False),readings,', '.join(step['dependent_status_codes'])])
+ for row in sheet.iter_rows(min_row=2):
+  for c in row:
+   if isinstance(c.value,str):c.data_type='s'
+   c.alignment=Alignment(wrap_text=True,vertical='top')
+ sheet.freeze_panes='A2';sheet.auto_filter.ref=sheet.dimensions
+ return sheet
+
+
+def add_not_verifiable_sheet(workbook,items):
+ sheet=workbook.create_sheet('NO_VERIFICABLES')
+ sheet.append(['Llamada en lote','Audio','Gestor','Supervisor','Puntaje','Clasificación','Código no verificable','Motivo','Qué falta completar'])
+ for n,item in enumerate(items,1):
+  rel=item.get('relation')or{}
+  classification=item.get('classification')or{}
+  for step in not_verifiable_steps(item):
+   sheet.append([n,item.get('file_name',''),rel.get('gestor',''),rel.get('supervisor',''),item.get('compliance_score'),classification.get('clasificacion',''),step['code'],step['reason'],step['human_decision']])
  for row in sheet.iter_rows(min_row=2):
   for c in row:
    if isinstance(c.value,str):c.data_type='s'

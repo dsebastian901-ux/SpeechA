@@ -37,7 +37,7 @@ def build(output: Path) -> dict:
         inside = relative.split("MRS_Speech_Analytics_v3.6.19_Revision/", 1)[1]
         values[f"programa/{inside}"] = path.read_bytes()
     for name in ("actualizar_r80.py", "ACTUALIZAR_R80.cmd", "LEEME.md",
-                 "INFORME.md"):
+                 "INFORME.md", "MATRIZ_REVISAR_TERCERA_ESCUCHA.md"):
         raw = (Path(__file__).parent / name).read_bytes()
         if name.endswith(".cmd"):
             raw = raw.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
@@ -51,7 +51,7 @@ def build(output: Path) -> dict:
         "schema": "mrs-r80-actualizacion-1",
         "branch": branch,
         "base_commit": base,
-        "package_version": "r80-segundo-motor-reportes-1",
+        "package_version": "r80-segundo-motor-reportes-2-revisar-tercera-escucha",
         "installer": False,
         "production_authorized": False,
         "operational_closure": False,

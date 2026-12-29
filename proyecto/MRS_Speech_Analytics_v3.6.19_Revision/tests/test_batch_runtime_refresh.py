@@ -216,7 +216,11 @@ def test_no_excel_match_remains_missing_in_mode_a_after_resume(tmp_path, monkeyp
     no_asr(monkeypatch)
     resumed.process_all(output)
     assert resumed.has_relation_excel()
-    assert resumed.items[0]['classification']['clasificacion'] == 'SIN_RELACION_EXCEL'
+    # Criterio Danny 2026-12-28: sin relación Excel se dictamina por el
+    # audio; la relación queda no verificable, no SIN_RELACION_EXCEL.
+    _cls = resumed.items[0]['classification']
+    assert _cls['clasificacion'] != 'SIN_RELACION_EXCEL'
+    assert 'SIN_RELACION_EXCEL' in (_cls.get('not_verifiable_codes') or [])
     assert not resumed.items[0]['classification']['aprobado']
 
 

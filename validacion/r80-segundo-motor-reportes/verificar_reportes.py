@@ -112,6 +112,39 @@ def main():
     checks["historico_sin_relacion_a"] = result["without_excel_relation"]
     checks["historico_modalidad_sin_excel"] = result["no_excel_mode_calls"]
 
+    # Criterio REVISAR 2026-12-28: hoja propia con evidencia de tercera
+    # escucha y no verificables separados, fuera del denominador.
+    revisar = item("CON_EXCEL")
+    revisar["classification"].update({
+        "decision_findings": [
+            {"code": "UNCERTAIN_DISCLOSURE", "severity": "REVIEW",
+             "review_kind": "DUDA_AUDIO",
+             "third_listening_state": "EJECUTADA_INSUFICIENTE",
+             "human_decision": "Confirmar quién dijo la frase financiera.",
+             "reasons": ["frase financiera sin atribución"],
+             "source_field": "privacy_validation"},
+            {"code": "SIN_RELACION_EXCEL", "severity": "NO_VERIFICABLE",
+             "review_kind": "NO_AUDIO",
+             "reasons": ["relación no verificable"],
+             "source_field": "base_classification"}],
+        "not_verifiable_codes": ["SIN_RELACION_EXCEL"]})
+    revisar["analytics_metadata"]["context_audio_validation"] = {
+        "present": True, "valid": True,
+        "readings": [{"attempt": 3, "purpose": "safety", "start": 10,
+                      "end": 40, "text": "su saldo es", "error": ""}]}
+    path_r = BatchReportService.generate_report(
+        [revisar], batch_dir, report_filename="Reporte_Sintetico_REVISAR.xlsx")
+    wb = load_workbook(path_r)
+    headers = [c.value for c in wb["REVISION_PENDIENTE"][1]]
+    row = dict(zip(headers, [c.value for c in wb["REVISION_PENDIENTE"][2]]))
+    checks["revisar_tipo_duda"] = row["Tipo de duda"]
+    checks["revisar_estado_tercera"] = row["Estado tercera escucha"]
+    checks["revisar_pasadas"] = "su saldo es" in row["Qué se entendió en cada pasada"]
+    checks["no_verificables_filas"] = wb["NO_VERIFICABLES"].max_row - 1
+    summary = {r[0].value: r[1].value for r in wb["RESUMEN"].iter_rows(min_row=2)}
+    checks["revisar_denominador"] = summary["Denominador concluyente aprobación"]
+    wb.close()
+
     expected = {
         "lote_b_sin_hoja_sin_relacion": True, "lote_b_completas": 1,
         "lote_b_parciales": 1, "lote_b_denominador_concluyente": 1,
@@ -121,6 +154,10 @@ def main():
         "consolidado_fragmento_nota": "Convenio",
         "historico_completas_en_modalidad": 1, "historico_sin_relacion_a": 1,
         "historico_modalidad_sin_excel": 1,
+        "revisar_tipo_duda": "DUDA_AUDIO",
+        "revisar_estado_tercera": "EJECUTADA_INSUFICIENTE",
+        "revisar_pasadas": True, "no_verificables_filas": 1,
+        "revisar_denominador": 0,
     }
     checks["ok"] = checks == expected
     (args.output / "VERIFICACION_REPORTES.json").write_text(

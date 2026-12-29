@@ -134,7 +134,12 @@ def test_minor_failure_does_not_waive_independent_controls(problem):
         assert any(f['rule_group']==3 for f in d['pending_alerts'])
         from app.services.batch_report_service import BatchReportService
         assert BatchReportService._nivel_atencion(d,m)=='ALTA'
-    else:assert d['clasificacion']=='SIN_RELACION_EXCEL'
+    else:
+        # Criterio Danny 2026-12-28: sin relación Excel no es REVISAR ni
+        # SIN_RELACION_EXCEL; la falla mínima se conserva y la relación
+        # queda no verificable sin penalizar.
+        assert d['clasificacion']=='FALLA_MINIMA'
+        assert 'SIN_RELACION_EXCEL' in d['not_verifiable_codes']
 
 
 def test_confirmed_expiry_failure_keeps_original_penalty_priority():

@@ -255,7 +255,7 @@ def integrate(metadata,score,transcription,trace,resolution,plan,status,role,int
         duration_unknown=gate_duration(transcription.duration_seconds) is None,
         quality_basis='CON_CONTEXTO_EXCEL' if context_present else 'SIN_CONTEXTO_EXCEL',
         blocking_codes=[f['code'] for f in verdict.get('decision_findings') or []
-                        if f.get('severity') in ('REVIEW','CRITICAL')],
+                        if f.get('severity') in ('REVIEW','CRITICAL','NO_VERIFICABLE')],
         review_reasons=[deepcopy(f) for f in verdict.get('decision_findings') or []
                         if f.get('severity') in ('REVIEW','CRITICAL','PENDING_ALERT')],
         privacy_alerts_propagated=len(flags),score_unchanged=True)
@@ -285,7 +285,7 @@ def record_final_decision(metadata, decision):
     audit.update(quality_after=decision['clasificacion'],
         quality_changed=decision['clasificacion']!=audit.get('quality_before'),
         blocking_codes=[f['code'] for f in decision.get('decision_findings') or []
-                        if f.get('severity') in ('REVIEW','CRITICAL')],
+                        if f.get('severity') in ('REVIEW','CRITICAL','NO_VERIFICABLE')],
         review_reasons=[deepcopy(f) for f in decision.get('decision_findings') or []
                         if f.get('severity') in ('REVIEW','CRITICAL','PENDING_ALERT')],
         final_product_gate_recorded=True)

@@ -162,12 +162,45 @@ _REVIEW_CAUSES = (
 )
 
 
+_CODE_CAUSES = {
+    "UNCERTAIN_DISCLOSURE": "privacidad_atribucion",
+    "CONTEXT_AUDIO_PRIVACY_RISK": "privacidad_atribucion",
+    "HOME_WARNING_UNATTRIBUTED": "advertencia_domicilio_atribucion",
+    "CONTEXT_AUDIO_HOME_WARNING": "advertencia_domicilio_atribucion",
+    "CONVENIO_OUTCOME_CONFLICT": "negociacion_ambigua",
+    "NEGOTIATION_INVALID_OR_UNCERTAIN": "negociacion_ambigua",
+    "PAYMENT_OUTCOME_NOT_CONFIRMED": "negociacion_ambigua",
+    "STATUS_INVALID": "estatus_sin_evidencia_audio",
+    "CONTEXT_AUDIO_THIRD_INSUFFICIENT": "tercera_escucha_insuficiente",
+    "CONTEXT_AUDIO_THIRD_FAILED": "tercera_escucha_fallida",
+    "CONTEXT_AUDIO_THIRD_REQUIRED": "tercera_escucha_pendiente",
+    "CONTEXT_AUDIO_UNVERIFIED": "relectura_sin_validar",
+    "CONTEXT_AUDIO_CONTRADICTION": "contradiccion_entre_escuchas",
+    "CONTEXT_AUDIO_PRIMARY_CONTRADICTION": "contradiccion_entre_escuchas",
+    "UNIDENTIFIED_CONTACT": "interlocutor_ambiguo",
+    "CONTACT_CONTRADICTION": "interlocutor_ambiguo",
+}
+
+
 def review_causes(classification: Optional[Dict[str, Any]],
                   metadata: Optional[Dict[str, Any]] = None) -> List[str]:
-    """Clasifica causas de REVISAR para atacarlas por tipo, sin resolverlas."""
+    """Causas de REVISAR: solo dudas de audio (criterio 2026-12-28)."""
     cls = classification or {}
     if cls.get("clasificacion") != "REVISAR":
         return []
+    coded = []
+    for finding in cls.get("decision_findings") or []:
+        if not isinstance(finding, dict):
+            continue
+        if finding.get("severity") not in ("REVIEW", "PENDING_ALERT"):
+            continue
+        if finding.get("review_kind") == "NO_AUDIO":
+            continue
+        cause = _CODE_CAUSES.get(str(finding.get("code") or ""))
+        if cause and cause not in coded:
+            coded.append(cause)
+    if coded:
+        return coded
     text = " ".join(str(cls.get(k) or "") for k in ("motivo", "observaciones_conservadas"))
     findings = cls.get("decision_findings") or []
     text += " " + " ".join(str(f.get("code") or "") + " " +
@@ -216,8 +249,17 @@ def coverage_evaluation(mode: str, context: Optional[Dict[str, Any]],
         {"criterion": "nota_gestion",
          "state": "CUMPLE" if has_note else "NO_APLICA"},
         {"criterion": "relacion_excel",
-         "state": "CUMPLE" if mode == "CON_EXCEL" else "NO_APLICA"},
+         "state": ("NO_VERIFICABLE" if cls.get("missing_excel_relation")
+                   or "SIN_RELACION_EXCEL" in (cls.get("not_verifiable_codes") or [])
+                   else "CUMPLE" if mode == "CON_EXCEL" else "NO_APLICA")},
     ]
+    # Hallazgos no-audio degradados por el criterio REVISAR quedan
+    # visibles como criterios no verificables, sin penalizar al gestor.
+    for code in cls.get("not_verifiable_codes") or []:
+        if code == "SIN_RELACION_EXCEL":
+            continue
+        criteria.append({"criterion": "no_verificable_" + str(code).lower(),
+                         "state": "NO_VERIFICABLE", "code": code})
     verifiable = [c for c in criteria if c["state"] != "NO_APLICA"]
     covered = [c for c in verifiable if c["state"] == "CUMPLE"]
     return {

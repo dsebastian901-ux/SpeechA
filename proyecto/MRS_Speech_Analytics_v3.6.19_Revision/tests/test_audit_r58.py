@@ -124,7 +124,9 @@ def test_open_views_cannot_start_actions_after_session_expires(tmp_path,monkeypa
 
 def test_unevaluated_metadata_cannot_be_an_approval():
     result=A.shared_quality_decision({},100,duration_seconds=90)
-    assert result['clasificacion']=='REVISAR'
+    # Criterio Danny 2026-12-28: sin evaluación no aprueba, pero no es
+    # duda de audio: NO_VERIFICABLE, no REVISAR.
+    assert result['clasificacion']=='NO_VERIFICABLE'
     assert not result['calidad_aprobada']
     assert any(f['code']=='QUALITY_EVIDENCE_MISSING' for f in result['decision_findings'])
 
@@ -133,7 +135,9 @@ def test_unevaluated_metadata_cannot_be_an_approval():
 def test_nonfinite_audio_duration_cannot_approve(duration):
     m={'quality_contact_type':'TITULAR','status_validation':{'valid':True}}
     result=A.shared_quality_decision(m,100,duration_seconds=duration)
-    assert result['clasificacion']=='REVISAR'
+    # Duración ilegible: integridad técnica, no aprueba ni es REVISAR.
+    assert result['clasificacion']=='NO_VERIFICABLE'
+    assert not result['aprobado']
 
 
 @pytest.mark.parametrize('score',[float('nan'),float('inf'),-1,101])

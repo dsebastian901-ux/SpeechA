@@ -1132,6 +1132,11 @@ class BatchService:
                     # la comparación contra ese original.
                     if not str(coverage_context.get("estatus_grabacion") or "").strip():
                         classification["mal_dictaminado"] = None
+                if record is None and not str(
+                        coverage_context.get("estatus_grabacion") or "").strip():
+                    # Sin relación Excel no hay dictaminación original:
+                    # no MAL DICTAMINADO ni REVISAR por dato externo.
+                    classification["mal_dictaminado"] = None
                 analytics_metadata["final_result"] = operational_class
                 analytics_metadata["shared_classification"] = decision
                 from app.services.quality_decision import compliance_status_for

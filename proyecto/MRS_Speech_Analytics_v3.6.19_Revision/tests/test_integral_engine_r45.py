@@ -32,7 +32,7 @@ def clean():
     (10,'treatment_validation',{'hostile_interlocutor_review_required':True},'REVISAR'),
     (11,'quality_checks',{'queja_maltrato_detectada':True},'REVISAR'),
     (12,'negotiation_validation',{'valid':False,'reasons':['Fecha no verificable']},'REVISAR'),
-    (13,'duration_validation',{'valid':False},'REVISAR'),
+    (13,'duration_validation',{'valid':False},'NO_VERIFICABLE'),  # criterio 2026-12-28: técnico, no duda de audio
 ])
 @pytest.mark.parametrize('score',[80,90,100])
 def test_each_blocker_is_evaluated_for_all_approval_scores(group,key,value,category,score):
@@ -41,7 +41,7 @@ def test_each_blocker_is_evaluated_for_all_approval_scores(group,key,value,categ
     assert result['clasificacion']==category
     assert len(result['rule_evaluation'])==13
     row=next(row for row in result['rule_evaluation'] if row['id']==group)
-    assert row['state'] in {'REQUIERE_REVISION','INCUMPLIMIENTO_CRITICO'}
+    assert row['state'] in {'REQUIERE_REVISION','INCUMPLIMIENTO_CRITICO','NO_VERIFICABLE'}
     assert any(f['rule_group']==group for f in result['decision_findings'])
 
 

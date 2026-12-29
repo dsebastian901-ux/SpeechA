@@ -284,6 +284,27 @@ def evaluate_quality(metadata, score, minimum_score=80, duration_seconds=None, b
         for finding in findings:
             if finding['code']=='MISTREATMENT_REPORT' and finding['severity']=='REVIEW':
                 finding['severity']='ALERTA_INFORMATIVA'
+    # Criterio confirmado por Danny 2026-12-28: REVISAR solo por duda
+    # de audio tras tercera escucha. Lo no-audio (dato Excel/corte,
+    # relación, nombre de salida, duración del archivo) queda
+    # NO_VERIFICABLE en cobertura parcial, sin penalizar al gestor.
+    base_early = base_classification or {}
+    if base_early.get('missing_excel_relation'):
+        add(13,'SIN_RELACION_EXCEL',
+            'El audio no está en el Excel de cuentas: relación no verificable; '
+            'la calidad se dictamina por el audio y la cobertura queda parcial.',
+            'base_classification')
+    from app.services.review_criterion import apply_review_criterion
+    review_criterion = apply_review_criterion(findings, m)
+    quality_evidence_missing = any(
+        f['code'] == 'QUALITY_EVIDENCE_MISSING' for f in findings)
+    # Duración ilegible/no finita es integridad técnica del archivo:
+    # no aprueba, pero tampoco es duda de audio para tercera escucha.
+    technical_duration_invalid = bool(
+        (duration_seconds is not None
+         and (not math.isfinite(float(duration_seconds))
+              or float(duration_seconds) <= 0))
+        or any(f['code'] == 'INVALID_DURATION' for f in findings))
     blocking = [f for f in findings if f['severity'] in {'REVIEW','CRITICAL'}]
     critical = any(f['severity']=='CRITICAL' for f in blocking)
     if no_voice.get('candidate') and not critical:
@@ -319,8 +340,6 @@ def evaluate_quality(metadata, score, minimum_score=80, duration_seconds=None, b
     if critical:
         category = 'FALLA_GRAVE'
         pending_alerts=[dict(f,severity='PENDING_ALERT')for f in findings if f.get('severity')=='REVIEW']
-    elif base.get('missing_excel_relation'):
-        category = 'SIN_RELACION_EXCEL'
     elif rejection:
         category = 'NO_APROBADO'
     elif minor_failure:
@@ -334,7 +353,13 @@ def evaluate_quality(metadata, score, minimum_score=80, duration_seconds=None, b
     elif score_rejection:
         category = 'NO_APROBADO_MENOR_80'
     elif blocking:
+        # Solo dudas de audio llegan aquí como REVIEW: es el REVISAR
+        # confirmado (tercera escucha pendiente o sin resolver).
         category = 'REVISAR'
+    elif quality_evidence_missing or technical_duration_invalid:
+        # Sin evaluación no se aprueba por puntaje aislado, pero tampoco
+        # es una duda de audio: queda no verificable, no REVISAR.
+        category = 'NO_VERIFICABLE'
     elif not score_ok:
         category = 'NO_APROBADO_MENOR_80'
     elif ((second_listening_offensive_only or current_unverified_complaint)
@@ -347,9 +372,15 @@ def evaluate_quality(metadata, score, minimum_score=80, duration_seconds=None, b
     elif base.get('estatus_autorizado') is False:
         category = 'APROBADO_SIN_ETIQUETAR'
     elif base.get('estatus_autorizado') is True and base.get('tiene_nombre_final') is False:
-        add(13,'OUTPUT_NAME_MISSING','Falta nombre final para reetiquetar','base_classification')
-        blocking = [f for f in findings if f['severity'] in {'REVIEW','CRITICAL'}]
-        category = 'REVISAR'
+        # Falta un dato de salida, no una duda de audio: no va a REVISAR.
+        add(13,'OUTPUT_NAME_MISSING','Falta nombre final para reetiquetar','base_classification','NO_VERIFICABLE')
+        findings[-1].update(review_kind='NO_AUDIO',
+                            third_listening_state='NO_APLICA',
+                            human_decision='Completar el nombre final; no requiere escucha.')
+        review_criterion['non_audio_not_verifiable_codes'] = sorted(
+            set(review_criterion['non_audio_not_verifiable_codes'])
+            | {'OUTPUT_NAME_MISSING'})
+        category = 'APROBADO_SIN_ETIQUETAR'
     else:
         category = 'APROBADO'
     approved_with_alert=bool(category=='APROBADO_CON_ALERTA')
@@ -360,8 +391,11 @@ def evaluate_quality(metadata, score, minimum_score=80, duration_seconds=None, b
         reasons.extend('[ALERTA SIN EMISOR CONFIRMADO] '+reason
             for finding in findings if finding['severity']=='ALERTA_INFORMATIVA'
             for reason in finding['reasons'] if '[ALERTA SIN EMISOR CONFIRMADO] '+reason not in reasons)
-    if category == 'SIN_RELACION_EXCEL':
-        reasons.insert(0,'Falta el registro de esta llamada en el Excel de cuentas; corregir la relación de origen. No requiere retranscribir para relacionarla.')
+    for finding in findings:
+        if finding['severity'] == 'NO_VERIFICABLE':
+            reasons.extend('[NO VERIFICABLE '+finding['code']+'] '+r
+                           for r in finding['reasons']
+                           if '[NO VERIFICABLE '+finding['code']+'] '+r not in reasons)
     if category in {'NO_APROBADO','NO_APROBADO_MENOR_80','FALLA_MINIMA'}:
         reasons.extend(r for f in findings if f['severity']=='OBSERVATION'for r in f['reasons']if r not in reasons)
     if pending_alerts:
@@ -390,6 +424,7 @@ def evaluate_quality(metadata, score, minimum_score=80, duration_seconds=None, b
                  'ETIQUETA_CORREGIDA' if any(f['severity']=='CORRECTED_STATUS' for f in relevant) else
                  'ETIQUETA_PENDIENTE' if any(f['severity']=='OUTPUT_LABEL_PENDING' for f in relevant) else
                  'ALERTA_INFORMATIVA' if any(f['severity']=='ALERTA_INFORMATIVA' for f in relevant) else
+                 'NO_VERIFICABLE' if any(f['severity']=='NO_VERIFICABLE' for f in relevant) else
                  'DESCUENTO_APLICADO' if relevant else
                  'NO_APLICA' if applicability.get(number) is False else
                  'SIN_HALLAZGOS' if m else 'NO_EVALUADO')
@@ -410,7 +445,9 @@ def evaluate_quality(metadata, score, minimum_score=80, duration_seconds=None, b
             'output_label_pending':pending_output_label,
             'requires_alert_review':bool(pending_alerts),'pending_alert_count':len(pending_alerts),
             'short_duration_approval':category=='APROBADO_DURACION_MENOR','management_completeness':completeness,
-            'decision_policy':'INTEGRATED_USER_POLICY_20261123'}
+            'review_criterion':review_criterion,
+            'not_verifiable_codes':review_criterion['non_audio_not_verifiable_codes'],
+            'decision_policy':'INTEGRATED_USER_POLICY_20261123+REVISAR_TERCERA_ESCUCHA_20261228'}
 
 
 def _no_voice_result(minimum_score):

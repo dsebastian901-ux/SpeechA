@@ -172,7 +172,7 @@ def test_e12_already_paid_does_not_require_new_convenio_or_whatsapp():
 @pytest.mark.parametrize("base,expected", [
     ({"estatus_autorizado": True, "tiene_nombre_final": True}, "APROBADO"),
     ({"estatus_autorizado": False, "tiene_nombre_final": False}, "APROBADO_SIN_ETIQUETAR"),
-    ({"estatus_autorizado": True, "tiene_nombre_final": False}, "REVISAR"),
+    ({"estatus_autorizado": True, "tiene_nombre_final": False}, "APROBADO_SIN_ETIQUETAR"),  # criterio 2026-12-28: dato de salida no-audio
 ])
 def test_e01_e13_operational_categories_are_independent_of_score(base, expected):
     # El caso compara categorías operativas después de evaluar la gestión.

@@ -89,3 +89,44 @@ probado intacto. PEN003 intacto.
 - La aprobación baseline r78 no se creó ni se extendió a r80.
 - Sin instalador definitivo; paquete de actualización sobre la
   instalación existente con respaldo previo y verificación SHA-256.
+
+## Criterio REVISAR confirmado 2026-12-28 (segunda entrega r80)
+
+Danny confirmó: «REVISAR solo por duda de audio tras tercera
+escucha», con permiso de modificar el reporte Excel de salida (el
+lector de entrada probado no se tocó). Matriz completa en
+`MATRIZ_REVISAR_TERCERA_ESCUCHA.md`.
+
+- Nuevo `app/services/review_criterion.py`: clasifica cada hallazgo
+  en duda de audio o no-audio. La tercera escucha focalizada ya se
+  ejecutaba en el pipeline de recuperación antes de la decisión; si
+  resuelve, no queda REVISAR; si la duda sigue (insuficiente,
+  fallida, contradictoria o sin atribución, p. ej. privacidad
+  PEN003), queda REVISAR con estado de tercera escucha y decisión
+  humana requerida por hallazgo.
+- No-audio (`SIN_RELACION_EXCEL`, `STATUS_NOT_CONFIRMED`,
+  `ACCOUNT_SOURCE`, `OUTPUT_NAME_MISSING`, `INVALID_DURATION`,
+  negociación cuyo único pendiente es un dato externo como el corte
+  con importe/fecha/aceptación confirmados) queda `NO_VERIFICABLE`
+  en cobertura parcial, sin penalizar al gestor, sin clasificación
+  `SIN_RELACION_EXCEL` y sin MAL DICTAMINADO sin dictaminación
+  original. Sin evaluación o con duración ilegible no se aprueba:
+  clasificación `NO_VERIFICABLE`, no REVISAR.
+- Excel: hoja `REVISION_PENDIENTE` solo con duda de audio, tipo de
+  duda, estado de tercera escucha, fragmentos/tiempos, qué se
+  entendió en cada pasada y qué debe decidir la persona; hoja
+  `NO_VERIFICABLES` separada; denominador concluyente excluye
+  REVISAR y NO_VERIFICABLE; causas REVISAR agregadas por código.
+- El paquete anterior r80 (`9422f420…`) queda superado por esta
+  entrega; usar solo el ZIP nuevo con su SHA-256.
+- Pruebas del criterio: `tests/test_r80_revisar_tercera_escucha.py`
+  (9 casos) + 6 pruebas históricas actualizadas al criterio con
+  trazabilidad en el propio test. Baseline dirigido previo: 149
+  pasadas. Primera regresión completa: 4,336 pasadas, 10 fallos
+  (comportamiento anterior y una degradación mixta demasiado amplia,
+  corregida: solo degrada si todos los motivos son el dato externo).
+  Regresión completa final: **4,346 pasadas, 0 fallos, 33 omitidas**
+  (4,379 pruebas). Exportaciones sintéticas verificadas con
+  `verificar_reportes.py` (`ok: true`), incluida hoja
+  `REVISION_PENDIENTE` con evidencia de tercera escucha y hoja
+  `NO_VERIFICABLES`.
