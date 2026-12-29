@@ -51,7 +51,7 @@ def build(output: Path) -> dict:
         "schema": "mrs-r80-actualizacion-1",
         "branch": branch,
         "base_commit": base,
-        "package_version": "r80-segundo-motor-reportes-2-revisar-tercera-escucha",
+        "package_version": "r80-segundo-motor-reportes-3-actualizador-autolocaliza",
         "installer": False,
         "production_authorized": False,
         "operational_closure": False,

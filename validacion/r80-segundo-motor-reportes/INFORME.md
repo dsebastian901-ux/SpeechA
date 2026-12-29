@@ -130,3 +130,41 @@ lector de entrada probado no se tocó). Matriz completa en
   `verificar_reportes.py` (`ok: true`), incluida hoja
   `REVISION_PENDIENTE` con evidencia de tercera escucha y hoja
   `NO_VERIFICABLES`.
+
+## Actualizador v3: autolocalización (primer fallo real, 2026-12-28)
+
+Danny ejecutó `ACTUALIZAR_R80.cmd` del paquete v2 desde Descargas y
+bloqueó sin escribir: el lanzador se quedó con `py -3` del sistema y
+el destino elegido no contenía `app/`/`main.py`. Causa raíz: el
+actualizador dependía de que la usuaria seleccionara la carpeta
+correcta y de un venv junto al paquete, no junto a la instalación.
+
+- `actualizar_r80.py` autolocaliza la instalación en rutas acotadas
+  verificadas (`C:\MRS_Desarrollo\SpeechA\proyecto\
+  MRS_Speech_Analytics_v3.6.19_Revision` primero y búsqueda acotada
+  bajo `C:\MRS_Desarrollo`, profundidad limitada, sin enlaces,
+  excluyendo venv/.venv/__pycache__/respaldos y la carpeta del
+  paquete): una candidata se muestra y se confirma sí/no, varias van
+  a selector gráfico con opción manual, ninguna cae al selector
+  gráfico/manual. Nunca actualiza una carpeta sin `app`/`main.py` ni
+  la carpeta del paquete.
+- Localiza el venv validado junto al destino (destino, padre y
+  abuelo; `venv`/`.venv` con `pyvenv.cfg`) y se re-ejecuta con ese
+  intérprete, registrándolo; sin venv dice las rutas revisadas y, si
+  faltan dependencias, bloquea sin instalar nada.
+- Mensajes en español claro con motivo y siguiente acción; códigos
+  de salida explicados en la ventana, que queda abierta.
+- Pruebas: `tests/test_r80_actualizador.py` (12 casos: único/varios/
+  ninguno, exclusiones, confirmación aceptada/rechazada, venv junto
+  a destino/padre, enlace del intérprete, re-ejecución, paquete en
+  Descargas sin venv, destino inválido y carpeta del paquete sin
+  escribir). Dirigidas segundo motor/reportes/REVISAR + actualizador
+  sin regresión. Regresión completa: **4,357 pasadas, 0 fallos, 33
+  omitidas** (la corrección posterior del enlace del intérprete del
+  venv se verificó con las dirigidas del actualizador, 12/12).
+- Paquete v3 verificado extrayéndolo fuera de una instalación
+  sintética en ruta con espacios, con venv junto al destino:
+  `--verificar-solo` con destino entre comillas salió 0 sin escribir
+  y la aplicación salió 0 con respaldo previo y 259 archivos
+  verificados por SHA-256. El paquete v2 queda superado; usar solo
+  el v3 con su SHA-256.

@@ -5,9 +5,18 @@ No es instalador ni reinstalación: solo reemplaza archivos de programa
 venv, baseline, resultados ni revisiones humanas. No descarga nada, no
 crea ni extiende aprobaciones y no anuncia éxito si el preflight bloquea.
 
-Códigos de salida: 0 actualizado y verificado; 2 uso/ruta inválida;
-3 bloqueado en preflight (sin escribir); 4 actualizado con estado
-degradado declarado (modelo/baseline no localizados); 5 fallo al aplicar
+La instalación existente se autolocaliza en rutas acotadas y verificadas
+(contienen app/ y main.py); si hay una sola se muestra y se pide
+confirmación simple, si hay varias se ofrece selector y si no hay
+ninguna se pide la carpeta con selector gráfico o manual. El venv ya
+validado junto a la instalación se localiza y se re-ejecuta este
+actualizador con ese intérprete, en vez de quedarse con el Python del
+sistema cuando el paquete se ejecuta desde otra carpeta (Descargas).
+
+Códigos de salida: 0 actualizado y verificado; 2 cancelado por la
+usuaria o uso/ruta inválida (sin escribir); 3 bloqueado en preflight
+(sin escribir); 4 actualizado o verificado con estado degradado
+declarado (modelo/baseline/venv no localizados); 5 fallo al aplicar
 (con respaldo para revertir).
 """
 from __future__ import annotations
@@ -16,7 +25,9 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import os
 import shutil
+import subprocess
 import sys
 import zipfile
 from datetime import datetime, timezone
@@ -27,6 +38,18 @@ PROGRAM = ROOT / "programa"
 MANIFEST = ROOT / "PAQUETE.json"
 REQUIRED_IMPORTS = ("openpyxl", "docx", "pptx")
 OPTIONAL_IMPORTS = ("numpy", "onnxruntime", "faster_whisper")
+
+# Instalación conocida de Danny y raíz acotada de búsqueda. Solo tienen
+# sentido en Windows; en otros sistemas la búsqueda acotada simplemente
+# no encuentra nada y se usa el selector.
+KNOWN_INSTALL = Path(
+    r"C:\MRS_Desarrollo\SpeechA\proyecto"
+    r"\MRS_Speech_Analytics_v3.6.19_Revision")
+SEARCH_ROOTS = (Path(r"C:\MRS_Desarrollo"),)
+EXCLUDED_DIRS = {"venv", ".venv", "__pycache__", "node_modules", ".git",
+                 "respaldos", "respaldos_r80"}
+ENV_CONFIRMED = "MRS_R80_DESTINO_CONFIRMADO"
+ENV_REEXEC = "MRS_R80_REEJECUTADO_CON_VENV"
 
 
 def sha256(path: Path) -> str:
@@ -46,6 +69,93 @@ def clean_path(value: str) -> Path:
     return Path(raw).expanduser()
 
 
+def is_installation(path: Path) -> bool:
+    return (path / "app").is_dir() and (path / "main.py").is_file()
+
+
+def _inside(path: Path, parent: Path) -> bool:
+    try:
+        path.resolve().relative_to(parent.resolve())
+        return True
+    except (ValueError, OSError):
+        return False
+
+
+def find_installations(package_root: Path = ROOT,
+                       known: Path = KNOWN_INSTALL,
+                       search_roots=SEARCH_ROOTS,
+                       max_depth: int = 4) -> list[Path]:
+    """Instalaciones verificadas en rutas acotadas, sin seguir enlaces.
+
+    Excluye venv/.venv/__pycache__/respaldos y la propia carpeta del
+    paquete (que contiene programa/app y programa/main.py y nunca debe
+    actualizarse a sí misma). La conocida va primero si verifica.
+    """
+    found: list[Path] = []
+
+    def consider(candidate: Path) -> bool:
+        if candidate.is_symlink() or not candidate.is_dir():
+            return False
+        if _inside(candidate, package_root):
+            return False
+        if not is_installation(candidate):
+            return False
+        resolved = candidate.resolve()
+        if resolved not in found:
+            found.append(resolved)
+        return True
+
+    if os.name == "nt" or known.is_absolute():
+        consider(known)
+    for base in search_roots:
+        if not base.is_dir() or base.is_symlink():
+            continue
+        queue = [(base, 0)]
+        while queue:
+            current, depth = queue.pop(0)
+            if depth > 0 and consider(current):
+                continue  # no descender dentro de una instalación
+            if depth >= max_depth:
+                continue
+            try:
+                children = sorted(current.iterdir())
+            except OSError:
+                continue
+            for child in children:
+                if child.is_symlink() or not child.is_dir():
+                    continue
+                if child.name in EXCLUDED_DIRS:
+                    continue
+                if _inside(child, package_root):
+                    continue
+                queue.append((child, depth + 1))
+    return found
+
+
+def venv_candidates(destination: Path) -> list[Path]:
+    """Rutas de intérprete del venv validado cerca del destino."""
+    relative = (Path("Scripts") / "python.exe" if os.name == "nt"
+                else Path("bin") / "python")
+    checked = []
+    for base in (destination, destination.parent,
+                 destination.parent.parent):
+        for name in ("venv", ".venv"):
+            checked.append(base / name / relative)
+    return checked
+
+
+def find_venv_interpreter(destination: Path):
+    """(intérprete, rutas revisadas); venv válido = python + pyvenv.cfg."""
+    checked = venv_candidates(destination)
+    for interpreter in checked:
+        venv_root = interpreter.parent.parent
+        if interpreter.is_file() and (venv_root / "pyvenv.cfg").is_file():
+            # Sin resolve(): el python del venv puede ser enlace al del
+            # sistema y resolverlo perdería la identidad del venv.
+            return interpreter.absolute(), checked
+    return None, checked
+
+
 def choose_destination() -> Path:
     try:
         import tkinter
@@ -63,6 +173,134 @@ def choose_destination() -> Path:
         pass
     return clean_path(input(
         "Carpeta del programa (contiene app y main.py): "))
+
+
+def choose_from_candidates(candidates: list[Path], input_fn=input,
+                           use_gui: bool = True):
+    """Selector gráfico con la lista detectada y opción manual; en
+    consola, lista numerada con 0 = elegir otra carpeta manualmente."""
+    if use_gui:
+        try:
+            import tkinter
+
+            root = tkinter.Tk()
+            root.title("Instalaciones de MRS Speech Analytics detectadas")
+            tkinter.Label(
+                root,
+                text="Se detectó más de una instalación. Elija la que "
+                     "quiere actualizar:").pack(padx=12, pady=8)
+            listbox = tkinter.Listbox(root, width=100,
+                                      height=min(len(candidates), 10))
+            for candidate in candidates:
+                listbox.insert(tkinter.END, str(candidate))
+            listbox.selection_set(0)
+            listbox.pack(padx=12, pady=4)
+            result: dict = {}
+
+            def pick(manual=False):
+                if manual:
+                    result["manual"] = True
+                else:
+                    selection = listbox.curselection()
+                    if selection:
+                        result["path"] = candidates[selection[0]]
+                root.destroy()
+
+            tkinter.Button(root, text="Actualizar la seleccionada",
+                           command=pick).pack(pady=4)
+            tkinter.Button(root, text="Elegir otra carpeta manualmente",
+                           command=lambda: pick(manual=True)).pack(pady=4)
+            root.mainloop()
+            if "path" in result:
+                return result["path"]
+            if result.get("manual"):
+                return None
+        except Exception:
+            pass
+    print("Se detectó más de una instalación de MRS Speech Analytics:")
+    for index, candidate in enumerate(candidates, 1):
+        print(f"  {index}. {candidate}")
+    print("  0. Elegir otra carpeta manualmente")
+    while True:
+        answer = input_fn("Número de la instalación a actualizar: ").strip()
+        if answer == "0":
+            return None
+        if answer.isdigit() and 1 <= int(answer) <= len(candidates):
+            return candidates[int(answer) - 1]
+        print("Escriba un número de la lista, o 0 para elegir otra carpeta.")
+
+
+def resolve_destination(args, input_fn=input, finder=find_installations,
+                        chooser=choose_destination, use_gui: bool = True):
+    """Destino confirmado o None si la usuaria cancela (sin escribir)."""
+    if args.destino:
+        destination = clean_path(args.destino).resolve()
+        print(f"Carpeta indicada: {destination}")
+        return destination
+    if os.environ.get(ENV_CONFIRMED):
+        return Path(os.environ[ENV_CONFIRMED]).resolve()
+    candidates = finder()
+    if len(candidates) == 1:
+        destination = candidates[0]
+        print("Instalación detectada automáticamente:")
+        print(f"  {destination}")
+        if args.verificar_solo:
+            print("Solo se verificará; no se escribirá nada.")
+            return destination
+        answer = input_fn(
+            "¿Actualizar esta instalación? Escriba sí o no: ").strip().lower()
+        if answer in {"sí", "si", "s", "yes", "y"}:
+            return destination
+        print("Cancelado por usted. No se escribió nada. Si la carpeta "
+              "correcta es otra, vuelva a ejecutar y elíjala con "
+              "--destino \"C:\\ruta\\al\\programa\".")
+        return None
+    if len(candidates) > 1:
+        chosen = choose_from_candidates(candidates, input_fn=input_fn,
+                                        use_gui=use_gui)
+        if chosen is not None:
+            print(f"Instalación elegida: {chosen}")
+            return chosen.resolve()
+        print("Elegirá la carpeta manualmente.")
+    else:
+        print("No se detectó la instalación en las rutas conocidas "
+              "(" + ", ".join(str(root) for root in SEARCH_ROOTS) + ").")
+        print("Seleccione la carpeta del programa (la que contiene "
+              "app y main.py).")
+    return chooser().resolve()
+
+
+def maybe_reexec_with_venv(destination: Path, argv, runner=subprocess.run):
+    """Re-ejecuta con el venv validado junto al destino.
+
+    Devuelve el código de salida del proceso hijo, o None si no hace
+    falta re-ejecutar (ya estamos en ese venv o no hay venv localizado).
+    """
+    interpreter, checked = find_venv_interpreter(destination)
+    if interpreter is None:
+        print("No se encontró el entorno virtual (venv) validado junto a "
+              "la instalación. Rutas revisadas:")
+        for path in checked:
+            print(f"  - {path}")
+        print(f"Se continúa con el intérprete actual: {sys.executable}. "
+              "Si faltan dependencias, la verificación lo dirá y no se "
+              "instalará nada.")
+        return None
+    print(f"Entorno virtual detectado: {interpreter.parent.parent}")
+    print(f"Intérprete que se usará: {interpreter}")
+    if os.environ.get(ENV_REEXEC):
+        return None
+    if Path(sys.executable).absolute() == interpreter:
+        return None
+    if Path(sys.prefix).absolute() == interpreter.parent.parent.absolute():
+        return None
+    env = dict(os.environ)
+    env[ENV_REEXEC] = "1"
+    env[ENV_CONFIRMED] = str(destination)
+    completed = runner(
+        [str(interpreter), str(Path(__file__).resolve()), *argv],
+        env=env)
+    return completed.returncode
 
 
 def package_files() -> dict[str, str]:
@@ -91,8 +329,7 @@ def bounded_dirs(base: Path, names: set[str], max_depth: int = 3):
                 continue
             if child.name in names:
                 found.append(child)
-            if depth < max_depth and child.name not in {
-                    "venv", ".venv", "__pycache__", "node_modules"}:
+            if depth < max_depth and child.name not in EXCLUDED_DIRS:
                 queue.append((child, depth + 1))
     return found
 
@@ -142,15 +379,30 @@ def baseline_state(destination: Path) -> dict:
 
 
 def preflight(destination: Path) -> dict:
+    interpreter, venv_checked = find_venv_interpreter(destination)
     report = {"destination": str(destination),
               "python": sys.version.split()[0],
-              "interpreter": sys.executable}
+              "interpreter": sys.executable,
+              "venv_interpreter": str(interpreter) if interpreter else None,
+              "venv_paths_checked": [str(path) for path in venv_checked]}
     if sys.version_info < (3, 10):
-        raise ValueError("Se requiere Python 3.10 o superior; "
-                         f"detectado {report['python']}.")
-    if not (destination / "app").is_dir() or not (destination / "main.py").is_file():
-        raise ValueError("La carpeta destino no es el programa MRS Speech "
-                         "Analytics (faltan app/ o main.py). No se escribió nada.")
+        raise ValueError(
+            f"Se requiere Python 3.10 o superior y este intérprete "
+            f"({sys.executable}) es {report['python']}. Siguiente acción: "
+            "ejecute ACTUALIZAR_R80.cmd dejando que localice el venv "
+            "validado junto a la instalación.")
+    if _inside(destination, ROOT):
+        raise ValueError(
+            "La carpeta elegida es la del paquete de actualización, no la "
+            "instalación. No se escribió nada. Siguiente acción: elija la "
+            "carpeta del programa ya instalado (la que contiene app y "
+            "main.py), fuera de la carpeta del paquete.")
+    if not is_installation(destination):
+        raise ValueError(
+            f"La carpeta {destination} no es el programa MRS Speech "
+            "Analytics: faltan app/ o main.py. No se escribió nada. "
+            "Siguiente acción: elija la carpeta de la instalación "
+            "existente (la que contiene app y main.py).")
     missing = [name for name in REQUIRED_IMPORTS
                if importlib.util.find_spec(name) is None]
     report["required_imports_missing"] = missing
@@ -158,9 +410,19 @@ def preflight(destination: Path) -> dict:
         name for name in OPTIONAL_IMPORTS
         if importlib.util.find_spec(name) is None]
     if missing:
-        raise ValueError("Dependencias faltantes en este intérprete: "
-                         + ", ".join(missing)
-                         + ". Use el venv ya validado; no se instaló nada.")
+        venv_note = (
+            f"El venv localizado es {interpreter}; si este mensaje "
+            "persiste, ese venv está incompleto."
+            if interpreter else
+            "No se localizó el venv validado junto a la instalación; "
+            "rutas revisadas: "
+            + "; ".join(str(path) for path in venv_checked) + ".")
+        raise ValueError(
+            "A este intérprete (" + sys.executable + ") le faltan "
+            "dependencias necesarias: " + ", ".join(missing) + ". "
+            + venv_note + " No se instaló nada y no se escribió nada. "
+            "Siguiente acción: verifique que el venv validado esté junto "
+            "a la instalación (carpeta venv o .venv) y vuelva a ejecutar.")
     report["model_identity"] = model_identity(destination)
     report["baseline"] = baseline_state(destination)
     report["preserved"] = ["modelos", "checkpoints", "venv", "baseline",
@@ -212,33 +474,49 @@ def main(argv=None) -> int:
     parser.add_argument("--verificar-solo", action="store_true",
                         help="Preflight completo sin escribir")
     args = parser.parse_args(argv)
+    raw_argv = list(sys.argv[1:] if argv is None else argv)
     try:
         manifest = package_files()
-        destination = (clean_path(args.destino) if args.destino
-                       else choose_destination()).resolve()
-        report = preflight(destination)
+        destination = resolve_destination(args)
+        if destination is None:
+            return 2
+        if not is_installation(destination) or _inside(destination, ROOT):
+            # preflight dará el motivo exacto; no re-ejecutar con venv
+            # de una carpeta que no es la instalación.
+            report = preflight(destination)
+        else:
+            reexec_code = maybe_reexec_with_venv(destination, raw_argv)
+            if reexec_code is not None:
+                return reexec_code
+            report = preflight(destination)
     except (ValueError, OSError, json.JSONDecodeError) as error:
-        print(f"BLOQUEADO_PREFLIGHT: {error}")
+        print(f"No se actualizó nada. Motivo: {error}")
         return 3
     print(json.dumps(report, ensure_ascii=False, indent=2))
     degraded = (report["model_identity"]["state"] != "REAL01_LOCALIZADO"
                 or report["baseline"]["state"] != "RECONOCIDA_SOLO_ALCANCE_R78"
+                or report["venv_interpreter"] is None
                 or bool(report["optional_imports_missing"]))
     if args.verificar_solo:
-        print("VERIFICACION_SIN_ESCRIBIR_OK" + ("_DEGRADADO" if degraded else ""))
+        print("Verificación terminada sin escribir nada."
+              + (" Estado degradado declarado: revise modelo, baseline "
+                 "y venv antes de procesar." if degraded else
+                 " Todo localizado."))
         return 4 if degraded else 0
     try:
         result = apply_update(destination, manifest)
     except (OSError, RuntimeError) as error:
-        print(f"FALLO_AL_APLICAR: {error}")
+        print(f"La actualización falló al aplicar. Motivo: {error}")
         return 5
     print(json.dumps(result, ensure_ascii=False, indent=2))
     if degraded:
-        print("ACTUALIZADO_CON_ESTADO_DEGRADADO_DECLARADO: revise identidad "
-              "de modelo/baseline antes de procesar; no se creó ni extendió "
-              "ninguna aprobación.")
+        print("Programa actualizado y verificado, con estado degradado "
+              "declarado: el modelo, la baseline o el venv no se "
+              "localizaron en las rutas acotadas. No se creó ni extendió "
+              "ninguna aprobación; no procese hasta resolverlo con las "
+              "rutas ya validadas.")
         return 4
-    print("ACTUALIZADO_Y_VERIFICADO")
+    print("Programa actualizado y verificado.")
     return 0
 
 
