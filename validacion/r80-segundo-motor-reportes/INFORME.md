@@ -207,3 +207,13 @@ correcta y de un venv junto al paquete, no junto a la instalación.
   archivos verificados por SHA-256, aviso PowerPoint no disponible
   y mensaje de venv una sola vez. El paquete v3 queda superado; usar
   solo el v4 con su SHA-256.
+
+
+## Laboratorio Whisper (v5)
+
+Perfiles `actual`/`calidad`/`rendimiento` detrás de configuración, sin
+cambiar el comportamiento por defecto ni descargar modelos. Tras
+actualizar, ejecuta `LABORATORIO_WHISPER.cmd`, elige hasta 3 audios de
+muestra y comparte solo `RESUMEN_ANONIMIZADO.json`. Dictamen y riesgos:
+`DICTAMEN_WHISPER.md`. Ninguna mejora se declara sin esa medición en tu
+Windows y adjudicación humana.

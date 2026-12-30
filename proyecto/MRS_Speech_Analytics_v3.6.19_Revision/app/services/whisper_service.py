@@ -412,6 +412,7 @@ class WhisperService:
         beam_size: Optional[int] = None,
         vad_filter: Optional[bool] = None,
         word_timestamps: Optional[bool] = None,
+        profile: Optional[str] = None,
     ) -> Dict[str, Any]:
         """
         Transcribe un archivo de audio.
@@ -445,6 +446,23 @@ class WhisperService:
             ]
             or "es"
         )
+
+        # Perfil explícito (laboratorio): sin perfil, comportamiento
+        # histórico intacto. Con perfil, sus valores mandan salvo que el
+        # llamador pase parámetros explícitos.
+        profile_config = None
+        profile_identity = None
+        if profile is not None:
+            from app.services.whisper_profiles import (
+                get_profile, profile_identity as _identity)
+            profile_config = get_profile(profile)
+            profile_identity = _identity(profile)
+            if beam_size is None:
+                beam_size = profile_config["beam_size"]
+            if vad_filter is None:
+                vad_filter = profile_config["vad_filter"]
+            if word_timestamps is None:
+                word_timestamps = profile_config["word_timestamps"]
 
         # -----------------------------------------------------
         # IDIOMA
@@ -582,6 +600,7 @@ class WhisperService:
                     word_timestamps=(
                         selected_word_timestamps
                     ),
+                    profile_config=profile_config,
                 )
             )
 
@@ -611,6 +630,7 @@ class WhisperService:
                             word_timestamps=(
                                 selected_word_timestamps
                             ),
+                            profile_config=profile_config,
                         )
                     )
                     effective_vad_filter = False
@@ -775,6 +795,8 @@ class WhisperService:
                 effective_vad_filter
             ),
 
+            "perfil_whisper": profile_identity,
+
             "texto": (
                 complete_text
             ),
@@ -870,12 +892,32 @@ class WhisperService:
         vad_filter: bool,
         word_timestamps: bool,
         model=None,
+        profile_config=None,
     ):
         selected_model=self._model if model is None else model
         if selected_model is None:
             raise WhisperServiceError(
                 "El modelo Whisper no está cargado."
             )
+
+        extra_kwargs = {}
+        vad_parameters = (
+            {"min_silence_duration_ms": 700, "speech_pad_ms": 200}
+            if vad_filter else None
+        )
+        condition_on_previous_text = False
+        if profile_config is not None:
+            from app.services.whisper_profiles import supported_extra
+            extra_kwargs, omitted = supported_extra(
+                selected_model, profile_config.get("extra") or {})
+            if omitted:
+                LOGGER.warning(
+                    "Parámetros Whisper no soportados por la versión "
+                    "instalada, omitidos y declarados: %s", ", ".join(omitted))
+            if vad_filter and profile_config.get("vad_parameters"):
+                vad_parameters = dict(profile_config["vad_parameters"])
+            condition_on_previous_text = bool(
+                profile_config.get("condition_on_previous_text", False))
 
         with self._transcription_lock:
 
@@ -890,18 +932,12 @@ class WhisperService:
                     # Silero VAD es conservador por defecto. En llamadas
                     # telefónicas hay pausas frecuentes; 700 ms reduce
                     # trabajo innecesario sin usar un corte agresivo.
-                    vad_parameters=(
-                        {
-                            "min_silence_duration_ms": 700,
-                            "speech_pad_ms": 200,
-                        }
-                        if vad_filter
-                        else None
-                    ),
+                    vad_parameters=vad_parameters,
                     word_timestamps=(
                         word_timestamps
                     ),
-                    condition_on_previous_text=False,
+                    condition_on_previous_text=condition_on_previous_text,
+                    **extra_kwargs,
                 )
             )
 
@@ -1000,6 +1036,14 @@ class WhisperService:
                     or ""
                 ).strip(),
             }
+
+            # Confianza del segmento: antes se descartaba y ambos motores
+            # recibían la transcripción primaria sin evidencia de calidad.
+            for field in ("avg_logprob", "no_speech_prob",
+                          "compression_ratio", "temperature"):
+                value = getattr(segment, field, None)
+                if isinstance(value, (int, float)):
+                    item[field] = round(float(value), 4)
 
             # -------------------------------------------------
             # PALABRAS

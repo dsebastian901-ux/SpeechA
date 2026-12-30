@@ -52,3 +52,13 @@ superados: usa solo este v3 con su SHA-256.
 
 Para solo verificar sin escribir:
 `ACTUALIZAR_R80.cmd --destino "C:\ruta\al\programa" --verificar-solo`
+
+
+## Laboratorio Whisper (v5)
+
+Perfiles `actual`/`calidad`/`rendimiento` detrás de configuración, sin
+cambiar el comportamiento por defecto ni descargar modelos. Tras
+actualizar, ejecuta `LABORATORIO_WHISPER.cmd`, elige hasta 3 audios de
+muestra y comparte solo `RESUMEN_ANONIMIZADO.json`. Dictamen y riesgos:
+`DICTAMEN_WHISPER.md`. Ninguna mejora se declara sin esa medición en tu
+Windows y adjudicación humana.
