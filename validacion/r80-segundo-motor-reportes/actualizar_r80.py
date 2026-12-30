@@ -8,10 +8,17 @@ crea ni extiende aprobaciones y no anuncia éxito si el preflight bloquea.
 La instalación existente se autolocaliza en rutas acotadas y verificadas
 (contienen app/ y main.py); si hay una sola se muestra y se pide
 confirmación simple, si hay varias se ofrece selector y si no hay
-ninguna se pide la carpeta con selector gráfico o manual. El venv ya
-validado junto a la instalación se localiza y se re-ejecuta este
-actualizador con ese intérprete, en vez de quedarse con el Python del
-sistema cuando el paquete se ejecuta desde otra carpeta (Descargas).
+ninguna se pide la carpeta con selector gráfico o manual. El venv se
+elige por capacidad real, no por existencia: cada candidato acotado
+(junto a la instalación, padre, abuelo, C:\\MRS_Desarrollo\\SpeechA y
+subcarpetas conocidas tipo r76*/venv/.venv) se prueba en subproceso
+importando ctranslate2, faster_whisper y openpyxl, y se usa el primero
+que realmente carga. Esto corrige el fallo real del laboratorio v5
+(2026-12-29): el .venv elegido existía, pero Control de aplicaciones
+bloqueó la DLL de ctranslate2 al importar. Si ningún candidato carga,
+se bloquea sin escribir con el resultado exacto de cada prueba; nunca
+se sugiere desactivar el Control de aplicaciones ni instalar cosas
+sueltas. Actualizador y laboratorio comparten esta selección.
 
 Códigos de salida: 0 actualizado y verificado; 2 cancelado por la
 usuaria o uso/ruta inválida (sin escribir); 3 bloqueado en preflight
@@ -43,6 +50,13 @@ MANIFEST = ROOT / "PAQUETE.json"
 # procede con estado degradado declarado y ese formato queda no
 # disponible, sin instalar ni descargar nada.
 REQUIRED_IMPORTS = ("openpyxl",)
+# Núcleo que un venv debe cargar de verdad para actualizar y para el
+# laboratorio: sin ctranslate2/faster_whisper el programa no transcribe
+# (fallo real v5: DLL bloqueada por Control de aplicaciones) y sin
+# openpyxl no hay reportes Excel. Se prueba importando en subproceso,
+# nunca solo con find_spec ni por la existencia de pyvenv.cfg.
+CORE_IMPORTS = ("ctranslate2", "faster_whisper", "openpyxl")
+PROBE_TIMEOUT_SECONDS = 90
 OPTIONAL_EXPORT_IMPORTS = {
     "docx": {"format": "Word", "package": "python-docx"},
     "pptx": {"format": "PowerPoint", "package": "python-pptx"},
@@ -56,10 +70,12 @@ KNOWN_INSTALL = Path(
     r"C:\MRS_Desarrollo\SpeechA\proyecto"
     r"\MRS_Speech_Analytics_v3.6.19_Revision")
 SEARCH_ROOTS = (Path(r"C:\MRS_Desarrollo"),)
+KNOWN_SPEECHA_ROOT = Path(r"C:\MRS_Desarrollo\SpeechA")
 EXCLUDED_DIRS = {"venv", ".venv", "__pycache__", "node_modules", ".git",
                  "respaldos", "respaldos_r80"}
 ENV_CONFIRMED = "MRS_R80_DESTINO_CONFIRMADO"
 ENV_REEXEC = "MRS_R80_REEJECUTADO_CON_VENV"
+ENV_VENV_VALIDATED = "MRS_R80_VENV_VALIDADO_POR_IMPORTACION"
 
 
 def sha256(path: Path) -> str:
@@ -154,8 +170,90 @@ def venv_candidates(destination: Path) -> list[Path]:
     return checked
 
 
+def _venv_interpreter_relative() -> Path:
+    return (Path("Scripts") / "python.exe" if os.name == "nt"
+            else Path("bin") / "python")
+
+
+def _is_venv_root(path: Path) -> bool:
+    return ((path / "pyvenv.cfg").is_file()
+            and (path / _venv_interpreter_relative()).is_file())
+
+
+def discover_venv_roots(destination: Path, package_root: Path = ROOT,
+                        extra_bases=(), max_depth: int = 2,
+                        limit: int = 16) -> list[Path]:
+    """Raíces de venv candidatos en rutas acotadas, sin seguir enlaces.
+
+    Orden: primero los históricos junto a destino/padre/abuelo
+    (venv/.venv), después los descubiertos en esas bases y en
+    C:\\MRS_Desarrollo\\SpeechA / C:\\MRS_Desarrollo con profundidad
+    limitada, incluidas subcarpetas conocidas tipo r76* (p. ej. el
+    entorno validado r76-py312) y cualquier carpeta con «venv» en el
+    nombre que sea un venv real (pyvenv.cfg + intérprete). Nunca se
+    desciende dentro de un venv candidato ni del paquete.
+    """
+    bases: list[Path] = []
+    for base in (destination, destination.parent,
+                 destination.parent.parent, KNOWN_SPEECHA_ROOT,
+                 *SEARCH_ROOTS, *extra_bases):
+        if base not in bases:
+            bases.append(base)
+    roots: list[Path] = []
+
+    def consider(root: Path) -> bool:
+        if root.is_symlink() or not root.is_dir():
+            return False
+        if _inside(root, package_root):
+            return False
+        if not _is_venv_root(root):
+            return False
+        absolute = root.absolute()
+        if absolute not in roots and len(roots) < limit:
+            roots.append(absolute)
+        return True
+
+    for base in (destination, destination.parent,
+                 destination.parent.parent):
+        for name in ("venv", ".venv"):
+            consider(base / name)
+    skip = {"__pycache__", "node_modules", ".git", "respaldos",
+            "respaldos_r80", "app", "site-packages", "Lib", "lib"}
+    for base in bases:
+        if not base.is_dir() or base.is_symlink():
+            continue
+        if os.name != "nt" and not base.is_absolute():
+            continue  # rutas Windows conocidas no aplican aquí
+        queue = [(base, 0)]
+        while queue and len(roots) < limit:
+            current, depth = queue.pop(0)
+            try:
+                children = sorted(current.iterdir(),
+                                  key=lambda p: p.name.lower())
+            except OSError:
+                continue
+            for child in children:
+                if child.is_symlink() or not child.is_dir():
+                    continue
+                if _inside(child, package_root):
+                    continue
+                name = child.name.lower()
+                if name in ("venv", ".venv") or name.startswith("r76") \
+                        or "venv" in name:
+                    if consider(child):
+                        continue  # no descender dentro del venv
+                if depth < max_depth and child.name not in skip \
+                        and name not in ("venv", ".venv"):
+                    queue.append((child, depth + 1))
+    return roots
+
+
 def find_venv_interpreter(destination: Path):
-    """(intérprete, rutas revisadas); venv válido = python + pyvenv.cfg."""
+    """(intérprete, rutas revisadas) del primer venv existente.
+
+    Compatibilidad histórica: existencia no basta para elegir; la
+    elección real es select_validated_venv() por importación.
+    """
     checked = venv_candidates(destination)
     for interpreter in checked:
         venv_root = interpreter.parent.parent
@@ -164,6 +262,185 @@ def find_venv_interpreter(destination: Path):
             # sistema y resolverlo perdería la identidad del venv.
             return interpreter.absolute(), checked
     return None, checked
+
+
+_PROBE_CODE = (
+    "import importlib, json\n"
+    "result = {}\n"
+    "for name in __MODULES__:\n"
+    "    try:\n"
+    "        module = importlib.import_module(name)\n"
+    "        result[name] = {'ok': True,\n"
+    "                        'version': str(getattr(module, '__version__', ''))}\n"
+    "    except BaseException as error:\n"
+    "        result[name] = {'ok': False, 'error_type': type(error).__name__,\n"
+    "                        'error': str(error)}\n"
+    "print(json.dumps(result))\n"
+)
+
+_DLL_POLICY_MARKERS = ("control de aplicaciones", "application control",
+                       "dll load failed", "directiva de control",
+                       "smart app control")
+
+
+def _classify_probe_error(error_text: str) -> str:
+    lowered = (error_text or "").lower()
+    if any(marker in lowered for marker in _DLL_POLICY_MARKERS):
+        return "DLL_BLOQUEADA_CONTROL_APLICACIONES"
+    if "no module named" in lowered:
+        return "MODULO_AUSENTE"
+    return "ERROR_IMPORTACION"
+
+
+def probe_interpreter(interpreter, modules=CORE_IMPORTS,
+                      runner=subprocess.run,
+                      timeout: int = PROBE_TIMEOUT_SECONDS) -> dict:
+    """Importa de verdad cada módulo núcleo en un subproceso acotado."""
+    interpreter = Path(interpreter)
+    code = _PROBE_CODE.replace("__MODULES__", repr(tuple(modules)))
+    try:
+        completed = runner(
+            [str(interpreter), "-c", code],
+            capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return {"interpreter": str(interpreter), "ok": False,
+                "modules": {}, "error_type": "TimeoutExpired",
+                "error": f"La prueba de importación superó {timeout} s.",
+                "classification": "TIMEOUT"}
+    except OSError as error:
+        return {"interpreter": str(interpreter), "ok": False,
+                "modules": {}, "error_type": type(error).__name__,
+                "error": str(error),
+                "classification": _classify_probe_error(str(error))}
+    parsed = None
+    for line in reversed((completed.stdout or "").strip().splitlines()):
+        try:
+            parsed = json.loads(line)
+            break
+        except ValueError:
+            continue
+    if not isinstance(parsed, dict):
+        detail = ((completed.stderr or "").strip().splitlines() or
+                  ["sin salida de la prueba"])[-1]
+        return {"interpreter": str(interpreter), "ok": False,
+                "modules": {}, "error_type": "ProbeSinResultado",
+                "error": detail,
+                "classification": _classify_probe_error(detail)}
+    failures = {name: info for name, info in parsed.items()
+                if not info.get("ok")}
+    first_error = ""
+    classification = "OK"
+    if failures:
+        first = next(iter(failures.values()))
+        first_error = first.get("error", "")
+        classification = _classify_probe_error(first_error)
+    return {"interpreter": str(interpreter), "ok": not failures,
+            "modules": parsed, "error": first_error,
+            "classification": classification,
+            "returncode": completed.returncode}
+
+
+def _probe_summary_line(probe: dict) -> str:
+    if probe["ok"]:
+        versions = ", ".join(
+            f"{name} {info.get('version') or 'ok'}"
+            for name, info in probe["modules"].items())
+        return f"CARGA ({versions})"
+    details = []
+    for name, info in probe["modules"].items():
+        if not info.get("ok"):
+            details.append(f"{name}: {info.get('error_type', 'Error')}: "
+                           f"{info.get('error', '')}")
+    if not details:
+        details.append(f"{probe.get('error_type', 'Error')}: "
+                       f"{probe.get('error', '')}")
+    return "NO CARGA — " + " | ".join(details)
+
+
+def select_validated_venv(destination: Path, modules=CORE_IMPORTS,
+                          runner=subprocess.run,
+                          timeout: int = PROBE_TIMEOUT_SECONDS,
+                          roots=None, include_current: bool = True,
+                          print_fn=print) -> dict:
+    """Primer venv candidato que realmente importa el núcleo.
+
+    Prueba en orden cada candidato acotado y, al final, el intérprete
+    actual; muestra el resultado exacto de cada prueba. Devuelve
+    interpreter/venv_root elegidos (o None) y todas las pruebas.
+    """
+    if roots is None:
+        roots = discover_venv_roots(destination)
+    probes = []
+    tried = set()
+    for root in roots:
+        interpreter = (Path(root) / _venv_interpreter_relative()).absolute()
+        if str(interpreter) in tried:
+            continue
+        tried.add(str(interpreter))
+        probe = probe_interpreter(interpreter, modules, runner, timeout)
+        probe["venv_root"] = str(Path(root).absolute())
+        probes.append(probe)
+        print_fn(f"Entorno probado: {root} -> {_probe_summary_line(probe)}")
+        if probe["ok"]:
+            return {"interpreter": interpreter,
+                    "venv_root": Path(root).absolute(),
+                    "probes": probes,
+                    "checked": [p["venv_root"] for p in probes]}
+    if include_current:
+        current = Path(sys.executable).absolute()
+        if str(current) not in tried:
+            probe = probe_interpreter(current, modules, runner, timeout)
+            probe["venv_root"] = None
+            probes.append(probe)
+            print_fn(f"Intérprete actual probado: {current} -> "
+                     f"{_probe_summary_line(probe)}")
+            if probe["ok"]:
+                return {"interpreter": current, "venv_root": None,
+                        "probes": probes,
+                        "checked": [p["venv_root"] for p in probes
+                                    if p["venv_root"]]}
+    return {"interpreter": None, "venv_root": None, "probes": probes,
+            "checked": [p["venv_root"] for p in probes if p["venv_root"]]}
+
+
+def format_venv_block_message(selection: dict,
+                              modules=CORE_IMPORTS) -> str:
+    """Bloqueo claro en español cuando ningún entorno carga el núcleo."""
+    lines = [
+        "Ningún entorno virtual probado carga los componentes núcleo "
+        f"({', '.join(modules)}). No se escribió nada y no se instaló "
+        "ni descargó nada.",
+        "Entornos probados, con su resultado exacto:",
+    ]
+    if selection["probes"]:
+        for probe in selection["probes"]:
+            where = probe.get("venv_root") or probe["interpreter"]
+            lines.append(f"  - {where}: {_probe_summary_line(probe)}")
+    else:
+        lines.append("  - (no se encontró ningún venv candidato en las "
+                     "rutas acotadas junto a la instalación)")
+    dll_blocked = any(
+        probe.get("classification") == "DLL_BLOQUEADA_CONTROL_APLICACIONES"
+        for probe in selection["probes"])
+    if dll_blocked:
+        lines.append(
+            "Causa: una directiva de Control de aplicaciones de Windows "
+            "bloqueó la DLL de ctranslate2 (ctranslate2._ext) al "
+            "importarla en los entornos probados. No desactive el "
+            "Control de aplicaciones ni Smart App Control: no es "
+            "necesario ni seguro hacerlo.")
+    lines.append(
+        "Siguiente acción segura: si existe un entorno ya validado de "
+        "MRS en otra ruta (por ejemplo el r76-py312 con el que el "
+        "programa ya procesó audios), déjelo en su sitio bajo "
+        "C:\\MRS_Desarrollo\\SpeechA y vuelva a ejecutar: se buscará y "
+        "probará automáticamente. Si todos los entornos quedan "
+        "bloqueados por la directiva, pida al administrador del equipo "
+        "que autorice el archivo firmado de ctranslate2 de ese entorno "
+        "validado (reputación/firma), sin desactivar la protección. "
+        "Comparta este mensaje completo para decidir el siguiente paso; "
+        "no instale paquetes sueltos.")
+    return "\n".join(lines)
 
 
 def choose_destination() -> Path:
@@ -280,35 +557,41 @@ def resolve_destination(args, input_fn=input, finder=find_installations,
     return chooser().resolve()
 
 
-def maybe_reexec_with_venv(destination: Path, argv, runner=subprocess.run):
-    """Re-ejecuta con el venv validado junto al destino.
+def maybe_reexec_with_venv(destination: Path, argv, runner=subprocess.run,
+                           probe_runner=None, modules=CORE_IMPORTS):
+    """Re-ejecuta con el primer venv que realmente carga el núcleo.
 
-    Devuelve el código de salida del proceso hijo, o None si no hace
-    falta re-ejecutar (ya estamos en ese venv o no hay venv localizado).
+    Devuelve el código de salida del proceso hijo, o None si ya estamos
+    en el entorno validado. Si ningún candidato carga, levanta
+    ValueError con el resultado exacto de cada prueba y no se escribe
+    nada (el llamador lo convierte en bloqueo de preflight).
     """
-    interpreter, checked = find_venv_interpreter(destination)
-    if interpreter is None:
-        print("No se encontró el entorno virtual (venv) validado junto a "
-              "la instalación. Rutas revisadas:")
-        for path in checked:
-            print(f"  - {path}")
-        print(f"Se continúa con el intérprete actual: {sys.executable}. "
-              "Si faltan dependencias, la verificación lo dirá y no se "
-              "instalará nada.")
-        return None
     if os.environ.get(ENV_REEXEC):
-        # Proceso hijo tras re-ejecutar: el padre ya anunció el venv;
-        # no repetir el mensaje.
+        # Proceso hijo tras re-ejecutar: el padre ya probó y anunció el
+        # venv validado por importación; no repetir pruebas ni mensaje.
         return None
-    print(f"Entorno virtual detectado: {interpreter.parent.parent}")
+    selection = select_validated_venv(
+        destination, modules=modules,
+        runner=probe_runner or subprocess.run)
+    interpreter = selection["interpreter"]
+    if interpreter is None:
+        raise ValueError(format_venv_block_message(selection, modules))
+    venv_root = selection["venv_root"]
+    if venv_root is not None:
+        print(f"Entorno virtual validado por importación real: {venv_root}")
+    else:
+        print("Sin venv candidato que cargue; el intérprete actual sí "
+              "carga el núcleo y se usa ese, declarado.")
     print(f"Intérprete que se usará: {interpreter}")
     if Path(sys.executable).absolute() == interpreter:
         return None
-    if Path(sys.prefix).absolute() == interpreter.parent.parent.absolute():
+    if venv_root is not None and \
+            Path(sys.prefix).absolute() == venv_root.absolute():
         return None
     env = dict(os.environ)
     env[ENV_REEXEC] = "1"
     env[ENV_CONFIRMED] = str(destination)
+    env[ENV_VENV_VALIDATED] = str(interpreter)
     completed = runner(
         [str(interpreter), str(Path(__file__).resolve()), *argv],
         env=env)
@@ -390,13 +673,16 @@ def baseline_state(destination: Path) -> dict:
             "records": records, "created": False, "extended": False}
 
 
-def preflight(destination: Path) -> dict:
+def preflight(destination: Path, probe_runner=None,
+              modules=CORE_IMPORTS) -> dict:
     interpreter, venv_checked = find_venv_interpreter(destination)
     report = {"destination": str(destination),
               "python": sys.version.split()[0],
               "interpreter": sys.executable,
               "venv_interpreter": str(interpreter) if interpreter else None,
-              "venv_paths_checked": [str(path) for path in venv_checked]}
+              "venv_paths_checked": [str(path) for path in venv_checked],
+              "venv_candidates_discovered": [
+                  str(root) for root in discover_venv_roots(destination)]}
     if sys.version_info < (3, 10):
         raise ValueError(
             f"Se requiere Python 3.10 o superior y este intérprete "
@@ -443,6 +729,30 @@ def preflight(destination: Path) -> dict:
             + venv_note + " No se instaló nada y no se escribió nada. "
             "Siguiente acción: verifique que el venv validado esté junto "
             "a la instalación (carpeta venv o .venv) y vuelva a ejecutar.")
+    # Importación real del núcleo en este intérprete (no find_spec): un
+    # venv puede existir y aun así no cargar la DLL de ctranslate2 por
+    # Control de aplicaciones, como en el fallo real del laboratorio v5.
+    if os.environ.get(ENV_VENV_VALIDATED) == str(
+            Path(sys.executable).absolute()):
+        report["core_imports_probe"] = {
+            "interpreter": sys.executable, "ok": True,
+            "validated_by": "proceso padre, por importación real"}
+    else:
+        probe = probe_interpreter(
+            Path(sys.executable).absolute(), modules,
+            probe_runner or subprocess.run)
+        report["core_imports_probe"] = probe
+        if not probe["ok"]:
+            selection = {"probes": [dict(
+                probe, venv_root=str(
+                    Path(sys.executable).absolute().parent.parent))]}
+            raise ValueError(format_venv_block_message(selection, modules))
+    if _is_venv_root(Path(sys.prefix)):
+        report["venv_interpreter"] = str(Path(sys.executable).absolute())
+    else:
+        # El núcleo carga en el intérprete actual sin venv: se declara,
+        # no se presenta un venv existente pero no usado como validado.
+        report["venv_interpreter"] = None
     report["model_identity"] = model_identity(destination)
     report["baseline"] = baseline_state(destination)
     report["preserved"] = ["modelos", "checkpoints", "venv", "baseline",

@@ -1,9 +1,9 @@
-# r80 v3 — segundo motor, reportes y criterio REVISAR
+# r80 v6 — segundo motor, reportes, REVISAR, laboratorio Whisper y venv validado
 
 Actualización sobre la instalación existente. No es instalador ni
 aprobación de producción; no contiene modelos, audios, checkpoints ni
-datos de clientes. Los paquetes r80 anteriores (v1 y v2) quedan
-superados: usa solo este v3 con su SHA-256.
+datos de clientes. Los paquetes r80 anteriores (v1 a v5) quedan
+superados: usa solo este v6 con su SHA-256.
 
 ## Qué contiene
 
@@ -27,11 +27,12 @@ superados: usa solo este v3 con su SHA-256.
    - Si encuentra una, te la muestra y te pide confirmar con sí o no.
    - Si encuentra varias, te deja elegir de la lista o manualmente.
    - Si no encuentra ninguna, te pide la carpeta con selector.
-4. También localiza el venv ya validado junto a la instalación
-   (carpeta `venv` o `.venv` en la instalación o en sus carpetas
-   padre) y se re-ejecuta con ese intérprete; la ventana dice qué
-   carpeta detectó y qué intérprete usa. Si el venv no aparece, dice
-   qué rutas revisó; no instala nada.
+4. También busca entornos virtuales candidatos junto a la instalación
+   (incluido un `r76-py312` ya validado), prueba cada uno importando
+   `ctranslate2`, `faster_whisper` y `openpyxl`, y se re-ejecuta con
+   el primero que realmente carga; la ventana dice qué entornos probó,
+   con qué resultado, y qué intérprete usa. Si ninguno carga, bloquea
+   sin escribir; no instala nada.
 5. Antes de reemplazar crea `respaldos_r80\respaldo_antes_r80_*.zip`
    dentro de la instalación y verifica cada archivo por SHA-256 al
    terminar. Conserva modelos, checkpoints, venv, baseline,
@@ -62,3 +63,16 @@ actualizar, ejecuta `LABORATORIO_WHISPER.cmd`, elige hasta 3 audios de
 muestra y comparte solo `RESUMEN_ANONIMIZADO.json`. Dictamen y riesgos:
 `DICTAMEN_WHISPER.md`. Ninguna mejora se declara sin esa medición en tu
 Windows y adjudicación humana.
+
+## Venv validado por importación real (v6)
+
+El paquete v6 supera al v5. Actualizador y laboratorio ya no eligen el
+venv solo porque existe: prueban cada entorno candidato cercano
+(incluido un `r76-py312` ya validado) importando `ctranslate2`,
+`faster_whisper` y `openpyxl`, y usan el primero que realmente carga.
+Si Control de aplicaciones bloquea la DLL de `ctranslate2` en todos,
+bloquean sin escribir y dicen qué entornos probaron y la siguiente
+acción segura. No desactives el Control de aplicaciones ni instales
+paquetes sueltos. El laboratorio no crea carpeta de resultados hasta
+verificar el modelo local y que Whisper carga; si bloquea, deja
+`DIAGNOSTICO_LABORATORIO_WHISPER.json` junto al laboratorio.

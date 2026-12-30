@@ -56,7 +56,7 @@ def build(output: Path) -> dict:
         "schema": "mrs-r80-actualizacion-1",
         "branch": branch,
         "base_commit": base,
-        "package_version": "r80-segundo-motor-reportes-5-laboratorio-whisper",
+        "package_version": "r80-segundo-motor-reportes-6-venv-validado-importacion",
         "installer": False,
         "production_authorized": False,
         "operational_closure": False,

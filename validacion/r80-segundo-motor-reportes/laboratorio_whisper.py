@@ -20,7 +20,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
-from actualizar_r80 import find_installations, find_venv_interpreter  # noqa: E402
+from actualizar_r80 import (  # noqa: E402
+    CORE_IMPORTS, ENV_VENV_VALIDATED, find_installations,
+    format_venv_block_message, is_installation, select_validated_venv)
 
 AUDIO_SUFFIXES = {".wav", ".mp3", ".m4a", ".ogg", ".opus", ".flac", ".aac"}
 PROFILES = ("actual", "calidad", "rendimiento")
@@ -140,6 +142,21 @@ def choose_audios(args):
     return audios[:args.max_audios]
 
 
+def _write_diagnostic(payload):
+    """Diagnóstico claro junto al laboratorio, sin datos de clientes."""
+    payload = {"schema": "mrs-laboratorio-whisper-diagnostico-1",
+               "created_utc": datetime.now(timezone.utc).strftime(
+                   "%Y%m%d_%H%M%S"),
+               "customer_text_included": False, **payload}
+    try:
+        path = ROOT / "DIAGNOSTICO_LABORATORIO_WHISPER.json"
+        path.write_text(json.dumps(payload, ensure_ascii=False, indent=2),
+                        encoding="utf-8")
+        print(f"Diagnóstico guardado en: {path}")
+    except OSError:
+        pass
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("audios", nargs="*",
@@ -166,41 +183,89 @@ def main(argv=None):
             print("Cancelado. No se escribió nada.")
             return 3
 
-    interpreter, checked = find_venv_interpreter(install)
-    if interpreter and not os.environ.get("MRS_LAB_REEXEC"):
+    if not is_installation(install):
+        print(f"La carpeta {install} no es el programa MRS Speech "
+              "Analytics: faltan app/ o main.py. No se escribió nada.")
+        return 3
+
+    # Mismo venv validado por importación real que el actualizador:
+    # existir no basta (fallo v5: Control de aplicaciones bloqueó la
+    # DLL de ctranslate2 en el .venv elegido por existencia).
+    if not os.environ.get("MRS_LAB_REEXEC"):
+        selection = select_validated_venv(install, modules=CORE_IMPORTS)
+        interpreter = selection["interpreter"]
+        if interpreter is None:
+            message = format_venv_block_message(selection, CORE_IMPORTS)
+            print(message)
+            _write_diagnostic({
+                "estado": "BLOQUEADO_SIN_ENTORNO_VALIDADO",
+                "install": str(install), "probes": selection["probes"],
+                "mensaje": message})
+            return 3
+        if selection["venv_root"] is not None:
+            print("Entorno virtual validado por importación real: "
+                  f"{selection['venv_root']}")
+        print(f"Intérprete que se usará: {interpreter}")
         if Path(sys.executable).absolute() != interpreter:
-            print(f"Entorno virtual detectado: {interpreter.parent.parent}")
-            print(f"Intérprete que se usará: {interpreter}")
             env = dict(os.environ, MRS_LAB_REEXEC="1",
                        MRS_LAB_INSTALL=str(install))
+            env[ENV_VENV_VALIDATED] = str(interpreter)
             return subprocess.run(
-                [str(interpreter), str(Path(__file__).resolve()), *sys.argv[1:]],
-                env=env).returncode
-    if interpreter is None:
-        print("No se encontró venv junto a la instalación; rutas revisadas:")
-        for path in checked:
-            print(f"  - {path}")
-        print(f"Se continúa con: {sys.executable}")
+                [str(interpreter), str(Path(__file__).resolve()),
+                 *sys.argv[1:]], env=env).returncode
+
+    # Preflight completo antes de crear resultados: modelo local
+    # existente (sin descargar) y Whisper cargado de verdad.
+    sys.path.insert(0, str(install))
+    os.chdir(install)
+    try:
+        from app.services.offline_model_service import local_model_source
+        from app.services.whisper_service import WhisperService
+        runtime_probe = WhisperService.get_runtime_configuration()
+        model_source = local_model_source(runtime_probe["model"])
+    except Exception as error:
+        message = (f"Modelo Whisper local no disponible o incompleto: "
+                   f"{error} No se descargó nada y no se creó carpeta "
+                   "de resultados. Siguiente acción: verifique que el "
+                   "modelo small ya importado siga en su ruta local "
+                   "validada y vuelva a ejecutar.")
+        print(message)
+        _write_diagnostic({"estado": "BLOQUEADO_MODELO_LOCAL",
+                           "install": str(install),
+                           "interpreter": sys.executable,
+                           "mensaje": message})
+        return 3
+    print(f"Modelo local verificado sin descargar: {model_source}")
 
     audios = choose_audios(args)
     if not audios:
         print("Sin audios de muestra. No se escribió nada.")
         return 3
 
-    sys.path.insert(0, str(install))
-    os.chdir(install)
-    from app.services.whisper_service import WhisperService
+    service = WhisperService()
+    preload_began = time.perf_counter()
+    try:
+        service.load_model()
+    except Exception as error:
+        message = (f"Whisper no cargó en el entorno validado: {error} "
+                   "No se creó carpeta de resultados vacía. Comparta "
+                   "este mensaje y DIAGNOSTICO_LABORATORIO_WHISPER.json; "
+                   "no desactive el Control de aplicaciones ni instale "
+                   "paquetes sueltos.")
+        print(message)
+        _write_diagnostic({"estado": "BLOQUEADO_CARGA_WHISPER",
+                           "install": str(install),
+                           "interpreter": sys.executable,
+                           "model_source": model_source,
+                           "mensaje": message})
+        return 3
+    preload_seconds = round(time.perf_counter() - preload_began, 3)
 
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     output = (Path(args.salida).expanduser().resolve() if args.salida
               else ROOT / f"laboratorio_whisper_{stamp}")
     output.mkdir(parents=True, exist_ok=False)
     print(f"Resultados separados en: {output}")
-
-    service = WhisperService()
-    preload_began = time.perf_counter()
-    service.load_model()
-    preload_seconds = round(time.perf_counter() - preload_began, 3)
     runtime = service.get_runtime_configuration()
     print(f"Modelo precargado una vez ({runtime['model']}, "
           f"{runtime['device']}/{runtime['compute_type']}) en "

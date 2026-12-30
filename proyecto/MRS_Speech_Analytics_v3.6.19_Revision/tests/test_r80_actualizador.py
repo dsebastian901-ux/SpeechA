@@ -36,6 +36,42 @@ def args(destino=None, verificar=False):
     return argparse.Namespace(destino=destino, verificar_solo=verificar)
 
 
+DLL_ERROR = ("DLL load failed while importing _ext: Una directiva de "
+             "Control de aplicaciones bloqueó este archivo.")
+
+
+def fake_probe_runner(ok_interpreters=(), dll_interpreters=()):
+    """Subproceso de importación simulado por ruta de intérprete."""
+    import json as _json
+    ok = {str(Path(p).absolute()) for p in ok_interpreters}
+    dll = {str(Path(p).absolute()) for p in dll_interpreters}
+
+    class Done:
+        returncode = 0
+        stderr = ""
+
+        def __init__(self, stdout):
+            self.stdout = stdout
+
+    def runner(command, capture_output=True, text=True, timeout=None):
+        interpreter = command[0]
+        result = {}
+        for module in updater.CORE_IMPORTS:
+            if interpreter in ok:
+                result[module] = {"ok": True, "version": "1.0"}
+            elif interpreter in dll:
+                result[module] = {"ok": False,
+                                  "error_type": "ImportError",
+                                  "error": DLL_ERROR}
+            else:
+                result[module] = {
+                    "ok": False, "error_type": "ModuleNotFoundError",
+                    "error": f"No module named '{module}'"}
+        return Done(_json.dumps(result))
+
+    return runner
+
+
 def test_autodetect_unique_known_install(tmp_path):
     install = make_install(tmp_path / "MRS_Desarrollo/SpeechA/proyecto/Rev")
     package = tmp_path / "Descargas/paquete"
@@ -157,21 +193,30 @@ def test_reexec_uses_venv_and_propagates_exit_code(tmp_path, monkeypatch):
 
     monkeypatch.delenv(updater.ENV_REEXEC, raising=False)
     code = updater.maybe_reexec_with_venv(
-        install, ["--verificar-solo"], runner=runner)
+        install, ["--verificar-solo"], runner=runner,
+        probe_runner=fake_probe_runner(ok_interpreters=[interpreter]))
     assert code == 4
     assert calls["command"][0] == str(interpreter.absolute())
     assert calls["command"][2:] == ["--verificar-solo"]
     assert calls["env"][updater.ENV_CONFIRMED] == str(install)
     assert calls["env"][updater.ENV_REEXEC] == "1"
+    assert calls["env"][updater.ENV_VENV_VALIDATED] == str(
+        interpreter.absolute())
 
 
-def test_package_in_downloads_without_venv_reports_checked_paths(
-        tmp_path, capsys):
+def test_package_in_downloads_without_venv_blocks_without_writing(
+        tmp_path, capsys, monkeypatch):
+    # Sin venv candidato y el intérprete actual tampoco carga el núcleo:
+    # bloquea sin escribir, con el resultado exacto, sin instalar nada.
     install = make_install(tmp_path / "Rev")
-    assert updater.maybe_reexec_with_venv(install, []) is None
+    monkeypatch.delenv(updater.ENV_REEXEC, raising=False)
+    with pytest.raises(ValueError, match="Ningún entorno virtual probado"):
+        updater.maybe_reexec_with_venv(
+            install, [], probe_runner=fake_probe_runner())
     out = capsys.readouterr().out
-    assert "No se encontró el entorno virtual" in out
-    assert "venv" in out and sys.executable in out
+    assert "Intérprete actual probado" in out
+    assert "NO CARGA" in out
+    assert not (install / "respaldos_r80").exists()
 
 
 def test_invalid_destination_blocks_without_writing(tmp_path):
@@ -207,7 +252,10 @@ def test_missing_optional_export_dep_degrades_not_blocks(
     # Caso real Danny 2026-12-29: venv sin pptx bloqueaba todo.
     install = make_install(tmp_path / "Rev")
     _hide_modules(monkeypatch, {module})
-    report = updater.preflight(install)  # no bloquea
+    report = updater.preflight(  # no bloquea
+        install, probe_runner=fake_probe_runner(
+            ok_interpreters=[sys.executable]))
+    assert report["core_imports_probe"]["ok"] is True
     assert report["required_imports_missing"] == []
     assert report["optional_export_imports_missing"] == [
         {"module": module, "format": formato, "package": package}]
@@ -233,10 +281,82 @@ def test_reexec_message_not_duplicated_in_child(tmp_path, monkeypatch, capsys):
     assert updater.maybe_reexec_with_venv(install, []) is None
     assert capsys.readouterr().out == ""
     monkeypatch.delenv(updater.ENV_REEXEC)
+    interpreter = install / "venv" / (
+        Path("Scripts") / "python.exe" if os.name == "nt"
+        else Path("bin") / "python")
     class Done:
         returncode = 4
     assert updater.maybe_reexec_with_venv(
-        install, [], runner=lambda command, env: Done()) == 4
+        install, [], runner=lambda command, env: Done(),
+        probe_runner=fake_probe_runner(
+            ok_interpreters=[interpreter])) == 4
     out = capsys.readouterr().out
-    assert out.count("Entorno virtual detectado") == 1
+    assert out.count("Entorno virtual validado por importación real") == 1
     assert out.count("Intérprete que se usará") == 1
+
+
+def test_dll_blocked_venv_skipped_for_validated_r76(tmp_path, capsys):
+    # Fallo real Danny 2026-12-29: el .venv existía pero Control de
+    # aplicaciones bloqueó la DLL de ctranslate2; el entorno validado
+    # r76 junto a la instalación sí carga y debe elegirse ese.
+    install = make_install(tmp_path / "SpeechA/proyecto/Rev con espacios")
+    blocked = make_venv(tmp_path / "SpeechA/.venv")
+    good = make_venv(tmp_path / "SpeechA/r76-py312")
+    selection = updater.select_validated_venv(
+        install, runner=fake_probe_runner(
+            ok_interpreters=[good], dll_interpreters=[blocked]))
+    assert selection["interpreter"] == good.absolute()
+    assert selection["venv_root"] == (tmp_path / "SpeechA/r76-py312").absolute()
+    out = capsys.readouterr().out
+    assert "NO CARGA" in out and "Control de aplicaciones" in out
+    assert "CARGA" in out
+    # La prueba del bloqueado clasifica la causa de política.
+    blocked_probe = selection["probes"][0]
+    assert blocked_probe["classification"] == \
+        "DLL_BLOQUEADA_CONTROL_APLICACIONES"
+
+
+def test_no_venv_loads_blocks_with_exact_message(tmp_path):
+    install = make_install(tmp_path / "SpeechA/proyecto/Rev")
+    blocked = make_venv(tmp_path / "SpeechA/.venv")
+    selection = updater.select_validated_venv(
+        install, runner=fake_probe_runner(dll_interpreters=[blocked]),
+        print_fn=lambda *a: None)
+    assert selection["interpreter"] is None
+    message = updater.format_venv_block_message(selection)
+    assert "No se escribió nada" in message
+    assert ".venv" in message and "Control de aplicaciones" in message
+    assert "ctranslate2._ext" in message
+    assert "No desactive el Control de aplicaciones" in message
+    assert "administrador" in message
+    assert "no instale paquetes sueltos" in message.lower()
+
+
+def test_discover_venv_roots_bounded_and_known_names(tmp_path):
+    install = make_install(tmp_path / "SpeechA/proyecto/Rev")
+    make_venv(tmp_path / "SpeechA/.venv")
+    make_venv(tmp_path / "SpeechA/r76-py312")
+    make_venv(tmp_path / "SpeechA/entornos/venv-pruebas")
+    make_venv(tmp_path / "SpeechA/a/b/c/venv-profundo")  # fuera de cota
+    (tmp_path / "SpeechA/r76-sin-pyvenv").mkdir(parents=True)
+    roots = updater.discover_venv_roots(
+        install, package_root=tmp_path / "paquete")
+    names = [root.name for root in roots]
+    assert names[0] == ".venv"  # histórico primero
+    assert "r76-py312" in names
+    assert "venv-pruebas" in names
+    assert "venv-profundo" not in names
+    assert "r76-sin-pyvenv" not in names
+
+
+def test_probe_interpreter_real_subprocess(tmp_path):
+    # Importación real en subproceso con el intérprete en uso: un módulo
+    # estándar carga y uno inexistente se reporta sin fingir éxito.
+    probe = updater.probe_interpreter(
+        Path(sys.executable), modules=("json", "modulo_que_no_existe_mrs"))
+    assert probe["ok"] is False
+    assert probe["modules"]["json"]["ok"] is True
+    assert probe["classification"] == "MODULO_AUSENTE"
+    ok_probe = updater.probe_interpreter(
+        Path(sys.executable), modules=("json",))
+    assert ok_probe["ok"] is True

@@ -217,3 +217,28 @@ actualizar, ejecuta `LABORATORIO_WHISPER.cmd`, elige hasta 3 audios de
 muestra y comparte solo `RESUMEN_ANONIMIZADO.json`. Dictamen y riesgos:
 `DICTAMEN_WHISPER.md`. Ninguna mejora se declara sin esa medición en tu
 Windows y adjudicación humana.
+
+## Venv validado por importación real (v6)
+
+Fallo real de Danny (2026-12-29, laboratorio v5): autolocalizó la
+instalación y `C:\MRS_Desarrollo\SpeechA\.venv`, creó la carpeta de
+resultados y al cargar Whisper small falló con `ImportError: DLL load
+failed while importing ctranslate2._ext: Una directiva de Control de
+aplicaciones bloqueó este archivo`, salida 1, instalación intacta.
+Causa raíz: actualizador y laboratorio elegían el venv por existencia
+(`pyvenv.cfg`), no por capacidad real; ese mismo `.venv` ya carecía de
+`pptx`. Corrección en una pasada: ambos buscan venvs candidatos
+acotados (destino/padre/abuelo, `C:\MRS_Desarrollo\SpeechA` y
+subcarpetas conocidas tipo `r76*`/`venv`/`.venv`, profundidad limitada,
+sin seguir enlaces), prueban cada uno en subproceso con timeout
+importando `ctranslate2`, `faster_whisper` y `openpyxl`, eligen el
+primero que realmente carga y muestran el resultado exacto de cada
+prueba. Si ninguno carga, bloquean sin escribir con mensaje en español:
+qué DLL bloqueó Control de aplicaciones, qué entornos se probaron y la
+siguiente acción segura (entorno ya validado en otra ruta, autorización
+del administrador sobre el archivo firmado); nunca desactivar Control
+de aplicaciones/Smart App Control ni instalar paquetes sueltos. El
+laboratorio ya no crea carpeta de resultados antes de verificar modelo
+local existente y Whisper cargado; si bloquea deja
+`DIAGNOSTICO_LABORATORIO_WHISPER.json` junto al laboratorio. Paquete
+acumulativo v6 sobre v5/`ff3c0c5` con todo lo de hoy.
